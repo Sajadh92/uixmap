@@ -1,0 +1,247 @@
+/*style {"id":"garage","en":"Garage","ar":"سيارات","idea":{"en":"An old oil tin and the racing car it feeds: glossy paint with a rolled rim, twin racing stripes, numbers as large as 5W-30, and a red needle that points at what you choose.","ar":"علبة زيت قديمة وسيارة السباق التي تشربه: طلاء لامع بحافة ملفوفة وخطّا سباق وأرقام كبيرة مثل 5W-30 ومؤشر أحمر يدل على ما اخترته."},"fits":{"en":"Car parts, engine oil, tyres, garages, car wash, motorcycles and generators.","ar":"قطع غيار السيارات والزيوت والإطارات والورش وغسيل السيارات والدراجات والمولدات."},"fonts":"Beiruti:wght@500..900&family=Almarai:wght@400;700;800","light":true}*/
+/* 1 A surface is glossy paint on tin: a rolled rim at the top and the bottom (two fine bands of light), and one curved edge of gloss over every painted area.
+   2 Twin racing stripes run through what is painted, never in the middle and never under a word. The chequered flag is only for an offer, a total and the last step.
+   3 A number is a specification: heavy and large. A count, a rank or a step stands in a roundel, the white disc of a race car. Figures that run are odometer drums.
+   4 What you choose is where the needle points: the thing becomes a lit dial with a dark bezel, ticks, a red zone and a red needle. A row carries it at its start, a box at its top, a disc round itself. */
+@layer style{
+/* by day: a painted body in front of a pale blue wall */
+[data-style=garage]{
+  --page:#c6dad6;--surface:#fffaf0;--raised:#fffdf8;--sunken:#ebe5d6;--ink:#0f1f30;--ink-2:#3b4d5d;--ink-3:#485a69;--line:#cdccc2;--line-strong:#6c7f8d;--track:#d3d0c4;--screen:#13202a;--screen-ink:#fff6e2;
+  --accent:#0c458f;--accent-ink:#fffaf0;--accent-soft:#ffedb8;--accent-text:#0a3878;--second:#c3221a;--second-ink:#fff;
+  --ok:#17592f;--ok-soft:#d3ebcd;--warn:#724200;--warn-soft:#ffdc95;--bad:#9d0f3b;--bad-ink:#fff;--bad-soft:#fbd7dc;--info:#134a86;--info-soft:#d2e4f4;
+  --focus:#0a3878;--scrim:rgb(12 28 42/.55);--art-1:#3f7dc4;--art-2:#e2523f;--art-3:#8fbfca;--art-4:#132c4a;--art-5:#fff3da;
+  --r-xs:4px;--r-sm:7px;--r-control:10px;--r-card:13px;--r-lg:16px;--r-pill:999px;--edge:2px;--sh-control:none;
+  --sh-1:0 2px 0 rgb(15 40 60/.16),0 7px 12px -5px rgb(15 40 60/.35);--sh-2:0 3px 0 rgb(15 40 60/.18),0 14px 22px -8px rgb(15 40 60/.45);--sh-3:0 4px 0 rgb(15 40 60/.2),0 30px 44px -14px rgb(10 30 48/.6);
+  --font:"Almarai",system-ui,sans-serif;--font-head:"Beiruti","Almarai",sans-serif;--font-num:"Beiruti","Almarai",sans-serif;--font-mono:ui-monospace,Menlo,monospace;
+  --w-body:400;--w-mid:700;--w-head:800;--lh:1.6;--lh-head:1.22;
+  --fs-xs:13px;--fs-sm:15px;--fs-md:16px;--fs-lg:21px;--fs-xl:31px;--fs-2xl:46px;--fs-3xl:clamp(50px,7vw,80px);
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:36px;--s7:56px;--h-control:48px;--h-sm:38px;--pad-x:16px;--pad-card:20px;
+  --t:170ms;--ease:cubic-bezier(.3,1.5,.5,1);--ico-w:2.2;
+  /* own: paint, stripe, the tin (dark, middle, light), the lit face of a dial, bezel, needle, flag */
+  --paint:#0c458f;--paint-ink:#fffaf0;--deep:#062a5c;--stripe:#fff3d6;--shine:rgb(255 255 255/.17);--tin-d:#5f7482;--tin:#93a7b2;--tin-h:#fdfefe;
+  --face:#fff3cc;--face-ink:#0f1f30;--bezel:#10294a;--needle:#d8261c;--rest:#fffdf8;--rest-2:#e8e2d2;--drum:#16232d;--drum-h:#3d4f5c;--flag-a:#10181f;--flag-b:#fffaf0;
+  --dial:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 30'>%3Cpath d='M2 28V26a22 22 0 0 1 44 0v2z' fill='%23fffdf6' stroke='%2310294a' stroke-width='3' stroke-linejoin='round'/>%3Cpath d='M5.5 26.0L9.5 26.0M8.0 16.8L11.4 18.8M14.8 10.0L16.8 13.4M24.0 7.5L24.0 11.5M33.2 10.0L31.2 13.4M40.0 16.8L36.6 18.8' stroke='%2310294a' stroke-width='2'/>%3Cpath d='M37.0 15.8A16.5 16.5 0 0 1 40.5 26.0' fill='none' stroke='%23d8261c' stroke-width='4'/>%3Cpath d='M32.0 11.0L21.7 24.8L26.3 27.2z' fill='%23d8261c'/>%3Ccircle cx='24' cy='26' r='3.6' fill='%2310294a'/>%3C/svg>");--dial-off:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 30'>%3Cpath d='M2 28V26a22 22 0 0 1 44 0v2z' fill='none' stroke='%238495a0' stroke-width='3' stroke-linejoin='round'/>%3Cpath d='M5.5 26.0L9.5 26.0M8.0 16.8L11.4 18.8M14.8 10.0L16.8 13.4M24.0 7.5L24.0 11.5M33.2 10.0L31.2 13.4M40.0 16.8L36.6 18.8' stroke='%238495a0' stroke-width='2'/>%3Cpath d='M37.0 15.8A16.5 16.5 0 0 1 40.5 26.0' fill='none' stroke='%238495a0' stroke-width='4'/>%3Cpath d='M7.2 23.6L23.6 28.6L24.4 23.4z' fill='%235d707c'/>%3Ccircle cx='24' cy='26' r='3.6' fill='%235d707c'/>%3C/svg>")}
+/* at night: the pit. The body is dark petrol, and the dials are lit from behind */
+[data-style=garage][data-mode=dark]{
+  --page:#07151b;--surface:#0f252e;--raised:#163440;--sunken:#040c10;--ink:#f8edd6;--ink-2:#b8c6c6;--ink-3:#97abaf;--line:#28444f;--line-strong:#6f8f99;--track:#2b4650;--screen:#020708;--screen-ink:#f8edd6;
+  --accent:#ffcd85;--accent-ink:#1b1205;--accent-soft:#1c4657;--accent-text:#ffdba3;--second:#ff6a57;--second-ink:#240400;
+  --ok:#83e2a2;--ok-soft:#12392a;--warn:#ffc857;--warn-soft:#40300a;--bad:#ff93a4;--bad-ink:#35000c;--bad-soft:#521626;--info:#90caff;--info-soft:#143d5e;
+  --focus:#86d3ff;--scrim:rgb(1 6 9/.68);--art-1:#3c78b8;--art-2:#d9553f;--art-3:#5d98a5;--art-4:#0a1c26;--art-5:#f5e3bf;
+  --sh-1:0 2px 0 rgb(0 0 0/.5),0 9px 14px -5px #000;--sh-2:0 3px 0 rgb(0 0 0/.5),0 16px 26px -8px #000;--sh-3:0 4px 0 rgb(0 0 0/.5),0 32px 50px -14px #000;
+  --paint:#174a80;--paint-ink:#fff3dc;--deep:#081f3a;--stripe:#ffdfa6;--shine:rgb(255 255 255/.1);--tin-d:#02090c;--tin:#41606b;--tin-h:#8fb0ba;
+  --face:#ffe3b0;--face-ink:#1b1205;--bezel:#02080b;--needle:#ff4433;--rest:#1b3d4a;--rest-2:#102a34;--drum:#020708;--drum-h:#2c444e;--flag-a:#05090b;--flag-b:#f8edd6;
+  --dial:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 30'>%3Cpath d='M2 28V26a22 22 0 0 1 44 0v2z' fill='%23fff0cd' stroke='%23050c10' stroke-width='3' stroke-linejoin='round'/>%3Cpath d='M5.5 26.0L9.5 26.0M8.0 16.8L11.4 18.8M14.8 10.0L16.8 13.4M24.0 7.5L24.0 11.5M33.2 10.0L31.2 13.4M40.0 16.8L36.6 18.8' stroke='%233b2c12' stroke-width='2'/>%3Cpath d='M37.0 15.8A16.5 16.5 0 0 1 40.5 26.0' fill='none' stroke='%23d8261c' stroke-width='4'/>%3Cpath d='M32.0 11.0L21.7 24.8L26.3 27.2z' fill='%23d8261c'/>%3Ccircle cx='24' cy='26' r='3.6' fill='%231b1205'/>%3C/svg>");--dial-off:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 30'>%3Cpath d='M2 28V26a22 22 0 0 1 44 0v2z' fill='none' stroke='%235b7a84' stroke-width='3' stroke-linejoin='round'/>%3Cpath d='M5.5 26.0L9.5 26.0M8.0 16.8L11.4 18.8M14.8 10.0L16.8 13.4M24.0 7.5L24.0 11.5M33.2 10.0L31.2 13.4M40.0 16.8L36.6 18.8' stroke='%235b7a84' stroke-width='2'/>%3Cpath d='M37.0 15.8A16.5 16.5 0 0 1 40.5 26.0' fill='none' stroke='%235b7a84' stroke-width='4'/>%3Cpath d='M7.2 23.6L23.6 28.6L24.4 23.4z' fill='%2386a2aa'/>%3Ccircle cx='24' cy='26' r='3.6' fill='%2386a2aa'/>%3C/svg>")}
+
+[data-style=garage]{
+/* ---- shared pieces. --sd and --end are the sides where a row starts and ends */
+:where(*){--sd:left;--end:right;--go:90deg}:where(:dir(rtl)){--sd:right;--end:left;--go:270deg}
+*{--gauge:linear-gradient(#0000,#0000);--gloss:radial-gradient(ellipse 120% 100% at 50% -46%,var(--shine) 99%,#0000);
+  --rim:linear-gradient(var(--tin-d) 1px,var(--tin-h) 0 3px,var(--tin) 0 5px,var(--tin-h) 0 6px,var(--tin) 0 7px,var(--tin-d) 0);
+  --rolled:inset 0 1px var(--deep),inset 0 3px rgb(255 255 255/.55),inset 0 4px rgb(0 0 0/.28),inset 0 5px rgb(255 255 255/.3),inset 0 -1px var(--deep),inset 0 -3px rgb(255 255 255/.3),inset 0 -4px rgb(0 0 0/.3),inset 0 -5px rgb(255 255 255/.18);
+  --twin:linear-gradient(90deg,var(--stripe) 5px,#0000 0 9px,var(--stripe) 0);--flag:conic-gradient(var(--flag-a) 25%,var(--flag-b) 0 50%,var(--flag-a) 0 75%,var(--flag-b) 0);
+  --ticks:repeating-linear-gradient(var(--go),currentColor 0 2px,#0000 0 9px);
+  --ring:linear-gradient(var(--needle),var(--needle)) 50% 1px/4px 11px no-repeat,radial-gradient(farthest-side,var(--face) calc(100% - 8.5px),#0000 calc(100% - 8px)),conic-gradient(from 50deg,var(--needle) 62deg,#0000 0),repeating-conic-gradient(from -3deg,var(--bezel) 0 6deg,var(--face) 0 24deg);
+  --bz:inset 0 0 0 2px var(--bezel),inset 0 0 0 3px color-mix(in srgb,var(--face) 60%,#fff),0 0 0 1px color-mix(in srgb,var(--bezel) 60%,var(--tin-h))}
+&[data-mode=dark] *{--bz:inset 0 0 0 2px var(--bezel),inset 0 0 0 3px #fff6e0,0 0 0 1px var(--tin),0 0 16px rgb(255 205 133/.32)}
+
+/* everything that can be pressed or filled, at rest: a small enamel plate */
+:where(.chip,.cho-size,.cho-scale label,.cho-big,.cho-pic,.shp-opt,.shp-size>span:first-of-type,.shp-days>button,.shp-seat,.num-mini,.shp-step,.num-cell,.tb-in,.cal-hours input[type=text],.cal-ends>div,.ppl-write,.ppl-poll label,.txt-otp i,.frm-cells>i,.tab-pills>.tab,.tab-icons>.tab,.cd-copy,.sec-voice__who>button,.up-row,.ls-order>li,.up-add,.cd-new,.up-drop,.num-undo,.sec-news,.ls-slot,.mnu-me,.mnu-switcher,.lay-grip>.ico,.mdl-strip button){border:0 solid;background:linear-gradient(var(--rest),var(--rest) 55%,var(--rest-2));box-shadow:inset 0 0 0 1.5px var(--line-strong),inset 0 3px 0 -1px var(--tin-h),0 2px 0 rgb(0 0 0/.12)}
+:is(.chip,.cho-size,.cho-scale label,.cho-big,.cho-pic,.shp-opt,.shp-days>button,.tab-pills>.tab,.tab-icons>.tab,.cd-copy,.up-add,.cd-new,.up-drop,.ls-slot--free,.ppl-poll label,.sec-voice__who>button,.mnu-me,.mnu-switcher):hover,.shp-size:hover>span:first-of-type,.shp-seat:hover:not(:disabled){--line-strong:var(--accent);box-shadow:inset 0 0 0 2px var(--line-strong),0 3px 0 rgb(0 0 0/.16)}
+
+/* chosen: a lit dial. First what all share, then where the gauge sits */
+:is(.chip:is([aria-pressed=true],[aria-checked=true],.is-on),.chip:has(:checked),.btn[aria-pressed=true],.btn[aria-selected=true],.cho-size:has(:checked),.cho-scale label:has(:checked),.cho-big:has(:checked),.cho-pic:has(:checked),.shp-opt:has(:checked),.shp-size>:checked+span:first-of-type,.shp-days>[aria-pressed=true],.shp-seat[aria-pressed=true],.ppl-poll label:has(:checked),.tab-pills>.tab[aria-selected=true],.tab-icons>.tab[aria-selected=true],.sec-voice__who>button[aria-selected=true],.up-drop.is-over,.ls-order>.is-held,.ls-slot--free.is-mine,
+.tab-box>.tab[aria-selected=true],.cho-seg label:has(:checked),.src-seg>label:has(:checked),.num-seg [aria-pressed=true],.tb-seg>[aria-pressed=true],.nav-seg>[aria-checked=true],.item:is([aria-selected=true],[aria-current]:not([aria-current=false]),[aria-checked=true]):not(.mnu-side .item),[aria-selected=true]>.ls-node,.cal-strip [aria-checked=true],.cal-tiles [aria-checked=true],.cal-cols [aria-selected=true],.nav-tile[aria-current],.tab-down>.tab[aria-selected=true],.cho-face:has(:checked),.med-ep[aria-current],.mdl-inbox .ls-chat[aria-current=true],.gal-prod__thumbs>[aria-selected=true],.gal-pick>label:has(:checked)){
+  --ink:var(--face-ink);--ink-2:color-mix(in srgb,var(--face-ink) 82%,var(--face));--ink-3:var(--ink-2);--accent-text:var(--face-ink);--line:color-mix(in srgb,var(--face-ink) 30%,var(--face));--track:var(--line);--sunken:color-mix(in srgb,var(--face-ink) 14%,var(--face));--red:linear-gradient(var(--needle),var(--needle)) 50% calc(100% - 3px)/calc(100% - 14px) 3px no-repeat;
+  border:0 solid;background:var(--gauge),var(--red),linear-gradient(#fff6 45%,#0000 0),var(--face);box-shadow:var(--bz);color:var(--face-ink);font-weight:700}
+/* a row: the gauge at its start */
+:where(.chip:is([aria-pressed],[aria-checked],.is-on,:has(input)):not(.cal-slot,.cal-days *,.dl-sizes *,.st-picks *,.nowrap>*),.tab-pills>.tab,.item:not(.mnu-tile),.tab-down>.tab){--gauge:var(--dial) var(--sd) 9px center/27px auto no-repeat;padding-inline-start:41px}
+.chip:is([aria-pressed=false],[aria-checked=false],:has(input:not(:checked))):not(.is-off,:disabled,.nowrap>*,.cal-slot,.cal-days *,.dl-sizes *,.st-picks *),.tab-pills>.tab:not([aria-selected=true]){background:var(--dial-off) var(--sd) 9px center/27px auto no-repeat,linear-gradient(var(--rest),var(--rest) 55%,var(--rest-2))}
+/* a box: the gauge at its top, what it says moves under it */
+:is(.cho-size,.cho-scale label,.cho-big,.cho-face,.shp-size>span:first-of-type,.tab-icons>.tab,.cal-slot,.cal-days .chip,.dl-sizes .chip,.st-picks .chip,.nowrap>.chip,.cal-strip button,.nav-seg>button,.shp-days>button,.cal-tiles button,.tab-box>.tab,.cho-seg label,.src-seg>label,.btn:not(.btn--sm)){--gauge:var(--dial) 50% 4px/23px auto no-repeat}
+.cho-big{--gauge:var(--dial) 50% 7px/40px auto no-repeat}
+:is(.cho-size:has(:checked),.cho-scale label:has(:checked),.shp-size>:checked+span:first-of-type,.tab-icons>.tab[aria-selected=true],.cal-slot:has(:checked),.cal-days .chip:has(:checked),.dl-sizes .chip:has(:checked),.nowrap>.chip:is(.is-on,[aria-pressed=true],[aria-checked=true]),.st-picks .chip:has(:checked),.cal-tiles [aria-checked=true],.nav-seg>[aria-checked=true],.shp-days>[aria-pressed=true],.tab-box>.tab[aria-selected=true],.cho-seg label:has(:checked),.src-seg>label:has(:checked),.btn:is([aria-pressed=true],[aria-selected=true]):not(.btn--sm)){padding-block:18px 6px;line-height:1.15}
+
+/* words */
+.h1,.h2,.h3,.h4,.btn--lg,.cal-title,.tb caption,.sec-quote,.btn--main,.cd-ribbon{word-spacing:.09em}.h3,.h4{font-weight:800}.h1{line-height:1.08;letter-spacing:-.02em;font-weight:900}.h2{line-height:1.14;font-weight:900;letter-spacing:-.01em}:is(.h1,.h2,.h3,.h4):lang(ar){letter-spacing:0;line-height:1.4}.h1:lang(ar){line-height:1.28}
+.link{text-decoration-thickness:2px;text-underline-offset:.3em}.link:hover{text-decoration-color:var(--needle);text-decoration-thickness:4px}
+hr:not(.lay-line){block-size:3px;background:linear-gradient(var(--line) 1px,#0000 0 2px,var(--line) 0)}.lay-line:not(.lay-line--dash){block-size:8px;background:var(--rim)}
+.num{word-spacing:.16em}.num:not(b,.h1,.h2,.h3,.muted,.small,.tiny,input,[class*=huge]){font-weight:700}:is(.cd-price>b,.sec-price b,.cd-sum,.sec-nums__huge,.cd-off>b,.cd-day>b){font-weight:900}.cd-price>b{font-size:34px;line-height:1.1;margin-inline-end:.12em}.mdl-prods .cd-price>b{font-size:24px}
+
+/* ---- the button: enamel you push in. The act is the painted one, its stripes run off-centre behind the words */
+.btn{--c1:var(--rest);--c2:var(--rest-2);--edge-c:var(--line-strong);border:0;border-radius:10px;background:var(--gloss),linear-gradient(var(--c1),var(--c1) 50%,var(--c2));box-shadow:inset 0 0 0 1.5px var(--edge-c),inset 0 3px 0 -1px var(--tin-h),0 3px 0 var(--edge-c);font-weight:700;transition:box-shadow 90ms,transform 90ms,background-size var(--t),background-color var(--t),color var(--t)}
+.btn:hover{--edge-c:var(--accent)}.btn:active{transform:translateY(3px);box-shadow:inset 0 0 0 1.5px var(--edge-c),inset 0 4px 6px rgb(0 0 0/.22),0 0 0 var(--edge-c)}
+:is(.btn--main,.btn--bad){--c1:var(--accent);--c2:color-mix(in srgb,var(--accent) 86%,#000);--edge-c:var(--deep);padding-inline:22px 40px;font-weight:800;background:var(--twin) var(--end) 14px top/14px 100% no-repeat,var(--gloss),linear-gradient(var(--c1),var(--c1) 50%,var(--c2));box-shadow:var(--rolled),0 4px 0 var(--deep),0 8px 10px -3px rgb(0 0 0/.4)}
+:is(.btn--main,.btn--bad):hover{background-size:20px 100%,auto,auto;--c1:color-mix(in srgb,#fff 9%,var(--accent))}.btn--main:active,.btn--bad:active{transform:translateY(4px);box-shadow:var(--rolled),inset 0 6px 8px rgb(0 0 0/.35),0 0 0 var(--deep)}
+.btn--main.btn--sm,.btn--bad.btn--sm{padding-inline:14px 30px;background-position:var(--end) 9px top,0 0,0 0}.btn--main.btn--lg{padding-inline:28px 52px;background-position:var(--end) 20px top,0 0,0 0;font-family:var(--font-head);font-weight:900}
+:is(.btn--main,.btn--bad):is(.btn--icon,.cd-play,.nav-raise,.src-mic,.med-main){padding:0;background:var(--gloss),linear-gradient(var(--c1),var(--c1) 50%,var(--c2))}
+/* at night the act is a lit starter button */
+&[data-mode=dark] .btn--main{--deep:#7d5313;--stripe:#1f4f86;--shine:rgb(255 255 255/.34);--c2:#f0ab50;box-shadow:var(--rolled),0 4px 0 #6b450c,0 0 22px rgb(255 205 133/.35)}
+.btn--bad{--accent:var(--bad);--deep:#5c0420;--stripe:#ffd9df;color:var(--bad-ink)}&[data-mode=dark] .btn--bad{--deep:#7c2438;--stripe:#6d0d22}
+.btn--soft{--c1:var(--info-soft);--c2:color-mix(in srgb,var(--info-soft) 86%,var(--info));--edge-c:var(--info);color:var(--info)}
+.btn--line{background:none;box-shadow:inset 0 0 0 2px var(--edge-c)}.btn--line:hover{background:var(--surface)}.btn--line:active{box-shadow:inset 0 0 0 2px var(--edge-c),inset 0 4px 6px rgb(0 0 0/.22)}
+.btn--ghost{background:none;box-shadow:none}.btn--ghost:hover{background:color-mix(in srgb,var(--accent) 13%,#0000);box-shadow:inset 0 -3px var(--needle)}.btn--ghost:active{transform:none;background:color-mix(in srgb,var(--accent) 24%,#0000)}
+.btn[aria-pressed=true]{transform:none}
+/* closed: bare primer, no gloss */
+.btn:is(:disabled,[aria-disabled=true]:not(.ld-wait)){opacity:1;background:var(--sunken);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink-3);transform:none}.btn.btn--ghost:is(:disabled,[aria-disabled=true]){background:none;box-shadow:none}
+:is(.chip.is-off,.chip:disabled,.cal-slot:has(:disabled),.cho-size:has(:disabled),.shp-hours>:disabled,.shp-size.is-out>span:first-of-type){background:linear-gradient(to top right,#0000 48%,var(--line-strong) 49% 51%,#0000 52%),var(--sunken);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink-2)}
+
+/* joined choices: a painted panel; the chosen one is the lid that lies on it */
+:is(.btn-join,.tab-box,.cho-seg,.src-seg,.num-seg,.nav-seg,.tb-seg){--ink-2:var(--paint-ink);--ink:var(--paint-ink);gap:3px;padding:6px;border-radius:12px;background:var(--gloss),var(--paint);color:var(--paint-ink);box-shadow:var(--rolled)}
+.btn-join .btn{margin:0;border-radius:8px!important}.btn-join .btn:not([aria-pressed=true],.btn--main){background:none;box-shadow:none;color:var(--paint-ink)}
+:is(.tab-box>.tab,.cho-seg label,.src-seg>label,.num-seg button,.tb-seg>button,.nav-seg>button){border-radius:8px}:is(.tab-box>.tab,.cho-seg label,.src-seg>label){min-block-size:46px}
+:is(.btn-join .btn,.tab-box>.tab,.cho-seg label,.src-seg>label,.num-seg button,.tb-seg>button,.nav-seg>button):not([aria-selected=true],[aria-pressed=true],[aria-checked=true],:has(:checked)):hover{background:rgb(255 255 255/.16);color:var(--paint-ink)}
+
+/* ---- the field: a window in the tin */
+.ctl{position:relative;border:0;color:var(--ink);background:var(--raised);box-shadow:inset 0 0 0 1.5px var(--line-strong),inset 0 4px 4px -2px rgb(0 20 40/.2),0 1px 0 var(--tin-h)}&[data-mode=dark] .ctl{background:var(--sunken)}
+.ctl:hover{--line-strong:var(--accent)}
+.ctl:focus-within,.ppl-write:focus-within,.tb-in:focus,.num-cell:focus-visible,.cal-hours input[type=text]:focus-visible{box-shadow:inset 0 0 0 2px var(--accent),inset 0 -6px var(--raised);outline:3px solid var(--focus);outline-offset:2px;background:linear-gradient(var(--needle),var(--needle)) 0 100%/100% 5px no-repeat,var(--raised)}
+.ctl.is-bad,.tb-in.is-bad{--line-strong:var(--bad);background:var(--bad-soft);box-shadow:inset 0 0 0 2px var(--bad)}.ctl.is-ok{--line-strong:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}.ctl.is-off{background:var(--sunken);box-shadow:inset 0 0 0 1.5px var(--line)}
+.txt-fix,.num-code{background:var(--sunken);align-self:stretch;margin-block:2px;border-radius:0}.num-code{border-inline-end:2px solid var(--line-strong)}
+.ctl .btn{min-block-size:36px}.ctl .btn--icon{inline-size:36px}.ctl .btn:not(.btn--main){box-shadow:none}
+.txt-tags,.sel-combo:has(.sel-chips){padding:8px}:is(.txt-otp i,.frm-cells>i){border-radius:7px}
+.num-shown{padding-block:8px}.num-wheel::before{background:linear-gradient(var(--needle),var(--needle)) 0 0/100% 3px no-repeat,linear-gradient(var(--needle),var(--needle)) 0 100%/100% 3px no-repeat,var(--face);border-radius:0}.num-reel .is-now{color:var(--face-ink)}
+/* figures that run: drums of an odometer */
+:is(.txt-otp i.is-full,.frm-cells>i:not(:empty),.cal-count>div,.ms-clock,.num-shown,.tab-date){background:linear-gradient(var(--drum),var(--drum-h) 48%,#0006 0 calc(48% + 1.5px),var(--drum-h) 0,var(--drum));color:#fff6e2;box-shadow:inset 0 0 0 2px var(--drum),0 0 0 1px var(--tin),0 1px 0 2px var(--tin-h);border-radius:6px;--ink-2:#e9dcc0;--accent-text:#fff6e2;font-family:var(--font-num);font-weight:800}
+.num-mini,.shp-step{border-radius:10px;padding:4px}.num-mini button{block-size:34px;border-radius:7px}.num-mini button:hover{background:var(--accent-soft)}.shp-step .btn{box-shadow:none;background:none}
+:is(.num-cell,.tb-in,.cal-hours input[type=text],.cal-ends>div,.ppl-write){border-radius:8px}.tb-in.is-new{background:var(--accent-soft)}
+
+/* ---- check: a tick in an enamel badge. Radio: a dial, its needle swings up. Switch: an ignition lock */
+.check,.radio{inline-size:28px;block-size:28px;border:0;border-radius:8px;background:linear-gradient(var(--rest),var(--rest-2));box-shadow:inset 0 0 0 2px var(--line-strong),inset 0 0 0 3.5px var(--raised),inset 0 3px 4px 1px rgb(0 20 40/.18)}
+.pick:hover>:is(.check,.radio){--line-strong:var(--accent)}
+.check:is(:checked,:indeterminate){background:var(--gloss),var(--accent);box-shadow:inset 0 0 0 2px var(--deep),inset 0 0 0 3.5px var(--accent-ink)}&[data-mode=dark] .check:is(:checked,:indeterminate){--deep:#7d5313;--shine:rgb(255 255 255/.4)}.check::before{inline-size:15px;block-size:15px}
+.radio{inline-size:32px;block-size:32px;border-radius:50%;background:radial-gradient(circle,var(--line-strong) 3px,#0000 3.5px),radial-gradient(farthest-side,var(--rest) 66%,#0000 68%),conic-gradient(var(--rest) 120deg,#0000 0 240deg,var(--rest) 0),repeating-conic-gradient(from -5deg,var(--line-strong) 0 10deg,var(--rest) 0 40deg);box-shadow:inset 0 0 0 2px var(--line-strong)}
+.radio{background:radial-gradient(circle,var(--line-strong) 3px,#0000 3.5px),radial-gradient(farthest-side,var(--rest) 64%,#0000 67%),conic-gradient(from 140deg,var(--rest) 80deg,#0000 0),repeating-conic-gradient(from -5deg,var(--line-strong) 0 10deg,var(--rest) 0 40deg)}
+.radio::before{inline-size:4px;block-size:12px;margin-block-end:12px;border-radius:2px 2px 0 0;background:var(--line-strong);clip-path:polygon(35% 0,65% 0,100% 100%,0 100%);transform:rotate(-128deg);transform-origin:50% 100%;transition:transform 260ms var(--ease)}
+.radio:checked{--rest:var(--face);--line-strong:var(--bezel);box-shadow:inset 0 0 0 2px var(--bezel),0 0 0 1.5px var(--tin)}.radio:checked::before{background:var(--needle);transform:rotate(38deg)}&[data-mode=dark] .radio:checked{box-shadow:inset 0 0 0 2px var(--bezel),0 0 0 1.5px var(--tin),0 0 14px rgb(255 205 133/.5)}
+.switch{inline-size:62px;block-size:34px;padding:4px;border:0;border-radius:10px;background:linear-gradient(90deg,#0000 calc(50% - 1px),rgb(255 255 255/.25) 0 calc(50% + 1px),#0000 0),#4d606d;box-shadow:inset 0 0 0 1.5px var(--deep),inset 0 3px rgb(255 255 255/.4),inset 0 5px 5px rgb(0 0 0/.45)}
+.switch::before{inline-size:26px;block-size:26px;border-radius:50%;background:linear-gradient(#17222b 0 0) center/5px 14px no-repeat,radial-gradient(circle at 35% 25%,#fff,#b9c6cd 60%,#8799a3);box-shadow:0 0 0 1px #17222b,0 2px 3px rgb(0 0 0/.5);transition:translate var(--t),rotate 220ms var(--ease)}
+.switch:checked{background:linear-gradient(var(--go),#0000 9px,var(--stripe) 0 13px,#0000 0 16px,var(--stripe) 0 20px,#0000 0),var(--paint)}.switch:checked::before{translate:28px 0;rotate:90deg;background:linear-gradient(#0f7a3c 0 0) center/5px 14px no-repeat,radial-gradient(circle at 25% 65%,#fff,#dfe6e9 60%,#a6b5bd)}.switch:checked:dir(rtl)::before{translate:-28px 0}
+
+/* ---- slider: a rev counter strip with a red zone; the thumb is its needle */
+.range,.rng-two,.src-two{block-size:40px;--accent:var(--paint)}.rng-up{--track:var(--face)}
+.range,.rng-two,.src-two,.meter{--strip:linear-gradient(var(--go),#0000 calc(100% - 15%),var(--needle) 0) 0 0/100% 6px no-repeat,repeating-linear-gradient(var(--go),var(--bezel) 0 2px,#0000 0 5%) 0 0/100% 8px no-repeat}
+.range::-webkit-slider-runnable-track{block-size:20px;border-radius:6px;background:linear-gradient(var(--go),var(--accent) var(--v),#0000 0) 0 100%/100% 8px no-repeat,var(--strip),var(--face);box-shadow:inset 0 0 0 1.5px var(--bezel),0 0 0 1px var(--tin)}
+.range::-moz-range-track{block-size:20px;border-radius:6px;background:var(--strip),var(--face);box-shadow:inset 0 0 0 1.5px var(--bezel)}.range::-moz-range-progress{block-size:8px;translate:0 6px;background:var(--accent)}
+.range::-webkit-slider-thumb{inline-size:26px;block-size:38px;margin-block-start:-7px;border:0;border-radius:0;box-shadow:none;background:radial-gradient(circle at 50% 27px,#fff 3px,var(--deep) 3.5px 9px,#fff 9.5px 10.5px,#0000 11px),linear-gradient(var(--needle),var(--needle)) 50% 0/5px 26px no-repeat}
+.range::-moz-range-thumb{inline-size:26px;block-size:38px;border:0;border-radius:0;background:radial-gradient(circle at 50% 27px,#fff 3px,var(--deep) 3.5px 9px,#fff 9.5px 10.5px,#0000 11px),linear-gradient(var(--needle),var(--needle)) 50% 0/5px 26px no-repeat}
+.rng-two::before,.src-track{inset-block-start:7px;block-size:20px;border-radius:6px;background:var(--strip),var(--face);box-shadow:inset 0 0 0 1.5px var(--bezel),0 0 0 1px var(--tin)}.rng-band,.src-track>i{inset-block-start:19px;block-size:8px;border-radius:0;background:var(--accent)}.src-track>i{inset-block-start:12px}
+.range.rng-up{block-size:40px}.rng-up.range::-webkit-slider-thumb{background:radial-gradient(circle at 27px 50%,#fff 3px,var(--deep) 3.5px 9px,#fff 9.5px 10.5px,#0000 11px),linear-gradient(var(--needle),var(--needle)) 0 50%/26px 5px no-repeat}.rng-up.range::-webkit-slider-runnable-track{background:linear-gradient(to top,var(--accent) var(--v),#0000 0) 100% 0/8px 100% no-repeat,repeating-linear-gradient(to top,var(--bezel) 0 2px,#0000 0 10px) 0 0/8px 100% no-repeat,var(--face)!important}
+.rng-track{stroke:var(--track)}.rng-dial path{stroke-linecap:butt}.rng-knob{fill:var(--needle);stroke:var(--surface)}.rng-full,.shp-stars,.ppl-stars,.cd-stars>.ico{color:#c77700}&[data-mode=dark] :is(.rng-full,.shp-stars,.ppl-stars,.cd-stars>.ico){color:var(--accent)}
+.rng-dial{background:radial-gradient(farthest-side,#0000 calc(100% - 9px),var(--surface) 0),repeating-conic-gradient(from -1deg,var(--ink) 0 2deg,#0000 0 12deg);background:radial-gradient(farthest-side,var(--surface) calc(100% - 9px),#0000 0),conic-gradient(from 135deg,var(--surface) 90deg,#0000 0),repeating-conic-gradient(from 134deg,var(--ink-2) 0 2deg,#0000 0 13.5deg)}
+/* a fuel gauge: E is red, the needle is at the end of the fuel */
+.meter{block-size:16px;border-radius:5px;background:repeating-linear-gradient(var(--go),#0000 0 calc(25% - 1px),var(--bezel) 0 25%),linear-gradient(var(--go),var(--needle) 7%,#0000 0),var(--face);box-shadow:inset 0 0 0 1.5px var(--bezel);padding:3px 1.5px}.meter>i{border-radius:0;background:linear-gradient(rgb(255 255 255/.35) 40%,#0000 0),var(--paint);border-inline-end:5px solid var(--needle)}
+:is(.cd-part,.med-ep__left,.lay-read__top)>.meter,.up-line{block-size:10px;padding:2px 1px}.is-over .meter>i{background:var(--bad)}.ms-meter>i{background:var(--warn)}
+:is(.st-parts,.cd-lessons,.med-parts,.shp-pips)>i{border-radius:2px;transform:skewX(-14deg)}.st-dots>button::before{border-radius:3px}.st-dots>[aria-current]::before{background:linear-gradient(90deg,var(--accent) 70%,var(--needle) 0)}
+
+/* ---- chips, badges, roundels */
+.chip{min-block-size:42px;border-radius:9px;padding-inline-end:15px}.chip:not([aria-pressed],[aria-checked],.is-on,:has(input)){padding-inline-start:15px}.bg-tag.bg-tag{padding-inline-end:4px}.nowrap>.chip{padding-inline:12px}.cal-slot,.cal-days .chip,.dl-sizes .chip{padding-inline:4px}.st-picks .chip{padding-inline:12px}.cal-slot{min-block-size:46px}
+:is(.cal-slot,.cal-days .chip,.dl-sizes .chip,.st-picks .chip):not(:has(:checked),:has(:disabled)){background:linear-gradient(var(--rest),var(--rest) 55%,var(--rest-2))}
+.badge{border-radius:5px;padding:2px 9px;font-weight:700;box-shadow:inset 0 0 0 1.5px currentColor,inset 0 0 0 3px color-mix(in srgb,var(--raised) 70%,#0000)}.badge--main,.badge--second{box-shadow:inset 0 0 0 1.5px rgb(0 0 0/.45),inset 0 0 0 3px rgb(255 255 255/.65);padding-inline:11px}
+:is(.nav-count,.bg-count,.tab-n){border-radius:99px;border:0;background:#fffdf6;color:#0f1f30;box-shadow:0 0 0 2px var(--needle);font-family:var(--font-num);font-weight:900}.tab[aria-selected=true]>.tab-n{background:var(--needle);color:#fff}
+:is(.ls-n,.sec-how__n){border:0;border-radius:50%;background:#fffdf6;color:#0f1f30;box-shadow:inset 0 0 0 2px #0f1f30,0 0 0 4px var(--surface),0 0 0 5px var(--line-strong);font-family:var(--font-num);font-weight:900}
+:is(.cd-sign,.mnu-ico,.cho-ico,.ls-sign,.st-file,.ms-ico,.dl-sign,.up-kind,.frm-logo,.nav-logo>.ico){border-radius:9px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 55%,#0000),inset 0 3px 0 -1px rgb(255 255 255/.5)}
+:is(.cd-sign,.ld-logo,.nav-logo>.ico){background:var(--gloss),var(--paint);color:var(--paint-ink)}
+.bg-ribbon,.cd-ribbon{background:var(--twin) var(--end) 10px top/14px 100% no-repeat,var(--gloss),var(--paint);color:var(--paint-ink);font-weight:800}.bg-ribbon{padding-inline-end:36px;border-radius:0}
+.cd-off{padding-inline-end:12px;background:var(--flag) var(--end) 0/12px 12px repeat-y,var(--second);color:var(--second-ink)}.bg-off{padding-block-end:18px;background:var(--flag) 0 100%/12px 12px repeat-x,var(--second);border-radius:0}
+
+/* ---- boards: a tin. The rim is rolled at the top and the bottom */
+:is(.card,.pop,.gal-car,.ppl-help,.lay-panes,.lay-side,.med-page,.g-look,.g-model,.tab-sheet,.tab-desk,.nav-bar,.sec-app,.sec-team__join,.gal-logos,.mdl-bar,.mdl-front,.mdl-stepli,.dlg:not(.dl-drawer,.dl-step,.dl-sheet)){border:0 solid var(--line-strong);border-block:8px solid #0000;border-inline:1.5px solid var(--line-strong);background:var(--rim) 0 0/100% 8px no-repeat border-box,var(--rim) 0 100%/100% 8px no-repeat border-box,var(--bd,var(--surface));border-radius:13px}
+.pop,.dlg{--bd:var(--raised)}.sec-app,.tab-desk,.sec-team__join{--bd:var(--sunken)}
+.is-link:hover{translate:0 -3px;box-shadow:var(--sh-2)}
+/* a dialog is a label: under the rim runs a painted band with its stripes */
+.dlg:not(.dl-drawer,.dl-step,.dl-full,.mnu-palette){padding-block-start:36px;background:var(--rim) 0 0/100% 8px no-repeat border-box,var(--rim) 0 100%/100% 8px no-repeat border-box,var(--twin) var(--end) 26px top/14px 12px no-repeat padding-box,linear-gradient(var(--paint),var(--paint)) 0 0/100% 12px no-repeat padding-box,var(--raised)}.dl-sheet{background-size:0 0,0 0,14px 12px,100% 12px,auto!important}
+.dl-step::before{inline-size:24px;block-size:12px;inset-block-start:-19px;border:0!important;background:var(--tin-d);rotate:none;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.nav-bar.nav-bar{padding-block-start:22px;background:var(--rim) 0 0/100% 8px no-repeat border-box,var(--rim) 0 100%/100% 8px no-repeat border-box,linear-gradient(var(--paint) 3px,#0000 0 6px,var(--paint) 0) 0 4px/100% 9px no-repeat padding-box,var(--surface)}
+/* a chosen tin: its rim turns into a scale, and the needle hangs from it */
+:is(.card.is-on,.cho-card:has(:checked),.cho-plan:has(:checked),.cd-choose>.card:has(:checked),.dl-branch:has(:checked),.cd-plan,.sec-plan--main,.nav-next--on,.mdl-stepli[data-st=next],.ls-post--top,.cha-tiles__main,.lay-b2,.lay-b3){--lit:var(--surface);border:0 solid var(--bezel);border-block:8px solid #0000;border-inline:3px solid var(--bezel);color:var(--ink);background:conic-gradient(from -22deg at 50% 100%,var(--needle) 44deg,#0000 0) var(--sd) 26px top/13px 17px no-repeat border-box,linear-gradient(var(--go),#0000 84%,var(--needle) 0) 0 0/100% 8px no-repeat border-box,repeating-linear-gradient(var(--go),var(--face) 0 2px,#0000 0 9px) 0 0/100% 6px no-repeat border-box,linear-gradient(var(--bezel),var(--bezel)) 0 0/100% 8px no-repeat border-box,linear-gradient(var(--needle),var(--needle)) 0 calc(100% - 5px)/100% 3px no-repeat border-box,linear-gradient(var(--bezel),var(--bezel)) 0 100%/100% 8px no-repeat border-box,var(--lit);box-shadow:var(--sh-2)}
+&[data-mode=dark] :is(.card.is-on,.cho-card:has(:checked),.cho-plan:has(:checked),.cd-choose>.card:has(:checked),.dl-branch:has(:checked),.cd-plan,.sec-plan--main,.nav-next--on,.mdl-stepli[data-st=next],.ls-post--top,.cha-tiles__main,.lay-b2,.lay-b3){--lit:var(--raised);box-shadow:0 0 0 1px var(--tin),0 0 22px rgb(255 205 133/.22)}
+.cd-plan .cd-ribbon{margin-block-start:calc(var(--pad-card)*-1)}
+/* chrome round a picture */
+:is(.img-pic,.img-over,.img-cmp,.img-zoom,.img-ratio,.img-wall,.img-side .art,.gal-tile>.art,.gal-wall a,.gal-prod__main .art,.cd-picture,.gal-strip>a,.gal-mosaic,.gal-open,.gal-view,.med-player,.med-poster,.med-short,.sec-open__pics>.art,.sec-team .art,.ppl-call,.sec-map,.rng-compare){border:4px solid var(--tin-h);border-radius:13px;box-shadow:0 0 0 1.5px var(--tin-d),var(--sh-1)}
+/* painted areas: gloss, rims, broad stripes */
+:is(.cd-bank,.frm-card,.num-plastic,.cd-ticket,.shp-points,.frm-side,.sec-call,.cd-action,.sec-nums,.ld-open,.mdl-hero,.mdl-care){--shine:rgb(255 255 255/.09);background:radial-gradient(ellipse 90% 120% at 30% -62%,var(--shine) 99.500%,#0000),var(--paint);color:var(--paint-ink);box-shadow:var(--rolled),var(--sh-1)}
+
+/* ---- rows: a list is a scale, each row has its tick */
+.item{border-radius:8px;min-block-size:46px;background:linear-gradient(var(--line-strong),var(--line-strong)) var(--sd) 9px center/10px 2px no-repeat}.item:is(a,button,label,[role=option],[role=menuitem]):hover{background:linear-gradient(var(--needle),var(--needle)) var(--sd) 9px center/18px 3px no-repeat,color-mix(in srgb,var(--accent) 12%,#0000)}
+.lay-sticky .item,.lay-group>*{border-radius:0}
+.nav-in{border-inline-start:4px solid var(--line-strong)}.nav-in[aria-current]{padding-inline-end:48px;border-color:var(--needle);background:var(--dial) var(--end) 12px center/27px auto no-repeat,var(--accent-soft)}.nav-pill{border-radius:9px}.nav-bottom>[aria-current] .nav-pill{background:linear-gradient(var(--needle),var(--needle)) 50% calc(100% - 3px)/calc(100% - 14px) 3px no-repeat,var(--face);color:var(--face-ink);box-shadow:var(--bz)}
+.sec-voice__who>button{border-radius:12px;padding-inline-end:48px;--gauge:var(--dial) var(--end) 12px center/27px auto no-repeat}.sec-voice__who>[aria-selected=false]{background:var(--dial-off) var(--end) 12px center/27px auto no-repeat,linear-gradient(var(--rest),var(--rest) 55%,var(--rest-2))}
+.nav-link:is([aria-current],[aria-expanded=true])::after{inset-inline:calc(50% - 14px);inline-size:28px;block-size:17px;inset-block-end:-7px;border-radius:0;background:var(--dial) center/contain no-repeat}
+
+/* ---- notes: a lamp of the dashboard on a striped plate */
+.note{align-items:center;border:0;border-radius:10px;padding:12px 14px;padding-inline-end:44px;--stripe:var(--c);background-image:var(--twin);background-position:var(--end) 14px top;background-size:14px 100%;background-repeat:no-repeat;box-shadow:inset 0 0 0 1.5px var(--c),inset 0 0 0 3.5px var(--raised)}
+.note>.ico{align-self:start;inline-size:40px;block-size:40px;padding:8px;margin:0;border-radius:50%;background:radial-gradient(circle at 35% 22%,rgb(255 255 255/.45) 22%,#0000 24%),var(--c);color:var(--raised);box-shadow:0 0 0 2px var(--raised),0 0 0 4px var(--c)}&[data-mode=dark] .note>.ico{color:#06141a;box-shadow:0 0 0 2px #06141a,0 0 0 4px var(--tin),0 0 16px var(--c)}
+.ms-toast{border-radius:10px;background:var(--twin) var(--sd) 12px top/14px 100% no-repeat,var(--screen);--stripe:var(--needle);color:var(--screen-ink);padding-inline-start:40px;box-shadow:inset 0 2px rgb(255 255 255/.3),inset 0 0 0 1px var(--line-strong),var(--sh-2)}.ms-time{background:var(--needle)}
+.ppl-help>header{background:var(--twin) var(--end) 14px top/14px 100% no-repeat,var(--gloss),var(--paint);color:var(--paint-ink)}
+.ls-chat{--gauge:var(--dial) var(--end) 16px bottom 9px/27px auto no-repeat}
+.mdl-tone{--bd:var(--gloss),var(--second)}&:not([data-mode=dark]) .mdl-tag{--ink:#0f1f30;--ink-2:#3b4d5d}
+.ms-bar{background:var(--gloss),var(--paint);color:var(--paint-ink);box-shadow:var(--rolled)}
+
+/* ---- tables: a pit board. The total crosses the finish line */
+:is(.tb:not(.tb-week,.tb-heat,.tb-plans .tb),.mnu-table,.cha-table) thead tr{background:linear-gradient(var(--needle),var(--needle)) 0 100%/100% 3px no-repeat,var(--drum)}
+.tb:not(.tb-week,.tb-heat,.tb-plans .tb) thead :is(th,td),.mnu-table thead th,.cha-table thead th{background:none;color:#fff6e2;font-weight:700;border:0}.tb-fixed .tb thead th{background:linear-gradient(var(--needle),var(--needle)) 0 100%/100% 3px no-repeat,var(--drum)}
+.tb-sort th .ico,.tb-sort [aria-sort]{color:#ffd68f}.tb-sort th>button:hover{background:rgb(255 255 255/.14);color:#fff}.tb-sort [aria-sort]>button{box-shadow:none;background:var(--dial) 50% -4px/0 0 no-repeat}
+.tb td.tb-num,.tb tfoot td{font-family:var(--font-num);font-weight:700}.tb tfoot :is(th,td){border:0;padding-block-start:26px;font-weight:800}.tb tfoot tr:last-child{background:var(--flag) 0 0/14px 14px repeat-x}
+.shp-end,:is(.shp-sum,.shp-paper) .is-total{border:0;padding-block-start:24px;background:var(--flag) 0 0/12px 12px repeat-x}.is-total{font-family:var(--font-num)}
+.tb-foot{background:var(--sunken)}.tb tbody tr:has(.tb-tick :checked){background:linear-gradient(var(--needle),var(--needle)) var(--sd) 0/5px 100% no-repeat,var(--accent-soft)}.tb-plans thead .is-best,.sec-table thead .is-us{box-shadow:none;background:linear-gradient(var(--go),#0000 80%,var(--needle) 0) 0 0/100% 8px no-repeat,repeating-linear-gradient(var(--go),var(--face) 0 2px,#0000 0 9px) 0 0/100% 6px no-repeat,linear-gradient(var(--bezel),var(--bezel)) 0 0/100% 8px no-repeat,var(--accent-soft)}[data-l="2"]{background:color-mix(in srgb,var(--paint) 35%,var(--info-soft))}
+
+/* ---- calendar: the day is a dial, a stay is a pair of stripes */
+.cal-day:not(.cal-big *){max-inline-size:44px;block-size:44px;border-radius:50%;font-size:17px;font-weight:700}.cal-day:hover{background:color-mix(in srgb,var(--accent) 14%,#0000)}
+:is(.cal-day[aria-pressed=true],.nav-pages [aria-current],[aria-current=step]>.st-dot,.frm-step[aria-current]>.frm-dot){border:0;border-radius:50%;background:var(--ring);box-shadow:inset 0 0 0 1.5px var(--bezel),0 0 0 1.5px var(--tin);color:var(--face-ink);font-weight:900;padding-block-start:4px}
+/* the strip and the seat take their ground with !important from --accent, so --accent carries the whole dial */
+:is(.cal-strip [aria-checked=true],.shp-seat[aria-pressed=true]){--accent-ink:var(--face-ink);--accent:var(--dial) 50% 4px/24px auto no-repeat,var(--red),linear-gradient(#fff6 45%,#0000 0),var(--face)}.cal-strip button{padding-block:20px 8px}.shp-seat[aria-pressed=true]>span{display:inline-block;translate:0 6px}.shp-days>[aria-pressed=true].btn,.shp-days.shp-days>[aria-pressed=true]{padding-block:21px 5px}
+.cal-title{font-size:20px;font-weight:800}.cal-day[aria-current=date]::after{inset-block-end:4px;inline-size:14px;background:var(--needle)}
+.cal-grid td:is(.in-range,.is-from,.is-to){background-image:linear-gradient(var(--accent) 4px,var(--accent-soft) 0 calc(100% - 4px),var(--accent) 0);background-size:100% 36px}.cal-grid td:is(.is-from,.is-to){background-size:50% 36px}
+.cal-tiles .is-today{box-shadow:inset 0 -3px var(--needle)}.cal-cols>div,.num-wheel{background:linear-gradient(var(--drum),var(--drum-h) 50%,var(--drum));--ink:#fff6e2;--ink-2:#e9dcc0;color:#fff6e2;box-shadow:inset 0 0 0 2px var(--drum),0 0 0 1px var(--tin);border-radius:8px}.cal-cols button:hover{background:rgb(255 255 255/.16)}
+
+/* ---- steps: laps on the road; the last one is the finish */
+.st-dot,.frm-dot,.ld-mark{inline-size:44px;block-size:44px;border:0;border-radius:50%;background:#fffdf6;color:#0f1f30;box-shadow:inset 0 0 0 2px #0f1f30,0 0 0 1.5px var(--tin);font-family:var(--font-num);font-size:19px;font-weight:900}.ld-mark{inline-size:32px;block-size:32px}
+:is([data-st=done]>.st-dot,.is-done>.st-dot,.is-done .st-step>.st-dot,.frm-step[data-was]:not([aria-current])>.frm-dot){background:var(--gloss),var(--paint);color:var(--paint-ink);box-shadow:inset 0 0 0 2px var(--deep),inset 0 0 0 3.5px var(--paint-ink)}
+.st-dot>.ico{color:inherit!important}li:is(.is-bad,.is-bad.x)>.st-dot.st-dot.st-dot.st-dot{padding:0;background:var(--bad);color:var(--bad-ink);box-shadow:inset 0 0 0 2px var(--bad),inset 0 0 0 3.5px var(--bad-ink)}
+li:last-child:not(.is-done,.is-bad,[aria-current]) .st-dot:not([aria-current]>*){background:radial-gradient(farthest-side,#fffdf6 calc(100% - 9px),#0000 calc(100% - 8.5px)),repeating-conic-gradient(var(--flag-a) 0 15deg,var(--flag-b) 0 30deg)}.sec-how li:last-child .sec-how__n{background:radial-gradient(farthest-side,#fffdf6 calc(100% - 10px),#0000 calc(100% - 9.5px)),repeating-conic-gradient(#10181f 0 15deg,#fffaf0 0 30deg)}.st-way [aria-current]>.st-dot{font-size:14px}.st-down>li:not(:last-child)::before{inset-block:50px 4px;inset-inline-start:20px;inline-size:4px;background:var(--line-strong)}
+.st-row>li+li::before,.frm-steps>li+li::before{inset-block-start:21px;block-size:10px;border-radius:0;background:repeating-linear-gradient(90deg,#fff3d6 0 7px,#0000 0 13px) 0 50%/100% 2px no-repeat,#33414c!important}
+
+/* ---- tabs: a scale with its needle under the word */
+.tab-line,.src-tabs{border:0;box-shadow:none;color:var(--line-strong);background:linear-gradient(currentColor,currentColor) 0 100%/100% 2px no-repeat,var(--ticks) 0 100%/100% 9px no-repeat}
+.tab-line>.tab,.src-tab{border:0;min-block-size:62px;padding-block:4px 26px;box-shadow:none}.tab-line>.tab:hover,.src-tab:hover{background:linear-gradient(var(--needle),var(--needle)) 50% 100%/3px 16px no-repeat}
+:is(.tab-line>.tab,.src-tab)[aria-selected=true]{color:var(--ink);font-weight:800;background:var(--dial) 50% 100%/40px auto no-repeat}
+.tab-pills>.tab{min-block-size:44px;border-radius:10px}.tab-icons>.tab{border:0;border-radius:11px;padding-block:20px 10px}
+
+.tab-ears>.tab,.tab-file{border:0;border-radius:12px 12px 0 0}.tab-ears>.tab[aria-selected=true],.tab-file:has([aria-selected=true]){box-shadow:none;margin:0;background:linear-gradient(var(--needle),var(--needle)) 0 8px/100% 3px no-repeat,var(--rim) 0 0/100% 8px no-repeat,var(--surface)}
+.tab-figures>.tab{border-block-start:0;padding-block-start:16px}.tab-figures>.tab[aria-selected=true]{background:var(--dial) var(--end) 8px top 8px/34px auto no-repeat,linear-gradient(var(--needle),var(--needle)) 0 100%/100% 3px no-repeat,var(--surface)}
+.tab-down>.tab{border-radius:8px}
+
+/* ---- charts: bars of paint, a ring is a dial */
+:is(.st-ring,.ld-percent) circle{stroke-linecap:butt}.st-ring .st-arc,.ld-percent circle+circle{stroke-linecap:butt}
+
+/* ---- loaders: the needle sweeps */
+.spin{position:relative;border:3px solid color-mix(in srgb,currentColor 50%,#0000);border-block-end-color:#0000;background:radial-gradient(circle,currentColor 16%,#0000 20%);animation:none}.spin::before{content:"";position:absolute;inset-inline-start:calc(50% - 1.5px);inset-block:0 50%;inline-size:3px;border-radius:2px;background:currentColor;transform-origin:50% 100%;animation:garage-sweep 1.1s ease-in-out infinite alternate}
+.sk{--sunken:var(--track)}.ld-run{background:var(--track)}.ld-run>i{border-radius:0;background:linear-gradient(var(--go),var(--accent) 86%,var(--needle) 0)}.ld-open .ld-run>i{--accent:var(--paint)}.ld-open .ld-logo{border-radius:50%;background:#fffdf6;color:#0c458f;box-shadow:inset 0 0 0 3px #0f1f30,0 0 0 5px #fffdf6}
+
+/* ---- the big signs: a painted door with its stripes */
+:is(.cd-bank,.frm-card,.num-plastic,.cd-ticket,.shp-points,.frm-side,.sec-call,.cd-action,.sec-nums,.ld-open,.mdl-hero,.mdl-care,.nav-footer){--ink:var(--paint-ink);--ink-2:#d9e2ea;--accent-text:var(--paint-ink);--line:rgb(255 255 255/.3);--line-strong:rgb(255 255 255/.6)}
+:is(.sec-call,.cd-action,.mdl-hero,.mdl-care,.nav-footer) .btn:not(.btn--ghost,.btn--line){--c1:#fffaf0;--c2:#e8e0cc;--edge-c:#062a5c;--tin-h:#fff;color:#0a2c5c}:is(.sec-call,.cd-action,.mdl-hero,.mdl-care,.nav-footer) :focus-visible{outline-color:#ffe3b0}
+:is(.sec-call,.cd-action,.sec-nums){--bw:12px;background:linear-gradient(90deg,var(--stripe) var(--bw),#0000 0 calc(var(--bw)*1.6),var(--stripe) 0) var(--sd) 22px top/calc(var(--bw)*2.6) 100% no-repeat,radial-gradient(ellipse 90% 120% at 30% -62%,var(--shine) 99.5%,#0000),var(--paint)}
+.sec-call>.col,.cd-actiontext,.sec-nums{padding-inline-start:78px}
+/* the foot of the page is a tyre: tread at its shoulder */
+.nav-footer{--surface:#1d272e;--sunken:#0b1115;--raised:#1d272e;border-radius:14px;padding-block-start:58px;color:var(--ink);background:repeating-linear-gradient(62deg,#0000 0 9px,#0b1115 0 13px) 0 0/100% 15px no-repeat,linear-gradient(#0b1115,#0b1115) 0 15px/100% 3px no-repeat,repeating-linear-gradient(-62deg,#0000 0 9px,#0b1115 0 13px) 0 18px/100% 15px no-repeat,linear-gradient(#46545e,#38454e) 0 0/100% 33px no-repeat,#182127}
+.nav-footer .nav-title{color:#ffd68f}
+.cd-action .btn{padding-inline:14px}:is(.cd-action,.sec-call,.mdl-hero) .btn--main{--stripe:#c3221a;--deep:#062a5c;padding-inline-end:46px}.cd-action{--bw:9px;background-position:var(--sd) 16px top,0 0,0 0}.cd-actiontext{padding-inline-start:56px}
+.em-art{margin-block-end:8px}
+
+}
+@keyframes garage-sweep{from{rotate:-120deg}to{rotate:120deg}}
+
+/* ---- the site; the scroll bar is a dipstick */
+[data-style=garage] .g-top{border:0;padding-block-end:22px;color:var(--paint-ink);background:linear-gradient(var(--stripe) 4px,#0000 0 8px,var(--stripe) 0) 0 calc(100% - 5px)/100% 12px no-repeat,var(--gloss),var(--paint);box-shadow:inset 0 2px rgb(255 255 255/.45),inset 0 -2px var(--deep),0 6px 12px -4px rgb(0 0 0/.4)}
+[data-style=garage] .g-top .btn.btn{--edge-c:rgb(255 255 255/.75);color:var(--paint-ink)}[data-style=garage] .g-top .btn.btn:hover{background:rgb(255 255 255/.16)}[data-style=garage] .g-top :is(.btn,.g-logo):focus-visible{outline-color:#ffe3b0}
+[data-style=garage] .g-code{border-radius:10px;box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+@container (max-width:560px){[data-style=garage] .tb-fold .tb tbody tr{border-block:8px solid #0000;border-inline:1.5px solid var(--line-strong);border-radius:13px;background:var(--rim) 0 0/100% 8px no-repeat border-box,var(--rim) 0 100%/100% 8px no-repeat border-box,var(--surface)}}
+@container (min-width:760px){[data-style=garage] .cal-big .cal-day[aria-pressed=true].cal-day.cal-day.cal-day{border-radius:0;padding:8px;color:var(--face-ink);background:var(--dial) var(--end) 8px top 7px/32px auto no-repeat,linear-gradient(var(--needle),var(--needle)) 50% calc(100% - 3px)/calc(100% - 14px) 3px no-repeat,var(--face);box-shadow:var(--bz)}}
+[data-style=garage]{--sb:18px;--sb-ink:var(--tin);--sb-hot:var(--needle);--sb-gap:3px;--sb-r:5px;--sb-tex:repeating-linear-gradient(#0000 0 5px,var(--tin-d) 0 7px) 0 50%/60% 21px no-repeat,linear-gradient(90deg,var(--tin-d) 0 1px,var(--tin-h) 0 4px,#0000 0 11px,var(--tin-d) 0)}
+[data-style=garage] ::-webkit-scrollbar-thumb:horizontal{--sb-tex:repeating-linear-gradient(90deg,#0000 0 5px,var(--tin-d) 0 7px) 50% 0/21px 60% no-repeat,linear-gradient(var(--tin-d) 0 1px,var(--tin-h) 0 4px,#0000 0 11px,var(--tin-d) 0)}
+[data-style=garage] .cd-bank .cd-peek{background:none;color:inherit;border:1px solid currentColor;box-shadow:none}
+[data-style=garage]:not([data-mode=dark]) :is(.cd-stars>.ico,.shp-stars .is-full){color:#a86200}
+[data-style=garage] :is(.shp-seat:disabled,.shp-hall__key .is-taken){background:linear-gradient(45deg,transparent 47%,var(--line-strong) 47% 53%,transparent 53%),linear-gradient(-45deg,transparent 47%,var(--line-strong) 47% 53%,transparent 53%),var(--line);box-shadow:none}
+[data-style=garage] .shp-hall__key .is-mine{--accent:linear-gradient(#d8261c 0 0) 0 100%/100% 4px no-repeat,var(--face);box-shadow:0 0 0 1.5px var(--line-strong)}
+}

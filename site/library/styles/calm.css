@@ -215,4 +215,7 @@
 [data-style=calm] .g-style::after{border-color:currentColor}
 /* the scroll bar: a soft pebble */
 [data-style=calm]{--sb:20px;--sb-gap:6px;--sb-r:12px}
+[data-style=calm] .dl-stars label:not(:has(:checked),:has(~ label :checked)){color:color-mix(in srgb,var(--line-strong) 72%,var(--surface))}
+[data-style=calm] :is(.cho-size:has(:disabled),.shp-size.is-out>span:first-of-type){background:linear-gradient(to top right,transparent 48%,var(--line-strong) 48.5% 51.5%,transparent 52%),var(--sunken);color:var(--ink-2)}
+[data-style=calm] :is(.shp-seat:disabled,.shp-hall__key .is-taken){background:linear-gradient(45deg,transparent 47%,var(--line-strong) 47% 53%,transparent 53%),linear-gradient(-45deg,transparent 47%,var(--line-strong) 47% 53%,transparent 53%),var(--track)}
 }

@@ -1,6 +1,6 @@
 /* The site itself wears the chosen style: only arrangement here, every look comes from the library. */
 @layer parts{
-body{margin:0}html{scroll-padding-block-start:90px}[tabindex="-1"]:focus{outline:0}[data-scroll]{position:relative}#app{min-block-size:100vh}
+body{margin:0}html{scroll-padding-block-start:90px}[tabindex="-1"]:not(button,a,input,[role^=menuitem],[role=option],[role=tab],[role=radio],[role=treeitem],[role=gridcell]):focus{outline:0}[data-scroll]{position:relative}#app{min-block-size:100vh}
 .g-top{position:sticky;inset-block-start:0;z-index:20;display:flex;align-items:center;gap:var(--s3);padding:10px clamp(14px,2.5vw,32px);background:var(--page);border-block-end:var(--edge) solid var(--line)}
 .g-logo{display:flex;align-items:center;gap:var(--s2);font-family:var(--font-head);font-weight:var(--w-head);font-size:var(--fs-lg)}.g-mark{inline-size:42px;block-size:42px;background:var(--mark) center/contain no-repeat}
 /* the header stands on the columns of the page: the logo over the menu, the style and the search over the content */
@@ -18,7 +18,7 @@ body{margin:0}html{scroll-padding-block-start:90px}[tabindex="-1"]:focus{outline
 .g-name{font-size:13px;font-weight:var(--w-mid);color:var(--ink-2)}.g-name a{display:inline-flex;align-items:center;gap:6px;min-block-size:28px}.g-name a:hover{color:var(--accent-text);text-decoration:underline;text-underline-offset:.25em}
 .hm-shot>div{min-block-size:100%}.hm-shot>div>div{inline-size:738px;zoom:calc(tan(atan2(100cqi,738px)))}.hm-same>figure>div{padding:16px;border-radius:26px;display:grid;align-content:center;min-inline-size:0;grid-template-columns:minmax(0,1fr)}
 .g-bare{padding:28px 20px;min-block-size:100vh}
-.g-looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:var(--s4)}.g-looks[data-size=m]{grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr))}.g-looks[data-size=l]{grid-template-columns:minmax(0,1fr)}
+.g-looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:var(--s4)}.g-looks[data-size=m]{grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr))}.g-looks[data-size=l]{grid-template-columns:minmax(0,1fr)}.g-looks>*{content-visibility:auto;contain-intrinsic-size:auto 420px}
 .g-look{display:grid;grid-template-rows:auto 1fr;border-radius:18px;overflow:clip;border:1px solid var(--line)}.g-look>header{display:flex;align-items:center;gap:var(--s2);padding:12px 16px;border-block-end:1px solid var(--line)}.g-part+.g-part,.g-main>nav{margin-block-end:var(--s3)}.g-look>div{padding:22px 18px;min-inline-size:0;display:grid;align-content:center;grid-template-columns:minmax(0,1fr)}
 .g-sample{display:grid;gap:14px}.g-hero{display:grid;gap:var(--s4);justify-items:start;padding-block:clamp(20px,5vw,64px);max-inline-size:900px}
 .g-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:var(--s3)}.g-groups .card{display:grid;gap:2px}

@@ -1,7 +1,7 @@
 /* Finished screens. Only arrangement: every look comes from the components inside. Sizes answer to the width of the screen itself (.mdl), not of the window. */
 @layer parts{
 .mdl{container:mdl/inline-size;--m1:var(--art-1);--m2:var(--art-2);--m3:var(--art-3);--m5:var(--art-5)}
-.mdl-page{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5);padding:12px;min-inline-size:0;position:relative}.mdl [tabindex="-1"]:focus{outline:0}
+.mdl-page{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5);padding:12px;min-inline-size:0;position:relative}.mdl [tabindex="-1"]:not(button,a,input,[role^=menuitem],[role=option],[role=tab],[role=radio],[role=treeitem],[role=gridcell]):focus{outline:0}
 .mdl-only{display:none!important}.mdl-h{font-size:var(--fs-xl)}.mdl-gap{margin-block-start:var(--s2)}.mdl-pic{flex:none;inline-size:64px;border-radius:var(--r-control)}.mdl .nav-shop,.mdl .nav-work{padding-inline:var(--s3)}
 .mdl-t1{--art-5:var(--m1);--art-1:var(--m5)}.mdl-t2{--art-5:var(--m3);--art-3:var(--m2);--art-2:var(--m5)}
 .mdl-cup{--art-5:var(--m1)}

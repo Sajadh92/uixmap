@@ -158,4 +158,5 @@
 /* the scroll bar: a strip filled in with a pencil */
 [data-style=paper]{--sb:16px;--sb-ink:var(--accent);--sb-hot:var(--second);--sb-r:7px 5px 8px 4px;--sb-tex:repeating-linear-gradient(-52deg,var(--page) 0 1.5px,transparent 1.5px 5px)}
 [data-style=paper]::-webkit-scrollbar-track:vertical,[data-style=paper] ::-webkit-scrollbar-track:vertical{border-inline-start:1px dashed var(--line-strong)}[data-style=paper]::-webkit-scrollbar-track:horizontal,[data-style=paper] ::-webkit-scrollbar-track:horizontal{border-block-start:1px dashed var(--line-strong)}
+[data-style=paper] .med-player .btn[aria-pressed=true]:not([data-play]){background:var(--screen-ink);color:var(--screen)}
 }

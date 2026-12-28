@@ -156,4 +156,6 @@ select option{background:var(--solid);color:var(--ink)}
 }
 /* the scroll bar: a drop of glass */
 [data-style=glass]{--sb:16px;--sb-ink:color-mix(in srgb,var(--line-strong) 82%,transparent);--sb-tex:linear-gradient(90deg,rgb(255 255 255/.55),transparent 55%);--sb-in:inset 0 0 0 1px rgb(255 255 255/.45)}
+[data-style=glass] .med-player .btn[aria-pressed=true]:not([data-play]){background:var(--screen-ink);color:var(--screen)}
+[data-style=glass][data-mode=dark] .shp-points .is-in{color:#06252c}
 }

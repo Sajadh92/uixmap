@@ -128,4 +128,5 @@
 [data-style=swiss] .tb tbody tr:has(.tb-tick :checked) :is(.badge,.btn--ghost,.btn--icon){background:none;color:var(--page)}[data-style=swiss] .tb tbody tr:has(.tb-tick :checked) .btn:hover{background:var(--page);color:var(--ink)}
 /* the scroll bar: a black bar, red under the hand */
 [data-style=swiss]{--sb:12px;--sb-bed:var(--sunken);--sb-ink:var(--ink);--sb-hot:var(--second);--sb-gap:0;--sb-r:0}
+[data-style=swiss] .med-player .btn[aria-pressed=true]:not([data-play]){background:var(--screen-ink);color:var(--screen)}
 }

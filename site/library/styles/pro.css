@@ -187,4 +187,5 @@
 /* the scroll bar: exact and small */
 [data-style=pro]{--sb:12px;--sb-hot:var(--accent);--sb-r:5px}
 [data-style=pro]::-webkit-scrollbar-track:vertical,[data-style=pro] ::-webkit-scrollbar-track:vertical{border-inline-start:1px solid var(--line)}[data-style=pro]::-webkit-scrollbar-track:horizontal,[data-style=pro] ::-webkit-scrollbar-track:horizontal{border-block-start:1px solid var(--line)}
+[data-style=pro] .med-player .btn[aria-pressed=true]:not([data-play]){background:var(--screen-ink);color:var(--screen)}
 }

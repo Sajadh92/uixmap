@@ -113,4 +113,7 @@
 [data-style=clean] .mdl-tone{background:var(--sunken);color:var(--ink)}
 /* the scroll bar: a thin line that turns blue in the hand */
 [data-style=clean]{--sb:16px;--sb-gap:5px;--sb-ink:#a3abb7;--sb-r:99px}[data-style=clean][data-mode=dark]{--sb-ink:#6a7382}
+[data-style=clean] .med-player .btn[aria-pressed=true]:not([data-play]){background:var(--screen-ink);color:var(--screen)}
+[data-style=clean] .cd-bank .cd-peek{background:none;color:inherit;border:1px solid currentColor;box-shadow:none}
+[data-style=clean] .sec-how li:last-child .sec-how__n{color:var(--accent-text)}
 }

@@ -141,4 +141,5 @@
 [data-style=play] .item[aria-selected=true] :is(kbd,.mnu-key){background:var(--sun-ink);color:var(--sun)!important}
 /* the scroll bar: a plastic pill with a lip */
 [data-style=play]{--sb:18px;--sb-bed:var(--track);--sb-ink:var(--accent);--sb-hot:var(--second);--sb-gap:3px;--sb-in:inset 0 -7px 0 -1px rgb(0 0 0/.24)}
+[data-style=play][data-mode=dark] .item:is([aria-selected=true],.is-on) .ico{color:var(--sun-ink)}
 }
