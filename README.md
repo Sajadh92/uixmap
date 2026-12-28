@@ -15,11 +15,10 @@ Made by [Jamkhana LLC](https://jamkhana.com). Independent: not made or endorsed 
 In Claude Code:
 
 ```
-/plugin marketplace add Sajadh92/uixmap
-/plugin install uixmap@uixmap
+/plugin install uixmap-ui-ux-design-boards
 ```
 
-It needs Python 3.9 or newer, and no account or key. The page on Claude Marketplace is not there yet. When it is, the link will stand here.
+Or open [its page on Claude Marketplace](https://claude.ai/plugins/id/5e2e771e-1b68-45c0-a55d-be42d81f4a96%40anthropic-plugin-directory) and add it there. It needs Python 3.9 or newer, and no account or key.
 
 Then open your project and say what you want:
 

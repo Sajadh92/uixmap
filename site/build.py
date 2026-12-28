@@ -7,8 +7,8 @@ ROOT = Path(__file__).resolve().parent
 LIB, OUT = ROOT / "library", ROOT / "dist"
 VERSION = "library/v1"
 MARK = ".uixmap-build"
-# Where the plugin lives. "market" stays empty until Claude Marketplace has the page: then the site links to it by itself.
-LINKS = {"site": "https://uixmap.com", "github": "https://github.com/Sajadh92/uixmap", "market": "", "install": ["/plugin marketplace add Sajadh92/uixmap", "/plugin install uixmap@uixmap"]}
+# Where the plugin lives.
+LINKS = {"site": "https://uixmap.com", "github": "https://github.com/Sajadh92/uixmap", "market": "https://claude.ai/plugins/id/5e2e771e-1b68-45c0-a55d-be42d81f4a96%40anthropic-plugin-directory", "install": ["/plugin install uixmap-ui-ux-design-boards"]}
 APP_ICONS = "map clock palette external-link plus layout-grid monitor terminal sun moon check copy search menu chevron-right".split()
 
 
@@ -128,7 +128,7 @@ def llms(about, parts, looks):
     line = lambda s: "- %s (`%s`): %s Fits: %s" % (s["en"], s["id"], s["idea"]["en"], s["fits"]["en"])
     values = dict(about, components=sum(len(g["items"]) for g in parts if g.get("kind") != "model"), screens=sum(len(g["items"]) for g in parts if g.get("kind") == "model"), looks=len(looks), first=looks[0]["id"], **LINKS)
     values["install"] = "\n".join(LINKS["install"])
-    values["market"] = "- [Claude Marketplace](%s): install from here, it updates by itself" % LINKS["market"] if LINKS["market"] else "- Claude Marketplace: not listed yet"
+    values["market"] = "- [Claude Marketplace](%s): install from here, it updates by itself" % LINKS["market"]
     values["styles"] = "\n".join(map(line, looks))
     values["groups"] = "\n".join("- [%s](%s/%s/groups/%s.json): %s" % (g["en"], LINKS["site"], VERSION, g["id"], ", ".join(i["en"].lower() for i in g["items"])) for g in parts)
     values["subject_count"] = len(about["subjects"])

@@ -10,7 +10,7 @@ Latest version: {{version}}. Made by Jamkhana LLC (https://jamkhana.com).
 {{market}}
 - [How to take part]({{github}}/blob/main/CONTRIBUTING.md): the conditions for a new style, and for a new component, which must be there for every style
 
-## Install from GitHub
+## Install
 In Claude Code:
 
 ```

@@ -13,8 +13,10 @@ Product owners, designers and developers who want a complete, checked design bef
 In Claude Code:
 
 ```
-/plugin install uixmap --marketplace Sajadh92/uixmap
+/plugin install uixmap-ui-ux-design-boards
 ```
+
+Or add it from [its page on Claude Marketplace](https://claude.ai/plugins/id/5e2e771e-1b68-45c0-a55d-be42d81f4a96%40anthropic-plugin-directory).
 
 ## Try it
 
@@ -47,7 +49,7 @@ Or call a skill by name: `/uixmap:uixmap`, `/uixmap:uixmap-board`, `/uixmap:uixm
 ## What it runs, sends and changes
 
 - **Runs:** Python 3.9 or newer, standard library only. If Python is missing, the hooks do nothing and the boards cannot be built. The PDF export starts a browser you already have. The token check uses Node, Swift, Dart or Kotlin tools only if they are installed.
-- **Permission:** the scripts run as `python3` commands, so Claude Code may ask you before each one. To allow only the scripts of this plugin, add one rule with `/permissions`, with your own home folder and marketplace name: `Bash(python3 "/Users/you/.claude/plugins/cache/<marketplace>/uixmap/*)`. When you try the plugin from a folder with `--plugin-dir`, write that folder instead: `Bash(python3 "/path/to/uixmap/*)`. Inside a settings file, write each `"` of the rule as `\"`. The question before an approval still comes, because a hook asks it.
+- **Permission:** the scripts run as `python3` commands, so Claude Code may ask you before each one. To allow only the scripts of this plugin, add one rule with `/permissions`, with your own home folder: `Bash(python3 "/Users/you/.claude/plugins/cache/anthropic-plugin-directory/uixmap-ui-ux-design-boards/*)`. When you try the plugin from a folder with `--plugin-dir`, write that folder instead: `Bash(python3 "/path/to/uixmap/*)`. Inside a settings file, write each `"` of the rule as `\"`. The question before an approval still comes, because a hook asks it.
 - **Hooks:** they work only in a project that has a uixmap design folder. They mark changed boards, build and check them when Claude stops, and ask you before an approval of the understanding, a board, a rule, an exception or an issue list is recorded. This guards against accidents. It is not a security boundary.
 - **Changes:** files in the design folder of your project, a small `.uixmap.json` at its root, and the folder you name for an export. The hooks and the build refuse to write through links that lead outside it.
 - **Sends:** the scripts and hooks collect no data. One script can use the network: `library.py`, and only after your yes. It downloads the components you named from uixmap.com, and its request holds only the name of the file. Every other script and hook makes no network request. The plugin needs no account or key. Claude itself may open official pages: to check a library, a font, an icon set or a native name, and the DynamicWhere.ex reference when a project uses that library or its ideas. Such a request holds only the address of the page. As in any Claude session, what Claude reads goes to your model provider.
