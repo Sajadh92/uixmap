@@ -32,7 +32,10 @@ def fonts(out, wanted):
         names |= {f.split(":")[0].replace("+", " ") for f in families.split("&family=")}
         if not sheets[id]:
             raise SystemExit("Google Fonts gave no letters for " + families)
-    urls = sorted({u for faces in sheets.values() for face in faces for u in re.findall(r"url\((https://fonts\.gstatic\.com/[^)]+\.woff2)\)", face)})
+    urls = sorted({u for faces in sheets.values() for face in faces for u in re.findall(r"url\((https:[^)]+)\)", face)})
+    # Google writes an address in more than one form, …/x.woff2 or …/l/font?kit=…: the host and the first bytes decide
+    if [u for u in urls if not u.startswith("https://fonts.gstatic.com/")]:
+        raise SystemExit("a font comes from an unknown host")
     with ThreadPoolExecutor(8) as pool:
         bodies = dict(zip(urls, pool.map(get, urls)))
         texts = list(pool.map(lambda n: get("https://raw.githubusercontent.com/google/fonts/main/ofl/%s/OFL.txt" % n.lower().replace(" ", "")).decode("utf-8"), sorted(names)))
