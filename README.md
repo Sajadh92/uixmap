@@ -58,4 +58,4 @@ Something is wrong? [Open an issue](https://github.com/Sajadh92/uixmap/issues/ne
 
 ## License
 
-[MIT](LICENSE). Icons: Lucide (ISC). Fonts: Google Fonts (OFL 1.1), loaded by the page and not stored here.
+[MIT](LICENSE). Icons: Lucide (ISC). Fonts: Google Fonts (OFL 1.1), not stored here: a local build asks Google for them, and uixmap.com serves its own copies.

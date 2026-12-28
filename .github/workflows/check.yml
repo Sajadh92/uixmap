@@ -31,8 +31,8 @@ jobs:
       - run: python3 site/tools/judge.py check --all
       - run: python3 site/build.py --out "$RUNNER_TEMP/dist"
   tests:
-    runs-on: ubuntu-latest
-    strategy: {matrix: {python: ["3.9", "3.x"]}}
+    runs-on: ubuntu-24.04   # newer ones have no Python 3.9
+    strategy: {fail-fast: false, matrix: {python: ["3.9", "3.x"]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

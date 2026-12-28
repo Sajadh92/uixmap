@@ -1,0 +1,18 @@
+// uixmap.com: static files on Cloudflare Workers.
+// By hand: python3 site/build.py --online && cd site && npx wrangler@4 deploy
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "uixmap",
+  "compatibility_date": "2026-11-19",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "routes": [
+    { "pattern": "uixmap.com", "custom_domain": true },
+    { "pattern": "www.uixmap.com", "custom_domain": true }
+  ]
+}

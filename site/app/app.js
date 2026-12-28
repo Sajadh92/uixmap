@@ -10,7 +10,9 @@
     .replace(/(<i class="ico[^>]*data-i="([\w-]+)"[^>]*>)<\/i>/g, (_, tag, n) => `${tag}<svg viewBox="0 0 24 24" aria-hidden="true">${D.icons[n] || ''}</svg></i>`)
     .replace(/(<i class="art[^>]*data-art="([\w-]+)"[^>]*>)<\/i>/g, (_, tag, n) => `${tag}<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${D.art[n] || ''}</svg></i>`); };
   const loaded = new Set();
-  const font = s => { if (s?.fonts && !loaded.has(s.id)) { loaded.add(s.id); document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${s.fonts}&display=swap">`); } };
+  const font = s => { if (s?.fonts && !loaded.has(s.id)) { loaded.add(s.id); document.head.insertAdjacentHTML('beforeend', `<link rel="stylesheet" href="${D.fonts ? D.fonts + s.id + '.css' : `https://fonts.googleapis.com/css2?family=${s.fonts}&display=swap`}">`); } };
+
+  addEventListener('submit', e => e.preventDefault());   // the forms here are samples
 
   /* ---- one group alone, for pictures */
   const q = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
@@ -105,7 +107,6 @@
     else if ('menu' in d) { const open = app.querySelector('.g-side').classList.toggle('is-open'); t.setAttribute('aria-expanded', open); app.querySelector('.g-top').classList.toggle('is-over', open); }
     else if (e.target === t || e.target.closest('a.item')) find(false); });
   addEventListener('change', e => { if (!e.target.matches('[data-style-select]')) return; if (location.hash.startsWith('#/style/')) location.hash = '#/style/' + e.target.value; else set('style', e.target.value); });
-  addEventListener('submit', e => e.preventDefault());
   addEventListener('input', e => { if (e.target.closest('.g-over')) hits(e.target.value.trim()); });
   addEventListener('keydown', e => { const over = app.querySelector('.g-over'), open = over && !over.hidden;
     if ((e.key === '/' && !e.target.matches('input,textarea,select,[contenteditable]')) || (e.key === 'k' && (e.metaKey || e.ctrlKey))) { e.preventDefault(); find(true); }

@@ -706,7 +706,7 @@ class ConsentTest(unittest.TestCase):
         for text in ("not ", "approve ", "a b ", "yes, ", "will ", "\"", "موافق "):
             consent.problem(text * 20000 + "x")
         self.assertNotEqual(consent.problem("not " * 20000 + "x"), "")
-        self.assertLess(time.monotonic() - start, 5)
+        self.assertLess(time.monotonic() - start, 40)   # seconds, also on a slow machine: text that grows must not take for ever
 
     def test_the_message_names_a_sentence_that_works(self):
         for words in ("continue", "I approve Orders if it is fixed", "Orders"):

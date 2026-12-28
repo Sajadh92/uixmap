@@ -245,6 +245,11 @@ class Repository(unittest.TestCase):
     def test_one_version(self):
         self.assertEqual(json.loads(self.read(".claude-plugin/marketplace.json"))["plugins"][0]["version"], json.loads(self.read("plugins/uixmap/.claude-plugin/plugin.json"))["version"])
 
+    def test_the_page_has_no_script_that_the_site_refuses(self):
+        """uixmap.com runs only the scripts named in its headers, so no element may carry one."""
+        for path in (ROOT / "site/library/parts").glob("*.html"):
+            self.assertNotRegex(path.read_text(encoding="utf-8"), r"<[^>]*\son[a-z]+=", path.name)
+
     def test_links_to_files(self):
         for page in ("README.md", "CONTRIBUTING.md"):
             for link in re.findall(r"\]\((?!https?:|#)([^)#]+)", self.read(page)):
