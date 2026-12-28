@@ -1,0 +1,521 @@
+{
+  "v": 1,
+  "flows": [
+    {
+      "id": "find",
+      "title": "@flow.find",
+      "goal": "@flow.find.goal",
+      "role": "viewer",
+      "steps": [
+        {
+          "id": "f1",
+          "board": null,
+          "screen": "",
+          "state": "",
+          "label": "@flow.asked",
+          "note": "",
+          "next": [
+            {
+              "to": "f2",
+              "on": "@flow.on.open"
+            }
+          ],
+          "end": false
+        },
+        {
+          "id": "f2",
+          "board": "panel/20-records",
+          "screen": "tools",
+          "state": "default",
+          "label": "@flow.search",
+          "note": "@flow.search.note",
+          "next": [
+            {
+              "to": "f5",
+              "on": "@flow.on.found"
+            },
+            {
+              "to": "f3",
+              "on": "@flow.on.none"
+            },
+            {
+              "to": "f4",
+              "on": "@flow.on.cut"
+            }
+          ],
+          "end": false
+        },
+        {
+          "id": "f3",
+          "board": "panel/20-records",
+          "screen": "tools",
+          "state": "none",
+          "label": "@flow.nothing",
+          "note": "",
+          "next": [
+            {
+              "to": "f2",
+              "on": "@flow.on.all"
+            }
+          ],
+          "end": false
+        },
+        {
+          "id": "f4",
+          "board": "panel/20-records",
+          "screen": "tools",
+          "state": "offline",
+          "label": "@flow.cut",
+          "note": "@flow.cut.note",
+          "next": [
+            {
+              "to": "f5",
+              "on": "@flow.on.read"
+            }
+          ],
+          "end": false
+        },
+        {
+          "id": "f5",
+          "board": null,
+          "screen": "",
+          "state": "",
+          "label": "@flow.told",
+          "note": "",
+          "next": [],
+          "end": true
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "title": "@flow.back",
+      "goal": "@flow.back.goal",
+      "role": "admin",
+      "steps": [
+        {
+          "id": "b1",
+          "board": null,
+          "screen": "",
+          "state": "",
+          "label": "@flow.back.come",
+          "note": "",
+          "next": [
+            {
+              "to": "b2",
+              "on": "@flow.on.open"
+            }
+          ],
+          "end": false
+        },
+        {
+          "id": "b2",
+          "board": "panel/20-records",
+          "screen": "tools",
+          "state": "default",
+          "label": "@flow.back.press",
+          "note": "",
+          "next": [
+            {
+              "to": "b3",
+              "on": "@flow.on.press"
+            },
+            {
+              "to": "b4",
+              "on": "@flow.on.fail"
+            },
+            {
+              "to": "b5",
+              "on": "@flow.on.part"
+            }
+          ],
+          "end": false
+        },
+        {
+          "id": "b3",
+          "board": "panel/05-feedback",
+          "screen": "after",
+          "state": "default",
+          "label": "@flow.back.done",
+          "note": "",
+          "next": [],
+          "end": true
+        },
+        {
+          "id": "b4",
+          "board": "panel/05-feedback",
+          "screen": "after",
+          "state": "error",
+          "label": "@flow.back.fail",
+          "note": "",
+          "next": [
+            {
+              "to": "b2",
+              "on": "@flow.on.again"
+            }
+          ],
+          "end": false
+        },
+        {
+          "id": "b5",
+          "board": null,
+          "screen": "",
+          "state": "",
+          "label": "@flow.back.call",
+          "note": "",
+          "next": [],
+          "end": true
+        }
+      ]
+    },
+    {
+      "id": "add",
+      "title": "@flow.add",
+      "goal": "@flow.add.goal",
+      "role": "admin",
+      "steps": [
+        {
+          "id": "a1",
+          "board": "panel/20-records",
+          "screen": "tools",
+          "state": "default",
+          "label": "@flow.add.start",
+          "note": "",
+          "next": [
+            {
+              "to": "a2",
+              "on": "@flow.on.open"
+            },
+            {
+              "to": "a3",
+              "on": "@flow.on.change"
+            }
+          ],
+          "end": false
+        },
+        {
+          "id": "a2",
+          "board": "panel/30-record-form",
+          "screen": "add",
+          "state": "default",
+          "label": "@flow.add.fill",
+          "note": "",
+          "next": [
+            {
+              "to": "a7",
+              "on": "@flow.on.save"
+            },
+            {
+              "to": "a4",
+              "on": "@flow.on.fail"
+            },
+            {
+              "to": "a5",
+              "on": "@flow.on.cancel"
+            }
+          ],
+          "end": false
+        },
+        {
+          "id": "a3",
+          "board": "panel/30-record-form",
+          "screen": "edit",
+          "state": "default",
+          "label": "@flow.add.fill",
+          "note": "",
+          "next": [
+            {
+              "to": "a7",
+              "on": "@flow.on.save"
+            },
+            {
+              "to": "a6",
+              "on": "@flow.on.fail"
+            },
+            {
+              "to": "a8",
+              "on": "@flow.on.helper"
+            }
+          ],
+          "end": false
+        },
+        {
+          "id": "a4",
+          "board": "panel/30-record-form",
+          "screen": "add",
+          "state": "error",
+          "label": "@flow.add.wrong",
+          "note": "",
+          "next": [
+            {
+              "to": "a7",
+              "on": "@flow.on.save"
+            }
+          ],
+          "end": false
+        },
+        {
+          "id": "a5",
+          "board": "panel/30-record-form",
+          "screen": "add",
+          "state": "leave",
+          "label": "@flow.add.leave",
+          "note": "@flow.add.leave.note",
+          "next": [
+            {
+              "to": "a2",
+              "on": "@flow.on.stay"
+            }
+          ],
+          "end": false
+        },
+        {
+          "id": "a6",
+          "board": "panel/30-record-form",
+          "screen": "edit",
+          "state": "conflict",
+          "label": "@flow.add.clash",
+          "note": "",
+          "next": [
+            {
+              "to": "a7",
+              "on": "@flow.on.save"
+            }
+          ],
+          "end": false
+        },
+        {
+          "id": "a7",
+          "board": "panel/30-record-form",
+          "screen": "edit",
+          "state": "saved",
+          "label": "@flow.add.done",
+          "note": "",
+          "next": [],
+          "end": true
+        },
+        {
+          "id": "a8",
+          "board": "panel/30-record-form",
+          "screen": "edit",
+          "state": "readonly",
+          "label": "@flow.add.read",
+          "note": "",
+          "next": [],
+          "end": true
+        }
+      ]
+    },
+    {
+      "id": "enter",
+      "title": "@flow.in",
+      "goal": "@flow.in.goal",
+      "role": "viewer",
+      "steps": [
+        {
+          "id": "i0",
+          "board": null,
+          "screen": "",
+          "state": "",
+          "label": "@flow.in.open",
+          "note": "",
+          "next": [
+            {
+              "to": "i1",
+              "on": "@flow.on.open"
+            }
+          ],
+          "end": false
+        },
+        {
+          "id": "i1",
+          "board": "panel/10-auth",
+          "screen": "sign-in",
+          "state": "default",
+          "label": "@flow.in.sign",
+          "note": "",
+          "next": [
+            {
+              "to": "i9",
+              "on": "@flow.on.right"
+            },
+            {
+              "to": "i2",
+              "on": "@flow.on.wrong"
+            },
+            {
+              "to": "i4",
+              "on": "@flow.on.forgot"
+            }
+          ],
+          "end": false
+        },
+        {
+          "id": "i2",
+          "board": "panel/10-auth",
+          "screen": "sign-in",
+          "state": "error",
+          "label": "@flow.in.wrong",
+          "note": "",
+          "next": [
+            {
+              "to": "i1",
+              "on": "@flow.on.again"
+            },
+            {
+              "to": "i3",
+              "on": "@flow.on.many"
+            }
+          ],
+          "end": false
+        },
+        {
+          "id": "i3",
+          "board": "panel/10-auth",
+          "screen": "sign-in",
+          "state": "locked",
+          "label": "@flow.in.locked",
+          "note": "",
+          "next": [
+            {
+              "to": "i4",
+              "on": "@flow.on.forgot"
+            }
+          ],
+          "end": false
+        },
+        {
+          "id": "i4",
+          "board": "panel/10-auth",
+          "screen": "reset",
+          "state": "default",
+          "label": "@flow.in.ask",
+          "note": "",
+          "next": [
+            {
+              "to": "i5",
+              "on": "@flow.on.send"
+            }
+          ],
+          "end": false
+        },
+        {
+          "id": "i5",
+          "board": null,
+          "screen": "",
+          "state": "",
+          "label": "@flow.in.mail",
+          "note": "",
+          "next": [
+            {
+              "to": "i6",
+              "on": "@flow.on.right"
+            }
+          ],
+          "end": false
+        },
+        {
+          "id": "i6",
+          "board": "panel/10-auth",
+          "screen": "code",
+          "state": "default",
+          "label": "@flow.in.new",
+          "note": "",
+          "next": [
+            {
+              "to": "i9",
+              "on": "@flow.on.save"
+            },
+            {
+              "to": "i7",
+              "on": "@flow.on.old"
+            }
+          ],
+          "end": false
+        },
+        {
+          "id": "i7",
+          "board": "panel/10-auth",
+          "screen": "code",
+          "state": "expired",
+          "label": "@flow.in.old",
+          "note": "",
+          "next": [
+            {
+              "to": "i5",
+              "on": "@flow.on.new"
+            }
+          ],
+          "end": false
+        },
+        {
+          "id": "i9",
+          "board": "panel/20-records",
+          "screen": "tools",
+          "state": "default",
+          "label": "@flow.in.home",
+          "note": "",
+          "next": [],
+          "end": true
+        }
+      ]
+    }
+  ],
+  "outside": [
+    {
+      "board": "panel/03-header",
+      "screen": "header",
+      "reason": "@flow.out.shell"
+    },
+    {
+      "board": "panel/04-menu",
+      "screen": "menu",
+      "reason": "@flow.out.shell"
+    },
+    {
+      "board": "panel/05-feedback",
+      "screen": "ask",
+      "reason": "@flow.out.gallery"
+    },
+    {
+      "board": "panel/05-feedback",
+      "screen": "page",
+      "reason": "@flow.out.gallery"
+    },
+    {
+      "board": "panel/05-feedback",
+      "screen": "beside",
+      "reason": "@flow.out.gallery"
+    },
+    {
+      "board": "panel/05-feedback",
+      "screen": "sheet",
+      "reason": "@flow.out.gallery"
+    },
+    {
+      "board": "panel/06-components",
+      "screen": "actions",
+      "reason": "@flow.out.gallery"
+    },
+    {
+      "board": "panel/06-components",
+      "screen": "inputs",
+      "reason": "@flow.out.gallery"
+    },
+    {
+      "board": "panel/06-components",
+      "screen": "data",
+      "reason": "@flow.out.gallery"
+    },
+    {
+      "board": "panel/06-components",
+      "screen": "messages",
+      "reason": "@flow.out.gallery"
+    },
+    {
+      "board": "panel/06-components",
+      "screen": "shell",
+      "reason": "@flow.out.gallery"
+    }
+  ]
+}

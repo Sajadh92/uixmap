@@ -1,0 +1,16 @@
+.DS_Store
+__pycache__/
+*.pyc
+node_modules/
+
+# working notes of the owner, never on GitHub
+/docs/
+/.claude/
+/CLAUDE.md
+# makes the rule files from those notes, so it cannot run without them
+/tools/build_rules_data.py
+/tools/tests/test_build_rules_data.py
+
+# made by python3 site/build.py
+/site/dist/
+.wrangler/

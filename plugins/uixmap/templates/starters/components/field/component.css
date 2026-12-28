@@ -1,0 +1,24 @@
+.c-field{display:grid;gap:var(--space-1);min-inline-size:0}
+.c-field-label{justify-self:start;font-weight:var(--type-weight-medium);overflow-wrap:anywhere;cursor:pointer}
+.c-field-mark,.c-field-hint{color:var(--text-muted);font-size:var(--type-size-sm);font-weight:var(--type-weight-regular)}
+.c-field-hint,.c-field-error{margin:0;overflow-wrap:anywhere}
+.c-field-row{display:flex;gap:var(--space-2);min-inline-size:0}
+.c-field-box{flex:1;min-inline-size:0;min-block-size:var(--size-touch-min);padding-block:var(--space-2);padding-inline:var(--space-3);border:var(--border-thin) solid var(--border-main);border-radius:var(--radius-md);background-color:var(--bg-surface);color:var(--text-main)}
+[dir="rtl"] .c-field-box[dir="ltr"]{text-align:end}
+.c-field-box:hover,.c-field-box.is-hover{border-color:var(--text-main)}
+.c-field-box.is-filled{color:var(--text-main)}
+textarea.c-field-box{resize:vertical}
+.c-field-box.is-error{border:var(--border-thick) solid var(--status-danger-text)}
+.c-field-box:focus-visible,.c-field-box.is-focus{border-color:var(--focus-ring);outline:var(--border-thick) solid var(--focus-ring);outline-offset:0}
+.c-field-box.is-readonly{resize:none;text-align:-webkit-match-parent;text-align:match-parent;border-color:transparent;border-block-end-color:var(--border-main);border-radius:0;background-color:transparent}
+.c-field-box:disabled{border-style:dashed;border-color:var(--border-main);background-color:transparent;color:var(--text-muted);cursor:not-allowed}
+.c-field-error{display:flex;gap:var(--space-2);color:var(--status-danger-text);font-weight:var(--type-weight-medium)}
+.c-field-reveal{flex:none;min-inline-size:var(--size-touch-min);min-block-size:var(--size-touch-min);padding-inline:var(--space-3);border:var(--border-thin) solid var(--border-main);border-radius:var(--radius-md);color:var(--link-text)}
+.c-field-reveal:hover{border-color:currentcolor}
+.c-field-reveal:active{text-decoration:underline}
+.c-field-reveal:focus-visible{outline:var(--border-thick) solid var(--focus-ring);outline-offset:var(--border-thick)}
+.c-field-reveal [hidden]{display:none}
+:root[data-touch="false"] .c-field-box,:root[data-touch="false"] .c-field-reveal{min-block-size:calc(var(--space-2) * 5)}
+@media (prefers-reduced-motion:no-preference){
+:root:not([data-motion="reduce"]) .c-field-box{transition:border-color var(--motion-duration-fast) var(--motion-easing-out)}
+}

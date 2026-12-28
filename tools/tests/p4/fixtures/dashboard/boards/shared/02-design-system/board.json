@@ -1,0 +1,133 @@
+{
+  "v": 1,
+  "id": "shared/02-design-system",
+  "step": 2,
+  "title": "Design system",
+  "profile": {
+    "part": "unknown",
+    "job": "unknown",
+    "stakes": "unknown",
+    "shape": "unknown",
+    "volume": "unknown"
+  },
+  "screens": [],
+  "data": [
+    "normal"
+  ],
+  "axes": [],
+  "components": [
+    "alert",
+    "app-header",
+    "badge",
+    "button",
+    "card",
+    "checkbox",
+    "desk",
+    "dialog",
+    "field",
+    "icon-button",
+    "menu",
+    "nav-menu",
+    "pagination",
+    "search-field",
+    "select",
+    "sheet",
+    "state-box",
+    "switch",
+    "table",
+    "tabs",
+    "toast"
+  ],
+  "rules": [],
+  "motion": [
+    {
+      "what": "A sheet or a message arrives",
+      "trigger": "It opens",
+      "duration": "{motion.duration.normal}",
+      "easing": "{motion.easing.out}",
+      "reduced": "It is there at once"
+    },
+    {
+      "what": "A press",
+      "trigger": "Finger or pointer down",
+      "duration": "{motion.duration.fast}",
+      "easing": "{motion.easing.out}",
+      "reduced": "The fill changes at once"
+    }
+  ],
+  "elements": [],
+  "behaviour": [
+    {
+      "what": "Filled and outlined",
+      "does": "A filled part is here, chosen or on. An outlined part is away, free or off. A press swaps the two for a moment."
+    },
+    {
+      "what": "Type sizes",
+      "does": "15 for help, 17 for reading, 21 for the name of a tool, 30 for one title. The body is 17 because people stand about 60 centimetres away."
+    },
+    {
+      "what": "Space",
+      "does": "4 and 8 inside a part, 12 between two parts, 16 and 24 at the edge of the page, 32 between groups. 12 is the smallest gap between two things a glove can press."
+    },
+    {
+      "what": "Corners",
+      "does": "3 for controls and 6 for boxes, like a cut edge. A count is the only round thing."
+    },
+    {
+      "what": "Borders",
+      "does": "2 is the painted outline of the tool wall. 1 only separates rows."
+    },
+    {
+      "what": "Shadows",
+      "does": "One shadow, for the message that floats."
+    },
+    {
+      "what": "Times",
+      "does": "120 for a press, 240 for something that arrives, 420 only for waiting."
+    },
+    {
+      "what": "Brand and status",
+      "does": "The main colour is purple. It is far from the red, orange, green and blue of the states. A state also has a drawing and a word."
+    },
+    {
+      "what": "Fonts",
+      "does": "The fonts of the device. No file is shipped, so no licence is needed and the letters were not checked."
+    },
+    {
+      "what": "Icons",
+      "does": "Drawn for this project: a grid of 24 and one line of 2. The line has the same weight as the outline of a control."
+    },
+    {
+      "what": "Icons that turn",
+      "does": "The back arrow, the arrow of a menu level and the arrows of the pages turn around from right to left. The mallet, the clock and the magnifier never do."
+    },
+    {
+      "what": "Themes",
+      "does": "Light for a bright room, dark for a workshop in the evening. The first visit follows the device. The account menu changes it."
+    }
+  ],
+  "access": [
+    {
+      "what": "Touch",
+      "how": "48 for hands in gloves. The lowest value of the chosen devices is 44."
+    },
+    {
+      "what": "Letters",
+      "how": "Not checked. The project ships no font file."
+    }
+  ],
+  "summary": [
+    "One idea for everything: filled means here, an outline means away.",
+    "Numbers were chosen for people who stand and often wear gloves.",
+    "The warning colour of the light theme is weak on white, so it always has a border, a drawing and a word.",
+    "Not checked: the letters of the device fonts in Kurdish."
+  ],
+  "log": [
+    {
+      "version": 1,
+      "date": "2026-12-24",
+      "text": "First version."
+    }
+  ],
+  "seen": null
+}

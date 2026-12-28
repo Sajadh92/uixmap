@@ -1,0 +1,149 @@
+{
+  "v": 1,
+  "id": "panel/04-menu",
+  "step": 4,
+  "title": "Menu",
+  "profile": {
+    "part": [
+      "nav"
+    ],
+    "job": [
+      "find"
+    ],
+    "stakes": [
+      "undoable"
+    ],
+    "shape": [
+      "records"
+    ],
+    "volume": [
+      "few"
+    ]
+  },
+  "screens": [
+    {
+      "id": "menu",
+      "label": "Menu",
+      "labels": {
+        "ar": "القائمة",
+        "ckb": "لیست"
+      },
+      "page": "panel/menu",
+      "states": [
+        {
+          "id": "default",
+          "label": "On a main page",
+          "labels": {
+            "ar": "في صفحة رئيسية",
+            "ckb": "لە پەڕەیەکی سەرەکی"
+          }
+        },
+        {
+          "id": "deeper",
+          "label": "One level deeper",
+          "labels": {
+            "ar": "أعمق بمستوى واحد",
+            "ckb": "ئاستێک قووڵتر"
+          }
+        },
+        {
+          "id": "drawer",
+          "label": "Open on a phone",
+          "labels": {
+            "ar": "مفتوحة على الهاتف",
+            "ckb": "کراوە لەسەر مۆبایل"
+          }
+        }
+      ],
+      "notApplicable": {
+        "loading": "The entries come with the page, so they never load alone.",
+        "empty": "The four entries are always there.",
+        "error": "The entries come with the page, so they never load alone."
+      },
+      "roles": [
+        "admin",
+        "viewer"
+      ]
+    }
+  ],
+  "data": [
+    "normal",
+    "long",
+    "big"
+  ],
+  "axes": [],
+  "components": [
+    "desk",
+    "app-header",
+    "icon-button",
+    "badge",
+    "menu",
+    "button",
+    "nav-menu",
+    "sheet",
+    "tabs",
+    "state-box",
+    "alert"
+  ],
+  "rules": [],
+  "motion": [
+    {
+      "what": "The drawer slides in",
+      "trigger": "Press on the menu button",
+      "duration": "{motion.duration.normal}",
+      "easing": "{motion.easing.out}",
+      "reduced": "It is there at once"
+    }
+  ],
+  "elements": [
+    {
+      "screen": "menu",
+      "element": "late count",
+      "endpoint": "-",
+      "field": "number of late tools",
+      "backend": "later"
+    }
+  ],
+  "behaviour": [
+    {
+      "what": "Order",
+      "does": "The order of a day at the desk: what is here, what is out, what needs a call, what cannot be lent."
+    },
+    {
+      "what": "Three forms",
+      "does": "A drawer on a phone, a rail with drawings on a tablet, a full menu on a laptop."
+    },
+    {
+      "what": "Rail",
+      "does": "Each drawing keeps its name for a pointer and for a screen reader."
+    },
+    {
+      "what": "Deeper page",
+      "does": "Tools stays marked while one tool is open."
+    }
+  ],
+  "access": [
+    {
+      "what": "Current entry",
+      "how": "Filled, bold, and marked for a screen reader."
+    },
+    {
+      "what": "Drawer",
+      "how": "Escape closes it. Tab stays inside. The focus returns to the menu button."
+    }
+  ],
+  "summary": [
+    "Four entries, and all four show the same list in another way.",
+    "The late entry has a count, because a late tool needs a call.",
+    "Both roles see the same four entries.",
+    "Decide: does the desk need a page for members?"
+  ],
+  "log": [
+    {
+      "version": 1,
+      "date": "2026-12-24",
+      "text": "First version."
+    }
+  ],
+  "seen": null
+}

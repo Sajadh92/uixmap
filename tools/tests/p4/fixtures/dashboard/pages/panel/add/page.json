@@ -1,0 +1,125 @@
+{
+  "v": 1,
+  "id": "panel/add",
+  "level": "parts",
+  "template": "form-page",
+  "props": {
+    "user": "$user.name",
+    "late": "$late",
+    "notices": "$notices",
+    "title": "@tool.add",
+    "note": "@tool.note",
+    "current": "tools",
+    "cancelGo": "tools:default",
+    "editors": [
+      "admin"
+    ],
+    "draft": "@tool.draft",
+    "words": {
+      "saved": {
+        "text": "@tool.saved"
+      }
+    },
+    "sections": [
+      {
+        "title": "@tool.what",
+        "note": "@tool.what.note",
+        "fields": [
+          {
+            "name": "name",
+            "label": "@tool.name",
+            "required": true,
+            "autocomplete": "off",
+            "error": "@tool.name.bad"
+          },
+          {
+            "name": "code",
+            "label": "@say.code",
+            "hint": "@say.code.hint",
+            "required": true,
+            "autocomplete": "off",
+            "error": "@tool.code.bad"
+          },
+          {
+            "as": "select",
+            "name": "kind",
+            "label": "@tools.kind",
+            "required": true,
+            "options": [
+              {
+                "value": "power",
+                "label": "@tools.kind.power"
+              },
+              {
+                "value": "hand",
+                "label": "@tools.kind.hand"
+              },
+              {
+                "value": "garden",
+                "label": "@tools.kind.garden"
+              }
+            ]
+          },
+          {
+            "name": "parts",
+            "variant": "area",
+            "rows": 3,
+            "label": "@tool.parts",
+            "hint": "@tool.parts.hint",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "title": "@tool.lend",
+        "note": "@tool.lend.note",
+        "fields": [
+          {
+            "as": "select",
+            "name": "days",
+            "label": "@tool.days",
+            "required": true,
+            "error": "@tool.days.bad",
+            "options": [
+              {
+                "value": "3",
+                "label": "@tool.days.3"
+              },
+              {
+                "value": "7",
+                "label": "@tool.days.7"
+              },
+              {
+                "value": "14",
+                "label": "@tool.days.14"
+              }
+            ]
+          },
+          {
+            "name": "deposit",
+            "label": "@tool.deposit",
+            "hint": "@tool.deposit.hint",
+            "inputmode": "decimal",
+            "required": true
+          },
+          {
+            "as": "switch",
+            "name": "on",
+            "label": "@tool.on",
+            "hint": "@tool.on.hint",
+            "on": true
+          },
+          {
+            "as": "checkbox",
+            "name": "train",
+            "label": "@tool.train"
+          }
+        ]
+      }
+    ],
+    "mode": "create"
+  },
+  "parts": {},
+  "css": null,
+  "js": null
+}

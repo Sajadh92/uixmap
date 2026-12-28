@@ -1,0 +1,198 @@
+{
+  "v": 1,
+  "id": "panel/03-header",
+  "step": 3,
+  "title": "Header",
+  "profile": {
+    "part": [
+      "shell",
+      "nav"
+    ],
+    "job": [
+      "track"
+    ],
+    "stakes": [
+      "undoable"
+    ],
+    "shape": [
+      "records"
+    ],
+    "volume": [
+      "few"
+    ]
+  },
+  "screens": [
+    {
+      "id": "header",
+      "label": "Header",
+      "labels": {
+        "ar": "الرأس",
+        "ckb": "سەرپەڕە"
+      },
+      "page": "panel/header",
+      "states": [
+        {
+          "id": "default",
+          "label": "Three new notices",
+          "labels": {
+            "ar": "ثلاثة إشعارات جديدة",
+            "ckb": "سێ ئاگاداری نوێ"
+          }
+        },
+        {
+          "id": "empty",
+          "label": "Nothing new",
+          "labels": {
+            "ar": "لا يوجد جديد",
+            "ckb": "هیچ شتێکی نوێ نییە"
+          }
+        },
+        {
+          "id": "many",
+          "label": "Very many new",
+          "labels": {
+            "ar": "إشعارات جديدة كثيرة",
+            "ckb": "ئاگاداری نوێی زۆر"
+          }
+        },
+        {
+          "id": "open",
+          "label": "Notices open",
+          "labels": {
+            "ar": "الإشعارات مفتوحة",
+            "ckb": "ئاگادارییەکان کراونەتەوە"
+          }
+        },
+        {
+          "id": "many-open",
+          "label": "Very many, open",
+          "labels": {
+            "ar": "إشعارات كثيرة ومفتوحة",
+            "ckb": "زۆرن و کراونەتەوە"
+          }
+        },
+        {
+          "id": "loading",
+          "label": "Notices load",
+          "labels": {
+            "ar": "الإشعارات قيد التحميل",
+            "ckb": "ئاگادارییەکان بار دەکرێن"
+          }
+        },
+        {
+          "id": "error",
+          "label": "Notices failed",
+          "labels": {
+            "ar": "تعذر تحميل الإشعارات",
+            "ckb": "ئاگادارییەکان بار نەکران"
+          }
+        },
+        {
+          "id": "offline",
+          "label": "No connection",
+          "labels": {
+            "ar": "لا يوجد اتصال",
+            "ckb": "پەیوەندی نییە"
+          }
+        }
+      ],
+      "notApplicable": {},
+      "roles": [
+        "admin",
+        "viewer"
+      ]
+    }
+  ],
+  "data": [
+    "normal",
+    "long",
+    "many"
+  ],
+  "axes": [],
+  "components": [
+    "desk",
+    "app-header",
+    "icon-button",
+    "badge",
+    "menu",
+    "button",
+    "nav-menu",
+    "sheet",
+    "tabs",
+    "state-box",
+    "alert",
+    "card"
+  ],
+  "rules": [],
+  "motion": [
+    {
+      "what": "Notices slide in",
+      "trigger": "Press on the bell",
+      "duration": "{motion.duration.normal}",
+      "easing": "{motion.easing.out}",
+      "reduced": "They are there at once"
+    }
+  ],
+  "elements": [
+    {
+      "screen": "header",
+      "element": "notices",
+      "endpoint": "-",
+      "field": "list of notices with a time",
+      "backend": "later"
+    },
+    {
+      "screen": "header",
+      "element": "sign out",
+      "endpoint": "-",
+      "field": "end of the session",
+      "backend": "later"
+    }
+  ],
+  "behaviour": [
+    {
+      "what": "Scroll",
+      "does": "On a phone the header leaves with the page, because the list needs the height. On wider screens it stays."
+    },
+    {
+      "what": "Bell",
+      "does": "The count goes away when the notices were open once."
+    },
+    {
+      "what": "Account",
+      "does": "Language, light or dark, sign out."
+    },
+    {
+      "what": "Roles",
+      "does": "Both roles see the same header. The keeper also gets the button to add a tool, on the page and not here."
+    }
+  ],
+  "access": [
+    {
+      "what": "Order of the keyboard",
+      "how": "Skip link, menu button on a phone, bell, account, then the menu and the page."
+    },
+    {
+      "what": "Bell",
+      "how": "Its name says how many notices are new."
+    },
+    {
+      "what": "Notices",
+      "how": "The focus goes into the sheet and returns to the bell."
+    }
+  ],
+  "summary": [
+    "The header holds only what every page needs.",
+    "There is no search here. The search is on the list, one press away.",
+    "We propose: when the connection stops, the last list stays readable.",
+    "Nothing here works with a real backend yet."
+  ],
+  "log": [
+    {
+      "version": 1,
+      "date": "2026-12-24",
+      "text": "First version."
+    }
+  ],
+  "seen": null
+}

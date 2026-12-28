@@ -1,0 +1,156 @@
+{
+  "v": 1,
+  "source": "new",
+  "story": {
+    "text": "@logo.story",
+    "basis": "reading",
+    "ref": ""
+  },
+  "files": [
+    {
+      "id": "mark-light",
+      "file": "brand/logo/mark-light.svg",
+      "use": "@logo.use.light",
+      "on": "light",
+      "proposed": true
+    },
+    {
+      "id": "mark-dark",
+      "file": "brand/logo/mark-dark.svg",
+      "use": "@logo.use.dark",
+      "on": "dark",
+      "proposed": true
+    },
+    {
+      "id": "mark-black",
+      "file": "brand/logo/mark-black.svg",
+      "use": "@logo.use.black",
+      "on": "light",
+      "proposed": true
+    },
+    {
+      "id": "mark-small",
+      "file": "brand/logo/mark-small.svg",
+      "use": "@logo.use.small",
+      "on": "light",
+      "proposed": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "parts",
+      "title": "@logo.parts.title",
+      "text": "@logo.parts.text",
+      "shows": [
+        "mark-light"
+      ]
+    },
+    {
+      "id": "one-colour",
+      "title": "@logo.one.title",
+      "text": "@logo.one.text",
+      "shows": [
+        "mark-black",
+        "mark-dark"
+      ]
+    },
+    {
+      "id": "shape",
+      "title": "@logo.shape.title",
+      "text": "@logo.shape.text",
+      "shows": [
+        "mark-light"
+      ]
+    },
+    {
+      "id": "colour",
+      "title": "@logo.colour.title",
+      "text": "@logo.colour.text",
+      "shows": [
+        "mark-light",
+        "mark-dark"
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "px": 96,
+      "file": "mark-light"
+    },
+    {
+      "px": 48,
+      "file": "mark-light"
+    },
+    {
+      "px": 24,
+      "file": "mark-light"
+    },
+    {
+      "px": 16,
+      "file": "mark-small"
+    }
+  ],
+  "clear": {
+    "unit": "@logo.unit",
+    "text": "@logo.clear"
+  },
+  "wrong": [
+    {
+      "text": "@logo.wrong.stretch",
+      "shows": "mark-light",
+      "how": "stretch"
+    },
+    {
+      "text": "@logo.wrong.colour",
+      "shows": "mark-light",
+      "how": "recolour"
+    },
+    {
+      "text": "@logo.wrong.turn",
+      "shows": "mark-light",
+      "how": "rotate"
+    },
+    {
+      "text": "@logo.wrong.faint",
+      "shows": "mark-light",
+      "how": "faint"
+    }
+  ],
+  "ready": [
+    {
+      "place": "@logo.at.tab",
+      "status": "ready",
+      "reason": "",
+      "fix": "",
+      "file": "brand/logo/mark-small.svg"
+    },
+    {
+      "place": "@logo.at.header",
+      "status": "ready",
+      "reason": "",
+      "fix": "",
+      "file": "brand/logo/mark-light.svg"
+    },
+    {
+      "place": "@logo.at.sign",
+      "status": "ready",
+      "reason": "",
+      "fix": "",
+      "file": "brand/logo/mark-dark.svg"
+    },
+    {
+      "place": "@logo.at.label",
+      "status": "needs-version",
+      "reason": "@logo.label.why",
+      "fix": "@logo.label.fix",
+      "file": "brand/logo/mark-black.svg"
+    }
+  ],
+  "missing": [
+    {
+      "name": "label.svg",
+      "size": "20 x 20 mm",
+      "why": "@logo.label.file"
+    }
+  ]
+}

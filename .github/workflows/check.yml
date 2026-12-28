@@ -1,0 +1,41 @@
+name: Check
+on:
+  push: {branches: [main]}
+  pull_request:
+permissions: {contents: read}
+jobs:
+  library:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.x"}
+      # The pull request is judged by the script of the main branch, not by its own.
+      - name: Take the script of the main branch
+        env: {BASE: "${{ github.event.pull_request.base.sha }}"}
+        run: |
+          cp site/tools/style.py site/tools/judge.py
+          if [ -n "$BASE" ]; then git show "$BASE:site/tools/style.py" > site/tools/judge.py; fi
+      - name: A new style touches only its own file
+        if: github.event_name == 'pull_request'
+        env: {BASE: "${{ github.event.pull_request.base.sha }}"}
+        run: |
+          if git diff --no-renames --name-only --diff-filter=A "$BASE...HEAD" | grep -q '^site/library/styles/'; then
+            git diff --no-renames --name-only -z "$BASE...HEAD" | xargs -0 python3 site/tools/judge.py files
+          fi
+      - name: A new component is there for every style
+        if: github.event_name == 'pull_request'
+        env: {BASE: "${{ github.event.pull_request.base.sha }}"}
+        run: python3 site/tools/judge.py component "$(git merge-base "$BASE" HEAD)"
+      - run: python3 site/tools/judge.py check --all
+      - run: python3 site/build.py --out "$RUNNER_TEMP/dist"
+  tests:
+    runs-on: ubuntu-latest
+    strategy: {matrix: {python: ["3.9", "3.x"]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "${{ matrix.python }}"}
+      - run: |
+          for folder in . p2 p4 p5 p6 p7; do python3 -m unittest discover -s "tools/tests/$folder" -t "tools/tests/$folder" || exit 1; done

@@ -1,0 +1,637 @@
+{
+ "note": "Rules are written in our own words. Links only; no source text is copied.",
+ "sources": [
+  {"key":"wcag","name":"WCAG 2.2","url":"https://www.w3.org/TR/WCAG22/","covers":"Access to the product for everyone","use":"May be read, with its link and copyright notice","licence":"W3C document licence","rules":75,"name_ar":"WCAG 2.2","covers_ar":"وصول كل الناس إلى المنتج","use_ar":"يُقرأ مع رابطه وحقوقه","licence_ar":"رخصة وثائق W3C"},
+  {"key":"apg","name":"ARIA APG","url":"https://www.w3.org/WAI/ARIA/apg/patterns/","covers":"Keyboard and screen reader for every component","use":"Open, with credit to the source","licence":"W3C software and document licence","rules":36,"name_ar":"ARIA APG","covers_ar":"لوحة المفاتيح وقارئ الشاشة لكل مكوّن","use_ar":"مفتوح مع ذكر المصدر","licence_ar":"رخصة برامج ووثائق W3C"},
+  {"key":"ar","name":"Arabic text requirements","url":"https://www.w3.org/TR/alreq/","covers":"Direction, numbers and lines in Arabic","use":"May be read, with its link and copyright notice. It is still a draft, not a final standard","licence":"W3C document licence","rules":5,"name_ar":"متطلبات النص العربي","covers_ar":"الاتجاه والأرقام والسطور في العربية","use_ar":"يُقرأ مع رابطه وحقوقه، ولا يزال مسودة وليس معيارا نهائيا","licence_ar":"رخصة وثائق W3C"},
+  {"key":"dt","name":"Design Tokens 2025.10","url":"https://www.designtokens.org/tr/2025.10/","covers":"File format for colours and sizes","use":"Open to implement. It is a community group report, not a W3C standard","licence":"W3C community group agreement","rules":3,"name_ar":"Design Tokens 2025.10","covers_ar":"صيغة ملف الألوان والمقاسات","use_ar":"مفتوح للتطبيق، وهو تقرير مجموعة وليس معيار W3C","licence_ar":"اتفاقية مجموعة W3C"},
+  {"key":"gov","name":"GOV.UK Design System","url":"https://design-system.service.gov.uk/","covers":"Forms, errors and steps","use":"Open, with credit to the source","licence":"Open Government Licence 3.0","rules":68,"name_ar":"GOV.UK Design System","covers_ar":"النماذج والأخطاء والخطوات","use_ar":"مفتوح مع ذكر المصدر","licence_ar":"Open Government Licence 3.0"},
+  {"key":"m3","name":"Material 3","url":"https://m3.material.io/","covers":"Android","use":"Open, with credit to the source","licence":"CC BY 4.0 or Apache 2.0","rules":5,"name_ar":"Material 3","covers_ar":"أندرويد","use_ar":"مفتوح مع ذكر المصدر","licence_ar":"CC BY 4.0 أو Apache 2.0"},
+  {"key":"hig","name":"Apple HIG","url":"https://developer.apple.com/design/human-interface-guidelines/","covers":"iPhone, iPad and Mac","use":"Link only: no copying, no translation, no automatic collection","licence":"All rights reserved by Apple","rules":3,"name_ar":"Apple HIG","covers_ar":"الآيفون والآيباد والماك","use_ar":"رابط فقط، دون نقل ولا ترجمة ولا سحب آلي","licence_ar":"حقوق Apple محفوظة"}
+ ],
+ "pages": {
+  "apg:accordion": {
+   "title": "Accordion Pattern (Sections With Show/Hide Functionality)",
+   "url": "https://www.w3.org/WAI/ARIA/apg/patterns/accordion/"
+  },
+  "apg:alert": {
+   "title": "Alert Pattern",
+   "url": "https://www.w3.org/WAI/ARIA/apg/patterns/alert/"
+  },
+  "apg:breadcrumb": {
+   "title": "Breadcrumb Pattern",
+   "url": "https://www.w3.org/WAI/ARIA/apg/patterns/breadcrumb/"
+  },
+  "apg:button": {
+   "title": "Button Pattern",
+   "url": "https://www.w3.org/WAI/ARIA/apg/patterns/button/"
+  },
+  "apg:carousel": {
+   "title": "Carousel (Slide Show or Image Rotator) Pattern",
+   "url": "https://www.w3.org/WAI/ARIA/apg/patterns/carousel/"
+  },
+  "apg:checkbox": {
+   "title": "Checkbox Pattern",
+   "url": "https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/"
+  },
+  "apg:combobox": {
+   "title": "Combobox Pattern",
+   "url": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"
+  },
+  "apg:dialog-modal": {
+   "title": "Dialog (Modal) Pattern",
+   "url": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/"
+  },
+  "apg:disclosure": {
+   "title": "Disclosure (Show/Hide) Pattern",
+   "url": "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/"
+  },
+  "apg:feed": {
+   "title": "Feed Pattern",
+   "url": "https://www.w3.org/WAI/ARIA/apg/patterns/feed/"
+  },
+  "apg:grid": {
+   "title": "Grid (Interactive Tabular Data and Layout Containers) Pattern",
+   "url": "https://www.w3.org/WAI/ARIA/apg/patterns/grid/"
+  },
+  "apg:landmarks": {
+   "title": "Landmarks Pattern",
+   "url": "https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/"
+  },
+  "apg:link": {
+   "title": "Link Pattern",
+   "url": "https://www.w3.org/WAI/ARIA/apg/patterns/link/"
+  },
+  "apg:listbox": {
+   "title": "Listbox Pattern",
+   "url": "https://www.w3.org/WAI/ARIA/apg/patterns/listbox/"
+  },
+  "apg:menu-button": {
+   "title": "Menu Button Pattern",
+   "url": "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/"
+  },
+  "apg:slider": {
+   "title": "Slider Pattern",
+   "url": "https://www.w3.org/WAI/ARIA/apg/patterns/slider/"
+  },
+  "apg:slider-multithumb": {
+   "title": "Slider (Multi-Thumb) Pattern",
+   "url": "https://www.w3.org/WAI/ARIA/apg/patterns/slider-multithumb/"
+  },
+  "apg:spinbutton": {
+   "title": "Spinbutton Pattern",
+   "url": "https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/"
+  },
+  "apg:switch": {
+   "title": "Switch Pattern",
+   "url": "https://www.w3.org/WAI/ARIA/apg/patterns/switch/"
+  },
+  "apg:table": {
+   "title": "Table Pattern",
+   "url": "https://www.w3.org/WAI/ARIA/apg/patterns/table/"
+  },
+  "apg:tabs": {
+   "title": "Tabs Pattern",
+   "url": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/"
+  },
+  "apg:tooltip": {
+   "title": "Tooltip Pattern",
+   "url": "https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/"
+  },
+  "apg:treegrid": {
+   "title": "Treegrid Pattern",
+   "url": "https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/"
+  },
+  "apg:treeview": {
+   "title": "Tree View Pattern",
+   "url": "https://www.w3.org/WAI/ARIA/apg/patterns/treeview/"
+  },
+  "ar:h_Arabic_number_in_other_uses": {
+   "title": "6.1.4 Arabic number in other uses",
+   "url": "https://www.w3.org/TR/alreq/#h_Arabic_number_in_other_uses"
+  },
+  "ar:h_baselines": {
+   "title": "7.4 Baselines, line height, etc.",
+   "url": "https://www.w3.org/TR/alreq/#h_baselines"
+  },
+  "ar:h_bidirectional_text": {
+   "title": "3.2.1 The Unicode Bidirectional Algorithm",
+   "url": "https://www.w3.org/TR/alreq/#h_bidirectional_text"
+  },
+  "ar:h_families_of_numerals": {
+   "title": "6.1.2 Families of Numerals",
+   "url": "https://www.w3.org/TR/alreq/#h_families_of_numerals"
+  },
+  "dt:color#alias": {
+   "title": "7.1.2 Alias",
+   "url": "https://www.designtokens.org/tr/2025.10/color/#alias"
+  },
+  "dt:format#deprecated": {
+   "title": "5.2.4 Deprecated",
+   "url": "https://www.designtokens.org/tr/2025.10/format/#deprecated"
+  },
+  "dt:format#description": {
+   "title": "5.2.1 Description",
+   "url": "https://www.designtokens.org/tr/2025.10/format/#description"
+  },
+  "gov:components/accordion": {
+   "title": "Accordion",
+   "url": "https://design-system.service.gov.uk/components/accordion/"
+  },
+  "gov:components/back-link": {
+   "title": "Back link",
+   "url": "https://design-system.service.gov.uk/components/back-link/"
+  },
+  "gov:components/breadcrumbs": {
+   "title": "Breadcrumbs",
+   "url": "https://design-system.service.gov.uk/components/breadcrumbs/"
+  },
+  "gov:components/button": {
+   "title": "Button",
+   "url": "https://design-system.service.gov.uk/components/button/"
+  },
+  "gov:components/character-count": {
+   "title": "Character count",
+   "url": "https://design-system.service.gov.uk/components/character-count/"
+  },
+  "gov:components/checkboxes": {
+   "title": "Checkboxes",
+   "url": "https://design-system.service.gov.uk/components/checkboxes/"
+  },
+  "gov:components/cookie-banner": {
+   "title": "Cookie banner",
+   "url": "https://design-system.service.gov.uk/components/cookie-banner/"
+  },
+  "gov:components/date-input": {
+   "title": "Date input",
+   "url": "https://design-system.service.gov.uk/components/date-input/"
+  },
+  "gov:components/details": {
+   "title": "Details",
+   "url": "https://design-system.service.gov.uk/components/details/"
+  },
+  "gov:components/error-message": {
+   "title": "Error message",
+   "url": "https://design-system.service.gov.uk/components/error-message/"
+  },
+  "gov:components/error-summary": {
+   "title": "Error summary",
+   "url": "https://design-system.service.gov.uk/components/error-summary/"
+  },
+  "gov:components/language-navigation": {
+   "title": "Language navigation",
+   "url": "https://design-system.service.gov.uk/components/language-navigation/"
+  },
+  "gov:components/password-input": {
+   "title": "Password input",
+   "url": "https://design-system.service.gov.uk/components/password-input/"
+  },
+  "gov:components/radios": {
+   "title": "Radios",
+   "url": "https://design-system.service.gov.uk/components/radios/"
+  },
+  "gov:components/select": {
+   "title": "Select",
+   "url": "https://design-system.service.gov.uk/components/select/"
+  },
+  "gov:components/service-navigation": {
+   "title": "Service navigation",
+   "url": "https://design-system.service.gov.uk/components/service-navigation/"
+  },
+  "gov:components/skip-link": {
+   "title": "Skip link",
+   "url": "https://design-system.service.gov.uk/components/skip-link/"
+  },
+  "gov:components/summary-list": {
+   "title": "Summary list",
+   "url": "https://design-system.service.gov.uk/components/summary-list/"
+  },
+  "gov:components/table": {
+   "title": "Table",
+   "url": "https://design-system.service.gov.uk/components/table/"
+  },
+  "gov:components/tabs": {
+   "title": "Tabs",
+   "url": "https://design-system.service.gov.uk/components/tabs/"
+  },
+  "gov:components/task-list": {
+   "title": "Task list",
+   "url": "https://design-system.service.gov.uk/components/task-list/"
+  },
+  "gov:components/text-input": {
+   "title": "Text input",
+   "url": "https://design-system.service.gov.uk/components/text-input/"
+  },
+  "gov:patterns/check-answers": {
+   "title": "Check answers",
+   "url": "https://design-system.service.gov.uk/patterns/check-answers/"
+  },
+  "gov:patterns/complete-multiple-tasks": {
+   "title": "Complete multiple tasks",
+   "url": "https://design-system.service.gov.uk/patterns/complete-multiple-tasks/"
+  },
+  "gov:patterns/confirm-a-phone-number": {
+   "title": "Confirm a phone number",
+   "url": "https://design-system.service.gov.uk/patterns/confirm-a-phone-number/"
+  },
+  "gov:patterns/confirm-an-email-address": {
+   "title": "Confirm an email address",
+   "url": "https://design-system.service.gov.uk/patterns/confirm-an-email-address/"
+  },
+  "gov:patterns/confirmation-pages": {
+   "title": "Confirmation pages",
+   "url": "https://design-system.service.gov.uk/patterns/confirmation-pages/"
+  },
+  "gov:patterns/contact-a-department-or-service-team": {
+   "title": "Contact a department or service team",
+   "url": "https://design-system.service.gov.uk/patterns/contact-a-department-or-service-team/"
+  },
+  "gov:patterns/create-accounts": {
+   "title": "Create accounts",
+   "url": "https://design-system.service.gov.uk/patterns/create-accounts/"
+  },
+  "gov:patterns/dates": {
+   "title": "Dates",
+   "url": "https://design-system.service.gov.uk/patterns/dates/"
+  },
+  "gov:patterns/email-addresses": {
+   "title": "Email addresses",
+   "url": "https://design-system.service.gov.uk/patterns/email-addresses/"
+  },
+  "gov:patterns/names": {
+   "title": "Names",
+   "url": "https://design-system.service.gov.uk/patterns/names/"
+  },
+  "gov:patterns/passwords": {
+   "title": "Passwords",
+   "url": "https://design-system.service.gov.uk/patterns/passwords/"
+  },
+  "gov:patterns/phone-numbers": {
+   "title": "Phone numbers",
+   "url": "https://design-system.service.gov.uk/patterns/phone-numbers/"
+  },
+  "gov:patterns/problem-with-the-service-pages": {
+   "title": "There is a problem with the service pages",
+   "url": "https://design-system.service.gov.uk/patterns/problem-with-the-service-pages/"
+  },
+  "gov:patterns/question-pages": {
+   "title": "Question pages",
+   "url": "https://design-system.service.gov.uk/patterns/question-pages/"
+  },
+  "gov:patterns/service-unavailable-pages": {
+   "title": "Service unavailable pages",
+   "url": "https://design-system.service.gov.uk/patterns/service-unavailable-pages/"
+  },
+  "gov:patterns/validation": {
+   "title": "Recover from validation errors",
+   "url": "https://design-system.service.gov.uk/patterns/validation/"
+  },
+  "hig:buttons": {
+   "title": "Buttons",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/buttons"
+  },
+  "hig:layout": {
+   "title": "Layout",
+   "url": "https://developer.apple.com/design/Human-Interface-Guidelines/layout"
+  },
+  "hig:right-to-left": {
+   "title": "Right to left",
+   "url": "https://developer.apple.com/design/human-interface-guidelines/right-to-left"
+  },
+  "m3:components/dialogs/guidelines": {
+   "title": "components / dialogs / guidelines",
+   "url": "https://m3.material.io/components/dialogs/guidelines"
+  },
+  "m3:components/navigation-bar/guidelines": {
+   "title": "components / navigation-bar / guidelines",
+   "url": "https://m3.material.io/components/navigation-bar/guidelines"
+  },
+  "m3:components/snackbar/guidelines": {
+   "title": "components / snackbar / guidelines",
+   "url": "https://m3.material.io/components/snackbar/guidelines"
+  },
+  "m3:foundations/layout/bidirectionality-rtl": {
+   "title": "foundations / layout / bidirectionality-rtl",
+   "url": "https://m3.material.io/foundations/layout/bidirectionality-rtl"
+  },
+  "m3:styles/motion/easing-and-duration/applying-easing-duration": {
+   "title": "styles / motion / easing-and-duration / applying-easing-duration",
+   "url": "https://m3.material.io/styles/motion/easing-and-duration/applying-easing-duration"
+  },
+  "wcag:1.1.1": {
+   "title": "Non-text Content",
+   "url": "https://www.w3.org/TR/WCAG22/#non-text-content",
+   "level": "A"
+  },
+  "wcag:1.2.1": {
+   "title": "Audio-only and Video-only (Prerecorded)",
+   "url": "https://www.w3.org/TR/WCAG22/#audio-only-and-video-only-prerecorded",
+   "level": "A"
+  },
+  "wcag:1.2.2": {
+   "title": "Captions (Prerecorded)",
+   "url": "https://www.w3.org/TR/WCAG22/#captions-prerecorded",
+   "level": "A"
+  },
+  "wcag:1.2.3": {
+   "title": "Audio Description or Media Alternative (Prerecorded)",
+   "url": "https://www.w3.org/TR/WCAG22/#audio-description-or-media-alternative-prerecorded",
+   "level": "A"
+  },
+  "wcag:1.2.5": {
+   "title": "Audio Description (Prerecorded)",
+   "url": "https://www.w3.org/TR/WCAG22/#audio-description-prerecorded",
+   "level": "AA"
+  },
+  "wcag:1.3.1": {
+   "title": "Info and Relationships",
+   "url": "https://www.w3.org/TR/WCAG22/#info-and-relationships",
+   "level": "A"
+  },
+  "wcag:1.3.2": {
+   "title": "Meaningful Sequence",
+   "url": "https://www.w3.org/TR/WCAG22/#meaningful-sequence",
+   "level": "A"
+  },
+  "wcag:1.3.3": {
+   "title": "Sensory Characteristics",
+   "url": "https://www.w3.org/TR/WCAG22/#sensory-characteristics",
+   "level": "A"
+  },
+  "wcag:1.3.4": {
+   "title": "Orientation",
+   "url": "https://www.w3.org/TR/WCAG22/#orientation",
+   "level": "AA"
+  },
+  "wcag:1.3.5": {
+   "title": "Identify Input Purpose",
+   "url": "https://www.w3.org/TR/WCAG22/#identify-input-purpose",
+   "level": "AA"
+  },
+  "wcag:1.4.1": {
+   "title": "Use of Color",
+   "url": "https://www.w3.org/TR/WCAG22/#use-of-color",
+   "level": "A"
+  },
+  "wcag:1.4.10": {
+   "title": "Reflow",
+   "url": "https://www.w3.org/TR/WCAG22/#reflow",
+   "level": "AA"
+  },
+  "wcag:1.4.11": {
+   "title": "Non-text Contrast",
+   "url": "https://www.w3.org/TR/WCAG22/#non-text-contrast",
+   "level": "AA"
+  },
+  "wcag:1.4.12": {
+   "title": "Text Spacing",
+   "url": "https://www.w3.org/TR/WCAG22/#text-spacing",
+   "level": "AA"
+  },
+  "wcag:1.4.13": {
+   "title": "Content on Hover or Focus",
+   "url": "https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus",
+   "level": "AA"
+  },
+  "wcag:1.4.2": {
+   "title": "Audio Control",
+   "url": "https://www.w3.org/TR/WCAG22/#audio-control",
+   "level": "A"
+  },
+  "wcag:1.4.3": {
+   "title": "Contrast (Minimum)",
+   "url": "https://www.w3.org/TR/WCAG22/#contrast-minimum",
+   "level": "AA"
+  },
+  "wcag:1.4.4": {
+   "title": "Resize Text",
+   "url": "https://www.w3.org/TR/WCAG22/#resize-text",
+   "level": "AA"
+  },
+  "wcag:1.4.5": {
+   "title": "Images of Text",
+   "url": "https://www.w3.org/TR/WCAG22/#images-of-text",
+   "level": "AA"
+  },
+  "wcag:1.4.8": {
+   "title": "Visual Presentation",
+   "url": "https://www.w3.org/TR/WCAG22/#visual-presentation",
+   "level": "AAA"
+  },
+  "wcag:2.1.1": {
+   "title": "Keyboard",
+   "url": "https://www.w3.org/TR/WCAG22/#keyboard",
+   "level": "A"
+  },
+  "wcag:2.1.2": {
+   "title": "No Keyboard Trap",
+   "url": "https://www.w3.org/TR/WCAG22/#no-keyboard-trap",
+   "level": "A"
+  },
+  "wcag:2.1.4": {
+   "title": "Character Key Shortcuts",
+   "url": "https://www.w3.org/TR/WCAG22/#character-key-shortcuts",
+   "level": "A"
+  },
+  "wcag:2.2.1": {
+   "title": "Timing Adjustable",
+   "url": "https://www.w3.org/TR/WCAG22/#timing-adjustable",
+   "level": "A"
+  },
+  "wcag:2.2.2": {
+   "title": "Pause, Stop, Hide",
+   "url": "https://www.w3.org/TR/WCAG22/#pause-stop-hide",
+   "level": "A"
+  },
+  "wcag:2.2.5": {
+   "title": "Re-authenticating",
+   "url": "https://www.w3.org/TR/WCAG22/#re-authenticating",
+   "level": "AAA"
+  },
+  "wcag:2.3.1": {
+   "title": "Three Flashes or Below Threshold",
+   "url": "https://www.w3.org/TR/WCAG22/#three-flashes-or-below-threshold",
+   "level": "A"
+  },
+  "wcag:2.3.2": {
+   "title": "Three Flashes",
+   "url": "https://www.w3.org/TR/WCAG22/#three-flashes",
+   "level": "AAA"
+  },
+  "wcag:2.3.3": {
+   "title": "Animation from Interactions",
+   "url": "https://www.w3.org/TR/WCAG22/#animation-from-interactions",
+   "level": "AAA"
+  },
+  "wcag:2.4.1": {
+   "title": "Bypass Blocks",
+   "url": "https://www.w3.org/TR/WCAG22/#bypass-blocks",
+   "level": "A"
+  },
+  "wcag:2.4.11": {
+   "title": "Focus Not Obscured (Minimum)",
+   "url": "https://www.w3.org/TR/WCAG22/#focus-not-obscured-minimum",
+   "level": "AA"
+  },
+  "wcag:2.4.2": {
+   "title": "Page Titled",
+   "url": "https://www.w3.org/TR/WCAG22/#page-titled",
+   "level": "A"
+  },
+  "wcag:2.4.4": {
+   "title": "Link Purpose (In Context)",
+   "url": "https://www.w3.org/TR/WCAG22/#link-purpose-in-context",
+   "level": "A"
+  },
+  "wcag:2.4.7": {
+   "title": "Focus Visible",
+   "url": "https://www.w3.org/TR/WCAG22/#focus-visible",
+   "level": "AA"
+  },
+  "wcag:2.4.8": {
+   "title": "Location",
+   "url": "https://www.w3.org/TR/WCAG22/#location",
+   "level": "AAA"
+  },
+  "wcag:2.5.1": {
+   "title": "Pointer Gestures",
+   "url": "https://www.w3.org/TR/WCAG22/#pointer-gestures",
+   "level": "A"
+  },
+  "wcag:2.5.2": {
+   "title": "Pointer Cancellation",
+   "url": "https://www.w3.org/TR/WCAG22/#pointer-cancellation",
+   "level": "A"
+  },
+  "wcag:2.5.3": {
+   "title": "Label in Name",
+   "url": "https://www.w3.org/TR/WCAG22/#label-in-name",
+   "level": "A"
+  },
+  "wcag:2.5.4": {
+   "title": "Motion Actuation",
+   "url": "https://www.w3.org/TR/WCAG22/#motion-actuation",
+   "level": "A"
+  },
+  "wcag:2.5.5": {
+   "title": "Target Size (Enhanced)",
+   "url": "https://www.w3.org/TR/WCAG22/#target-size-enhanced",
+   "level": "AAA"
+  },
+  "wcag:2.5.7": {
+   "title": "Dragging Movements",
+   "url": "https://www.w3.org/TR/WCAG22/#dragging-movements",
+   "level": "AA"
+  },
+  "wcag:2.5.8": {
+   "title": "Target Size (Minimum)",
+   "url": "https://www.w3.org/TR/WCAG22/#target-size-minimum",
+   "level": "AA"
+  },
+  "wcag:3.1.1": {
+   "title": "Language of Page",
+   "url": "https://www.w3.org/TR/WCAG22/#language-of-page",
+   "level": "A"
+  },
+  "wcag:3.1.2": {
+   "title": "Language of Parts",
+   "url": "https://www.w3.org/TR/WCAG22/#language-of-parts",
+   "level": "AA"
+  },
+  "wcag:3.2.1": {
+   "title": "On Focus",
+   "url": "https://www.w3.org/TR/WCAG22/#on-focus",
+   "level": "A"
+  },
+  "wcag:3.2.2": {
+   "title": "On Input",
+   "url": "https://www.w3.org/TR/WCAG22/#on-input",
+   "level": "A"
+  },
+  "wcag:3.2.3": {
+   "title": "Consistent Navigation",
+   "url": "https://www.w3.org/TR/WCAG22/#consistent-navigation",
+   "level": "AA"
+  },
+  "wcag:3.2.4": {
+   "title": "Consistent Identification",
+   "url": "https://www.w3.org/TR/WCAG22/#consistent-identification",
+   "level": "AA"
+  },
+  "wcag:3.2.6": {
+   "title": "Consistent Help",
+   "url": "https://www.w3.org/TR/WCAG22/#consistent-help",
+   "level": "A"
+  },
+  "wcag:3.3.1": {
+   "title": "Error Identification",
+   "url": "https://www.w3.org/TR/WCAG22/#error-identification",
+   "level": "A"
+  },
+  "wcag:3.3.2": {
+   "title": "Labels or Instructions",
+   "url": "https://www.w3.org/TR/WCAG22/#labels-or-instructions",
+   "level": "A"
+  },
+  "wcag:3.3.3": {
+   "title": "Error Suggestion",
+   "url": "https://www.w3.org/TR/WCAG22/#error-suggestion",
+   "level": "AA"
+  },
+  "wcag:3.3.4": {
+   "title": "Error Prevention (Legal, Financial, Data)",
+   "url": "https://www.w3.org/TR/WCAG22/#error-prevention-legal-financial-data",
+   "level": "AA"
+  },
+  "wcag:3.3.7": {
+   "title": "Redundant Entry",
+   "url": "https://www.w3.org/TR/WCAG22/#redundant-entry",
+   "level": "A"
+  },
+  "wcag:3.3.8": {
+   "title": "Accessible Authentication (Minimum)",
+   "url": "https://www.w3.org/TR/WCAG22/#accessible-authentication-minimum",
+   "level": "AA"
+  },
+  "wcag:4.1.2": {
+   "title": "Name, Role, Value",
+   "url": "https://www.w3.org/TR/WCAG22/#name-role-value",
+   "level": "A"
+  },
+  "wcag:4.1.3": {
+   "title": "Status Messages",
+   "url": "https://www.w3.org/TR/WCAG22/#status-messages",
+   "level": "AA"
+  }
+ },
+ "disagreements": [
+  {"rule":"FM45","source":"gov:patterns/phone-numbers","source_says":"The source says not to change the form of a number the user typed. We tidy it when they leave the field.","decision":"keep","reason":"Formatting reveals a missing digit, and the user can edit it. The saved number is the same.","status":"accepted","accepted":"2026-12-24","source_says_ar":"المصدر يقول لا تغيّر شكل الرقم الذي كتبه المستخدم، ونحن نرتبه عندما يخرج من الحقل.","reason_ar":"الترتيب يكشف الرقم الناقص، والمستخدم يستطيع تعديله. والرقم المحفوظ هو نفسه."},
+  {"rule":"NV9","source":"wcag:2.1.4","source_says":"The source wants a single-letter shortcut such as / to be turned off, remapped, or active only while the element has focus. We only stop it while the user is typing.","decision":"covered","reason":"Solved by a new rule: a single-letter shortcut can be turned off or changed.","status":"accepted","accepted":"2026-12-24","source_says_ar":"المصدر يريد أن يكون الاختصار بحرف واحد مثل / قابلا للإيقاف أو التبديل، أو أن يعمل فقط والتركيز على العنصر، ونحن نوقفه وقت الكتابة فقط.","reason_ar":"حُلّ بقاعدة جديدة: الاختصار بحرف واحد يمكن إيقافه أو تبديله."},
+  {"rule":"TY7","source":"ar:h_families_of_numerals","source_says":"The source says the digits ٠١٢٣ are the ones used in Iraq, Egypt and Saudi Arabia. We show 0-9 in every language.","decision":"keep","reason":"Many apps in Iraq use 0-9, and our input accepts both. The project can choose ٠١٢٣.","status":"accepted","accepted":"2026-12-24","source_says_ar":"المصدر يذكر أن الأرقام ٠١٢٣ هي المستخدمة في العراق ومصر والسعودية، ونحن نعرض 0-9 في كل اللغات.","reason_ar":"تطبيقات كثيرة في العراق تستعمل 0-9، والإدخال لدينا يقبل الاثنين. ويمكن للمشروع أن يختار ٠١٢٣."},
+  {"rule":"ST49","source":"apg:alert","source_says":"The source advises that an important alert should not disappear by itself. We let an error toast disappear after a longer time.","decision":"keep","reason":"Here an important error is never shown in a toast. It is shown as a fixed message (ST9).","status":"accepted","accepted":"2026-12-24","source_says_ar":"المصدر ينصح ألا يختفي التنبيه المهم تلقائيا، ونحن نجعل رسالة الخطأ العابرة تختفي بعد مدة أطول.","reason_ar":"الخطأ المهم لدينا لا يظهر في رسالة عابرة أصلا، بل في رسالة ثابتة (ST9)."},
+  {"rule":"FM2","source":"gov:patterns/validation","source_says":"The source says not to validate when the user leaves a field, and to wait until Continue is pressed. We show the error on leaving.","decision":"keep","reason":"A warning next to the field saves a trip back. We wait until the field is complete, so we do not interrupt the user.","status":"accepted","accepted":"2026-12-24","source_says_ar":"المصدر يقول لا تفحص عند مغادرة الحقل وانتظر ضغطة المتابعة، ونحن نُظهر الخطأ عند المغادرة.","reason_ar":"التنبيه بجانب الحقل يوفر الرجوع إليه. ونحن ننتظر حتى يكتمل الحقل فلا نقاطع المستخدم."},
+  {"rule":"FM3","source":"gov:components/error-summary","source_says":"The source always shows the summary, even for a single error. We go straight to the field if the errors are in one place.","decision":"keep","reason":"One error does not need a summary. The summary appears when errors are spread out.","status":"accepted","accepted":"2026-12-24","source_says_ar":"المصدر يعرض الملخص دائما حتى لو كان الخطأ واحدا، ونحن نذهب إلى الحقل مباشرة إذا كانت الأخطاء في مكان واحد.","reason_ar":"خطأ واحد لا يحتاج إلى ملخص. والملخص يظهر عندما تتوزع الأخطاء."},
+  {"rule":"FM21","source":"gov:components/checkboxes","source_says":"The source says not to preselect any checkbox. We allow it when it is visible and a mistake is cheap.","decision":"keep","reason":"A ready choice saves a press when the user can see it and a mistake costs little.","status":"accepted","accepted":"2026-12-24","source_says_ar":"المصدر يقول لا تختر أي مربع مسبقا، ونحن نسمح به إذا كان ظاهرا والخطأ رخيصا.","reason_ar":"الاختيار الجاهز يوفر ضغطة إذا كان المستخدم يراه وكان الخطأ رخيصا."},
+  {"rule":"PK3","source":"gov:components/radios","source_says":"The source says not to preselect any option. We select the first available combination when a mistake is cheap.","decision":"keep","reason":"A ready choice saves a press when the user can see it and a mistake costs little.","status":"accepted","accepted":"2026-12-24","source_says_ar":"المصدر يقول لا تختر أي خيار مسبقا، ونحن نختار أول تركيبة متوفرة إذا كان الخطأ رخيصا.","reason_ar":"الاختيار الجاهز يوفر ضغطة إذا كان المستخدم يراه وكان الخطأ رخيصا."},
+  {"rule":"FM1","source":"gov:components/error-message","source_says":"The source puts the error above the field, after the label and the hint. We put it below the field.","decision":"keep","reason":"An error below the field is close to the user's eye, and is linked to the field for screen readers.","status":"accepted","accepted":"2026-12-24","source_says_ar":"المصدر يضع الخطأ فوق الحقل بعد العنوان والشرح، ونحن نضعه أسفل الحقل.","reason_ar":"الخطأ تحت الحقل قريب من عين المستخدم، ومربوط بالحقل لقارئ الشاشة."},
+  {"rule":"FM13","source":"gov:patterns/question-pages","source_says":"The source marks only optional fields and puts no asterisk on required ones. We mark both.","decision":"keep","reason":"Marking both is clearer for someone who comes for the first time.","status":"accepted","accepted":"2026-12-24","source_says_ar":"المصدر يعلّم الاختياري فقط ولا يضع نجمة على المطلوب، ونحن نعلّم الاثنين.","reason_ar":"تعليم الاثنين أوضح لمن يدخل أول مرة."},
+  {"rule":"FM29","source":"gov:components/password-input","source_says":"The source advises against a repeat password field, and wants a Show button for each if there are two. We keep one button for both fields.","decision":"keep","reason":"One button compares the two words together.","status":"accepted","accepted":"2026-12-24","source_says_ar":"المصدر ينصح بعدم وجود حقل لإعادة كلمة المرور، وإذا وُجد حقلان يريد زر إظهار لكل منهما، ونحن نضع زرا واحدا للحقلين.","reason_ar":"زر واحد يقارن الكلمتين معا."},
+  {"rule":"FM51","source":"gov:components/text-input","source_says":"The source puts the unit outside the field and repeats it in the label, because a screen reader does not read it. We allow it inside the field.","decision":"covered","reason":"The unit next to the number is clearer to the eye. The rule now also says that the field name mentions it for screen readers.","status":"accepted","accepted":"2026-12-24","source_says_ar":"المصدر يضع الوحدة خارج الحقل ويكررها في العنوان لأن قارئ الشاشة لا يقرؤها، ونحن نسمح بها داخل الحقل.","reason_ar":"الوحدة بجانب الرقم أوضح للعين. وأُضيف إلى القاعدة أن اسم الحقل يذكرها لقارئ الشاشة."},
+  {"rule":"FM67","source":"gov:patterns/passwords","source_says":"The source wants the same conditions at creation and at sign-in, while accepting old passwords. We do not apply the creation conditions at sign-in.","decision":"keep","reason":"Almost the same result: old passwords still work.","status":"accepted","accepted":"2026-12-24","source_says_ar":"المصدر يريد الشروط نفسها في الإنشاء والدخول مع قبول الكلمات القديمة، ونحن لا نطبق شروط الإنشاء عند الدخول.","reason_ar":"النتيجة نفسها تقريبا: كلمات المرور القديمة تبقى صالحة للدخول."},
+  {"rule":"FM70","source":"gov:components/text-input","source_says":"The source lets users type past the limit and then shows an error. We allow trimming if we say so.","decision":"keep","reason":"Cutting is allowed only if the user is told, and a password is never cut.","status":"accepted","accepted":"2026-12-24","source_says_ar":"المصدر يترك المستخدم يكتب أكثر من الحد ثم يُظهر خطأ، ونحن نسمح بالقص إذا أخبرناه.","reason_ar":"القص مسموح فقط إذا أُخبر المستخدم به، وكلمة المرور لا تُقص."},
+  {"rule":"ST10","source":"m3:components/snackbar/guidelines","source_says":"The source shows one message at a time. We allow a few toasts together.","decision":"keep","reason":"In fast work several messages appear together. A pure Android app can show them one at a time.","status":"accepted","accepted":"2026-12-24","source_says_ar":"المصدر يعرض رسالة واحدة في كل مرة، ونحن نسمح بعدة رسائل عابرة معا.","reason_ar":"في العمل السريع تظهر عدة رسائل معا. ويمكن لتطبيق أندرويد خالص أن يعرضها واحدة واحدة."},
+  {"rule":"AU8","source":"gov:patterns/confirm-a-phone-number","source_says":"The source asks for the password and the phone number together and then confirms the number. We confirm the contact method before the password.","decision":"keep","reason":"Confirming the number first reveals a mistake before the user finishes the other questions.","status":"accepted","accepted":"2026-12-24","source_says_ar":"المصدر يطلب كلمة المرور ورقم الهاتف معا ثم يؤكد الرقم، ونحن نؤكد وسيلة التواصل قبل كلمة المرور.","reason_ar":"تأكيد الرقم أولا يكشف الخطأ قبل أن يكمل المستخدم باقي الأسئلة."},
+  {"rule":"GD1","source":"gov:patterns/complete-multiple-tasks","source_says":"The source starts with the fewest states (such as completed and not completed) and adds more only when research shows a need. We fix eight states.","decision":"keep","reason":"The states are an allowed list, and the project uses only what it needs.","status":"accepted","accepted":"2026-12-24","source_says_ar":"المصدر يبدأ بأقل عدد من الحالات (مثل مكتمل وغير مكتمل) ويزيد فقط إذا أثبت البحث الحاجة، ونحن نثبّت ثماني حالات.","reason_ar":"الحالات قائمة مسموح بها، والمشروع يستعمل ما يحتاج إليه فقط."},
+  {"rule":"GD2","source":"gov:patterns/complete-multiple-tasks","source_says":"The source leaves a step that waits for another without a link, so it cannot be opened. We let it open and write what it is waiting for.","decision":"keep","reason":"Users can see what is coming, and what is missing is written.","status":"accepted","accepted":"2026-12-24","source_says_ar":"المصدر يترك الخطوة التي تنتظر غيرها بلا رابط فلا تُفتح، ونحن نتركها تُفتح ونكتب ما تنتظره.","reason_ar":"يستطيع المستخدم أن يرى ما هو قادم، ومكتوب ما هو ناقص."},
+  {"rule":"AC16","source":"gov:components/button","source_says":"The source says to avoid disabled buttons altogether unless research shows they help. We accept one when its reason is written with it.","decision":"keep","reason":"A disabled button without a written reason is not allowed, and this removes the confusion. The source also mentions its weak contrast, so the reason is written in clear text, not faded.","status":"accepted","accepted":"2026-12-24","source_says_ar":"المصدر يقول إن الزر المعطل يُتجنب أصلا إلا إذا أثبت البحث أنه مفيد، ونحن نقبله إذا كان معه سبب مكتوب.","reason_ar":"الزر المعطل ممنوع بلا سبب مكتوب، وهذا يزيل الحيرة. والمصدر يذكر أيضا تباينه الضعيف، لذلك يُكتب السبب بنص واضح لا باهت."},
+  {"rule":"AC28","source":"apg:dialog-modal","source_says":"The source lets Esc close the window at any time. We block it while the action runs, until the server answers.","decision":"keep","reason":"Closing while it runs leaves users not knowing if it worked. After the reply, Esc works.","status":"accepted","accepted":"2026-12-24","source_says_ar":"المصدر يجعل Esc يغلق النافذة دائما، ونحن نوقفه أثناء التنفيذ إلى أن يصل رد الخادم.","reason_ar":"الإغلاق وقت التنفيذ يجعل المستخدم لا يعرف هل نجحت العملية أم لا. وبعد الرد يعمل Esc."},
+  {"rule":"NV32","source":"gov:components/breadcrumbs","source_says":"The source ends the path at the parent section and does not write the current page. We write it after the parent.","decision":"keep","reason":"The path ends with the current page, and this is accepted by ARIA APG.","status":"accepted","accepted":"2026-12-24","source_says_ar":"المصدر ينهي المسار عند القسم الأم ولا يكتب الصفحة الحالية، ونحن نكتبها بعد القسم الأم.","reason_ar":"المسار ينتهي بالصفحة الحالية، وهذا مقبول في ARIA APG."}
+ ],
+ "changed_after_disagreement": [
+  {"rule":"DT8","source":"gov:components/table","was":"In a table: text aligned to the start, numbers aligned to the end, rows in two colours and a clear hover.","now":"In a table, text is aligned to the start. Numbers that are compared are aligned to the right in every language, with their column title, so that units sit under each other. Rows alternate between two colours, and hover is clear.","reason":"In Arabic the numbers end up on the left and the units do not sit under each other.","approved":"2026-12-24","was_ar":"في الجدول: النص محاذاة البداية، والأرقام محاذاة النهاية، والصفوف بلونين وحالة المرور (hover) واضحة.","now_ar":"في الجدول: النص محاذاة البداية. الأرقام التي تُقارَن محاذاتها إلى اليمين بكل اللغات، وعنوان عمودها معها، حتى تقع الآحاد تحت بعضها. والصفوف بلونين، وحالة المرور (hover) واضحة.","reason_ar":"في العربية تصبح الأرقام على اليسار ولا تقع الآحاد تحت بعضها."},
+  {"rule":"MO14","source":"apg:carousel","was":"Stop automatic rotation when the user touches it, hovers over it or reaches it with keyboard focus, and continue from the same place afterwards. A mouse click on Previous or Next does not stop it forever.","now":"Automatic rotation stops when the user touches it or moves the mouse over it, and then goes on from the same place. If keyboard focus reaches it, it stops and starts again only from the Play button. A mouse click on Previous or Next does not stop it forever.","reason":"Someone moving by keyboard is surprised when the content moves again.","approved":"2026-12-24","was_ar":"أوقف التقليب التلقائي عندما يلمسه المستخدم أو يمر عليه أو يصله تركيز لوحة المفاتيح، وأكمل من المكان نفسه بعدها. ضغطة الفأرة على سابق أو تالٍ لا توقفه إلى الأبد.","now_ar":"التقليب التلقائي يتوقف عندما يلمسه المستخدم أو يمرر عليه المؤشر، ثم يكمل من المكان نفسه بعدها. إذا وصل إليه تركيز لوحة المفاتيح يتوقف ولا يعود إلا من زر التشغيل. ونقرة الفأرة على \"السابق\" أو \"التالي\" لا توقفه إلى الأبد.","reason_ar":"من يتنقل بلوحة المفاتيح يتفاجأ عندما يتحرك المحتوى مرة أخرى."},
+  {"rule":"AU15","source":"gov:patterns/passwords","was":"The only password condition is a reasonable length, with no required symbols. The strength meter is advice that does not block: a weak accepted password is saved, with a note that it is weak. Warn if it is common or contains the username.","now":"The only password condition is a reasonable length, with no required symbols. Very common passwords are refused, with a line that says why. Beyond that the meter is advice and does not block: a weak password is saved, and labelled weak. Warn if it contains the username.","reason":"A password like 12345678 is broken in seconds.","approved":"2026-12-24","was_ar":"شرط كلمة المرور طول معقول فقط، دون رموز إجبارية. ومقياس القوة نصيحة لا تمنع: الضعيفة المقبولة تُحفظ ومكتوب أنها ضعيفة. ونبّه إذا كانت شائعة أو فيها اسم المستخدم.","now_ar":"شرط كلمة المرور طول معقول فقط، دون رموز إجبارية. الشائعة جدا ممنوعة مع سطر يقول لماذا. وفيما عدا ذلك المقياس نصيحة لا تمنع: الضعيفة تُحفظ ومكتوب أنها ضعيفة. ونبّه إذا كان فيها اسم المستخدم.","reason_ar":"كلمة مثل 12345678 تُكسر في ثوانٍ."},
+  {"rule":"LP6","source":"gov:components/cookie-banner","was":"The consent banner (cookies) does not block the page and sits above the phone navigation.","now":"The consent banner (cookies) is part of the top of the page, not floating over it or over the phone navigation, and does not block the content.","reason":"Something fixed can cover the focused element.","approved":"2026-12-24","was_ar":"شريط الموافقة (cookies) لا يحجب الصفحة ويقع فوق تنقل الهاتف.","now_ar":"شريط الموافقة (cookies) جزء من أول الصفحة، لا عائم فوقها ولا فوق تنقل الهاتف، ولا يحجب المحتوى.","reason_ar":"الشيء الثابت قد يغطي العنصر الذي عليه التركيز."},
+  {"rule":"LY33","source":"wcag:2.5.2","was":"On a long press, run the action while the finger is still down, show the start of the press, and lifting the finger does not press something else.","now":"A long press only opens something that can be closed, such as a menu, a sheet or selection mode, and the action itself runs with a press after that. Show that the press has begun, and lifting the finger must not press anything else.","reason":"Someone who presses by mistake has no chance to cancel.","approved":"2026-12-24","was_ar":"في الضغط المطول نفّذ والمستخدم لا يزال ضاغطا، وأظهر بداية الضغط، ورفع الإصبع لا يضغط شيئا آخر.","now_ar":"الضغط المطول يفتح فقط شيئا يمكن إغلاقه، مثل قائمة أو ورقة سفلية أو وضع اختيار، والفعل نفسه يُنفَّذ بضغطة بعدها. أظهر بداية الضغط، ورفع الإصبع لا يضغط شيئا آخر.","reason_ar":"من يضغط بالخطأ ليس لديه فرصة للإلغاء."}
+ ]
+}

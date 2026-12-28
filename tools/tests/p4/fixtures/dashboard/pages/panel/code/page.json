@@ -1,0 +1,47 @@
+{
+  "v": 1,
+  "id": "panel/code",
+  "level": "parts",
+  "template": "auth-page",
+  "props": {
+    "title": "@in.new",
+    "promise": "@in.promise",
+    "submit": "@in.save",
+    "submitGo": "code:loading",
+    "fields": [
+      {
+        "name": "code",
+        "label": "@in.code",
+        "inputmode": "numeric",
+        "autocomplete": "one-time-code",
+        "error": "@in.code.bad",
+        "required": true
+      },
+      {
+        "name": "password",
+        "label": "@in.password",
+        "type": "password",
+        "hint": "@in.rule",
+        "autocomplete": "new-password",
+        "required": true
+      }
+    ],
+    "back": {
+      "label": "@in.back",
+      "go": "sign-in:default"
+    },
+    "words": {
+      "error": {
+        "title": "@in.code.bad"
+      },
+      "expired": {
+        "text": "@in.expired.text",
+        "action": "@in.another",
+        "go": "reset:sent"
+      }
+    }
+  },
+  "parts": {},
+  "css": null,
+  "js": null
+}

@@ -1,0 +1,34 @@
+{
+  "v": 1,
+  "name": "app-header",
+  "states": ["default", "hover", "focus", "pressed", "stuck", "disabled"],
+  "variants": ["still", "sticky"],
+  "strings": ["c.app-header.skip", "c.app-header.back"],
+  "rules": [],
+  "a11y": {
+    "role": "banner",
+    "name": "the title of the page or the product",
+    "keys": [
+      {"key": "Tab", "does": "the skip link first, then start, middle and end"},
+      {"key": "Enter", "does": "skip to the main part; go back"}
+    ],
+    "focus": "visible ring; the skip link is seen only with the focus and moves it to the main part",
+    "announces": "nothing by itself",
+    "touch": "device touch minimum",
+    "reduced": "the line appears at once",
+    "source": "apg:landmarks"
+  },
+  "dir": {
+    "mirrors": ["c-app-header-arrow"],
+    "fixed": []
+  },
+  "sample": {
+    "back": "sample:default"
+  },
+  "native": {
+    "web": {"name": "header", "checked": null, "ref": null},
+    "swiftui": {"name": "NavigationStack toolbar", "checked": null, "ref": null},
+    "compose": {"name": "TopAppBar", "checked": null, "ref": null},
+    "flutter": {"name": "AppBar", "checked": null, "ref": null}
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "v": 1,
+  "name": "badge",
+  "states": ["default"],
+  "variants": ["neutral", "info", "success", "warning", "danger", "count"],
+  "strings": ["c.badge.count"],
+  "rules": [],
+  "a11y": {
+    "role": "text",
+    "name": "the word itself; a count has a full sentence",
+    "keys": [],
+    "focus": "none",
+    "announces": "read in place, not announced on change",
+    "touch": "not a control",
+    "reduced": "no movement",
+    "source": "wcag:1.4.1"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": ["numbers"]
+  },
+  "sample": {
+    "count": 3
+  },
+  "native": {
+    "web": {"name": "span", "checked": null, "ref": null},
+    "swiftui": {"name": "badge", "checked": null, "ref": null},
+    "compose": {"name": "Badge", "checked": null, "ref": null},
+    "flutter": {"name": "Badge", "checked": null, "ref": null},
+    "react-native": {"name": "Text", "checked": null, "ref": null}
+  }
+}

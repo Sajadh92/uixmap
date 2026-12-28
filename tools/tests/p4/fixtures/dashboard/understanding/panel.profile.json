@@ -1,0 +1,98 @@
+{
+  "v": 1,
+  "interface": "panel",
+  "facets": {
+    "pull": {
+      "tags": [
+        "duty",
+        "errand"
+      ],
+      "evidence": "user: written for this trial project, no real desk was asked"
+    },
+    "habit": {
+      "tags": [
+        "regular"
+      ],
+      "evidence": "user: written for this trial project, no real desk was asked"
+    },
+    "people": {
+      "tags": [
+        "shared",
+        "roles"
+      ],
+      "evidence": "user: written for this trial project, no real desk was asked"
+    },
+    "net": {
+      "tags": [
+        "weak"
+      ],
+      "evidence": "user: written for this trial project, no real desk was asked"
+    }
+  },
+  "screens": [
+    {
+      "id": "sign-in",
+      "part": [
+        "form",
+        "field"
+      ],
+      "job": [
+        "signin"
+      ],
+      "stakes": [
+        "undoable"
+      ],
+      "shape": [
+        "prose"
+      ],
+      "volume": [
+        "few"
+      ],
+      "evidence": "user: written for this trial project, no real desk was asked"
+    },
+    {
+      "id": "tools",
+      "part": [
+        "table",
+        "filter",
+        "search"
+      ],
+      "job": [
+        "find",
+        "track"
+      ],
+      "stakes": [
+        "undoable"
+      ],
+      "shape": [
+        "records"
+      ],
+      "volume": [
+        "many"
+      ],
+      "evidence": "user: written for this trial project, no real desk was asked"
+    },
+    {
+      "id": "tool",
+      "part": [
+        "form",
+        "field"
+      ],
+      "job": [
+        "enter"
+      ],
+      "stakes": [
+        "undoable",
+        "costly"
+      ],
+      "shape": [
+        "records",
+        "amount"
+      ],
+      "volume": [
+        "few"
+      ],
+      "evidence": "user: written for this trial project, no real desk was asked"
+    }
+  ]
+}

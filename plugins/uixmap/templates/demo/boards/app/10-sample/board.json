@@ -1,0 +1,86 @@
+{
+  "v": 1,
+  "id": "app/10-sample",
+  "step": 10,
+  "title": "Product list",
+  "profile": {"part": [], "job": [], "stakes": [], "shape": [], "volume": []},
+  "screens": [
+    {
+      "id": "list",
+      "label": "1 · List",
+      "page": "app/sample-list",
+      "states": [
+        {"id": "default", "label": "Default"},
+        {"id": "loading", "label": "Loading"},
+        {"id": "empty", "label": "Empty"},
+        {"id": "error", "label": "Error"}
+      ],
+      "notApplicable": {},
+      "roles": ["admin", "viewer"]
+    }
+  ],
+  "data": ["normal", "long", "big", "empty", "one", "many"],
+  "axes": [],
+  "components": ["button", "list-row", "state-box"],
+  "rules": [
+    {
+      "id": "P-SMP-1",
+      "name": "Row actions",
+      "text": "Show row actions only to roles that may use them.",
+      "why": "A viewer must not see an action that will be refused.",
+      "source": {"type": "user", "ref": "demo"},
+      "scope": "board",
+      "try": "Switch Role to Viewer. The Edit buttons leave the list.",
+      "demo": "row-actions"
+    },
+    {
+      "id": "P-SMP-2",
+      "name": "Full names",
+      "text": "Let a long product name wrap. Never cut it.",
+      "why": "Two products can differ only in their last word.",
+      "source": {"type": "user", "ref": "demo"},
+      "scope": "board",
+      "try": "Switch Data to Long.",
+      "demo": null
+    },
+    {
+      "id": "P-SMP-3",
+      "name": "Prices line up",
+      "text": "Put every price at the end of its row, with figures of equal width.",
+      "why": "People compare prices by looking down one column.",
+      "source": {"type": "user", "ref": "demo"},
+      "scope": "board",
+      "try": "Switch Data to Big, then change the language.",
+      "demo": "price-column"
+    }
+  ],
+  "motion": [
+    {
+      "what": "Row highlight",
+      "trigger": "The pointer enters a row",
+      "duration": "{motion.duration.fast}",
+      "easing": "{motion.easing.out}",
+      "reduced": "The colour changes at once"
+    },
+    {
+      "what": "Loading rows",
+      "trigger": "The list is loading",
+      "duration": "{motion.duration.slow}",
+      "easing": "{motion.easing.inout}",
+      "reduced": "The grey rows stay still"
+    }
+  ],
+  "elements": [
+    {"screen": "list", "element": "Product rows", "endpoint": "", "field": "", "backend": "later"},
+    {"screen": "list", "element": "Item count and total value", "endpoint": "", "field": "", "backend": "later"},
+    {"screen": "list", "element": "Add and edit", "endpoint": "", "field": "", "backend": "later"}
+  ],
+  "summary": [
+    "One screen: the list of products, with name, availability and price.",
+    "Four states: default, loading, empty and error.",
+    "An admin can add and edit. A viewer can only read.",
+    "Six data sets show what happens with long names, big prices and a thousand rows."
+  ],
+  "log": [],
+  "seen": null
+}

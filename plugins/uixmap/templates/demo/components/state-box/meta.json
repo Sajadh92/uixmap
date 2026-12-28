@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "name": "state-box",
+  "states": ["default"],
+  "variants": ["empty", "error", "loading"],
+  "strings": ["list.empty", "list.empty.admin", "list.empty.viewer", "list.error", "list.error.help", "list.loading", "list.retry", "list.add"],
+  "rules": []
+}

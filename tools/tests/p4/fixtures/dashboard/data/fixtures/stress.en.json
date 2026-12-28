@@ -1,0 +1,243 @@
+{
+  "normal": {
+    "user": {
+      "name": "Front desk"
+    },
+    "rows": [
+      {
+        "name": "Cordless drill",
+        "code": "T-014",
+        "state": "out",
+        "back": "28 Dec",
+        "deposit": 40
+      },
+      {
+        "name": "Extension ladder",
+        "code": "T-003",
+        "state": "late",
+        "back": "15 Dec",
+        "deposit": 60
+      },
+      {
+        "name": "Belt sander",
+        "code": "T-021",
+        "state": "repair",
+        "back": "",
+        "deposit": 50
+      },
+      {
+        "name": "Socket set",
+        "code": "T-007",
+        "state": "here",
+        "back": "",
+        "deposit": 15
+      },
+      {
+        "name": "Garden shears",
+        "code": "T-032",
+        "state": "here",
+        "back": "",
+        "deposit": 10
+      },
+      {
+        "name": "Tile cutter",
+        "code": "T-018",
+        "state": "out",
+        "back": "2 Jan",
+        "deposit": 75
+      },
+      {
+        "name": "Wallpaper steamer",
+        "code": "T-026",
+        "state": "late",
+        "back": "20 Dec",
+        "deposit": 35
+      }
+    ],
+    "total": 7,
+    "pages": 1,
+    "late": 2,
+    "notices": {
+      "fresh": [
+        {
+          "text": "The extension ladder is 9 days late",
+          "when": "Today"
+        },
+        {
+          "text": "The wallpaper steamer is 4 days late",
+          "when": "Today"
+        },
+        {
+          "text": "The drill came back without its charger",
+          "when": "Yesterday"
+        }
+      ],
+      "earlier": [
+        {
+          "text": "The socket set is back on the shelf",
+          "when": "Last week"
+        }
+      ]
+    },
+    "tool": {
+      "name": "Cordless drill",
+      "code": "T-014",
+      "parts": "Charger, two bits, case",
+      "kind": "power",
+      "days": "7",
+      "deposit": 40
+    }
+  },
+  "long": {
+    "user": {
+      "name": "Front desk Front desk Front desk Front desk"
+    },
+    "rows": [
+      {
+        "name": "Cordless hammer drill with two batteries, a charger, a side handle and a hard case that locks",
+        "code": "T-014",
+        "state": "out",
+        "back": "28 Dec",
+        "deposit": 40
+      },
+      {
+        "name": "Cordless hammer drill with two batteries, a charger, a side handle and a hard case that locks",
+        "code": "T-003",
+        "state": "late",
+        "back": "15 Dec",
+        "deposit": 60
+      },
+      {
+        "name": "Belt sander",
+        "code": "T-021",
+        "state": "repair",
+        "back": "",
+        "deposit": 50
+      },
+      {
+        "name": "Socket set",
+        "code": "T-007",
+        "state": "here",
+        "back": "",
+        "deposit": 15
+      }
+    ],
+    "total": 4,
+    "tool": {
+      "name": "Cordless hammer drill with two batteries, a charger, a side handle and a hard case that locks",
+      "code": "T-014",
+      "parts": "Cordless hammer drill with two batteries, a charger, a side handle and a hard case that locks",
+      "kind": "power",
+      "days": "7",
+      "deposit": 40
+    }
+  },
+  "big": {
+    "rows": [
+      {
+        "name": "Cordless drill",
+        "code": "T-014",
+        "state": "out",
+        "back": "28 Dec",
+        "deposit": 9876543210
+      },
+      {
+        "name": "Extension ladder",
+        "code": "T-003",
+        "state": "late",
+        "back": "15 Dec",
+        "deposit": 9876543210
+      },
+      {
+        "name": "Belt sander",
+        "code": "T-021",
+        "state": "repair",
+        "back": "",
+        "deposit": 9876543210
+      },
+      {
+        "name": "Socket set",
+        "code": "T-007",
+        "state": "here",
+        "back": "",
+        "deposit": 9876543210
+      },
+      {
+        "name": "Garden shears",
+        "code": "T-032",
+        "state": "here",
+        "back": "",
+        "deposit": 9876543210
+      },
+      {
+        "name": "Tile cutter",
+        "code": "T-018",
+        "state": "out",
+        "back": "2 Jan",
+        "deposit": 9876543210
+      },
+      {
+        "name": "Wallpaper steamer",
+        "code": "T-026",
+        "state": "late",
+        "back": "20 Dec",
+        "deposit": 9876543210
+      }
+    ],
+    "total": 1234567,
+    "late": 12500,
+    "tool": {
+      "name": "Cordless drill",
+      "code": "T-014",
+      "parts": "Charger, two bits, case",
+      "kind": "power",
+      "days": "7",
+      "deposit": 9876543210
+    }
+  },
+  "empty": {
+    "rows": [],
+    "total": 0,
+    "late": 0,
+    "notices": {
+      "fresh": [],
+      "earlier": []
+    },
+    "tool": {
+      "name": "",
+      "code": "",
+      "parts": "",
+      "kind": "",
+      "days": "",
+      "deposit": ""
+    }
+  },
+  "one": {
+    "rows": [
+      {
+        "name": "Cordless drill",
+        "code": "T-014",
+        "state": "out",
+        "back": "28 Dec",
+        "deposit": 40
+      }
+    ],
+    "total": 1,
+    "late": 0
+  },
+  "many": {
+    "rows": {
+      "$repeat": 25,
+      "item": {
+        "name": "Extension ladder {i}",
+        "code": "T-1{i}",
+        "state": "late",
+        "back": "15 Dec",
+        "deposit": 60
+      }
+    },
+    "total": 300,
+    "pages": 12,
+    "late": 120
+  }
+}

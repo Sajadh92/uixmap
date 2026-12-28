@@ -1,0 +1,26 @@
+{
+  "v": 1,
+  "id": "colour-defaults@1",
+  "ladder": [0.975, 0.94, 0.88, 0.80, 0.71, 0.62, 0.53, 0.45, 0.37, 0.29, 0.21],
+  "neutralLadder": [0.985, 0.955, 0.90, 0.82, 0.71, 0.62, 0.53, 0.37, 0.28, 0.22, 0.17],
+  "neutralChroma": 0.008,
+  "greyBelow": 0.02,
+  "hueGuard": 30,
+  "dEFloor": 0.12,
+  "darkInkL": 0.74,
+  "roleChroma": {"ref": 0.15, "min": 0.75, "max": 1.15, "greyBelow": 0.04, "grey": 0.85},
+  "roleLight": {"mid": 0.55, "gain": 0.25, "max": 0.04},
+  "roles": {
+    "danger": {"lo": 18, "hi": 32, "hue": 25, "chroma": 0.19, "on": "white", "solid": 0.56, "range": [0.36, 0.60]},
+    "warning": {"lo": 65, "hi": 90, "hue": 75, "chroma": 0.15, "on": "dark", "solid": 0.80, "range": [0.74, 0.90]},
+    "success": {"lo": 140, "hi": 160, "hue": 150, "chroma": 0.15, "on": "white", "solid": 0.56, "range": [0.36, 0.60]},
+    "info": {"lo": 215, "hi": 240, "hue": 230, "chroma": 0.12, "on": "white", "solid": 0.56, "range": [0.36, 0.60]},
+    "link": {"lo": 250, "hi": 270, "hue": 262, "chroma": 0.16, "on": "white", "solid": 0.56, "range": [0.30, 0.60]},
+    "secondary": {"lo": 250, "hi": 270, "hue": 255, "chroma": 0.03, "on": "white", "solid": 0.56, "range": [0.30, 0.60]}
+  },
+  "themes": {
+    "light": {"page": "neutral.50", "surface": "fixed.white", "text": "900", "muted": "600", "border": "400", "soft": 0.94, "scrim": 128},
+    "dark": {"page": "neutral.950", "surface": "neutral.900", "text": "50", "muted": "400", "border": "600", "soft": 0.29, "scrim": 160},
+    "dim": {"page": "neutral.800", "surface": "neutral.700", "text": "50", "muted": "400", "border": "500", "soft": 0.42, "scrim": 160}
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "v": 1,
+  "name": "menu",
+  "states": [
+    "default",
+    "hover",
+    "focus",
+    "pressed",
+    "open",
+    "disabled"
+  ],
+  "variants": [],
+  "sample": {
+    "label": "@c.menu.label",
+    "items": [
+      {
+        "label": "@tools.bulk.back",
+        "icon": "here"
+      },
+      {
+        "label": "@tools.bulk.repair",
+        "icon": "repair"
+      },
+      {
+        "label": "@say.delete.yes",
+        "icon": "close",
+        "apart": true
+      }
+    ]
+  },
+  "strings": [
+    "c.menu.label"
+  ],
+  "rules": [],
+  "a11y": {
+    "role": "menuitem",
+    "name": "the label of the item; \"label\" names the button that opens it",
+    "keys": [
+      {
+        "key": "Enter",
+        "does": "open; choose"
+      },
+      {
+        "key": "Space",
+        "does": "open; choose"
+      },
+      {
+        "key": "Down arrow",
+        "does": "open on the first item; next item"
+      },
+      {
+        "key": "Up arrow",
+        "does": "open on the last item; previous item"
+      },
+      {
+        "key": "Home",
+        "does": "first item"
+      },
+      {
+        "key": "End",
+        "does": "last item"
+      },
+      {
+        "key": "Letters",
+        "does": "go to an item"
+      },
+      {
+        "key": "Escape",
+        "does": "close"
+      },
+      {
+        "key": "Tab",
+        "does": "close and go on"
+      }
+    ],
+    "focus": "goes to the first item on open; returns to the button on close",
+    "announces": "open or closed on the button; an item that is off, with its reason",
+    "touch": "device touch minimum",
+    "reduced": "it opens at once",
+    "source": "apg:menu-button"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": []
+  },
+  "native": {
+    "web": {
+      "name": "div role=menu",
+      "checked": null,
+      "ref": null
+    },
+    "swiftui": {
+      "name": "Menu",
+      "checked": null,
+      "ref": null
+    },
+    "compose": {
+      "name": "DropdownMenu",
+      "checked": null,
+      "ref": null
+    },
+    "flutter": {
+      "name": "MenuAnchor",
+      "checked": null,
+      "ref": null
+    }
+  },
+  "starter": {
+    "from": "menu",
+    "sha": "97a4a7b223c3aa8ff117ccfde28d4517d2fbf9fa26ec1bd2d9bd4ef78c4aad32"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "v": 1,
+  "name": "menu",
+  "states": ["default", "hover", "focus", "pressed", "open", "disabled"],
+  "variants": [],
+  "strings": ["c.menu.label"],
+  "rules": [],
+  "a11y": {
+    "role": "menuitem",
+    "name": "the label of the item; \"label\" names the button that opens it",
+    "keys": [
+      {"key": "Enter", "does": "open; choose"},
+      {"key": "Space", "does": "open; choose"},
+      {"key": "Down arrow", "does": "open on the first item; next item"},
+      {"key": "Up arrow", "does": "open on the last item; previous item"},
+      {"key": "Home", "does": "first item"},
+      {"key": "End", "does": "last item"},
+      {"key": "Letters", "does": "go to an item"},
+      {"key": "Escape", "does": "close"},
+      {"key": "Tab", "does": "close and go on"}
+    ],
+    "focus": "goes to the first item on open; returns to the button on close",
+    "announces": "open or closed on the button; an item that is off, with its reason",
+    "touch": "device touch minimum",
+    "reduced": "it opens at once",
+    "source": "apg:menu-button"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": []
+  },
+  "sample": {
+    "label": "@c.menu.label",
+    "items": [
+      {"label": "A"},
+      {"label": "B"},
+      {"label": "C", "apart": true}
+    ]
+  },
+  "native": {
+    "web": {"name": "div role=menu", "checked": null, "ref": null},
+    "swiftui": {"name": "Menu", "checked": null, "ref": null},
+    "compose": {"name": "DropdownMenu", "checked": null, "ref": null},
+    "flutter": {"name": "MenuAnchor", "checked": null, "ref": null}
+  }
+}

@@ -1,0 +1,127 @@
+<!--group {"id":"gallery","en":"Galleries","ar":"معارض الصور"}-->
+<x-item id="gallery-grid" en="Even grid" ar="شبكة متساوية" size="m"><x-doc rules="LY12 LY7">{{When every picture has the same weight. All have one ratio, and the names stand below.|عندما تتساوى الصور في الأهمية. كلها بنسبة واحدة، وتقف الأسماء تحتها.}}</x-doc>
+<ul class="gal-grid">
+  <li><a class="gal-tile" href="#"><i class="art" data-art="plant" style="--ratio:1"></i><span class="strong">{{Plants|النباتات}}</span><span class="small muted">{{48 pictures|48 صورة}}</span></a></li>
+  <li><a class="gal-tile" href="#"><i class="art" data-art="cup" style="--ratio:1"></i><span class="strong">{{Cups|الأكواب}}</span><span class="small muted">{{23 pictures|23 صورة}}</span></a></li>
+  <li><a class="gal-tile" href="#"><i class="art" data-art="shoe" style="--ratio:1"></i><span class="strong">{{Shoes|الأحذية}}</span><span class="small muted">{{61 pictures|61 صورة}}</span></a></li>
+  <li><a class="gal-tile" href="#"><i class="art" data-art="food" style="--ratio:1"></i><span class="strong">{{Kitchen|المطبخ}}</span><span class="small muted">{{35 pictures|35 صورة}}</span></a></li>
+  <li><a class="gal-tile" href="#"><i class="art" data-art="city" style="--ratio:1"></i><span class="strong">{{Our shops|متاجرنا}}</span><span class="small muted">{{14 pictures|14 صورة}}</span></a></li>
+  <li><a class="gal-tile" href="#"><i class="art" data-art="shape" style="--ratio:1"></i><span class="strong">{{Prints|المطبوعات}}</span><span class="small muted">{{27 pictures|27 صورة}}</span></a></li>
+</ul></x-item>
+
+<x-item id="gallery-logos" en="Wall of logos" ar="جدار الشعارات" size="s"><x-doc rules="IC4 IC7 LP7">{{The names of real partners. Equal optical size, equal space, no colour changes.|أسماء شركاء حقيقيين. حجم متقارب للعين ومسافة متساوية ولا تغيير في الألوان.}}</x-doc>
+<ul class="gal-logos">
+  <li><i class="ico" data-i="leaf"></i><b>{{Warqa|ورقة}}</b></li><li><i class="ico" data-i="mountain"></i><b>{{Jabal|جبل}}</b></li><li><i class="ico" data-i="coffee"></i><b>{{Finjan|فنجان}}</b></li>
+  <li><i class="ico" data-i="ship"></i><b>{{Safina|سفينة}}</b></li><li><i class="ico" data-i="sun"></i><b>{{Dhuha|ضحى}}</b></li><li><i class="ico" data-i="feather"></i><b>{{Risha|ريشة}}</b></li>
+</ul></x-item>
+
+<x-item id="gallery-masonry" en="Wall of uneven pictures" ar="جدار صور غير متساوية" size="l"><x-doc rules="IC13 AX19">{{When pictures come in their own shapes and none may be cut. Not for things people compare.|عندما تأتي الصور بأشكالها ولا يجوز قصها. ليست لما يقارنه الناس.}}</x-doc>
+<ul class="gal-wall">
+  <li><a href="#" aria-label="{{Fern by the window|سرخس عند النافذة}}"><i class="art" data-art="plant" style="--ratio:3/4"></i></a></li>
+  <li><a href="#" aria-label="{{Morning hills|تلال الصباح}}"><i class="art" data-art="place" style="--ratio:16/10"></i></a></li>
+  <li><a href="#" aria-label="{{Dish of the day|طبق اليوم}}"><i class="art" data-art="food" style="--ratio:1"></i></a></li>
+  <li><a href="#" aria-label="{{Omar in the workshop|عمر في الورشة}}"><i class="art" data-art="person" style="--ratio:4/5"></i></a></li>
+  <li><a href="#" aria-label="{{First cup of the day|أول كوب في اليوم}}"><i class="art" data-art="cup" style="--ratio:4/3"></i></a></li>
+  <li><a href="#" aria-label="{{The old street|الشارع القديم}}"><i class="art" data-art="city" style="--ratio:3/4"></i></a></li>
+  <li><a href="#" aria-label="{{Four shapes|أربعة أشكال}}"><i class="art" data-art="shape" style="--ratio:1"></i></a></li>
+  <li><a href="#" aria-label="{{Summer shoe|حذاء الصيف}}"><i class="art" data-art="shoe" style="--ratio:16/10"></i></a></li>
+</ul></x-item>
+
+<x-item id="gallery-carousel" en="Carousel with arrows and dots" ar="صور تتبدل بأسهم ونقاط" size="m"><x-doc rules="MO8 LY31 AX15">{{For three to five pictures of one story. It never moves by itself, and swipes on a phone.|لثلاث صور إلى خمس من قصة واحدة. لا تتحرك وحدها أبدا، وتُسحب بالإصبع في الهاتف.}}</x-doc>
+<div class="gal-car" role="group" aria-roledescription="carousel" aria-label="{{The farm in spring|المزرعة في الربيع}}">
+  <div class="gal-car__track" data-scroll data-track tabindex="0" role="group" aria-label="{{Pictures|الصور}}">
+    <figure><i class="art" data-art="place" style="--ratio:16/9"></i><figcaption>{{The hills after the rain|التلال بعد المطر}}</figcaption></figure>
+    <figure><i class="art" data-art="plant" style="--ratio:16/9"></i><figcaption>{{The first leaves of March|أول أوراق آذار}}</figcaption></figure>
+    <figure><i class="art" data-art="person2" style="--ratio:16/9"></i><figcaption>{{Mariam plants the new row|مريم تزرع الصف الجديد}}</figcaption></figure>
+    <figure><i class="art" data-art="food" style="--ratio:16/9"></i><figcaption>{{Lunch for the whole team|غداء للفريق كله}}</figcaption></figure>
+  </div>
+  <div class="gal-car__bar"><button class="btn btn--icon btn--line" data-go="-1" aria-label="{{Previous picture|الصورة السابقة}}"><i class="ico" data-i="arrow-left" data-turn></i></button><div class="gal-dots" data-dots></div><button class="btn btn--icon btn--main" data-go="1" aria-label="{{Next picture|الصورة التالية}}"><i class="ico" data-i="arrow-right" data-turn></i></button></div>
+</div></x-item>
+
+<x-item id="gallery-stories" en="Stories row" ar="صف القصص" size="s"><x-doc rules="LY10 CL5 AX29">{{Short news that ends after a day. New ones have a thick ring and a dot; seen ones a thin line.|أخبار قصيرة تنتهي بعد يوم. للجديد حلقة سميكة ونقطة، ولما شوهد خط رفيع.}}</x-doc>
+<div class="gal-stories" data-scroll role="group" aria-label="{{Stories|القصص}}" tabindex="0">
+  <button class="gal-story"><span class="gal-story__ring is-add"><span class="avatar" style="--size:60px"><i class="ico" data-i="plus"></i></span></span><span class="tiny strong">{{Add yours|أضف قصتك}}</span></button>
+  <button class="gal-story" data-story data-new><span class="gal-story__ring"><span class="avatar" style="--size:60px"><i class="art" data-art="person2" style="--ratio:1"></i></span></span><span class="tiny strong">{{Mariam|مريم}}</span><span class="sr" data-state>{{new|جديدة}}</span></button>
+  <button class="gal-story" data-story data-new><span class="gal-story__ring"><span class="avatar" style="--size:60px"><i class="art" data-art="plant" style="--ratio:1"></i></span></span><span class="tiny strong">{{The farm|المزرعة}}</span><span class="sr" data-state>{{new|جديدة}}</span></button>
+  <button class="gal-story" data-story><span class="gal-story__ring"><span class="avatar" style="--size:60px"><i class="art" data-art="person" style="--ratio:1"></i></span></span><span class="tiny strong">{{Omar|عمر}}</span><span class="sr" data-state>{{seen|شوهدت}}</span></button>
+  <button class="gal-story" data-story><span class="gal-story__ring"><span class="avatar" style="--size:60px"><i class="art" data-art="food" style="--ratio:1"></i></span></span><span class="tiny strong">{{Kitchen|المطبخ}}</span><span class="sr" data-state>{{seen|شوهدت}}</span></button>
+</div></x-item>
+
+<x-item id="gallery-product" en="Product pictures with thumbnails" ar="صور منتج مع مصغرات" size="m"><x-doc rules="IC10 AX26 LK8">{{For one product from several sides. The chosen small picture has a frame and a mark.|لمنتج واحد من عدة جهات. وللمصغرة المختارة إطار وعلامة.}}</x-doc>
+<div class="gal-prod"><div>
+  <div class="gal-prod__thumbs" role="tablist" aria-label="{{Pictures of the shoe|صور الحذاء}}">
+    <button role="tab" id="$id-t1" aria-selected="true" aria-controls="$id-p1" aria-label="{{From the side|من الجانب}}"><i class="art" data-art="shoe" style="--ratio:1"></i></button>
+    <button role="tab" id="$id-t2" aria-selected="false" tabindex="-1" aria-controls="$id-p2" aria-label="{{Worn by Omar|يرتديه عمر}}"><i class="art" data-art="person" style="--ratio:1"></i></button>
+    <button role="tab" id="$id-t3" aria-selected="false" tabindex="-1" aria-controls="$id-p3" aria-label="{{In the city|في المدينة}}"><i class="art" data-art="city" style="--ratio:1"></i></button>
+    <button role="tab" id="$id-t4" aria-selected="false" tabindex="-1" aria-controls="$id-p4" aria-label="{{The pattern|النقشة}}"><i class="art" data-art="shape" style="--ratio:1"></i></button>
+  </div>
+  <div class="gal-prod__main">
+    <div id="$id-p1" role="tabpanel" aria-labelledby="$id-t1"><i class="art" data-art="shoe" style="--ratio:1"></i></div>
+    <div id="$id-p2" role="tabpanel" aria-labelledby="$id-t2" hidden><i class="art" data-art="person" style="--ratio:1"></i></div>
+    <div id="$id-p3" role="tabpanel" aria-labelledby="$id-t3" hidden><i class="art" data-art="city" style="--ratio:1"></i></div>
+    <div id="$id-p4" role="tabpanel" aria-labelledby="$id-t4" hidden><i class="art" data-art="shape" style="--ratio:1"></i></div>
+    <span class="badge badge--second">{{New this week|جديد هذا الأسبوع}}</span>
+  </div>
+</div></div></x-item>
+
+<x-item id="gallery-albums" en="Albums" ar="ألبومات" size="s"><x-doc rules="AX10 LK12">{{Many pictures behind one cover. The edges behind it say that there is more inside.|صور كثيرة خلف غلاف واحد. والحواف خلفه تقول إن في الداخل المزيد.}}</x-doc>
+<div class="gal-albums"><a href="#" class="gal-album"><span class="gal-album__pile"><i class="art" data-art="place" style="--ratio:1"></i></span><span class="strong">{{Spring trip|رحلة الربيع}}</span><span class="small muted">{{86 pictures|86 صورة}}</span></a><a href="#" class="gal-album"><span class="gal-album__pile"><i class="art" data-art="food" style="--ratio:1"></i></span><span class="strong">{{Family table|مائدة العائلة}}</span><span class="small muted">{{42 pictures|42 صورة}}</span></a></div></x-item>
+
+<x-item id="gallery-strip" en="Strip that scrolls" ar="شريط ينزلق" size="l"><x-doc rules="LY10 LY31">{{For many pictures in little height. The edge of the next one is always visible, so people know there is more.|لصور كثيرة في ارتفاع قليل. حافة الصورة التالية ظاهرة دائما، فيعرف الناس أن هناك المزيد.}}</x-doc>
+<div class="col tight"><div class="row between nowrap"><h4 class="h4">{{From our customers|من زبائننا}}</h4><span class="row tight nowrap"><button class="btn btn--icon btn--sm btn--line" data-go="-1" aria-label="{{Back|رجوع}}"><i class="ico" data-i="chevron-left" data-turn></i></button><button class="btn btn--icon btn--sm btn--line" data-go="1" aria-label="{{Forward|تقدم}}"><i class="ico" data-i="chevron-right" data-turn></i></button></span></div>
+<div class="gal-strip" data-scroll data-track tabindex="0" role="group" aria-label="{{Customer pictures|صور الزبائن}}">
+  <a href="#" aria-label="{{Sara: my new corner|سارة: زاويتي الجديدة}}"><i class="art" data-art="plant" style="--ratio:3/4"></i></a>
+  <a href="#" aria-label="{{Ali: breakfast|علي: الفطور}}"><i class="art" data-art="food" style="--ratio:4/3"></i></a>
+  <a href="#" aria-label="{{Huda: at the door|هدى: عند الباب}}"><i class="art" data-art="person2" style="--ratio:1"></i></a>
+  <a href="#" aria-label="{{Omar: first walk|عمر: أول نزهة}}"><i class="art" data-art="shoe" style="--ratio:4/3"></i></a>
+  <a href="#" aria-label="{{Noor: tea for two|نور: شاي لاثنين}}"><i class="art" data-art="cup" style="--ratio:1"></i></a>
+  <a href="#" aria-label="{{Zain: the road|زين: الطريق}}"><i class="art" data-art="place" style="--ratio:16/9"></i></a>
+</div></div></x-item>
+
+<x-item id="gallery-viewer" en="Full picture viewer" ar="عارض الصورة الكاملة" size="m"><x-doc rules="AX3 AX4 IC13">{{Opens over the page to look at one picture in peace. Arrow keys move, Esc closes, and the count says where you are.|يفتح فوق الصفحة للنظر إلى صورة واحدة بهدوء. الأسهم تنقل، وEsc يغلق، والعدد يقول أين أنت.}}</x-doc>
+<div class="gal-view" role="dialog" aria-label="{{Picture viewer|عارض الصور}}" data-name="view">
+  <div class="row between nowrap"><span class="num strong" data-count aria-live="polite"></span><span class="row tight nowrap"><button class="btn btn--icon btn--ghost" aria-label="{{Download|تنزيل}}"><i class="ico" data-i="download"></i></button><button class="btn btn--icon btn--ghost" data-close aria-label="{{Close|إغلاق}}"><i class="ico" data-i="x"></i></button></span></div>
+  <div class="gal-view__mid">
+    <div data-slides>
+      <i class="art" data-art="city" role="img" aria-label="{{Our first shop, Karrada street|متجرنا الأول، شارع الكرادة}}"></i>
+      <i class="art" data-art="cup" hidden role="img" aria-label="{{The blue cups of winter|أكواب الشتاء الزرقاء}}"></i>
+      <i class="art" data-art="plant" hidden role="img" aria-label="{{The fern that started it all|السرخس الذي بدأ به كل شيء}}"></i>
+      <i class="art" data-art="place" hidden role="img" aria-label="{{The farm from the hill|المزرعة من التلة}}"></i>
+    </div>
+    <button class="btn btn--icon gal-view__prev" data-go="-1" aria-label="{{Previous picture|الصورة السابقة}}"><i class="ico" data-i="chevron-left" data-turn></i></button><button class="btn btn--icon gal-view__next" data-go="1" aria-label="{{Next picture|الصورة التالية}}"><i class="ico" data-i="chevron-right" data-turn></i></button>
+  </div>
+  <p class="center" data-cap></p>
+</div>
+<button class="btn btn--line" data-open hidden><i class="ico" data-i="maximize-2"></i>{{Open the pictures|افتح الصور}}</button></x-item>
+
+<x-item id="gallery-story-open" en="Open story" ar="قصة مفتوحة" size="s"><x-doc rules="MO8 AX23 DT55">{{One story, step by step. It can be stopped, and the lines at the top say how many parts there are.|قصة واحدة خطوة بعد خطوة. يمكن إيقافها، والخطوط في الأعلى تقول كم جزءا فيها.}}</x-doc>
+<div class="gal-open" role="group" aria-label="{{Story of Mariam|قصة مريم}}">
+  <div data-slides><i class="art" data-art="plant" style="--ratio:9/14"></i><i class="art" data-art="cup" style="--ratio:9/14" hidden></i><i class="art" data-art="place" style="--ratio:9/14" hidden></i></div>
+  <button class="gal-open__side" data-go="-1" aria-label="{{Previous part|الجزء السابق}}"></button><button class="gal-open__side gal-open__side--next" data-go="1" aria-label="{{Next part|الجزء التالي}}"></button>
+  <div class="gal-open__top"><div class="gal-open__lines" aria-hidden="true"><i></i><i></i><i></i></div><div class="row nowrap tight"><span class="avatar" style="--size:36px"><i class="art" data-art="person2" style="--ratio:1"></i></span><span class="strong small grow">{{Mariam, 2 h|مريم، قبل ساعتين}}</span><button class="btn btn--icon btn--sm btn--ghost" data-stop aria-pressed="true" aria-label="{{Stop|إيقاف}}"><i class="ico" data-i="pause"></i></button></div></div>
+  <p class="gal-open__words small strong">{{New ferns arrived this morning|وصل السرخس الجديد هذا الصباح}}</p>
+</div></x-item>
+
+<x-item id="gallery-more" en="One large, four small" ar="واحدة كبيرة وأربع صغيرة" size="l"><x-doc rules="LK4 AX10">{{For a home, a trip or an event: the best picture first, and the last one says how many wait.|لبيت أو رحلة أو مناسبة: أجمل صورة أولا، والأخيرة تقول كم صورة تنتظر.}}</x-doc>
+<div class="gal-mosaic">
+  <a href="#" aria-label="{{The house from the garden|البيت من الحديقة}}"><i class="art" data-art="place"></i></a>
+  <a href="#" aria-label="{{The street|الشارع}}"><i class="art" data-art="city"></i></a>
+  <a href="#" aria-label="{{The kitchen|المطبخ}}"><i class="art" data-art="food"></i></a>
+  <a href="#" aria-label="{{The balcony|الشرفة}}"><i class="art" data-art="plant"></i></a>
+  <a href="#" class="gal-mosaic__more" aria-label="{{See 12 more pictures|شاهد 12 صورة أخرى}}"><i class="art" data-art="cup"></i><span class="h3 num" dir="ltr">+12</span></a>
+</div></x-item>
+
+<x-item id="gallery-choose" en="Choose pictures" ar="اختيار صور" size="m"><x-doc rules="DT57 AC17 LK8">{{To do one thing to many pictures. The bar says how many, and the button repeats the number.|لفعل شيء واحد بصور كثيرة. الشريط يقول كم صورة، والزر يكرر العدد.}}</x-doc>
+<div class="col">
+  <div class="gal-pick">
+    <label><input type="checkbox" class="check" checked aria-label="{{Fern|سرخس}}"><i class="art" data-art="plant" style="--ratio:1"></i></label>
+    <label><input type="checkbox" class="check" aria-label="{{Cup|كوب}}"><i class="art" data-art="cup" style="--ratio:1"></i></label>
+    <label><input type="checkbox" class="check" checked aria-label="{{Shoe|حذاء}}"><i class="art" data-art="shoe" style="--ratio:1"></i></label>
+    <label><input type="checkbox" class="check" aria-label="{{Street|شارع}}"><i class="art" data-art="city" style="--ratio:1"></i></label>
+    <label><input type="checkbox" class="check" aria-label="{{Dish|طبق}}"><i class="art" data-art="food" style="--ratio:1"></i></label>
+    <label><input type="checkbox" class="check" aria-label="{{Hills|تلال}}"><i class="art" data-art="place" style="--ratio:1"></i></label>
+    <label><input type="checkbox" class="check" aria-label="{{Print|طبعة}}"><i class="art" data-art="shape" style="--ratio:1"></i></label>
+    <label><input type="checkbox" class="check" aria-label="{{Portrait|صورة شخصية}}"><i class="art" data-art="person" style="--ratio:1"></i></label>
+  </div>
+  <div class="row between"><span class="strong" data-count aria-live="polite"></span><span class="row tight"><button class="btn btn--ghost" data-all>{{Choose all|اختر الكل}}</button><button class="btn btn--main"><i class="ico" data-i="share-2"></i><span data-do></span></button></span></div>
+</div></x-item>

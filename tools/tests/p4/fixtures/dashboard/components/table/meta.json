@@ -1,0 +1,114 @@
+{
+  "v": 1,
+  "name": "table",
+  "states": [
+    "default",
+    "hover",
+    "focus",
+    "pressed",
+    "selected",
+    "loading",
+    "disabled"
+  ],
+  "variants": [],
+  "sample": {
+    "caption": "@tools.title",
+    "select": true,
+    "rows": "$rows",
+    "columns": [
+      {
+        "key": "name",
+        "label": "@tools.name",
+        "sort": "ascending",
+        "main": true
+      },
+      {
+        "key": "code",
+        "label": "@tools.code",
+        "kind": "code"
+      },
+      {
+        "key": "state",
+        "label": "@tools.state",
+        "kind": "state"
+      },
+      {
+        "key": "deposit",
+        "label": "@tools.deposit",
+        "kind": "number"
+      }
+    ]
+  },
+  "strings": [
+    "c.table.pick",
+    "c.table.all",
+    "c.table.actions",
+    "c.table.picked",
+    "c.table.sorted",
+    "c.table.loading"
+  ],
+  "rules": [
+    "P-LEND-1"
+  ],
+  "a11y": {
+    "role": "table",
+    "name": "the caption, hidden by sight",
+    "keys": [
+      {
+        "key": "Tab",
+        "does": "move over the sort buttons, boxes and row actions"
+      },
+      {
+        "key": "Enter",
+        "does": "sort by the column; again turns the order"
+      },
+      {
+        "key": "Space",
+        "does": "sort, or pick the row on its box"
+      }
+    ],
+    "focus": "visible ring; a sort keeps the focus on the same button",
+    "announces": "sort order on the column head, the sort and the number of picked rows in a status line",
+    "touch": "device touch minimum",
+    "reduced": "the grey rows stand still",
+    "source": "apg:table"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": [
+      "the figures of a number column: the units stay on one side",
+      "the sort arrow"
+    ]
+  },
+  "native": {
+    "web": {
+      "name": "table",
+      "checked": null,
+      "ref": null
+    },
+    "swiftui": {
+      "name": "Table",
+      "checked": null,
+      "ref": null
+    },
+    "compose": {
+      "name": "LazyColumn",
+      "checked": null,
+      "ref": null
+    },
+    "flutter": {
+      "name": "DataTable",
+      "checked": null,
+      "ref": null
+    },
+    "react-native": {
+      "name": "FlatList",
+      "checked": null,
+      "ref": null
+    }
+  },
+  "starter": {
+    "from": "table",
+    "sha": "f6a58421a69d66d6fa9703a6ef41d7e0b26a992139da6490b8187f9dfcbb9b7b"
+  }
+}

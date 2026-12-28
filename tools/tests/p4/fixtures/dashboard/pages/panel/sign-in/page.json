@@ -1,0 +1,50 @@
+{
+  "v": 1,
+  "id": "panel/sign-in",
+  "level": "parts",
+  "template": "auth-page",
+  "props": {
+    "title": "@in.title",
+    "text": "@in.text",
+    "promise": "@in.promise",
+    "submit": "@in.title",
+    "submitGo": "sign-in:loading",
+    "fields": [
+      {
+        "name": "email",
+        "label": "@in.email",
+        "type": "email",
+        "autocomplete": "username",
+        "required": true,
+        "error": "@in.check"
+      },
+      {
+        "name": "password",
+        "label": "@in.password",
+        "type": "password",
+        "autocomplete": "current-password",
+        "error": "@in.check",
+        "required": true
+      },
+      {
+        "as": "checkbox",
+        "name": "stay",
+        "label": "@in.stay"
+      }
+    ],
+    "back": {
+      "label": "@in.forgot",
+      "go": "reset:default"
+    },
+    "words": {
+      "locked": {
+        "text": "@in.locked.text",
+        "action": "@in.new",
+        "go": "reset:default"
+      }
+    }
+  },
+  "parts": {},
+  "css": null,
+  "js": null
+}

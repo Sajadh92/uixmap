@@ -1,0 +1,39 @@
+name: A new style
+description: Tell us the idea before you write the file.
+title: "Style: "
+labels: [style]
+body:
+  - type: markdown
+    attributes:
+      value: "Read [CONTRIBUTING.md](https://github.com/Sajadh92/uixmap/blob/main/CONTRIBUTING.md) first. A style dresses the components that exist. A component that it needs comes first, in its own pull request, for every style."
+  - type: input
+    id: name
+    attributes: {label: "Name, in English and Arabic"}
+    validations: {required: true}
+  - type: textarea
+    id: idea
+    attributes: {label: "The idea in one or two sentences", description: "What is a thing made of in this style?"}
+    validations: {required: true}
+  - type: textarea
+    id: laws
+    attributes: {label: "Its two or three laws", description: "What does an edge mean? A shadow? How does a chosen thing look?"}
+    validations: {required: true}
+  - type: textarea
+    id: near
+    attributes: {label: "The nearest style in the library, and what tells them apart without colour"}
+    validations: {required: true}
+  - type: input
+    id: fits
+    attributes: {label: "Which products does it fit?"}
+    validations: {required: true}
+  - type: input
+    id: font
+    attributes: {label: "Font from Google Fonts, with Arabic letters"}
+    validations: {required: true}
+  - type: checkboxes
+    id: mine
+    attributes:
+      label: Yours
+      options:
+        - {label: "The idea is mine. It is not the look of a known product or a paid kit.", required: true}
+        - {label: "I give it under the MIT license.", required: true}

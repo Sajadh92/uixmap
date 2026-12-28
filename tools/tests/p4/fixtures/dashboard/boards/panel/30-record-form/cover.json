@@ -1,0 +1,78 @@
+{
+  "v": 1,
+  "base": "form-page",
+  "items": [
+    {
+      "id": "form-page.one-or-two",
+      "status": "covered",
+      "where": "spec:behaviour",
+      "reason": ""
+    },
+    {
+      "id": "form-page.marks",
+      "status": "covered",
+      "where": "spec:behaviour",
+      "reason": ""
+    },
+    {
+      "id": "form-page.validation",
+      "status": "covered",
+      "where": "add:error",
+      "reason": ""
+    },
+    {
+      "id": "form-page.draft",
+      "status": "covered",
+      "where": "add:leave",
+      "reason": ""
+    },
+    {
+      "id": "form-page.saving",
+      "status": "covered",
+      "where": "add:saving",
+      "reason": ""
+    },
+    {
+      "id": "form-page.saved",
+      "status": "covered",
+      "where": "add:saved",
+      "reason": ""
+    },
+    {
+      "id": "form-page.failed",
+      "status": "covered",
+      "where": "add:failed",
+      "reason": ""
+    },
+    {
+      "id": "form-page.read-only",
+      "status": "covered",
+      "where": "edit:readonly",
+      "reason": ""
+    },
+    {
+      "id": "form-page.long",
+      "status": "covered",
+      "where": "spec:behaviour",
+      "reason": ""
+    },
+    {
+      "id": "form-page.conflict",
+      "status": "covered",
+      "where": "edit:conflict",
+      "reason": ""
+    },
+    {
+      "id": "form-page.keyboard",
+      "status": "covered",
+      "where": "spec:access",
+      "reason": ""
+    },
+    {
+      "id": "form-page.directions",
+      "status": "covered",
+      "where": "spec:access",
+      "reason": ""
+    }
+  ]
+}

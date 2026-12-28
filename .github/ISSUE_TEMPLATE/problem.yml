@@ -1,0 +1,21 @@
+name: Something is wrong
+description: A fault in the plugin, a rule, a component or the site.
+labels: [bug]
+body:
+  - type: dropdown
+    id: where
+    attributes: {label: "Where?", options: ["The plugin in Claude Code", "A design rule or a recipe", "A component or a style", "uixmap.com"]}
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes: {label: "What happened, and what did you expect?", description: "For a component: its name, the style, the language, the theme and the width."}
+    validations: {required: true}
+  - type: textarea
+    id: how
+    attributes: {label: "How can we see it too?"}
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: "Versions", description: "uixmap, Claude Code, system and browser"}
+  - type: markdown
+    attributes: {value: "Do not paste private code, keys or names of customers: everybody can read this page."}

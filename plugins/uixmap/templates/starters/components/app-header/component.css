@@ -1,0 +1,20 @@
+.c-app-header{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);padding-block:var(--space-2);padding-inline:var(--space-4);border-block-end:var(--border-thin) solid transparent;background-color:var(--bg-surface)}
+.c-app-header-sticky{position:sticky;z-index:1;inset-block-start:0}
+.c-app-header.is-stuck{border-block-end-color:var(--border-main)}
+.c-app-header-start,.c-app-header-end{display:flex;flex:none;align-items:center;gap:var(--space-1)}
+.c-app-header-start:empty{display:none}
+.c-app-header-title{flex:1 1 0;min-inline-size:calc(var(--space-8) * 3);margin:0;font-size:var(--type-size-md);font-weight:var(--type-weight-bold);overflow-wrap:anywhere}
+.c-app-header-middle{flex:1 1 calc(var(--space-8) * 8);min-inline-size:0}
+.c-app-header-back{display:grid;place-items:center;min-inline-size:var(--size-touch-min);min-block-size:var(--size-touch-min);border:var(--border-thin) solid transparent;border-radius:var(--radius-md)}
+.c-app-header-arrow{display:grid}
+[dir="rtl"] .c-app-header-arrow{transform:scaleX(-1)}
+.c-app-header-back:hover,.c-app-header-back.is-hover{border-color:currentcolor}
+.c-app-header-back:active,.c-app-header-back.is-pressed{border-color:currentcolor;outline:var(--border-thin) solid currentcolor;outline-offset:calc(var(--space-1) * -1)}
+.c-app-header-back:focus-visible,.c-app-header-back.is-focus,.c-app-header-skip:focus-visible{outline:var(--border-thick) solid var(--focus-ring);outline-offset:var(--border-thick)}
+.c-app-header-back:disabled{border:var(--border-thin) dashed var(--border-main);color:var(--text-muted);outline:none}
+.c-app-header-skip{position:absolute;z-index:1;inset-block-start:var(--space-1);inset-inline-start:var(--space-4);padding:var(--space-3);background-color:var(--bg-surface)}
+.c-app-header-skip:not(:focus){clip-path:inset(50%);pointer-events:none}
+@media (max-width:639px){.c-app-header-middle{flex-basis:100%;order:1}}
+@media (prefers-reduced-motion:no-preference){
+:root:not([data-motion="reduce"]) .c-app-header{transition:border-color var(--motion-duration-fast) var(--motion-easing-out)}
+}

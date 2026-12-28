@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "name": "button",
+  "states": ["default", "hover", "focus", "disabled"],
+  "variants": ["primary", "quiet"],
+  "strings": [],
+  "rules": []
+}

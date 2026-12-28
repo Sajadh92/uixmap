@@ -1,0 +1,54 @@
+{
+  "v": 1,
+  "base": "texts",
+  "items": [
+    {
+      "id": "texts.all",
+      "status": "covered",
+      "where": "key:tools.title",
+      "reason": ""
+    },
+    {
+      "id": "texts.tone",
+      "status": "covered",
+      "where": "spec:behaviour",
+      "reason": ""
+    },
+    {
+      "id": "texts.variables",
+      "status": "covered",
+      "where": "spec:behaviour",
+      "reason": ""
+    },
+    {
+      "id": "texts.length",
+      "status": "covered",
+      "where": "key:c.desk.out",
+      "reason": ""
+    },
+    {
+      "id": "texts.numbers",
+      "status": "covered",
+      "where": "key:t.list-page.found",
+      "reason": ""
+    },
+    {
+      "id": "texts.never",
+      "status": "covered",
+      "where": "key:t.auth-page.lang.ar",
+      "reason": ""
+    },
+    {
+      "id": "texts.plural",
+      "status": "covered",
+      "where": "spec:behaviour",
+      "reason": ""
+    },
+    {
+      "id": "texts.export",
+      "status": "covered",
+      "where": "spec:behaviour",
+      "reason": ""
+    }
+  ]
+}

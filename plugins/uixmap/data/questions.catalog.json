@@ -1,0 +1,832 @@
+{
+  "v": 1,
+  "titles": {
+    "main": {"en": "Questions about your design", "ar": "أسئلة عن تصميمك"},
+    "understanding": {"en": "Questions to understand your product", "ar": "أسئلة لنفهم منتجك"},
+    "settings": {"en": "Change your answers", "ar": "تعديل أجوبتك"},
+    "mid": {"en": "A few more questions", "ar": "أسئلة إضافية قليلة"}
+  },
+  "rounds": [
+    {
+      "id": "A",
+      "title": {"en": "Start", "ar": "البداية"},
+      "note": {"en": "How expressive the design is, how much it shows, and where you open the boards.", "ar": "مدى تعبير التصميم، وكمية المعلومات التي يعرضها، وأين تفتح اللوحات."}
+    },
+    {"id": "B", "title": {"en": "Identity", "ar": "الهوية"}, "note": {"en": "Logo, colour, fonts and icons.", "ar": "الشعار واللون والخطوط والأيقونات."}},
+    {
+      "id": "C",
+      "title": {"en": "Range", "ar": "المدى"},
+      "note": {"en": "Themes, languages and screens. You can choose more than one.", "ar": "المظاهر واللغات والشاشات. يمكنك اختيار أكثر من واحد."}
+    },
+    {
+      "id": "D",
+      "title": {"en": "Backend", "ar": "النظام الخلفي"},
+      "note": {"en": "Where the data comes from, and what to do about gaps.", "ar": "مصدر البيانات، وماذا نفعل بما ينقص."}
+    },
+    {"id": "E", "title": {"en": "Rules", "ar": "القواعد"}, "note": {"en": "The design system, the rules and the motion.", "ar": "نظام التصميم والقواعد والحركة."}},
+    {"id": "F", "title": {"en": "Helpers", "ar": "أدوات مساعدة"}, "note": {"en": "Optional. Everything works without them.", "ar": "اختيارية. كل شيء يعمل من دونها."}},
+    {"id": "U", "title": {"en": "The product", "ar": "المنتج"}, "note": {"en": "What it is, and which interfaces it has.", "ar": "ما هو، وما الواجهات التي فيه."}},
+    {"id": "V", "title": {"en": "The people and their work", "ar": "الناس وعملهم"}, "note": {"en": "For each interface you chose.", "ar": "لكل واجهة اخترتها."}},
+    {"id": "W", "title": {"en": "Languages", "ar": "اللغات"}, "note": {"en": "The languages of the whole product.", "ar": "لغات المنتج كله."}},
+    {
+      "id": "T",
+      "title": {"en": "What we could not find", "ar": "ما لم نجده"},
+      "note": {"en": "Needed before you approve the understanding file.", "ar": "نحتاج إليه قبل أن توافق على ملف الفهم."}
+    }
+  ],
+  "sets": {
+    "main": [
+      {
+        "code": "A3",
+        "round": "A",
+        "kind": "one",
+        "per_interface": true,
+        "config": "interfaces.*.style",
+        "external": false,
+        "title": {"en": "Design style", "ar": "نمط التصميم"},
+        "why": {"en": "No proposal yet. It comes from what we understand about this interface.", "ar": "لا يوجد اقتراح بعد. يأتي الاقتراح من فهمنا لهذه الواجهة."},
+        "show_if": null,
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": false},
+        "options": [
+          {"key": "simple", "label": {"en": "Simple", "ar": "بسيط"}, "hint": {"en": "Flat and calm", "ar": "مسطح وهادئ"}},
+          {"key": "medium", "label": {"en": "Medium", "ar": "متوسط"}, "hint": {"en": "Soft shadows", "ar": "ظلال ناعمة"}},
+          {"key": "heavy", "label": {"en": "Heavy", "ar": "ثقيل"}, "hint": {"en": "Glass, gradients and expressive motion", "ar": "زجاج وتدرجات وحركة معبرة"}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"}
+      },
+      {
+        "code": "A4",
+        "round": "A",
+        "kind": "one",
+        "per_interface": true,
+        "config": "interfaces.*.density",
+        "external": false,
+        "title": {"en": "Amount of information on a screen", "ar": "كمية المعلومات في الشاشة"},
+        "why": {"en": "No proposal yet. It comes from what we understand about this interface.", "ar": "لا يوجد اقتراح بعد. يأتي الاقتراح من فهمنا لهذه الواجهة."},
+        "show_if": null,
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": false},
+        "options": [
+          {"key": "simple", "label": {"en": "Little", "ar": "قليلة"}},
+          {"key": "medium", "label": {"en": "Medium", "ar": "متوسطة"}},
+          {"key": "heavy", "label": {"en": "A lot", "ar": "كثيرة"}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"}
+      },
+      {
+        "code": "B1",
+        "round": "B",
+        "kind": "one",
+        "per_interface": false,
+        "config": "project.logo",
+        "external": false,
+        "title": {"en": "Logo", "ar": "الشعار"},
+        "why": {"en": "The logo board is built in every case.", "ar": "نبني لوحة الشعار في كل الحالات."},
+        "show_if": null,
+        "default": {"recommended": ["propose"], "auto": ["propose"], "preselect": true},
+        "options": [
+          {"key": "existing", "label": {"en": "The logo in the project", "ar": "الشعار الموجود في المشروع"}, "if_found": true},
+          {"key": "own", "label": {"en": "I have another logo", "ar": "لدي شعار آخر"}},
+          {"key": "propose", "label": {"en": "Propose a logo for me", "ar": "اقترحوا لي شعارا"}},
+          {"key": "wordmark", "label": {"en": "The name as text, for now", "ar": "الاسم مكتوبا، مؤقتا"}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Path of your logo file", "ar": "مسار ملف الشعار"}
+      },
+      {
+        "code": "B2",
+        "round": "B",
+        "kind": "one",
+        "per_interface": false,
+        "config": "project.colour",
+        "external": false,
+        "title": {"en": "Main colour", "ar": "اللون الأساسي"},
+        "why": {"en": "All other colours are made from it. Auto takes it from the logo.", "ar": "كل الألوان الأخرى تُشتق منه. الخيار التلقائي يأخذه من الشعار."},
+        "show_if": null,
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": true},
+        "options": [
+          {"key": "propose", "label": {"en": "Show me proposals", "ar": "اعرضوا لي اقتراحات"}},
+          {"key": "neutral", "label": {"en": "Neutral", "ar": "محايد"}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "For example #0f766e, or: a calm green", "ar": "مثلا #0f766e، أو: أخضر هادئ"}
+      },
+      {
+        "code": "B3",
+        "round": "B",
+        "kind": "one",
+        "per_interface": false,
+        "config": "project.fonts",
+        "external": false,
+        "title": {"en": "Fonts", "ar": "الخطوط"},
+        "why": {"en": "Every language needs a font that covers its letters.", "ar": "كل لغة تحتاج إلى خط يغطي حروفها."},
+        "show_if": null,
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": true},
+        "options": [
+          {"key": "propose", "label": {"en": "Show me proposals", "ar": "اعرضوا لي اقتراحات"}},
+          {"key": "system", "label": {"en": "The system font", "ar": "خط النظام"}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Font name, or the path of a font file", "ar": "اسم الخط، أو مسار ملف الخط"}
+      },
+      {
+        "code": "B4",
+        "round": "B",
+        "kind": "one",
+        "per_interface": false,
+        "config": "project.icons",
+        "external": false,
+        "title": {"en": "Icons", "ar": "الأيقونات"},
+        "why": {"en": "One icon library keeps all screens alike.", "ar": "مكتبة أيقونات واحدة تجعل كل الشاشات متشابهة."},
+        "show_if": null,
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": true},
+        "options": [
+          {"key": "lucide", "label": {"en": "Lucide", "ar": "Lucide"}},
+          {"key": "tabler", "label": {"en": "Tabler", "ar": "Tabler"}},
+          {"key": "phosphor", "label": {"en": "Phosphor", "ar": "Phosphor"}},
+          {"key": "material-symbols", "label": {"en": "Material Symbols", "ar": "Material Symbols"}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Name of another icon library", "ar": "اسم مكتبة أيقونات أخرى"}
+      },
+      {
+        "code": "C1",
+        "round": "C",
+        "kind": "many",
+        "per_interface": false,
+        "config": "project.themes",
+        "external": false,
+        "title": {"en": "Themes", "ar": "المظاهر"},
+        "why": {"en": "Light and dark cover most users.", "ar": "الفاتح والداكن يكفيان أغلب المستخدمين."},
+        "show_if": null,
+        "default": {"recommended": ["light", "dark"], "auto": ["light", "dark"], "preselect": true},
+        "options": [
+          {"key": "light", "label": {"en": "Light", "ar": "فاتح"}, "theme": {"id": "light", "kind": "light"}},
+          {"key": "dark", "label": {"en": "Dark", "ar": "داكن"}, "theme": {"id": "dark", "kind": "dark"}},
+          {
+            "key": "dim",
+            "label": {"en": "Dim grey", "ar": "رمادي خافت"},
+            "hint": {"en": "Softer than dark", "ar": "أخف من الداكن"},
+            "theme": {"id": "dim", "kind": "dim"}
+          },
+          {
+            "key": "dark-chrome",
+            "label": {"en": "Dark menu and header, light content", "ar": "قائمة وشريط علوي داكنان ومحتوى فاتح"},
+            "hint": {"en": "Used together with a theme", "ar": "يُستخدم مع مظهر آخر"},
+            "theme": {"chrome": "dark"}
+          },
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"}
+      },
+      {
+        "code": "C2",
+        "round": "C",
+        "kind": "many",
+        "per_interface": false,
+        "config": "project.languages",
+        "external": false,
+        "title": {"en": "Languages", "ar": "اللغات"},
+        "why": {"en": "The language of this conversation. Add the others you need.", "ar": "لغة هذه المحادثة. أضف اللغات الأخرى التي تحتاج إليها."},
+        "show_if": null,
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": true},
+        "options": [
+          {"key": "ar", "label": {"en": "Arabic", "ar": "العربية"}, "label_native": "العربية", "dir": "rtl", "tags": {"lang": ["rtl"]}},
+          {"key": "en", "label": {"en": "English", "ar": "الإنجليزية"}, "label_native": "English", "dir": "ltr", "tags": {"lang": []}},
+          {"key": "ckb", "label": {"en": "Kurdish (Sorani)", "ar": "الكردية (السورانية)"}, "label_native": "کوردی", "dir": "rtl", "tags": {"lang": ["rtl"]}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Other languages", "ar": "لغات أخرى"}
+      },
+      {
+        "code": "C3",
+        "round": "C",
+        "kind": "many",
+        "per_interface": true,
+        "config": "interfaces.*.screens",
+        "external": false,
+        "title": {"en": "Screen sizes", "ar": "أحجام الشاشات"},
+        "why": {"en": "No proposal yet. It comes from what we understand about this interface.", "ar": "لا يوجد اقتراح بعد. يأتي الاقتراح من فهمنا لهذه الواجهة."},
+        "show_if": null,
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": false},
+        "options": [
+          {"key": "phone", "label": {"en": "Phone", "ar": "هاتف"}, "tags": {"screen": ["phone"], "input": ["touch"]}, "devices": ["phone-ios", "phone-android"]},
+          {"key": "tablet", "label": {"en": "Tablet", "ar": "جهاز لوحي"}, "tags": {"screen": ["tablet"], "input": ["touch"]}, "devices": ["tablet"]},
+          {"key": "desktop", "label": {"en": "Computer", "ar": "حاسوب"}, "tags": {"screen": ["desktop"], "input": ["pointer", "keys"]}, "devices": ["laptop"]},
+          {"key": "tv", "label": {"en": "TV", "ar": "تلفزيون"}, "tags": {"screen": ["far"], "input": ["dpad"]}, "devices": ["tv"]},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Another screen, for example a kiosk", "ar": "شاشة أخرى، مثلا كشك خدمة"}
+      },
+      {
+        "code": "C4",
+        "round": "C",
+        "kind": "one",
+        "per_interface": true,
+        "config": "interfaces.*.platform",
+        "external": false,
+        "title": {"en": "Android and iPhone", "ar": "أندرويد وآيفون"},
+        "why": {
+          "en": "One shared design is enough for the web. A native app often needs one design for each.",
+          "ar": "يكفي تصميم مشترك واحد للويب. أما التطبيق الأصلي فيحتاج غالبا إلى تصميم لكل نظام."
+        },
+        "show_if": {"q": "C3", "has_any": ["phone", "tablet"]},
+        "default": {"recommended": ["shared"], "auto": ["shared"], "preselect": false},
+        "options": [
+          {"key": "shared", "label": {"en": "One shared design", "ar": "تصميم مشترك"}, "devices": ["phone-ios", "phone-android"]},
+          {"key": "per-platform", "label": {"en": "One design for each", "ar": "تصميم لكل نظام"}, "devices": ["phone-ios", "phone-android"]},
+          {"key": "android", "label": {"en": "Android only", "ar": "أندرويد فقط"}, "devices": ["phone-android"]},
+          {"key": "ios", "label": {"en": "iPhone only", "ar": "آيفون فقط"}, "devices": ["phone-ios"]},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"}
+      },
+      {
+        "code": "C5",
+        "round": "C",
+        "kind": "one",
+        "per_interface": true,
+        "config": "interfaces.*.tech",
+        "external": false,
+        "title": {"en": "What the interface is built with", "ar": "تقنية الواجهة"},
+        "why": {"en": "No proposal yet. It comes from what we understand about this interface.", "ar": "لا يوجد اقتراح بعد. يأتي الاقتراح من فهمنا لهذه الواجهة."},
+        "show_if": null,
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": false},
+        "options": [
+          {"key": "existing", "label": {"en": "The one in the code", "ar": "الموجودة في الكود"}, "if_found": true},
+          {"key": "web", "label": {"en": "Website or web app", "ar": "موقع أو تطبيق ويب"}, "tags": {"host": ["web"]}},
+          {"key": "mobile-app", "label": {"en": "Mobile app", "ar": "تطبيق هاتف"}, "tags": {"host": ["app-mobile"]}},
+          {"key": "desktop-app", "label": {"en": "Desktop app", "ar": "برنامج حاسوب"}, "tags": {"host": ["app-desktop"]}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "For example Vue, Flutter or WPF", "ar": "مثلا Vue أو Flutter أو WPF"}
+      },
+      {
+        "code": "D1",
+        "round": "D",
+        "kind": "one",
+        "per_interface": false,
+        "config": "project.backend_access",
+        "external": false,
+        "title": {"en": "Access to the backend", "ar": "الوصول إلى النظام الخلفي (Backend)"},
+        "why": {"en": "Auto reads the backend code found in the project.", "ar": "الخيار التلقائي يقرأ كود النظام الخلفي الموجود في المشروع."},
+        "show_if": null,
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": true},
+        "options": [
+          {"key": "none", "label": {"en": "There is no backend yet", "ar": "لا يوجد نظام خلفي بعد"}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Path of the code or of openapi.json", "ar": "مسار الكود أو ملف openapi.json"}
+      },
+      {
+        "code": "D2",
+        "round": "D",
+        "kind": "one",
+        "per_interface": false,
+        "config": "project.ideal",
+        "external": false,
+        "title": {"en": "What is missing in the backend", "ar": "ما ينقص في النظام الخلفي"},
+        "why": {"en": "The list of gaps stays inside your project.", "ar": "تبقى قائمة النواقص داخل مشروعك."},
+        "show_if": null,
+        "default": {"recommended": ["ideal-gaps"], "auto": ["ideal-gaps"], "preselect": true},
+        "options": [
+          {"key": "existing-only", "label": {"en": "Design only with what exists", "ar": "صمموا بما هو موجود فقط"}},
+          {"key": "ideal-gaps", "label": {"en": "Best design, and a file of gaps", "ar": "أفضل تصميم، مع ملف للنواقص"}},
+          {
+            "key": "ideal-issues",
+            "label": {"en": "Best design, and issues after I approve the list", "ar": "أفضل تصميم، مع فتح issues بعد موافقتي على القائمة"},
+            "external": true
+          },
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"}
+      },
+      {
+        "code": "D3",
+        "round": "D",
+        "kind": "one",
+        "per_interface": false,
+        "config": "project.query",
+        "external": false,
+        "title": {"en": "Search, sorting and pages", "ar": "البحث والترتيب والصفحات"},
+        "why": {
+          "en": "Without a known search system, a written contract keeps the design possible to build.",
+          "ar": "إذا لم يكن نظام البحث معروفا، فإن عقدا مكتوبا يُبقي التصميم قابلا للتنفيذ."
+        },
+        "show_if": null,
+        "default": {"recommended": ["contract"], "auto": ["contract"], "preselect": false},
+        "options": [
+          {"key": "dynamicwhere", "label": {"en": "DynamicWhere.ex", "ar": "DynamicWhere.ex"}, "hint": {"en": "For a C# backend", "ar": "لنظام خلفي بلغة C#"}},
+          {"key": "own", "label": {"en": "The system I have", "ar": "النظام الموجود لدي"}},
+          {"key": "simple", "label": {"en": "Simple search only", "ar": "بحث بسيط فقط"}},
+          {"key": "contract", "label": {"en": "A written contract to build later", "ar": "عقد مكتوب يُنفذ لاحقا"}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"}
+      },
+      {
+        "code": "D4",
+        "round": "D",
+        "kind": "one",
+        "per_interface": true,
+        "config": "interfaces.*.views",
+        "external": false,
+        "title": {"en": "How lists are shown", "ar": "طريقة عرض القوائم"},
+        "why": {"en": "Auto decides for each page.", "ar": "الخيار التلقائي يقرر لكل صفحة على حدة."},
+        "show_if": null,
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": true},
+        "options": [
+          {"key": "table", "label": {"en": "Table", "ar": "جدول"}},
+          {"key": "cards", "label": {"en": "Cards", "ar": "بطاقات"}},
+          {"key": "table-cards", "label": {"en": "Table on big screens, cards on phones", "ar": "جدول في الشاشات الكبيرة وبطاقات في الهاتف"}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"}
+      },
+      {
+        "code": "E1",
+        "round": "E",
+        "kind": "one",
+        "per_interface": false,
+        "config": "project.design_system",
+        "external": false,
+        "title": {"en": "Design system", "ar": "نظام التصميم"},
+        "why": {"en": "It is built from your answers about the identity.", "ar": "يُبنى من أجوبتك عن الهوية."},
+        "show_if": null,
+        "default": {"recommended": ["own"], "auto": ["own"], "preselect": true},
+        "options": [
+          {"key": "own", "label": {"en": "Made for this project", "ar": "خاص بهذا المشروع"}},
+          {"key": "material3", "label": {"en": "Based on Material 3", "ar": "مبني على Material 3"}},
+          {"key": "project-system", "label": {"en": "The one in the project", "ar": "الموجود في المشروع"}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"}
+      },
+      {
+        "code": "E3",
+        "round": "E",
+        "kind": "one",
+        "per_interface": false,
+        "config": "project.rules_review",
+        "external": false,
+        "title": {"en": "Which rules you review", "ar": "القواعد التي تراجعها"},
+        "why": {"en": "It sets how many rules we show you. Rules that conflict are always shown.", "ar": "يحدد كم قاعدة نعرض عليك. أما القواعد المتعارضة فتظهر دائما."},
+        "show_if": null,
+        "default": {"recommended": ["matched-only"], "auto": ["matched-only"], "preselect": true},
+        "options": [
+          {"key": "matched-only", "label": {"en": "Only the rules applied to the board", "ar": "القواعد المطبقة على اللوحة فقط"}},
+          {
+            "key": "important",
+            "label": {"en": "The important ones", "ar": "المهمة"},
+            "hint": {"en": "Core rules, safety rules and the rules that shaped this board", "ar": "القواعد الأساسية وقواعد السلامة والقواعد التي شكلت هذه اللوحة"}
+          },
+          {"key": "all-groups", "label": {"en": "Every rule of the board", "ar": "كل قواعد اللوحة"}, "hint": {"en": "Also the ones left out, with the reason", "ar": "وأيضا القواعد المتروكة مع السبب"}},
+          {"key": "core-safety", "label": {"en": "Safety only", "ar": "السلامة فقط"}, "hint": {"en": "Safety rules and WCAG rules", "ar": "قواعد السلامة وقواعد WCAG"}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"}
+      },
+      {
+        "code": "E4",
+        "round": "E",
+        "kind": "one",
+        "per_interface": true,
+        "config": "interfaces.*.motion",
+        "external": false,
+        "title": {"en": "Motion", "ar": "الحركة"},
+        "why": {"en": "Auto follows the design style.", "ar": "الخيار التلقائي يتبع نمط التصميم."},
+        "show_if": null,
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": false},
+        "options": [
+          {"key": "none", "label": {"en": "None", "ar": "بلا حركة"}},
+          {"key": "light", "label": {"en": "Light", "ar": "خفيفة"}},
+          {"key": "expressive", "label": {"en": "Expressive", "ar": "معبرة"}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"}
+      },
+      {
+        "code": "F1",
+        "round": "F",
+        "kind": "one",
+        "per_interface": false,
+        "config": "project.better_design",
+        "external": false,
+        "title": {"en": "Use Better Design", "ar": "استخدام Better Design"},
+        "why": {"en": "It helps, but it is a service outside your project, so you decide.", "ar": "هو مفيد، لكنه خدمة خارج مشروعك، فالقرار لك."},
+        "show_if": null,
+        "default": {"recommended": ["connect"], "auto": ["skip"], "preselect": false},
+        "options": [
+          {"key": "connect", "label": {"en": "Use it, I connect it myself", "ar": "استخدموه، وأنا أربطه بنفسي"}, "external": true},
+          {"key": "skip", "label": {"en": "Continue without it", "ar": "المتابعة من دونه"}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"}
+      },
+      {
+        "code": "F2",
+        "round": "F",
+        "kind": "one",
+        "per_interface": false,
+        "config": "project.abofles",
+        "external": false,
+        "title": {"en": "Use Abo Fles", "ar": "استخدام أبو فليس"},
+        "why": {"en": "It helps with reviews and cost, but installing it is your decision.", "ar": "يساعد في المراجعة وتقليل التكلفة، لكن التثبيت قرارك."},
+        "show_if": null,
+        "default": {"recommended": ["install"], "auto": ["skip"], "preselect": false},
+        "options": [
+          {"key": "install", "label": {"en": "Use it, I install it myself", "ar": "استخدموه، وأنا أثبته بنفسي"}, "external": true},
+          {"key": "skip", "label": {"en": "Continue without it", "ar": "المتابعة من دونه"}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"}
+      },
+      {
+        "code": "F3",
+        "round": "F",
+        "kind": "one",
+        "per_interface": false,
+        "config": "project.bar_language",
+        "external": false,
+        "title": {"en": "Language of the board bar", "ar": "لغة شريط اللوحة"},
+        "why": {"en": "The same language as this conversation.", "ar": "لغة هذه المحادثة نفسها."},
+        "show_if": null,
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": true},
+        "options": [
+          {"key": "en", "label": {"en": "English", "ar": "الإنجليزية"}},
+          {"key": "ar", "label": {"en": "Arabic", "ar": "العربية"}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Another language", "ar": "لغة أخرى"}
+      },
+      {
+        "code": "F4",
+        "round": "A",
+        "kind": "one",
+        "per_interface": false,
+        "config": "project.publish",
+        "external": false,
+        "title": {"en": "Boards on your phone and as a link", "ar": "اللوحات في هاتفك وكرابط"},
+        "why": {"en": "A private claude.ai page (an artifact) opens the boards on any device, and you can comment on it. Only you see it until you share it. The files stay on your computer too. We ask you once more before it is created.", "ar": "صفحة خاصة على claude.ai (artifact) تفتح اللوحات في أي جهاز، ويمكنك التعليق عليها. لا يراها غيرك حتى تشاركها أنت. وتبقى الملفات في حاسوبك أيضا. وسنسألك مرة أخرى قبل إنشائها."},
+        "show_if": null,
+        "default": {"recommended": ["artifact"], "auto": ["local"], "preselect": false},
+        "options": [
+          {"key": "local", "label": {"en": "No, on my computer only", "ar": "لا، في حاسوبي فقط"}},
+          {"key": "artifact", "label": {"en": "Yes, one private page, updated after each board", "ar": "نعم، صفحة خاصة واحدة تُحدَّث بعد كل لوحة"}, "external": true},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"}
+      }
+    ],
+    "understanding": [
+      {
+        "code": "U1",
+        "round": "U",
+        "kind": "text",
+        "per_interface": false,
+        "config": null,
+        "external": false,
+        "title": {"en": "What is the product? One or two sentences", "ar": "ما هو المنتج؟ جملة أو جملتان"},
+        "why": {"en": "Everything else starts from this.", "ar": "كل ما بعده يبدأ من هنا."},
+        "show_if": null,
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": false},
+        "options": [{"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"}
+      },
+      {
+        "code": "U2",
+        "round": "U",
+        "kind": "many",
+        "per_interface": false,
+        "config": null,
+        "external": false,
+        "title": {"en": "Which interfaces does it have?", "ar": "ما الواجهات التي فيه؟"},
+        "why": {"en": "Each interface gets its own understanding and its own rules.", "ar": "لكل واجهة فهمها الخاص وقواعدها الخاصة."},
+        "show_if": null,
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": false},
+        "options": [{"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}],
+        "placeholder": {"en": "Another interface, for example: a driver app", "ar": "واجهة أخرى، مثلا: تطبيق السائق"}
+      },
+      {
+        "code": "U3",
+        "round": "V",
+        "kind": "many",
+        "per_interface": true,
+        "config": null,
+        "external": false,
+        "title": {"en": "Why does the user open it?", "ar": "لماذا يفتحها المستخدم؟"},
+        "why": {"en": "Choose what is true, or write it in your own words.", "ar": "اختر ما ينطبق، أو اكتبه بكلماتك."},
+        "show_if": {"q": "U2", "has_any": ["@interface"]},
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": false},
+        "options": [
+          {"key": "duty", "label": {"en": "It is their work", "ar": "هذا عملهم"}, "tags": {"pull": ["duty"]}},
+          {"key": "errand", "label": {"en": "To finish one thing and leave", "ar": "لإنهاء أمر واحد ثم المغادرة"}, "tags": {"pull": ["errand"]}},
+          {"key": "choice", "label": {"en": "Because they like to", "ar": "لأنهم يحبون ذلك"}, "tags": {"pull": ["choice"]}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"}
+      },
+      {
+        "code": "U4",
+        "round": "V",
+        "kind": "one",
+        "per_interface": true,
+        "config": null,
+        "external": false,
+        "title": {"en": "How often do they use it?", "ar": "كم مرة يستخدمونها؟"},
+        "why": {"en": "Choose what is true, or write it in your own words.", "ar": "اختر ما ينطبق، أو اكتبه بكلماتك."},
+        "show_if": {"q": "U2", "has_any": ["@interface"]},
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": false},
+        "options": [
+          {"key": "rare", "label": {"en": "Rarely, or once", "ar": "نادرا أو مرة واحدة"}, "tags": {"habit": ["rare"]}},
+          {"key": "regular", "label": {"en": "Regularly", "ar": "بشكل منتظم"}, "tags": {"habit": ["regular"]}},
+          {"key": "heavy", "label": {"en": "For hours, every day", "ar": "ساعات كل يوم"}, "tags": {"habit": ["heavy"]}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"}
+      },
+      {
+        "code": "U5",
+        "round": "V",
+        "kind": "text",
+        "per_interface": true,
+        "config": null,
+        "external": false,
+        "title": {"en": "The three most important tasks", "ar": "أهم ثلاث مهام"},
+        "why": {"en": "The screens are built around them.", "ar": "تُبنى الشاشات حولها."},
+        "show_if": {"q": "U2", "has_any": ["@interface"]},
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": false},
+        "options": [{"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"}
+      },
+      {
+        "code": "U6",
+        "round": "V",
+        "kind": "many",
+        "per_interface": true,
+        "config": null,
+        "external": false,
+        "title": {"en": "On which devices?", "ar": "على أي أجهزة؟"},
+        "why": {"en": "Choose what is true, or write it in your own words.", "ar": "اختر ما ينطبق، أو اكتبه بكلماتك."},
+        "show_if": {"q": "U2", "has_any": ["@interface"]},
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": false},
+        "options": [
+          {"key": "phone", "label": {"en": "Phone", "ar": "هاتف"}},
+          {"key": "tablet", "label": {"en": "Tablet", "ar": "جهاز لوحي"}},
+          {"key": "desktop", "label": {"en": "Computer", "ar": "حاسوب"}},
+          {"key": "tv", "label": {"en": "TV", "ar": "تلفزيون"}},
+          {"key": "paper", "label": {"en": "Printed paper", "ar": "ورق مطبوع"}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"}
+      },
+      {
+        "code": "U7",
+        "round": "V",
+        "kind": "many",
+        "per_interface": true,
+        "config": null,
+        "external": false,
+        "title": {"en": "Is the connection ever a problem?", "ar": "هل الاتصال يسبب مشكلة؟"},
+        "why": {"en": "Choose what is true, or write it in your own words.", "ar": "اختر ما ينطبق، أو اكتبه بكلماتك."},
+        "show_if": {"q": "U2", "has_any": ["@interface"]},
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": false},
+        "options": [
+          {"key": "weak", "label": {"en": "Slow or drops", "ar": "بطيء أو ينقطع"}, "tags": {"net": ["weak"]}},
+          {"key": "offline", "label": {"en": "It must work with no connection", "ar": "يجب أن تعمل من دون اتصال"}, "tags": {"net": ["offline"]}},
+          {"key": "none", "label": {"en": "No problem", "ar": "لا توجد مشكلة"}, "tags": {"net": []}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"}
+      },
+      {
+        "code": "U8",
+        "round": "V",
+        "kind": "many",
+        "per_interface": true,
+        "config": null,
+        "external": false,
+        "title": {"en": "What does a wrong press cost?", "ar": "ماذا تكلف الضغطة الخاطئة؟"},
+        "why": {"en": "Choose what is true, or write it in your own words.", "ar": "اختر ما ينطبق، أو اكتبه بكلماتك."},
+        "show_if": {"q": "U2", "has_any": ["@interface"]},
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": false},
+        "options": [
+          {"key": "undoable", "label": {"en": "Nothing, it can be undone", "ar": "لا شيء، يمكن التراجع عنها"}, "tags": {"stakes": ["undoable"]}},
+          {"key": "costly", "label": {"en": "Time or money to fix", "ar": "وقتا أو مالا لإصلاحها"}, "tags": {"stakes": ["costly"]}},
+          {"key": "final", "label": {"en": "It cannot be undone", "ar": "لا يمكن التراجع عنها"}, "tags": {"stakes": ["final"]}},
+          {"key": "metered", "label": {"en": "Every press has a price", "ar": "لكل ضغطة ثمن"}, "tags": {"stakes": ["metered"]}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"}
+      },
+      {
+        "code": "U9",
+        "round": "V",
+        "kind": "one",
+        "per_interface": true,
+        "config": null,
+        "external": false,
+        "title": {"en": "How many items do they see at once?", "ar": "كم عنصرا يرون في المرة الواحدة؟"},
+        "why": {"en": "Choose what is true, or write it in your own words.", "ar": "اختر ما ينطبق، أو اكتبه بكلماتك."},
+        "show_if": {"q": "U2", "has_any": ["@interface"]},
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": false},
+        "options": [
+          {"key": "few", "label": {"en": "A few, they fit on one screen", "ar": "قليل، تكفيه شاشة واحدة"}, "tags": {"volume": ["few"]}},
+          {"key": "many", "label": {"en": "Many, they need search and pages", "ar": "كثير، يحتاج إلى بحث وصفحات"}, "tags": {"volume": ["many"]}},
+          {"key": "huge", "label": {"en": "Too many to look through", "ar": "أكثر من أن يُتصفح كله"}, "tags": {"volume": ["huge"]}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"}
+      },
+      {
+        "code": "U10",
+        "round": "V",
+        "kind": "many",
+        "per_interface": true,
+        "config": null,
+        "external": false,
+        "title": {"en": "What is the content made of?", "ar": "مم يتكون المحتوى؟"},
+        "why": {"en": "Choose what is true, or write it in your own words.", "ar": "اختر ما ينطبق، أو اكتبه بكلماتك."},
+        "show_if": {"q": "U2", "has_any": ["@interface"]},
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": false},
+        "options": [
+          {"key": "records", "label": {"en": "Records to compare", "ar": "سجلات للمقارنة"}, "tags": {"shape": ["records"]}},
+          {"key": "visual", "label": {"en": "Pictures", "ar": "صور"}, "tags": {"shape": ["visual"]}},
+          {"key": "tree", "label": {"en": "Levels inside levels", "ar": "مستويات داخل مستويات"}, "tags": {"shape": ["tree"]}},
+          {"key": "grid", "label": {"en": "A grid of rows and columns", "ar": "شبكة صفوف وأعمدة"}, "tags": {"shape": ["grid"]}},
+          {"key": "feed", "label": {"en": "New things coming in all the time", "ar": "أشياء جديدة تصل باستمرار"}, "tags": {"shape": ["feed"]}},
+          {"key": "amount", "label": {"en": "Money or numbers", "ar": "مبالغ أو أرقام"}, "tags": {"shape": ["amount"]}},
+          {"key": "prose", "label": {"en": "Long text", "ar": "نص طويل"}, "tags": {"shape": ["prose"]}},
+          {"key": "periods", "label": {"en": "Dates and times", "ar": "تواريخ وأوقات"}, "tags": {"shape": ["periods"]}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"}
+      },
+      {
+        "code": "U11",
+        "round": "V",
+        "kind": "many",
+        "per_interface": true,
+        "config": null,
+        "external": false,
+        "title": {"en": "Who else touches the same data?", "ar": "من غيرهم يتعامل مع البيانات نفسها؟"},
+        "why": {"en": "Choose what is true, or write it in your own words.", "ar": "اختر ما ينطبق، أو اكتبه بكلماتك."},
+        "show_if": {"q": "U2", "has_any": ["@interface"]},
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": false},
+        "options": [
+          {"key": "shared", "label": {"en": "Several people edit the same thing", "ar": "عدة أشخاص يعدلون الشيء نفسه"}, "tags": {"people": ["shared"]}},
+          {"key": "roles", "label": {"en": "People with different permissions", "ar": "أشخاص بصلاحيات مختلفة"}, "tags": {"people": ["roles"]}},
+          {"key": "tenants", "label": {"en": "Separate companies or shops", "ar": "شركات أو متاجر منفصلة"}, "tags": {"people": ["tenants"]}},
+          {"key": "proxy", "label": {"en": "Someone who works for another person", "ar": "شخص يعمل نيابة عن شخص آخر"}, "tags": {"people": ["proxy"]}},
+          {"key": "none", "label": {"en": "Nobody else", "ar": "لا أحد"}, "tags": {"people": []}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"}
+      },
+      {
+        "code": "U12",
+        "round": "V",
+        "kind": "text",
+        "per_interface": true,
+        "config": null,
+        "external": false,
+        "title": {"en": "The screens you have in mind", "ar": "الشاشات التي في ذهنك"},
+        "why": {"en": "We add the ones that are missing, and you review them.", "ar": "نضيف ما ينقص، وأنت تراجعه."},
+        "show_if": {"q": "U2", "has_any": ["@interface"]},
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": false},
+        "options": [{"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"}
+      },
+      {
+        "code": "U13",
+        "round": "W",
+        "kind": "many",
+        "per_interface": false,
+        "config": null,
+        "external": false,
+        "title": {"en": "Languages", "ar": "اللغات"},
+        "why": {"en": "Choose what is true, or write it in your own words.", "ar": "اختر ما ينطبق، أو اكتبه بكلماتك."},
+        "show_if": null,
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": false},
+        "options": [
+          {"key": "ar", "label": {"en": "Arabic", "ar": "العربية"}, "label_native": "العربية", "dir": "rtl", "tags": {"lang": ["rtl"]}},
+          {"key": "en", "label": {"en": "English", "ar": "الإنجليزية"}, "label_native": "English", "dir": "ltr", "tags": {"lang": []}},
+          {"key": "ckb", "label": {"en": "Kurdish (Sorani)", "ar": "الكردية (السورانية)"}, "label_native": "کوردی", "dir": "rtl", "tags": {"lang": ["rtl"]}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Other languages", "ar": "لغات أخرى"}
+      },
+      {
+        "code": "T-pull",
+        "round": "T",
+        "kind": "many",
+        "per_interface": true,
+        "config": null,
+        "external": false,
+        "title": {"ar": "لماذا يفتح المستخدم هذه الواجهة؟"},
+        "why": {"en": "We could not find this in the project.", "ar": "لم نجد هذا في المشروع."},
+        "show_if": null,
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": false},
+        "options": [
+          {"key": "none", "label": {"en": "None of these", "ar": "لا شيء من هذه"}, "tags": {"pull": []}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"},
+        "facet": "pull"
+      },
+      {
+        "code": "T-habit",
+        "round": "T",
+        "kind": "one",
+        "per_interface": true,
+        "config": null,
+        "external": false,
+        "title": {"ar": "ما مدى اعتياد المستخدم عليها؟"},
+        "why": {"en": "We could not find this in the project.", "ar": "لم نجد هذا في المشروع."},
+        "show_if": null,
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": false},
+        "options": [
+          {"key": "none", "label": {"en": "None of these", "ar": "لا شيء من هذه"}, "tags": {"habit": []}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"},
+        "facet": "habit"
+      },
+      {
+        "code": "T-people",
+        "round": "T",
+        "kind": "many",
+        "per_interface": true,
+        "config": null,
+        "external": false,
+        "title": {"ar": "من غيره يتعامل مع البيانات نفسها؟"},
+        "why": {"en": "We could not find this in the project.", "ar": "لم نجد هذا في المشروع."},
+        "show_if": null,
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": false},
+        "options": [
+          {"key": "none", "label": {"en": "None of these", "ar": "لا شيء من هذه"}, "tags": {"people": []}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"},
+        "facet": "people"
+      },
+      {
+        "code": "T-net",
+        "round": "T",
+        "kind": "many",
+        "per_interface": true,
+        "config": null,
+        "external": false,
+        "title": {"ar": "هل الاتصال يسبب مشكلة؟"},
+        "why": {"en": "We could not find this in the project.", "ar": "لم نجد هذا في المشروع."},
+        "show_if": null,
+        "default": {"recommended": ["auto"], "auto": ["auto"], "preselect": false},
+        "options": [
+          {"key": "none", "label": {"en": "None of these", "ar": "لا شيء من هذه"}, "tags": {"net": []}},
+          {"key": "auto", "label": {"en": "Auto: choose what fits", "ar": "تلقائي: اختاروا المناسب"}}
+        ],
+        "placeholder": {"en": "Or write your own answer", "ar": "أو اكتب جوابك هنا"},
+        "facet": "net"
+      }
+    ]
+  },
+  "conflicts": [
+    {
+      "id": "K1",
+      "level": "conflict",
+      "if": {"all": [{"q": "C4", "has_any": ["per-platform", "android", "ios"]}, {"q": "C5", "is": "web"}]},
+      "text": {"en": "A design for Android or iPhone alone does not fit a website.", "ar": "التصميم الخاص بأندرويد أو آيفون وحده لا يناسب موقع ويب."}
+    },
+    {
+      "id": "K2",
+      "level": "warn",
+      "if": {"all": [{"q": "D3", "is": "dynamicwhere"}, {"q": "D1", "is": "none"}]},
+      "text": {"en": "DynamicWhere.ex needs a C# backend, but there is no backend yet.", "ar": "يحتاج DynamicWhere.ex إلى نظام خلفي بلغة C#، ولا يوجد نظام خلفي بعد."}
+    },
+    {
+      "id": "K3",
+      "level": "warn",
+      "if": {"all": [{"q": "E4", "is": "expressive"}, {"q": "A3", "is": "simple"}]},
+      "text": {"en": "Expressive motion does not match a simple style.", "ar": "الحركة المعبرة لا تناسب النمط البسيط."}
+    },
+    {
+      "id": "K4",
+      "level": "conflict",
+      "if": {"all": [{"q": "C1", "has_any": ["dark-chrome"]}, {"not": {"q": "C1", "has_any": ["light", "dark", "dim"]}}]},
+      "text": {"en": "A dark menu and header also needs a theme for the content.", "ar": "القائمة الداكنة تحتاج أيضا إلى مظهر للمحتوى."}
+    },
+    {
+      "id": "K5",
+      "level": "conflict",
+      "if": {"all": [{"q": "U7", "has_any": ["none"]}, {"q": "U7", "has_any": ["weak", "offline"]}]},
+      "text": {"en": "\"None\" is chosen together with another answer.", "ar": "اختير جواب النفي مع جواب آخر."}
+    },
+    {
+      "id": "K6",
+      "level": "conflict",
+      "if": {"all": [{"q": "U11", "has_any": ["none"]}, {"q": "U11", "has_any": ["shared", "roles", "tenants", "proxy"]}]},
+      "text": {"en": "\"None\" is chosen together with another answer.", "ar": "اختير جواب النفي مع جواب آخر."}
+    }
+  ]
+}

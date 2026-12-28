@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "id": "shared/01-logo",
+  "step": 1,
+  "title": "Logo",
+  "profile": {
+    "part": "unknown",
+    "job": "unknown",
+    "stakes": "unknown",
+    "shape": "unknown",
+    "volume": "unknown"
+  },
+  "screens": [],
+  "data": [
+    "normal"
+  ],
+  "axes": [],
+  "components": [],
+  "rules": [],
+  "motion": [],
+  "elements": [],
+  "behaviour": [],
+  "access": [],
+  "summary": [
+    "The logo is a mallet: one half is here, one half is lent.",
+    "The story is our reading of the shape. Nobody at a real desk has confirmed it.",
+    "The label on a tool still needs a print test."
+  ],
+  "log": [
+    {
+      "version": 1,
+      "date": "2026-12-24",
+      "text": "First version."
+    }
+  ],
+  "seen": null
+}

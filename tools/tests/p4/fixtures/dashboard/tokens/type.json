@@ -1,0 +1,74 @@
+{
+  "v": 1,
+  "family": {
+    "en": {
+      "$value": [
+        "system-ui",
+        "sans-serif"
+      ]
+    },
+    "ar": {
+      "$value": [
+        "system-ui",
+        "sans-serif"
+      ]
+    },
+    "ckb": {
+      "$value": [
+        "system-ui",
+        "sans-serif"
+      ]
+    },
+    "mono": {
+      "$value": [
+        "ui-monospace",
+        "monospace"
+      ]
+    }
+  },
+  "leading": {
+    "en": {
+      "$value": 1.4
+    },
+    "ar": {
+      "$value": 1.5
+    },
+    "ckb": {
+      "$value": 1.6
+    }
+  },
+  "size": {
+    "xs": {
+      "$value": 13,
+      "$why": "The bar of the menu only."
+    },
+    "sm": {
+      "$value": 15,
+      "$why": "Help and dates."
+    },
+    "md": {
+      "$value": 17,
+      "$why": "Read while standing, about 60 centimetres away."
+    },
+    "lg": {
+      "$value": 21,
+      "$why": "The name of a tool on a card."
+    },
+    "xl": {
+      "$value": 30,
+      "$why": "One title on each page."
+    }
+  },
+  "weight": {
+    "regular": {
+      "$value": 400
+    },
+    "medium": {
+      "$value": 500
+    },
+    "bold": {
+      "$value": 700
+    }
+  },
+  "fonts": []
+}

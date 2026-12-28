@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<symbol id="chevron-down" data-mirror="no" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="chevron-end" data-mirror="yes" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="arrow-up" data-mirror="no" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="arrow-back" data-mirror="yes" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="sort" data-mirror="no" viewBox="0 0 24 24"><path d="M8 9l4-4 4 4M8 15l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="close" data-mirror="no" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="search" data-mirror="no" viewBox="0 0 24 24"><path d="M11 5a6 6 0 100 12 6 6 0 000-12M16 16l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="check" data-mirror="no" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="minus" data-mirror="no" viewBox="0 0 24 24"><path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="plus" data-mirror="no" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="menu" data-mirror="no" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="info" data-mirror="no" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM12 11v5M12 7v1" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="success" data-mirror="no" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 12l3 3 5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="warning" data-mirror="no" viewBox="0 0 24 24"><path d="M12 4L3 20h18zM12 10v5M12 17v1" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="error" data-mirror="no" viewBox="0 0 24 24"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8zM9 9l6 6M15 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="bell" data-mirror="no" viewBox="0 0 24 24"><path d="M6 17V10a6 6 0 0112 0v7M4 17h16M10 21h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="user" data-mirror="no" viewBox="0 0 24 24"><path d="M12 4a4 4 0 100 8 4 4 0 000-8M4 21c0-4 3-6 8-6s8 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="edit" data-mirror="no" viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="language" data-mirror="no" viewBox="0 0 24 24"><path d="M4 6h10M9 4v2M12 6c-1 5-4 8-8 10M6 9c2 4 4 6 7 7M12 20l4-10 4 10M13.5 17h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="theme" data-mirror="no" viewBox="0 0 24 24"><path d="M12 4a8 8 0 100 16zM12 4a8 8 0 010 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="leave" data-mirror="no" viewBox="0 0 24 24"><path d="M10 4H4v16h6M9 12h11M16 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="offline" data-mirror="no" viewBox="0 0 24 24"><path d="M3 9a13 13 0 0118 0M7 13a7 7 0 0110 0M11 18h2M4 20L20 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="out" data-mirror="no" viewBox="0 0 24 24"><path d="M3 4h18v8h-6v9H9v-9H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="late" data-mirror="no" viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18 9 9 0 000-18M12 7v5l4 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="repair" data-mirror="no" viewBox="0 0 24 24"><path d="M3 4h18v7H3zM11 15h6l-2 6H9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="here" data-mirror="no" viewBox="0 0 24 24"><path d="M3 4h18v8h-6v9H9v-9H3z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="mark" data-mirror="no" viewBox="0 0 24 24"><path d="M12 4H3v8h6v9h3z" fill="currentColor"/><path d="M3 4h18v8h-6v9H9v-9H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+</svg>

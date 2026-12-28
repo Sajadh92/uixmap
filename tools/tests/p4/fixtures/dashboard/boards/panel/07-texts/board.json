@@ -1,0 +1,139 @@
+{
+  "v": 1,
+  "id": "panel/07-texts",
+  "step": 7,
+  "title": "Texts",
+  "profile": {
+    "part": "unknown",
+    "job": "unknown",
+    "stakes": "unknown",
+    "shape": "unknown",
+    "volume": "unknown"
+  },
+  "screens": [],
+  "data": [
+    "normal"
+  ],
+  "axes": [],
+  "components": [],
+  "rules": [],
+  "motion": [],
+  "elements": [],
+  "behaviour": [
+    {
+      "what": "Say what happened, then what to do",
+      "does": "Good: The return was not saved. The drill still counts as lent out. Bad: Error 500."
+    },
+    {
+      "what": "Name the thing",
+      "does": "Good: Delete this tool? Bad: Are you sure?"
+    },
+    {
+      "what": "Say no blame",
+      "does": "Good: Write the name of the tool. Bad: You forgot the name."
+    },
+    {
+      "what": "What fills the gaps",
+      "does": "{n} is a number from 0 to 1,234,567. {name} is the name of a tool, up to 90 letters, or the name of the account. {total} is a number of pages."
+    },
+    {
+      "what": "Counting",
+      "does": "Arabic writes one, two, few and many in different ways. We put the number after a colon, as in \"Tools found: 7\", so no form is wrong."
+    },
+    {
+      "what": "Numbers",
+      "does": "Digits are 0 to 9 in every language and read from left to right inside a sentence."
+    },
+    {
+      "what": "Files for developers",
+      "does": "The front end tech is not chosen. Flat JSON is the start. The other formats are ready."
+    }
+  ],
+  "access": [],
+  "summary": [
+    "Every text in English, Arabic and Kurdish.",
+    "A speaker of Kurdish has not read them yet. Treat the Kurdish as a draft.",
+    "A tool that is out is \"lent out\" everywhere. No second name.",
+    "Short names for the menu are limited to 18 letters."
+  ],
+  "log": [
+    {
+      "version": 1,
+      "date": "2026-12-24",
+      "text": "First version."
+    }
+  ],
+  "seen": null,
+  "texts": {
+    "groups": [
+      {
+        "id": "shell",
+        "title": "@texts.shell",
+        "prefix": "c."
+      },
+      {
+        "id": "pages",
+        "title": "@texts.pages",
+        "prefix": "t."
+      },
+      {
+        "id": "say",
+        "title": "@texts.say",
+        "prefix": "say."
+      },
+      {
+        "id": "tools",
+        "title": "@texts.tools",
+        "prefix": "tools."
+      },
+      {
+        "id": "tool",
+        "title": "@texts.tool",
+        "prefix": "tool."
+      },
+      {
+        "id": "in",
+        "title": "@texts.in",
+        "prefix": "in."
+      },
+      {
+        "id": "flow",
+        "title": "@texts.flow",
+        "prefix": "flow."
+      },
+      {
+        "id": "logo",
+        "title": "@texts.logo",
+        "prefix": "logo."
+      },
+      {
+        "id": "head",
+        "title": "@texts.head",
+        "prefix": "head."
+      }
+    ],
+    "never": [
+      "t.auth-page.lang.en",
+      "t.auth-page.lang.ar",
+      "t.auth-page.lang.ckb"
+    ],
+    "limits": {
+      "c.desk.tools": {
+        "chars": 18,
+        "why": "@texts.limit.menu"
+      },
+      "c.desk.out": {
+        "chars": 18,
+        "why": "@texts.limit.menu"
+      },
+      "c.desk.late": {
+        "chars": 18,
+        "why": "@texts.limit.menu"
+      },
+      "c.desk.repair": {
+        "chars": 18,
+        "why": "@texts.limit.menu"
+      }
+    }
+  }
+}

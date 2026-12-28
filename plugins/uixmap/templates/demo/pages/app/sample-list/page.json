@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "id": "app/sample-list",
+  "level": "parts",
+  "template": "list-page",
+  "props": {"title": "@list.title", "rows": "$items", "empty": "@list.empty"},
+  "parts": {"toolbar": "parts/toolbar.html"},
+  "css": null,
+  "js": null
+}

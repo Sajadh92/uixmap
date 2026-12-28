@@ -1,0 +1,66 @@
+# uixmap: UI/UX Design Boards
+
+> A free, MIT-licensed plugin for Claude Code. It studies a product first, asks what it does not know, then designs every page as a board: one HTML file that lives in the project and opens without a network. Independent project, not made or endorsed by Anthropic.
+
+Latest version: {{version}}. Made by Jamkhana LLC (https://jamkhana.com).
+
+## Links
+- [Website]({{site}}/): what uixmap does, its rules, and the component library
+- [Source on GitHub]({{github}}): the plugin, the library, issues, how to contribute
+{{market}}
+- [How to take part]({{github}}/blob/main/CONTRIBUTING.md): the conditions for a new style, and for a new component, which must be there for every style
+
+## Install from GitHub
+In Claude Code:
+
+```
+{{install}}
+```
+
+It needs Claude Code and Python 3.9 or newer. No account and no key.
+
+## Use it
+Write what you want in your own words, in the folder of the project:
+- "Make the design boards for this project."
+- "Build the login board."
+- "Change the main colour and show me what it affects."
+
+Or call a skill: `/uixmap:uixmap` (plan and continue), `/uixmap:uixmap-board` (one board), `/uixmap:uixmap-settings` (change a decision).
+
+## How it works
+1. Understand: agents read the project, or ask when there is no code yet. Each fact names its file and line.
+2. The person approves the facts. No design starts before that.
+3. Ask: the open questions come on one page, each with a proposal and its reason.
+4. Choose the look: at least three looks are drawn on one real screen of the product.
+5. Build: the logo and the design system first, then menus, then pages. Each board shows every language, theme, size and state that was chosen.
+6. Check: scripts measure contrast, missing texts and sizes. A second agent reviews the board against its rules.
+7. The person approves each board. If it changes later, the approval no longer counts.
+
+## Key facts
+- {{rules}} design rules in {{subject_count}} subjects, in English and Arabic: {{subjects}}. Only those that fit the product are used.
+- {{recipes}} recipes for pages and parts, {{agents}} agents, {{skills}} skills.
+- Exports: CSS, Tailwind, Dart, Swift, Kotlin, JSON, and a board as PDF.
+- It changes only the design folder of the project and one small settings file.
+- The scripts collect nothing. One of them can use the network, only after a yes: it downloads the components that were named from uixmap.com.
+- Limits: the checks find many faults, not all. A person should still review the boards. Tested on macOS; Windows and Linux are not tested yet.
+
+## The library
+{{components}} components and {{screens}} finished screens, each one drawn in {{looks}} styles, in English and Arabic, light and dark. It is a seed: take a part, then make it your own. Each component names the rules that it follows.
+
+Plain files, for tools:
+- [index.json]({{site}}/library/v1/index.json): every style, group and component, with the hash of each file
+- `{{site}}/library/v1/groups/<group>.json`: the HTML, CSS and script of one group
+- `{{site}}/library/v1/styles/<style>.css`: one style, for example [{{first}}.css]({{site}}/library/v1/styles/{{first}}.css)
+- [base.css]({{site}}/library/v1/base.css) and [library.js]({{site}}/library/v1/library.js): needed by every component
+- [README.md]({{site}}/library/v1/README.md): how a component and a style are written
+
+To use one component: load base.css, its group and one style, and put `data-style="{{first}}"` and `data-mode="light"` on an element round it.
+
+### Styles
+{{styles}}
+
+### Groups
+{{groups}}
+
+## License
+MIT. Icons: Lucide (ISC). Fonts: Google Fonts (OFL 1.1).

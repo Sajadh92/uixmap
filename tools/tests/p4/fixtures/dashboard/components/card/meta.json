@@ -1,0 +1,80 @@
+{
+  "v": 1,
+  "name": "card",
+  "states": [
+    "default",
+    "hover",
+    "focus",
+    "pressed",
+    "selected",
+    "loading",
+    "disabled"
+  ],
+  "variants": [
+    "still",
+    "link"
+  ],
+  "strings": [
+    "c.card.loading",
+    "c.card.selected",
+    "c.card.off"
+  ],
+  "rules": [
+    "P-LEND-1"
+  ],
+  "a11y": {
+    "role": "article",
+    "name": "the title; in the link form the title is the one button",
+    "keys": [
+      {
+        "key": "Enter",
+        "does": "activate"
+      },
+      {
+        "key": "Space",
+        "does": "activate"
+      }
+    ],
+    "focus": "visible ring around the whole card in the link form; actions inside come after it",
+    "announces": "chosen, or the reason it is off, as text",
+    "touch": "the whole card",
+    "reduced": "the grey lines stand still"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": [
+      "numbers"
+    ]
+  },
+  "native": {
+    "web": {
+      "name": "article",
+      "checked": null,
+      "ref": null
+    },
+    "swiftui": {
+      "name": "GroupBox",
+      "checked": null,
+      "ref": null
+    },
+    "compose": {
+      "name": "Card",
+      "checked": null,
+      "ref": null
+    },
+    "flutter": {
+      "name": "Card",
+      "checked": null,
+      "ref": null
+    },
+    "react-native": {
+      "name": "View",
+      "checked": null,
+      "ref": null
+    }
+  },
+  "starter": {
+    "from": "card",
+    "sha": "e3d0399d82ed3d4125539cd1341365351a2e4b1d9b7e0d7847c11d297927b3d6"
+  }
+}

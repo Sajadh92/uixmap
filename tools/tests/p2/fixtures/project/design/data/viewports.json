@@ -1,0 +1,50 @@
+{
+  "v": 1,
+  "devices": [
+    {
+      "id": "phone-ios",
+      "label": "phone-ios",
+      "w": 402,
+      "h": 874,
+      "touch": true,
+      "touchMin": 44,
+      "group": "hand"
+    },
+    {
+      "id": "phone-android",
+      "label": "phone-android",
+      "w": 412,
+      "h": 915,
+      "touch": true,
+      "touchMin": 48,
+      "group": "hand"
+    },
+    {
+      "id": "tablet",
+      "label": "tablet",
+      "w": 834,
+      "h": 1210,
+      "touch": true,
+      "touchMin": 44,
+      "group": "hand"
+    },
+    {
+      "id": "laptop",
+      "label": "laptop",
+      "w": 1470,
+      "h": 956,
+      "touch": false,
+      "touchMin": 24,
+      "group": "desk"
+    },
+    {
+      "id": "tv",
+      "label": "tv",
+      "w": 1920,
+      "h": 1080,
+      "touch": false,
+      "touchMin": 24,
+      "group": "tv"
+    }
+  ]
+}

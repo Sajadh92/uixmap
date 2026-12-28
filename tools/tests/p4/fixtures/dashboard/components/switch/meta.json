@@ -1,0 +1,70 @@
+{
+  "v": 1,
+  "name": "switch",
+  "states": [
+    "default",
+    "hover",
+    "focus",
+    "pressed",
+    "on",
+    "loading",
+    "disabled"
+  ],
+  "variants": [],
+  "strings": [
+    "c.switch.off",
+    "c.switch.on",
+    "c.switch.loading"
+  ],
+  "rules": [],
+  "a11y": {
+    "role": "switch",
+    "name": "the label in the same row",
+    "keys": [
+      {
+        "key": "Space",
+        "does": "turn on or off"
+      }
+    ],
+    "focus": "visible ring on the switch; kept while it waits",
+    "announces": "on or off; the waiting text while it waits",
+    "touch": "device touch minimum, whole row",
+    "reduced": "the knob changes place at once",
+    "source": "apg:switch"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": []
+  },
+  "native": {
+    "web": {
+      "name": "input role=switch",
+      "checked": null,
+      "ref": null
+    },
+    "swiftui": {
+      "name": "Toggle",
+      "checked": null,
+      "ref": null
+    },
+    "compose": {
+      "name": "Switch",
+      "checked": null,
+      "ref": null
+    },
+    "flutter": {
+      "name": "Switch",
+      "checked": null,
+      "ref": null
+    },
+    "react-native": {
+      "name": "Switch",
+      "checked": null,
+      "ref": null
+    }
+  },
+  "starter": {
+    "from": "switch",
+    "sha": "966017ecd9dbaeed3594f8077e2cb070423565e3c20e7ddba27e3bdc20ed7a5d"
+  }
+}

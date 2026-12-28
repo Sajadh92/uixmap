@@ -1,0 +1,82 @@
+{
+  "v": 1,
+  "proposals": [
+    {
+      "q": "A3@merchant",
+      "recommended": [
+        "medium"
+      ],
+      "why": "يشتغلون عليها ساعات، فالهدوء يفيدهم.",
+      "evidence": "user: we live in this screen all day",
+      "preselect": true
+    },
+    {
+      "q": "A4@merchant",
+      "recommended": [
+        "heavy"
+      ],
+      "why": "السجلات كثيرة.",
+      "evidence": "apps/merchant/src/pages/orders/index.vue:5",
+      "preselect": true
+    },
+    {
+      "q": "B1",
+      "recommended": [
+        "existing"
+      ],
+      "why": "لكينا لوغو بالمشروع.",
+      "evidence": "public/logo.svg:1",
+      "preselect": true,
+      "detail": {
+        "path": "public/logo.svg"
+      }
+    },
+    {
+      "q": "C2",
+      "recommended": [
+        "ar",
+        "en"
+      ],
+      "why": "هذي لغات ملفات الترجمة.",
+      "evidence": "apps/merchant/src/i18n/ar.json:1; apps/merchant/src/i18n/en.json:1",
+      "preselect": true,
+      "detected": true,
+      "tags_always": {
+        "lang": [
+          "bidi"
+        ]
+      }
+    },
+    {
+      "q": "C3@merchant",
+      "recommended": [
+        "phone",
+        "desktop"
+      ],
+      "why": "الشغل بالمحل وبره.",
+      "evidence": "user: computer in the shop, phone outside",
+      "preselect": true
+    },
+    {
+      "q": "C5@merchant",
+      "recommended": [
+        "web"
+      ],
+      "why": "مبنية بـ Vue.",
+      "evidence": "apps/merchant/package.json:5",
+      "preselect": true,
+      "detected": true
+    },
+    {
+      "q": "F1",
+      "recommended": [
+        "connect"
+      ],
+      "auto": [
+        "connect"
+      ],
+      "why": "ينفع بالمراجعة.",
+      "preselect": true
+    }
+  ]
+}

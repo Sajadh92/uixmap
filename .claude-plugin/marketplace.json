@@ -1,0 +1,16 @@
+{
+  "name": "uixmap",
+  "owner": {
+    "name": "Jamkhana LLC",
+    "url": "https://jamkhana.com"
+  },
+  "description": "uixmap: UI/UX design boards for Claude Code.",
+  "plugins": [
+    {
+      "name": "uixmap",
+      "source": "./plugins/uixmap",
+      "description": "Claude studies your product first, then designs it as boards that live in your repository as code: brand, design system, menus, pages, texts and flows. Every board is one HTML file that opens without a network, in every language, theme, size and state you chose.",
+      "version": "0.1.0"
+    }
+  ]
+}

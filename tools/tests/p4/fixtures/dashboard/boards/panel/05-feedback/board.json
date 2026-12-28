@@ -1,0 +1,394 @@
+{
+  "v": 1,
+  "id": "panel/05-feedback",
+  "step": 5,
+  "title": "Messages",
+  "profile": {
+    "part": [
+      "message",
+      "status"
+    ],
+    "job": [
+      "track"
+    ],
+    "stakes": [
+      "undoable",
+      "costly"
+    ],
+    "shape": [
+      "records"
+    ],
+    "volume": [
+      "few"
+    ]
+  },
+  "screens": [
+    {
+      "id": "after",
+      "label": "After an action",
+      "labels": {
+        "ar": "بعد الإجراء",
+        "ckb": "دوای کردار"
+      },
+      "page": "panel/say",
+      "states": [
+        {
+          "id": "default",
+          "label": "Saved, with undo",
+          "labels": {
+            "ar": "تم الحفظ مع إمكانية التراجع",
+            "ckb": "پاشەکەوت کرا، لەگەڵ گەڕاندنەوە"
+          }
+        },
+        {
+          "id": "loading",
+          "label": "Saving",
+          "labels": {
+            "ar": "جارٍ الحفظ",
+            "ckb": "پاشەکەوت دەکرێت"
+          }
+        },
+        {
+          "id": "error",
+          "label": "Not saved",
+          "labels": {
+            "ar": "تعذر الحفظ",
+            "ckb": "پاشەکەوت نەکرا"
+          }
+        },
+        {
+          "id": "several",
+          "label": "Several at once",
+          "labels": {
+            "ar": "عدة رسائل معًا",
+            "ckb": "چەند دانەیەک پێکەوە"
+          }
+        }
+      ],
+      "notApplicable": {
+        "empty": "A message only appears after an action."
+      },
+      "roles": [
+        "admin",
+        "viewer"
+      ]
+    },
+    {
+      "id": "ask",
+      "label": "Before an action",
+      "labels": {
+        "ar": "قبل الإجراء",
+        "ckb": "پێش کردار"
+      },
+      "page": "panel/say",
+      "states": [
+        {
+          "id": "default",
+          "label": "A question",
+          "labels": {
+            "ar": "سؤال",
+            "ckb": "پرسیارێک"
+          }
+        },
+        {
+          "id": "danger",
+          "label": "Delete",
+          "labels": {
+            "ar": "حذف",
+            "ckb": "سڕینەوە"
+          }
+        },
+        {
+          "id": "loading",
+          "label": "Deleting",
+          "labels": {
+            "ar": "جارٍ الحذف",
+            "ckb": "دەسڕێتەوە"
+          }
+        },
+        {
+          "id": "error",
+          "label": "Not deleted",
+          "labels": {
+            "ar": "تعذر الحذف",
+            "ckb": "نەسڕایەوە"
+          }
+        }
+      ],
+      "notApplicable": {
+        "empty": "A question always has words."
+      },
+      "roles": [
+        "admin",
+        "viewer"
+      ]
+    },
+    {
+      "id": "page",
+      "label": "A page without content",
+      "labels": {
+        "ar": "صفحة بلا محتوى",
+        "ckb": "پەڕەیەک بەبێ ناوەڕۆک"
+      },
+      "page": "panel/say",
+      "states": [
+        {
+          "id": "loading",
+          "label": "Loads",
+          "labels": {
+            "ar": "جارٍ التحميل",
+            "ckb": "بار دەکرێت"
+          }
+        },
+        {
+          "id": "slow",
+          "label": "Takes long",
+          "labels": {
+            "ar": "يستغرق وقتًا طويلًا",
+            "ckb": "کاتی زۆر دەبات"
+          }
+        },
+        {
+          "id": "empty",
+          "label": "Nothing yet",
+          "labels": {
+            "ar": "لا شيء بعد",
+            "ckb": "هێشتا هیچ نییە"
+          }
+        },
+        {
+          "id": "none",
+          "label": "Nothing found",
+          "labels": {
+            "ar": "لا توجد نتائج",
+            "ckb": "هیچ نەدۆزرایەوە"
+          }
+        },
+        {
+          "id": "error",
+          "label": "Failed",
+          "labels": {
+            "ar": "حدث خطأ",
+            "ckb": "سەرکەوتوو نەبوو"
+          }
+        },
+        {
+          "id": "denied",
+          "label": "Not allowed",
+          "labels": {
+            "ar": "غير مسموح",
+            "ckb": "ڕێگەپێنەدراو"
+          }
+        },
+        {
+          "id": "offline",
+          "label": "No connection",
+          "labels": {
+            "ar": "لا يوجد اتصال",
+            "ckb": "پەیوەندی نییە"
+          }
+        }
+      ],
+      "notApplicable": {},
+      "roles": [
+        "admin",
+        "viewer"
+      ]
+    },
+    {
+      "id": "beside",
+      "label": "Beside the thing",
+      "labels": {
+        "ar": "بجانب الشيء نفسه",
+        "ckb": "لە تەنیشت شتەکە"
+      },
+      "page": "panel/say",
+      "states": [
+        {
+          "id": "default",
+          "label": "Warning",
+          "labels": {
+            "ar": "تحذير",
+            "ckb": "ئاگادارکردنەوە"
+          }
+        },
+        {
+          "id": "error",
+          "label": "Wrong answer",
+          "labels": {
+            "ar": "إجابة خاطئة",
+            "ckb": "وەڵامی هەڵە"
+          }
+        }
+      ],
+      "notApplicable": {
+        "loading": "The words come with the tool they talk about.",
+        "empty": "Without a problem there is no message."
+      },
+      "roles": [
+        "admin",
+        "viewer"
+      ]
+    },
+    {
+      "id": "sheet",
+      "label": "Above the page",
+      "labels": {
+        "ar": "فوق الصفحة",
+        "ckb": "لە سەرەوەی پەڕەکە"
+      },
+      "page": "panel/say",
+      "states": [
+        {
+          "id": "default",
+          "label": "Notices",
+          "labels": {
+            "ar": "الإشعارات",
+            "ckb": "ئاگادارییەکان"
+          }
+        },
+        {
+          "id": "empty",
+          "label": "Nothing new",
+          "labels": {
+            "ar": "لا يوجد جديد",
+            "ckb": "هیچ شتێکی نوێ نییە"
+          }
+        },
+        {
+          "id": "loading",
+          "label": "Loads",
+          "labels": {
+            "ar": "جارٍ التحميل",
+            "ckb": "بار دەکرێت"
+          }
+        },
+        {
+          "id": "error",
+          "label": "Failed",
+          "labels": {
+            "ar": "حدث خطأ",
+            "ckb": "سەرکەوتوو نەبوو"
+          }
+        }
+      ],
+      "notApplicable": {},
+      "roles": [
+        "admin",
+        "viewer"
+      ]
+    }
+  ],
+  "data": [
+    "normal",
+    "long"
+  ],
+  "axes": [],
+  "components": [
+    "desk",
+    "app-header",
+    "icon-button",
+    "badge",
+    "menu",
+    "button",
+    "nav-menu",
+    "sheet",
+    "tabs",
+    "state-box",
+    "alert",
+    "toast",
+    "dialog",
+    "card",
+    "field"
+  ],
+  "rules": [],
+  "motion": [
+    {
+      "what": "A message rises",
+      "trigger": "After an action",
+      "duration": "{motion.duration.normal}",
+      "easing": "{motion.easing.out}",
+      "reduced": "It is there at once"
+    },
+    {
+      "what": "A question appears",
+      "trigger": "Before an action",
+      "duration": "{motion.duration.normal}",
+      "easing": "{motion.easing.out}",
+      "reduced": "It is there at once"
+    }
+  ],
+  "elements": [
+    {
+      "screen": "after",
+      "element": "undo",
+      "endpoint": "-",
+      "field": "take back the last change",
+      "backend": "later"
+    },
+    {
+      "screen": "ask",
+      "element": "delete",
+      "endpoint": "-",
+      "field": "delete one tool",
+      "backend": "later"
+    },
+    {
+      "screen": "page",
+      "element": "try again",
+      "endpoint": "-",
+      "field": "the same request again",
+      "backend": "later"
+    }
+  ],
+  "behaviour": [
+    {
+      "what": "Undo first",
+      "does": "Taking a tool back can be undone, so it never asks. Deleting cannot, so it always asks."
+    },
+    {
+      "what": "How long it stays",
+      "does": "A message with a button stays until it is closed. A message without one leaves after 6 seconds, and waits while a person reads it."
+    },
+    {
+      "what": "Several",
+      "does": "Messages about the page stand on the page, in the order of their weight. Only one floats."
+    },
+    {
+      "what": "Tone",
+      "does": "What happened, then what to do. No blame and no codes."
+    }
+  ],
+  "access": [
+    {
+      "what": "Saved, loads",
+      "how": "Read out when the reader is free."
+    },
+    {
+      "what": "Not saved, late",
+      "how": "Read out at once."
+    },
+    {
+      "what": "A question",
+      "how": "The focus goes to the question, never to the button that deletes."
+    },
+    {
+      "what": "Less motion",
+      "how": "Everything appears in place."
+    }
+  ],
+  "summary": [
+    "Every message the panel can say, with its real words.",
+    "What can be undone never asks first.",
+    "Deleting a tool is the only red button.",
+    "Decide: may a helper lend a tool that was not checked?"
+  ],
+  "log": [
+    {
+      "version": 1,
+      "date": "2026-12-24",
+      "text": "First version."
+    }
+  ],
+  "seen": null
+}

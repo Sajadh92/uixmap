@@ -1,0 +1,25 @@
+@layer parts{
+.card:is(.row,.col){display:flex}
+[dir=rtl] .txt-ltr{text-align:right}.txt-top{align-items:start}.txt-legend{margin-block-end:var(--s2)}.txt-sub{display:block;line-height:1.3}
+.ctl.txt-end{padding-inline-end:5px}.ctl>.txt-ink{color:var(--ink)}.ctl>.txt-bad{color:var(--bad)}.ctl>.txt-okay{color:var(--ok)}
+[data-item^=text-] .item[aria-selected=true]>.avatar{background:var(--accent);color:var(--accent-ink)}
+.txt-good{display:flex;gap:6px;align-items:center;color:var(--ok);font-weight:var(--w-mid)}.txt-good.is-bad{color:var(--bad)}
+.ctl>textarea.txt-short{min-block-size:84px}
+.txt-float{position:relative;min-block-size:calc(var(--h-control) + 12px)}.txt-float>input{padding-block-start:20px}
+.txt-float>label{position:absolute;inset-inline-start:var(--pad-x);inset-block-start:7px;color:var(--ink-2);font-size:var(--fs-xs);font-weight:var(--w-mid);line-height:1.4;pointer-events:none;transition:inset-block-start var(--t) var(--ease),font-size var(--t) var(--ease)}
+.txt-float>input:placeholder-shown:not(:focus)+label{inset-block-start:calc(50% - .7em);font-size:var(--fs-md);font-weight:var(--w-body)}
+.txt-affix{padding-inline:0;gap:0;overflow:hidden}.txt-affix>input{padding-inline:var(--s3)}
+.txt-fix{display:flex;align-items:center;align-self:stretch;flex:none;padding-inline:var(--s3);background:var(--sunken);color:var(--ink-2);font-size:var(--fs-sm);font-weight:var(--w-mid)}
+.txt-power{display:flex;gap:4px}.txt-power i{flex:1;block-size:6px;border-radius:var(--r-pill);background:var(--sunken);transition:background var(--t)}
+.txt-power{--c:var(--bad)}.txt-power[data-level="2"]{--c:var(--warn)}.txt-power[data-level="3"]{--c:var(--ok)}
+.txt-power:not([data-level="0"]) i:first-child,.txt-power:is([data-level="2"],[data-level="3"]) i:nth-child(2),.txt-power[data-level="3"] i:nth-child(3){background:var(--c)}
+.txt-rules{display:grid;gap:2px;color:var(--ink-2)}.txt-rules li{display:flex;align-items:center;gap:var(--s2)}.txt-rules .ico{inline-size:18px;block-size:18px;padding:3px;border-radius:50%;background:var(--sunken);color:transparent}.txt-rules .is-done{color:var(--ink)}.txt-rules .is-done .ico{background:var(--ok-soft);color:var(--ok)}
+.txt-count{flex:none;font-size:var(--fs-sm);color:var(--ink-2)}.txt-count.is-near{color:var(--warn);font-weight:var(--w-mid)}
+.txt-read{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-block-size:44px;margin-inline:calc(var(--s2)*-1);padding-inline:var(--s2);border-radius:var(--r-sm)}.txt-read:hover{background:var(--sunken)}.txt-read .ico{color:var(--ink-2);inline-size:20px;block-size:20px}
+.txt-join{display:flex}.txt-join .ctl{border-start-end-radius:0;border-end-end-radius:0;border-inline-end-width:0}.txt-join .btn{border-start-start-radius:0;border-end-start-radius:0}
+.txt-tags{flex-wrap:wrap;padding:6px}.txt-tags>input{flex:1 1 90px;inline-size:90px;min-block-size:34px;padding-inline:var(--s2)}.txt-list{display:contents}
+.txt-tag{display:inline-flex;align-items:center;min-block-size:34px;padding-inline-start:var(--s3);border-radius:var(--r-sm);background:var(--accent-soft);color:var(--accent-text);font-size:var(--fs-sm);font-weight:var(--w-mid)}.txt-tag button{display:grid;place-items:center;inline-size:32px;block-size:34px;border-radius:inherit}.txt-tag button:hover{background:var(--bad-soft);color:var(--bad)}.txt-tag .ico{inline-size:15px;block-size:15px}
+.txt-otp{position:relative;max-inline-size:360px}.txt-otp>input{position:absolute;inset:0;z-index:1;inline-size:100%;border:0;outline:0;background:none;color:transparent;caret-color:transparent;appearance:none}.txt-otp>input::selection{background:transparent}
+.txt-otp>span{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.txt-otp i{display:grid;place-items:center;block-size:calc(var(--h-control) + 10px);border:var(--edge) solid var(--line-strong);border-radius:var(--r-control);background:var(--surface);box-shadow:var(--sh-control);font:var(--w-head) var(--fs-xl)/1 var(--font-num)}
+.txt-otp i.is-full{border-color:var(--accent)}.txt-otp>input:focus+span .is-next{outline:3px solid var(--focus);outline-offset:1px}.txt-line{min-block-size:36px}.txt-line .link{min-block-size:36px}
+}

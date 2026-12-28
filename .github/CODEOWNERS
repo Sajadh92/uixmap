@@ -1,0 +1,5 @@
+# These judge every pull request, so only the owner changes them.
+/.github/ @Sajadh92
+/site/tools/ @Sajadh92
+/tools/tests/ @Sajadh92
+/CONTRIBUTING.md @Sajadh92

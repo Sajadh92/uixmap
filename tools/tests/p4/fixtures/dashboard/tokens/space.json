@@ -1,0 +1,107 @@
+{
+  "v": 1,
+  "space": {
+    "1": {
+      "$value": 4,
+      "$why": "Between an icon and its word."
+    },
+    "2": {
+      "$value": 8,
+      "$why": "Inside one part."
+    },
+    "3": {
+      "$value": 12,
+      "$why": "Between two parts a finger can press, so gloves do not hit both."
+    },
+    "4": {
+      "$value": 16,
+      "$why": "Edge of the page on a phone."
+    },
+    "6": {
+      "$value": 24,
+      "$why": "Edge of the page on a tablet and a laptop."
+    },
+    "8": {
+      "$value": 32,
+      "$why": "Between two groups. The largest step, because the desk needs many rows in view."
+    }
+  },
+  "radius": {
+    "sm": {
+      "$value": 3,
+      "$why": "A cut edge. Controls look like cut wood and not like pills."
+    },
+    "md": {
+      "$value": 6,
+      "$why": "Boxes that hold controls."
+    },
+    "lg": {
+      "$value": 6,
+      "$why": "The same as a box. Two corner sizes are enough here."
+    },
+    "full": {
+      "$value": 999,
+      "$why": "Counts only."
+    }
+  },
+  "border": {
+    "thin": {
+      "$value": 1,
+      "$why": "Between rows."
+    },
+    "thick": {
+      "$value": 2,
+      "$why": "The painted outline of the tool wall. It must be seen from a standing distance."
+    }
+  },
+  "size": {
+    "touch": {
+      "min": {
+        "$value": 48,
+        "$why": "Hands at the desk are often in work gloves. 44 is the lowest value of the devices."
+      }
+    },
+    "icon": {
+      "md": {
+        "$value": 24,
+        "$why": "The drawing of the tool must be told apart, filled or outlined, at arm length."
+      }
+    },
+    "scrollbar": {
+      "$value": 10
+    }
+  },
+  "shadow": {
+    "sm": {
+      "$value": {
+        "x": 0,
+        "y": 1,
+        "blur": 2,
+        "spread": 0,
+        "color": "{color.fixed.black}",
+        "alpha": 31
+      }
+    },
+    "md": {
+      "$value": {
+        "x": 0,
+        "y": 4,
+        "blur": 12,
+        "spread": 0,
+        "color": "{color.fixed.black}",
+        "alpha": 41
+      }
+    }
+  },
+  "breakpoint": {
+    "tablet": {
+      "$value": 640
+    },
+    "desktop": {
+      "$value": 1024
+    },
+    "tv": {
+      "$value": 1800
+    }
+  }
+}

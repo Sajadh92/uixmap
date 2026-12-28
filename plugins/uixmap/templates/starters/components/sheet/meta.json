@@ -1,0 +1,32 @@
+{
+  "v": 1,
+  "name": "sheet",
+  "states": ["default", "open"],
+  "variants": ["side", "low"],
+  "strings": ["c.sheet.close"],
+  "rules": [],
+  "a11y": {
+    "role": "dialog",
+    "name": "the title",
+    "keys": [
+      {"key": "Tab", "does": "move inside the sheet only"},
+      {"key": "Escape", "does": "close"}
+    ],
+    "focus": "goes to the sheet on open; returns to the button that opened it",
+    "announces": "the title on open",
+    "touch": "device touch minimum on its buttons",
+    "reduced": "it appears at once",
+    "source": "apg:dialog-modal"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": []
+  },
+  "native": {
+    "web": {"name": "dialog", "checked": null, "ref": null},
+    "swiftui": {"name": "sheet", "checked": null, "ref": null},
+    "compose": {"name": "ModalBottomSheet", "checked": null, "ref": null},
+    "flutter": {"name": "showModalBottomSheet", "checked": null, "ref": null},
+    "react-native": {"name": "Modal", "checked": null, "ref": null}
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "list.title": "المنتجات",
+  "list.count": "عدد المنتجات",
+  "list.total": "القيمة الإجمالية",
+  "list.user": "تم الدخول باسم",
+  "list.add": "إضافة منتج",
+  "list.edit": "تعديل",
+  "list.edit.named": "تعديل {name}",
+  "list.col.name": "المنتج",
+  "list.col.note": "التوفر",
+  "list.col.price": "السعر",
+  "list.empty": "لا توجد منتجات بعد",
+  "list.empty.admin": "أضف أول منتج لتبدأ القائمة.",
+  "list.empty.viewer": "تظهر المنتجات هنا عندما يضيفها المدير.",
+  "list.loading": "جارٍ تحميل المنتجات",
+  "list.error": "تعذر تحميل المنتجات",
+  "list.error.help": "تحقق من الاتصال ثم حاول مرة أخرى.",
+  "list.retry": "إعادة المحاولة",
+  "list.sample": "الخطوة التالية ليست جزءًا من هذا المثال."
+}

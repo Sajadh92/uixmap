@@ -1,0 +1,298 @@
+{
+  "v": 1,
+  "id": "panel/06-components",
+  "step": 6,
+  "title": "Parts",
+  "profile": {
+    "part": [
+      "button",
+      "field",
+      "table",
+      "card"
+    ],
+    "job": [
+      "read"
+    ],
+    "stakes": [
+      "undoable"
+    ],
+    "shape": [
+      "records"
+    ],
+    "volume": [
+      "few",
+      "many"
+    ]
+  },
+  "screens": [
+    {
+      "id": "actions",
+      "label": "Parts that act",
+      "labels": {
+        "ar": "أجزاء التنفيذ",
+        "ckb": "بەشەکانی کردار"
+      },
+      "page": "panel/parts",
+      "states": [
+        {
+          "id": "default",
+          "label": "All states",
+          "labels": {
+            "ar": "كل الحالات",
+            "ckb": "هەموو دۆخەکان"
+          }
+        }
+      ],
+      "notApplicable": {
+        "loading": "Each part shows its own waiting state on this page.",
+        "empty": "The page always shows all parts.",
+        "error": "Each part shows its own error state on this page."
+      },
+      "roles": [
+        "admin"
+      ]
+    },
+    {
+      "id": "inputs",
+      "label": "Parts for answers",
+      "labels": {
+        "ar": "أجزاء الإدخال",
+        "ckb": "بەشەکانی وەڵام"
+      },
+      "page": "panel/parts",
+      "states": [
+        {
+          "id": "default",
+          "label": "All states",
+          "labels": {
+            "ar": "كل الحالات",
+            "ckb": "هەموو دۆخەکان"
+          }
+        }
+      ],
+      "notApplicable": {
+        "loading": "Each part shows its own waiting state on this page.",
+        "empty": "The page always shows all parts.",
+        "error": "Each part shows its own error state on this page."
+      },
+      "roles": [
+        "admin"
+      ]
+    },
+    {
+      "id": "data",
+      "label": "Parts that show tools",
+      "labels": {
+        "ar": "أجزاء عرض الأدوات",
+        "ckb": "بەشەکانی پیشاندانی ئامراز"
+      },
+      "page": "panel/parts",
+      "states": [
+        {
+          "id": "default",
+          "label": "All states",
+          "labels": {
+            "ar": "كل الحالات",
+            "ckb": "هەموو دۆخەکان"
+          }
+        }
+      ],
+      "notApplicable": {
+        "loading": "Each part shows its own waiting state on this page.",
+        "empty": "The page always shows all parts.",
+        "error": "Each part shows its own error state on this page."
+      },
+      "roles": [
+        "admin"
+      ]
+    },
+    {
+      "id": "messages",
+      "label": "Parts that speak",
+      "labels": {
+        "ar": "أجزاء الرسائل",
+        "ckb": "بەشەکانی پەیام"
+      },
+      "page": "panel/parts",
+      "states": [
+        {
+          "id": "default",
+          "label": "All states",
+          "labels": {
+            "ar": "كل الحالات",
+            "ckb": "هەموو دۆخەکان"
+          }
+        }
+      ],
+      "notApplicable": {
+        "loading": "Each part shows its own waiting state on this page.",
+        "empty": "The page always shows all parts.",
+        "error": "Each part shows its own error state on this page."
+      },
+      "roles": [
+        "admin"
+      ]
+    },
+    {
+      "id": "shell",
+      "label": "Parts around the page",
+      "labels": {
+        "ar": "أجزاء حول الصفحة",
+        "ckb": "بەشەکانی دەوری پەڕە"
+      },
+      "page": "panel/parts",
+      "states": [
+        {
+          "id": "default",
+          "label": "All states",
+          "labels": {
+            "ar": "كل الحالات",
+            "ckb": "هەموو دۆخەکان"
+          }
+        }
+      ],
+      "notApplicable": {
+        "loading": "Each part shows its own waiting state on this page.",
+        "empty": "The page always shows all parts.",
+        "error": "Each part shows its own error state on this page."
+      },
+      "roles": [
+        "admin"
+      ]
+    }
+  ],
+  "data": [
+    "normal",
+    "long",
+    "big",
+    "empty",
+    "one",
+    "many"
+  ],
+  "axes": [],
+  "components": [
+    "alert",
+    "app-header",
+    "badge",
+    "button",
+    "card",
+    "checkbox",
+    "dialog",
+    "field",
+    "icon-button",
+    "menu",
+    "nav-menu",
+    "pagination",
+    "search-field",
+    "select",
+    "sheet",
+    "state-box",
+    "switch",
+    "table",
+    "tabs",
+    "toast"
+  ],
+  "rules": [],
+  "motion": [
+    {
+      "what": "A press swaps filled and outlined",
+      "trigger": "Finger or pointer down",
+      "duration": "{motion.duration.fast}",
+      "easing": "{motion.easing.out}",
+      "reduced": "The same, at once"
+    },
+    {
+      "what": "A sheet, a question, a message",
+      "trigger": "It opens",
+      "duration": "{motion.duration.normal}",
+      "easing": "{motion.easing.out}",
+      "reduced": "It is there at once"
+    }
+  ],
+  "elements": [
+    {
+      "screen": "data",
+      "element": "table",
+      "endpoint": "-",
+      "field": "list of tools",
+      "backend": "later"
+    },
+    {
+      "screen": "messages",
+      "element": "dialog",
+      "endpoint": "-",
+      "field": "delete one tool",
+      "backend": "later"
+    }
+  ],
+  "behaviour": [
+    {
+      "what": "Report of the parts",
+      "does": "Run on 2026-12-24: 21 parts, none unused, no private copy. The table, the switch, the search field and the pages are each used on one page of the product. The frame of the desk is shown on the header board, not here."
+    },
+    {
+      "what": "Button",
+      "does": "Filled for the one main action, outlined for the rest, red only to delete."
+    },
+    {
+      "what": "State of a tool",
+      "does": "Four drawings: filled mallet, outlined mallet, clock, broken mallet. Each has its word."
+    },
+    {
+      "what": "Alert",
+      "does": "Four kinds, because the panel says four things: note, done, look here, wrong."
+    },
+    {
+      "what": "Message that floats",
+      "does": "Three kinds: saved, not saved, still saving."
+    },
+    {
+      "what": "Sheet",
+      "does": "From the end for notices, from the start for the menu."
+    },
+    {
+      "what": "Menu",
+      "does": "Full on a laptop and in the drawer of a phone, a rail with drawings on a tablet."
+    },
+    {
+      "what": "Button and card",
+      "does": "Three buttons, because there is one main action, other actions, and one that deletes. A card opens the tool. Without a connection it only shows it."
+    },
+    {
+      "what": "Row of a tool, on a wide screen",
+      "does": "1 name, first and bold, because people ask by name. 2 code, to compare with the label. 3 state, decides if it can be lent. 4 day of return, only when it is out. 5 deposit, last, lined up on the units."
+    },
+    {
+      "what": "Card of a tool, on a phone",
+      "does": "1 name, first line. 2 state, on the same line. 3 code, below the name. 4 day of return and 5 deposit, last line. Nothing is hidden. The card opens the tool, and Take back is below."
+    }
+  ],
+  "access": [
+    {
+      "what": "Keys",
+      "how": "Tab goes from part to part. Arrows move inside tabs and a menu. Space and Enter press. Escape closes."
+    },
+    {
+      "what": "Touch",
+      "how": "48 with a finger, 40 with a pointer."
+    },
+    {
+      "what": "Native names",
+      "how": "From memory, marked as not checked."
+    }
+  ],
+  "summary": [
+    "Twenty shared parts, each in every state.",
+    "All of them follow the tool wall: filled or outlined.",
+    "The desk frame is the 21st part. It is shown on the header board.",
+    "Not checked: the names of the parts on phones."
+  ],
+  "log": [
+    {
+      "version": 1,
+      "date": "2026-12-24",
+      "text": "First version."
+    }
+  ],
+  "seen": null
+}

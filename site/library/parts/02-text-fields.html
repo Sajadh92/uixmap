@@ -1,0 +1,89 @@
+<!--group {"id":"text-fields","en":"Text fields","ar":"حقول النص"}-->
+<x-item id="text-plain" en="Plain field with help" ar="حقل بسيط مع شرح" size="s">
+  <x-doc rules="FM1 FM85 FM88">{{The usual field. The name stays above it, and one short line of help stays below it.|الحقل المعتاد. يبقى عنوانه فوقه، ويبقى تحته سطر شرح قصير واحد.}}</x-doc>
+  <div class="fld"><label class="lab" for="$id-name">{{Full name|الاسم الكامل}}</label><div class="ctl"><input id="$id-name" autocomplete="name" value="{{Sara Ahmed|سارة أحمد}}" aria-describedby="$id-help"></div><p class="help" id="$id-help">{{The driver asks for this name at the door.|يسأل السائق عن هذا الاسم عند الباب.}}</p></div>
+</x-item>
+<x-item id="text-required" en="Required and optional" ar="مطلوب واختياري" size="s">
+  <x-doc rules="FM13 FM18">{{Write both words next to the name, so that people know how much they have to do.|اكتب الكلمتين بجانب العنوان، ليعرف الناس كم عليهم أن يملؤوا.}}</x-doc>
+  <div class="col"><div class="fld"><label class="lab row between" for="$id-street"><span>{{Street|الشارع}}</span><span class="badge">{{Required|مطلوب}}</span></label><div class="ctl"><input id="$id-street" required autocomplete="address-line1" value="{{12 Garden Street|شارع الحديقة 12}}"></div></div>
+  <div class="fld"><label class="lab row between" for="$id-note"><span>{{Floor or landmark|الطابق أو علامة قريبة}}</span><span class="opt">{{Optional|اختياري}}</span></label><div class="ctl"><input id="$id-note" placeholder="{{Next to the bakery|بجانب المخبز}}"></div></div></div>
+</x-item>
+<x-item id="text-floating" en="Label inside that floats" ar="عنوان داخل الحقل يرتفع" size="s">
+  <x-doc rules="FM1">{{Saves height in short forms. The name moves up when people type and never disappears.|يوفر الارتفاع في النماذج القصيرة. يصعد العنوان عند الكتابة ولا يختفي أبدا.}}</x-doc>
+  <div class="col"><div class="ctl txt-float"><input id="$id-city" placeholder=" " autocomplete="address-level2" value="{{Basra|البصرة}}"><label for="$id-city">{{City|المدينة}}</label></div><div class="ctl txt-float"><input id="$id-area" placeholder=" " autocomplete="address-level3"><label for="$id-area">{{Area|المنطقة}}</label></div></div>
+</x-item>
+<x-item id="text-icon" en="Field with an icon" ar="حقل مع أيقونة" size="s">
+  <x-doc rules="FM1 FM5">{{The icon helps to find the field faster. The written name is still there.|تساعد الأيقونة على إيجاد الحقل أسرع، ويبقى العنوان المكتوب موجودا.}}</x-doc>
+  <div class="fld"><label class="lab" for="$id-mail">{{Email|البريد الإلكتروني}}</label><div class="ctl"><i class="ico" data-i="mail"></i><input id="$id-mail" type="email" autocomplete="email" dir="ltr" class="txt-ltr" placeholder="name@example.com"></div></div>
+</x-item>
+<x-item id="text-affix" en="Words before and after" ar="كلمات قبل القيمة وبعدها" size="s">
+  <x-doc rules="FM51 FM86">{{For a part that is always the same: people type only what changes.|لجزء ثابت دائما: يكتب الناس ما يتغير فقط.}}</x-doc>
+  <div class="col"><div class="fld"><label class="lab" for="$id-order">{{Order number|رقم الطلب}}</label><div class="ctl txt-affix" dir="ltr"><span class="txt-fix num">ORD-</span><input id="$id-order" inputmode="numeric" class="num" value="2048"></div></div>
+  <div class="fld"><label class="lab" for="$id-ready">{{Ready after (minutes)|يجهز بعد (دقيقة)}}</label><div class="ctl txt-affix"><input id="$id-ready" inputmode="numeric" class="num" value="20"><span class="txt-fix">{{minutes|دقيقة}}</span></div></div></div>
+</x-item>
+<x-item id="text-password" en="New password" ar="كلمة مرور جديدة" size="s">
+  <x-doc rules="FM5 FM50">{{Say the conditions before the mistake, tick them while people type, and let them see what they typed.|اذكر الشروط قبل الخطأ، وعلّمها أثناء الكتابة، ودع الناس يرون ما كتبوه.}}</x-doc>
+  <div class="fld"><label class="lab" for="$id-pass">{{New password|كلمة المرور الجديدة}}</label><div class="ctl txt-end"><i class="ico" data-i="lock"></i><input id="$id-pass" type="password" autocomplete="new-password" dir="ltr" class="txt-ltr" value="greencups" aria-describedby="$id-rules"><button class="btn btn--ghost btn--sm btn--icon" aria-pressed="false" aria-label="{{Show password|إظهار كلمة المرور}}"><i class="ico" data-i="eye"></i></button></div>
+  <div class="row nowrap small"><div class="txt-power grow" data-level="1"><i></i><i></i><i></i></div><b class="strong" data-word aria-live="polite"></b></div>
+  <ul class="txt-rules small" id="$id-rules"><li data-rule="long"><i class="ico" data-i="check"></i>{{8 letters or more|8 أحرف أو أكثر}}</li><li data-rule="digit"><i class="ico" data-i="check"></i>{{One number|رقم واحد}}</li><li data-rule="mix"><i class="ico" data-i="check"></i>{{A sign such as ! or #|علامة مثل ! أو #}}</li></ul></div>
+</x-item>
+<x-item id="text-area" en="Many lines with a counter" ar="عدة أسطر مع عداد" size="s">
+  <x-doc rules="FM49 FM44">{{For a sentence or more. Show the limit from the start, and say who will read it.|لجملة أو أكثر. أظهر الحد من البداية، واذكر من سيقرأ النص.}}</x-doc>
+  <div class="fld"><label class="lab" for="$id-text">{{Note for the shop|ملاحظة للمتجر}}</label><div class="ctl ctl--area"><textarea id="$id-text" maxlength="160" rows="4" aria-describedby="$id-who">{{Please wrap the two cups on their own. They are a gift.|أرجو تغليف الكوبين منفصلين. إنهما هدية.}}</textarea></div><div class="row nowrap between txt-top"><p class="help" id="$id-who">{{Only the shop team reads this.|يقرؤها فريق المتجر فقط.}}</p><span class="txt-count num" data-count></span></div></div>
+</x-item>
+<x-item id="text-clear" en="Clear button" ar="زر مسح" size="s">
+  <x-doc rules="CL10 PK10">{{For a value that people change often. It appears only when there is something to clear.|لقيمة يغيرها الناس كثيرا. يظهر فقط عندما يوجد ما يُمسح.}}</x-doc>
+  <div class="fld"><label class="lab" for="$id-gift">{{Name on the cup|الاسم على الكوب}}</label><div class="ctl txt-end"><input id="$id-gift" value="{{Good morning, Noor|صباح الخير يا نور}}"><button class="btn btn--ghost btn--sm btn--icon" aria-label="{{Clear the name|مسح الاسم}}"><i class="ico" data-i="x"></i></button></div></div>
+</x-item>
+<x-item id="text-inplace" en="Edit in place" ar="تعديل في المكان نفسه" size="s">
+  <x-doc rules="FM58 ST15">{{For changing one value on a page made for reading. For many values, open the edit page.|لتغيير قيمة واحدة في صفحة للقراءة. ولقيم كثيرة افتح صفحة التعديل.}}</x-doc>
+  <div class="card col tight"><span class="lab muted" id="$id-lab">{{Name of the list|اسم القائمة}}</span><button class="txt-read h4" data-read aria-describedby="$id-lab"><span data-value>{{Plants for the balcony|نباتات الشرفة}}</span><i class="ico" data-i="pencil"></i></button>
+  <div class="col tight" data-edit hidden><div class="ctl"><input aria-labelledby="$id-lab"></div><div class="row tight"><button class="btn btn--main btn--sm" data-save>{{Save|حفظ}}</button><button class="btn btn--ghost btn--sm" data-cancel>{{Cancel|إلغاء}}</button></div></div><p class="small muted">{{12 plants, changed today|12 نبتة، تغيرت اليوم}}</p></div>
+</x-item>
+<x-item id="text-joined" en="Field joined with a button" ar="حقل متصل بزر" size="s">
+  <x-doc rules="FM1 LK6">{{When there is one value and one action, and nothing else to fill.|عندما تكون هناك قيمة واحدة وفعل واحد، ولا شيء آخر يُملأ.}}</x-doc>
+  <form class="fld"><label class="lab" for="$id-code">{{Discount code|رمز الخصم}}</label><div class="txt-join"><div class="ctl grow"><i class="ico" data-i="tag"></i><input id="$id-code" dir="ltr" class="num txt-ltr" autocomplete="off" value="SPRING10"></div><button class="btn btn--main">{{Apply|تطبيق}}</button></div><p class="help" role="status">{{One code for each order.|رمز واحد لكل طلب.}}</p></form>
+</x-item>
+<x-item id="text-url" en="Web address" ar="عنوان موقع" size="s">
+  <x-doc rules="FM5 FM45">{{The fixed part is written already. A pasted full address is shortened to what is needed.|الجزء الثابت مكتوب مسبقا. وإذا لُصق العنوان كاملا اختُصر إلى المطلوب.}}</x-doc>
+  <div class="fld"><label class="lab" for="$id-url">{{Address of your shop|عنوان متجرك}}</label><div class="ctl txt-affix" dir="ltr"><span class="txt-fix">shop.example/</span><input id="$id-url" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" value="green-corner"></div><p class="txt-good small" role="status"><i class="ico" data-i="circle-check"></i><span data-say>{{This address is free.|هذا العنوان متاح.}}</span></p></div>
+</x-item>
+<x-item id="text-tags" en="Tags" ar="وسوم" size="s">
+  <x-doc rules="FM46 DT11">{{Several short words in one field. Enter adds one, and the cross removes one.|عدة كلمات قصيرة في حقل واحد. زر الإدخال يضيف كلمة، والعلامة × تزيلها.}}</x-doc>
+  <div class="fld"><label class="lab" for="$id-tags">{{Words for this plant|كلمات لهذه النبتة}}</label><div class="ctl txt-tags"><span class="txt-list" data-list><span class="txt-tag">{{Indoor|داخلية}}</span><span class="txt-tag">{{Little water|ماء قليل}}</span><span class="txt-tag">{{Gift|هدية}}</span></span><input id="$id-tags" placeholder="{{Add a word|أضف كلمة}}" enterkeyhint="done" aria-describedby="$id-how"></div><p class="help" id="$id-how">{{Press Enter after each word. Up to 6.|اضغط زر الإدخال بعد كل كلمة. 6 كلمات بحد أقصى.}}</p></div>
+</x-item>
+<x-item id="text-otp" en="One-time code" ar="رمز لمرة واحدة" size="s">
+  <x-doc rules="FM66 FM5">{{One real field that looks like six boxes, so that paste and automatic filling work.|حقل حقيقي واحد يظهر كستة مربعات، فيعمل اللصق والملء التلقائي.}}</x-doc>
+  <div class="fld"><label class="lab" for="$id-otp">{{Code from the message|الرمز من الرسالة}}</label><p class="help">{{Sent to|أُرسل إلى}} <bdi class="num">0770 *** 4821</bdi> <a class="link" href="#">{{Change|تغيير}}</a></p>
+  <div class="txt-otp" dir="ltr"><input id="$id-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="482"><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+  <div class="row between small txt-line"><span class="muted" role="status" data-say>{{3 numbers left|بقي 3 أرقام}}</span><button class="link" data-again>{{Send again|أرسل مرة أخرى}}</button></div></div>
+</x-item>
+<x-item id="text-mention" en="Mention a person" ar="الإشارة إلى شخص" size="s">
+  <x-doc rules="AX3 PK5">{{Type @ and choose with the arrows. The person gets a notice.|اكتب @ واختر بالأسهم، فيصل إلى الشخص إشعار.}}</x-doc>
+  <div class="fld"><label class="lab" for="$id-say">{{Comment on the order|تعليق على الطلب}}</label><div class="ctl ctl--area"><textarea id="$id-say" rows="3" class="txt-short">{{The shoes are packed. Please check the size @|الحذاء جاهز. أرجو التأكد من المقاس @}}</textarea></div>
+  <div class="pop" role="listbox" aria-label="{{People|الأشخاص}}" data-people><button class="item" role="option" aria-selected="true"><span class="avatar" style="--size:36px">{{S|س}}</span><span class="grow"><span class="strong" data-n>{{Sara Ahmed|سارة أحمد}}</span><span class="small muted txt-sub">{{Packing|التغليف}}</span></span></button><button class="item" role="option" aria-selected="false"><span class="avatar" style="--size:36px">{{O|ع}}</span><span class="grow"><span class="strong" data-n>{{Omar Ali|عمر علي}}</span><span class="small muted txt-sub">{{Delivery|التوصيل}}</span></span></button><button class="item" role="option" aria-selected="false"><span class="avatar" style="--size:36px">{{N|ن}}</span><span class="grow"><span class="strong" data-n>{{Noor Hassan|نور حسن}}</span><span class="small muted txt-sub">{{Shop|المتجر}}</span></span></button></div></div>
+</x-item>
+<x-item id="text-error" en="Field with an error" ar="حقل فيه خطأ" size="s">
+  <x-doc rules="FM1 FM2 FM42">{{Say how to fix it, below the field. It goes away the moment the value is right.|قل كيف يُصلح الخطأ، أسفل الحقل. ويختفي لحظة تصحيح القيمة.}}</x-doc>
+  <div class="fld"><label class="lab" for="$id-bad">{{Email|البريد الإلكتروني}}</label><div class="ctl is-bad"><input id="$id-bad" type="email" autocomplete="email" dir="ltr" class="txt-ltr" value="sara.example.com" aria-invalid="true" aria-describedby="$id-err"><i class="ico txt-bad" data-i="circle-alert"></i></div><p class="err" id="$id-err"><i class="ico" data-i="pencil"></i>{{The @ is missing. Write it like name@example.com|ينقص الرمز @. اكتبه بهذا الشكل name@example.com}}</p></div>
+</x-item>
+<x-item id="text-success" en="Field that is right" ar="حقل صحيح" size="s">
+  <x-doc rules="FM2">{{Only where people need to know, such as a name that must be free. Not on every field.|فقط حيث يحتاج الناس أن يعرفوا، مثل اسم يجب أن يكون متاحا. وليس في كل حقل.}}</x-doc>
+  <div class="fld"><label class="lab" for="$id-ok">{{User name|اسم المستخدم}}</label><div class="ctl is-ok"><i class="ico" data-i="at-sign"></i><input id="$id-ok" autocomplete="username" dir="ltr" class="txt-ltr" value="sara.plants" aria-describedby="$id-good"><i class="ico txt-okay" data-i="circle-check"></i></div><p class="txt-good small" id="$id-good">{{This name is free.|هذا الاسم متاح.}}</p></div>
+</x-item>
+<x-item id="text-disabled" en="Locked field" ar="حقل مقفل" size="s">
+  <x-doc rules="FM14">{{A lock and a written reason. Say what opens it again.|قفل وسبب مكتوب. واذكر ما الذي يفتحه من جديد.}}</x-doc>
+  <div class="fld"><label class="lab" for="$id-off">{{Delivery address|عنوان التوصيل}}</label><div class="ctl is-off"><input id="$id-off" disabled value="{{12 Garden Street, Basra|شارع الحديقة 12، البصرة}}" aria-describedby="$id-why"><i class="ico" data-i="lock"></i></div><p class="help" id="$id-why">{{The driver has left. Call the shop to change it.|انطلق السائق. اتصل بالمتجر لتغييره.}}</p></div>
+</x-item>
+<x-item id="text-readonly" en="Read only with copy" ar="للقراءة فقط مع نسخ" size="s">
+  <x-doc rules="AC33">{{A value that people take to another place. They can select it and copy it, not change it.|قيمة ينقلها الناس إلى مكان آخر. يمكن تحديدها ونسخها، لا تغييرها.}}</x-doc>
+  <div class="fld"><label class="lab" for="$id-ro">{{Tracking number|رقم التتبع}}</label><div class="ctl is-off txt-end"><input id="$id-ro" class="num txt-ltr txt-ink" dir="ltr" readonly value="TR-7741-0932"><button class="btn btn--soft btn--sm" data-act="copy" data-text="TR-7741-0932"><i class="ico" data-i="copy"></i><span data-label>{{Copy|نسخ}}</span></button></div></div>
+</x-item>
+<x-item id="text-languages" en="Name in two languages" ar="الاسم بلغتين" size="m">
+  <x-doc rules="FM18 FM44">{{The same value in Arabic and English, side by side. Each field keeps its own direction.|القيمة نفسها بالعربية والإنجليزية جنبا إلى جنب. ولكل حقل اتجاهه.}}</x-doc>
+  <fieldset class="col tight"><legend class="lab txt-legend">{{Name of the product|اسم المنتج}}</legend><div class="cols-2"><div class="ctl" dir="rtl" lang="ar"><span class="badge">ع</span><input aria-label="{{Name in Arabic|الاسم بالعربية}}" value="كوب فخار أزرق"></div><div class="ctl" dir="ltr" lang="en"><span class="badge">EN</span><input aria-label="{{Name in English|الاسم بالإنجليزية}}" value="Blue clay cup"></div></div><p class="help">{{Each buyer sees the name in their own language.|يرى كل مشتر الاسم بلغته.}}</p></fieldset>
+</x-item>
+<x-item id="text-ready" en="Ready sentences" ar="جمل جاهزة" size="m">
+  <x-doc rules="FM53">{{For a reason that is often the same. One press writes the sentence, and people can still change it.|لسبب يتكرر كثيرا. ضغطة واحدة تكتب الجملة، ويبقى تعديلها ممكنا.}}</x-doc>
+  <div class="fld"><label class="lab" for="$id-why">{{Why are you returning the shoes?|لماذا تعيد الحذاء؟}}</label><div class="row tight" data-group><button class="chip" aria-pressed="true" data-act="one" data-text="{{The size is too small. I would like one size larger.|المقاس صغير. أريد مقاسا أكبر بدرجة واحدة.}}">{{Too small|صغير}}</button><button class="chip" aria-pressed="false" data-act="one" data-text="{{The size is too large. I would like one size smaller.|المقاس كبير. أريد مقاسا أصغر بدرجة واحدة.}}">{{Too large|كبير}}</button><button class="chip" aria-pressed="false" data-act="one" data-text="{{The colour is not the one in the picture.|اللون ليس كما في الصورة.}}">{{Other colour|لون مختلف}}</button><button class="chip" aria-pressed="false" data-act="one" data-text="{{The shoes arrived with a mark on the side.|وصل الحذاء وعلى جانبه أثر.}}">{{Damaged|متضرر}}</button></div><div class="ctl ctl--area"><textarea id="$id-why" rows="2" class="txt-short">{{The size is too small. I would like one size larger.|المقاس صغير. أريد مقاسا أكبر بدرجة واحدة.}}</textarea></div></div>
+</x-item>

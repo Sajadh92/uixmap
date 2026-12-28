@@ -1,0 +1,41 @@
+{
+  "v": 1,
+  "id": "panel/reset",
+  "level": "parts",
+  "template": "auth-page",
+  "props": {
+    "title": "@in.new",
+    "text": "@in.reset.text",
+    "promise": "@in.promise",
+    "submit": "@in.send",
+    "submitGo": "reset:sent",
+    "fields": [
+      {
+        "name": "email",
+        "label": "@in.email",
+        "type": "email",
+        "autocomplete": "username",
+        "required": true,
+        "error": "@in.check"
+      }
+    ],
+    "back": {
+      "label": "@in.back",
+      "go": "sign-in:default"
+    },
+    "words": {
+      "error": {
+        "title": "@in.reset.bad"
+      },
+      "sent": {
+        "title": "@in.sent",
+        "text": "@in.sent.text",
+        "action": "@in.write",
+        "go": "code:default"
+      }
+    }
+  },
+  "parts": {},
+  "css": null,
+  "js": null
+}

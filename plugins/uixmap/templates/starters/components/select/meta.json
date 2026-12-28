@@ -1,0 +1,41 @@
+{
+  "v": 1,
+  "name": "select",
+  "states": ["default", "hover", "focus", "pressed", "filled", "error", "readonly", "disabled"],
+  "variants": [],
+  "strings": ["c.select.none", "c.select.choose", "c.select.optional", "c.select.wrong"],
+  "rules": [],
+  "a11y": {
+    "role": "combobox",
+    "name": "the visible label; it can be hidden by sight only",
+    "keys": [
+      {"key": "Space", "does": "open the list"},
+      {"key": "Up and Down arrows", "does": "change the choice"},
+      {"key": "Letters", "does": "go to a choice"},
+      {"key": "Escape", "does": "close the list"}
+    ],
+    "focus": "visible ring on the box; the system list keeps the focus while open",
+    "announces": "hint and error with the box, required, invalid",
+    "touch": "device touch minimum",
+    "reduced": "no movement in any state",
+    "source": "gov:components/select"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": ["the down arrow"]
+  },
+  "sample": {
+    "value": "b",
+    "options": [
+      {"value": "a", "label": "A"},
+      {"value": "b", "label": "B"},
+      {"value": "c", "label": "C"}
+    ]
+  },
+  "native": {
+    "web": {"name": "select", "checked": null, "ref": null},
+    "swiftui": {"name": "Picker", "checked": null, "ref": null},
+    "compose": {"name": "ExposedDropdownMenuBox", "checked": null, "ref": null},
+    "flutter": {"name": "DropdownMenu", "checked": null, "ref": null}
+  }
+}

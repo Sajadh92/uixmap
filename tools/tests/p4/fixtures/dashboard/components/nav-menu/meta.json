@@ -1,0 +1,104 @@
+{
+  "v": 1,
+  "name": "nav-menu",
+  "states": [
+    "default",
+    "hover",
+    "focus",
+    "pressed",
+    "disabled"
+  ],
+  "variants": [
+    "side",
+    "narrow"
+  ],
+  "sample": {
+    "label": "@c.nav-menu.label",
+    "current": "late",
+    "items": [
+      {
+        "id": "tools",
+        "label": "@c.desk.tools",
+        "icon": "here"
+      },
+      {
+        "id": "out",
+        "label": "@c.desk.out",
+        "icon": "out"
+      },
+      {
+        "id": "late",
+        "label": "@c.desk.late",
+        "icon": "late",
+        "count": 2
+      },
+      {
+        "id": "repair",
+        "label": "@c.desk.repair",
+        "icon": "repair"
+      }
+    ]
+  },
+  "strings": [
+    "c.nav-menu.count",
+    "c.nav-menu.label"
+  ],
+  "rules": [],
+  "a11y": {
+    "role": "navigation",
+    "name": "\"label\" for the group; the label of each item, also when only the icon is seen",
+    "keys": [
+      {
+        "key": "Tab",
+        "does": "next item"
+      },
+      {
+        "key": "Enter",
+        "does": "open the page; open or close a group"
+      },
+      {
+        "key": "Space",
+        "does": "open or close a group"
+      }
+    ],
+    "focus": "visible ring inside the item; a closed group is not in the page order",
+    "announces": "the current page (aria-current), open or closed for a group, the count as a sentence",
+    "touch": "device touch minimum",
+    "reduced": "the arrow turns at once",
+    "source": "apg:disclosure"
+  },
+  "dir": {
+    "mirrors": [
+      "c-nav-menu-arrow"
+    ],
+    "fixed": [
+      "numbers"
+    ]
+  },
+  "native": {
+    "web": {
+      "name": "nav",
+      "checked": null,
+      "ref": null
+    },
+    "swiftui": {
+      "name": "NavigationSplitView",
+      "checked": null,
+      "ref": null
+    },
+    "compose": {
+      "name": "NavigationDrawer, NavigationBar",
+      "checked": null,
+      "ref": null
+    },
+    "flutter": {
+      "name": "NavigationDrawer, NavigationBar",
+      "checked": null,
+      "ref": null
+    }
+  },
+  "starter": {
+    "from": "nav-menu",
+    "sha": "d080c8f75ddbb2d27a850ba8b03cacf96aff1ca0cebff5e7ab0d7831d5c5380c"
+  }
+}

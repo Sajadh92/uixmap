@@ -1,0 +1,46 @@
+{
+  "v": 1,
+  "name": "table",
+  "states": ["default", "hover", "focus", "pressed", "selected", "loading", "disabled"],
+  "variants": ["stack", "scroll"],
+  "strings": ["c.table.pick", "c.table.all", "c.table.actions", "c.table.picked", "c.table.sorted", "c.table.loading"],
+  "rules": [],
+  "a11y": {
+    "role": "table",
+    "name": "the caption, hidden by sight",
+    "keys": [
+      {"key": "Tab", "does": "move over the sort buttons, boxes and row actions"},
+      {"key": "Enter", "does": "sort by the column; again turns the order"},
+      {"key": "Space", "does": "sort, or pick the row on its box"}
+    ],
+    "focus": "visible ring; a sort keeps the focus on the same button",
+    "announces": "sort order on the column head, the sort and the number of picked rows in a status line",
+    "touch": "device touch minimum",
+    "reduced": "the grey rows stand still",
+    "source": "apg:table"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": ["the figures of a number column: the units stay on one side", "the sort arrow"]
+  },
+  "sample": {
+    "select": true,
+    "columns": [
+      {"key": "name", "label": "A", "sort": "ascending", "main": true},
+      {"key": "code", "label": "B", "kind": "code"},
+      {"key": "amount", "label": "C", "kind": "number", "sort": true}
+    ],
+    "rows": [
+      {"name": "A 1", "code": "KX-1041", "amount": 1250},
+      {"name": "A 2", "code": "KX-1042", "amount": 980},
+      {"name": "A 3", "code": "KX-1043", "amount": 14600}
+    ]
+  },
+  "native": {
+    "web": {"name": "table", "checked": null, "ref": null},
+    "swiftui": {"name": "Table", "checked": null, "ref": null},
+    "compose": {"name": "LazyColumn", "checked": null, "ref": null},
+    "flutter": {"name": "DataTable", "checked": null, "ref": null},
+    "react-native": {"name": "FlatList", "checked": null, "ref": null}
+  }
+}

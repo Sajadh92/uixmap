@@ -1,0 +1,302 @@
+{
+  "v": 1,
+  "id": "panel/30-record-form",
+  "step": 30,
+  "title": "Tool form",
+  "profile": {
+    "part": [
+      "form",
+      "field"
+    ],
+    "job": [
+      "enter"
+    ],
+    "stakes": [
+      "undoable",
+      "costly"
+    ],
+    "shape": [
+      "records",
+      "amount"
+    ],
+    "volume": [
+      "few"
+    ]
+  },
+  "screens": [
+    {
+      "id": "add",
+      "label": "Add a tool",
+      "labels": {
+        "ar": "إضافة أداة",
+        "ckb": "ئامرازێک زیاد بکە"
+      },
+      "page": "panel/add",
+      "states": [
+        {
+          "id": "default",
+          "label": "To fill",
+          "labels": {
+            "ar": "للتعبئة",
+            "ckb": "بۆ پڕکردنەوە"
+          }
+        },
+        {
+          "id": "loading",
+          "label": "Loads",
+          "labels": {
+            "ar": "جارٍ التحميل",
+            "ckb": "بار دەکرێت"
+          }
+        },
+        {
+          "id": "error",
+          "label": "Needs a fix",
+          "labels": {
+            "ar": "يحتاج إلى تصحيح",
+            "ckb": "پێویستی بە چاککردنە"
+          }
+        },
+        {
+          "id": "saving",
+          "label": "Saves",
+          "labels": {
+            "ar": "جارٍ الحفظ",
+            "ckb": "پاشەکەوت دەکرێت"
+          }
+        },
+        {
+          "id": "saved",
+          "label": "Saved",
+          "labels": {
+            "ar": "تم الحفظ",
+            "ckb": "پاشەکەوت کرا"
+          }
+        },
+        {
+          "id": "failed",
+          "label": "Not saved",
+          "labels": {
+            "ar": "تعذر الحفظ",
+            "ckb": "پاشەکەوت نەکرا"
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Leaves in the middle",
+          "labels": {
+            "ar": "المغادرة في المنتصف",
+            "ckb": "لە ناوەڕاستدا بەجێدەهێڵرێت"
+          }
+        },
+        {
+          "id": "denied",
+          "label": "Not allowed",
+          "labels": {
+            "ar": "غير مسموح",
+            "ckb": "ڕێگەپێنەدراو"
+          }
+        }
+      ],
+      "notApplicable": {
+        "empty": "A new form is empty at the start."
+      },
+      "roles": [
+        "admin"
+      ]
+    },
+    {
+      "id": "edit",
+      "label": "Change a tool",
+      "labels": {
+        "ar": "تعديل أداة",
+        "ckb": "گۆڕینی ئامراز"
+      },
+      "page": "panel/edit",
+      "states": [
+        {
+          "id": "default",
+          "label": "To fill",
+          "labels": {
+            "ar": "للتعبئة",
+            "ckb": "بۆ پڕکردنەوە"
+          }
+        },
+        {
+          "id": "loading",
+          "label": "Loads",
+          "labels": {
+            "ar": "جارٍ التحميل",
+            "ckb": "بار دەکرێت"
+          }
+        },
+        {
+          "id": "error",
+          "label": "Needs a fix",
+          "labels": {
+            "ar": "يحتاج إلى تصحيح",
+            "ckb": "پێویستی بە چاککردنە"
+          }
+        },
+        {
+          "id": "saving",
+          "label": "Saves",
+          "labels": {
+            "ar": "جارٍ الحفظ",
+            "ckb": "پاشەکەوت دەکرێت"
+          }
+        },
+        {
+          "id": "saved",
+          "label": "Saved",
+          "labels": {
+            "ar": "تم الحفظ",
+            "ckb": "پاشەکەوت کرا"
+          }
+        },
+        {
+          "id": "failed",
+          "label": "Not saved",
+          "labels": {
+            "ar": "تعذر الحفظ",
+            "ckb": "پاشەکەوت نەکرا"
+          }
+        },
+        {
+          "id": "leave",
+          "label": "Leaves in the middle",
+          "labels": {
+            "ar": "المغادرة في المنتصف",
+            "ckb": "لە ناوەڕاستدا بەجێدەهێڵرێت"
+          }
+        },
+        {
+          "id": "conflict",
+          "label": "Someone else was faster",
+          "labels": {
+            "ar": "سبقك شخص آخر",
+            "ckb": "کەسێکی تر خێراتر بوو"
+          }
+        },
+        {
+          "id": "readonly",
+          "label": "Only read",
+          "labels": {
+            "ar": "للقراءة فقط",
+            "ckb": "تەنها خوێندنەوە"
+          }
+        }
+      ],
+      "notApplicable": {
+        "empty": "A tool always has a name and a code."
+      },
+      "roles": [
+        "admin",
+        "viewer"
+      ]
+    }
+  ],
+  "data": [
+    "normal",
+    "long",
+    "big"
+  ],
+  "axes": [],
+  "components": [
+    "desk",
+    "app-header",
+    "icon-button",
+    "badge",
+    "menu",
+    "button",
+    "nav-menu",
+    "sheet",
+    "tabs",
+    "state-box",
+    "alert",
+    "field",
+    "select",
+    "checkbox",
+    "switch",
+    "dialog"
+  ],
+  "rules": [],
+  "motion": [
+    {
+      "what": "The question appears",
+      "trigger": "Leaving with changes",
+      "duration": "{motion.duration.normal}",
+      "easing": "{motion.easing.out}",
+      "reduced": "It is there at once"
+    }
+  ],
+  "elements": [
+    {
+      "screen": "add",
+      "element": "save",
+      "endpoint": "-",
+      "field": "a new tool",
+      "backend": "later"
+    },
+    {
+      "screen": "edit",
+      "element": "save",
+      "endpoint": "-",
+      "field": "a changed tool with its version",
+      "backend": "later"
+    },
+    {
+      "screen": "edit",
+      "element": "delete",
+      "endpoint": "-",
+      "field": "one tool and its history",
+      "backend": "later"
+    }
+  ],
+  "behaviour": [
+    {
+      "what": "One form",
+      "does": "Adding and changing ask the same eight things, so it is one form. Changing also has Delete."
+    },
+    {
+      "what": "Marks",
+      "does": "Only optional fields have a mark, because seven of eight must be filled."
+    },
+    {
+      "what": "When it checks",
+      "does": "A field is checked when the person leaves it, and all of them on Save."
+    },
+    {
+      "what": "After saving",
+      "does": "The form stays and says Saved. The tool is on the list."
+    },
+    {
+      "what": "Length",
+      "does": "Two sections fit on one page, so there are no steps."
+    }
+  ],
+  "access": [
+    {
+      "what": "Keyboard",
+      "how": "Tab follows the order of the page. After an error the focus goes to the list of errors, and each line leads to its field."
+    },
+    {
+      "what": "Direction",
+      "how": "The deposit always runs from left to right."
+    }
+  ],
+  "summary": [
+    "Eight answers in two groups: the tool, and how it is lent.",
+    "Nothing typed is lost when saving fails.",
+    "If two people change one tool, the second one decides which version stays.",
+    "Decide: is a deposit always in one currency?"
+  ],
+  "log": [
+    {
+      "version": 1,
+      "date": "2026-12-24",
+      "text": "First version."
+    }
+  ],
+  "seen": null
+}

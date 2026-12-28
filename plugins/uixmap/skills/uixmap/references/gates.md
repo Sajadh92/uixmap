@@ -1,0 +1,190 @@
+# Gates
+
+What must be true before a board is shown, and before it is approved. Used in stage 9 and in step 6 to 8 of the board skill.
+
+## 1. Gates a script decides
+
+Run them from the project folder, in this order. The last column is the name for `gates.py scripts` (section 4).
+
+| Gate | Command | Pass | Name |
+|---|---|---|---|
+| Build | `build.py build --board <board>` | exit 0 | `build` |
+| Sources | `check.py --board <board>` | 0 errors | `check` |
+| Base boards and components | `baseboards.py check --board <board>` | 0 errors | `baseboards` |
+| Token files | `tokens.py verify` | no `FAILED` line | `tokens` |
+| Rules | `rules.py check` | no error | `rules` |
+| Backend | `backend.py check --board <board>` | 0 errors | `backend` |
+
+A warning is not a failure, but each one is read. Either fix it or tell the user why it stays. `--strict` counts warnings as errors.
+
+### The findings of baseboards.py
+
+| Code | What it means | What to do |
+|---|---|---|
+| B01 | An item of the cover file is open | Draw it, or say why it does not apply |
+| B02 | `covered`, but the place does not exist | Correct `where`, or draw it |
+| B03 | Does not apply, with no reason | Write the reason for this product |
+| B04 | A base board that every interface has is not in the tree | Add it, or tell the user why not |
+| B05 | A part that people use has no role, name, keys or focus | Complete `a11y` in `meta.json` |
+| B06 | No `:focus-visible` rule | Design the focus |
+| B07 | A state is declared but nothing draws it | Draw it, or remove it from the list |
+| B08 | A part must turn around in right-to-left text and does not | Add the `[dir="rtl"]` rule |
+| B09 | No native name for the tech of the interface | Look it up in the official pages |
+| B10 | Still the shipped starter | Redesign it for this product. The check proves a change, not a good redesign |
+| B11 | A screen in no journey, or a step that leads nowhere | Add it to a journey, or to `outside` with a reason |
+| B12 | The variables of a text differ between languages | Correct the text |
+| B13 | A place of the logo is not ready and has no reason or fix, or the story has no basis | Write it |
+| B14 | An icon is not in the sprite, or a font has no licence | Add the icon, or read the licence at its source |
+| B15 | The design system has no look that the owner chose, or it changed after the choice | `look.md` |
+
+The findings K01 to K09 of `backend.py` are explained in `backend.md`.
+
+B01 and B10 are warnings while the board is `todo` or `wip`. They are errors as soon as it is `proposed` or `approved`. A green check on a draft is therefore not enough: read these warnings before you change the status.
+
+The same holds for a matched rule with `x` and no decision (`W_UNDECIDED`, then `E_UNDECIDED`). `gates.py check` and `gates.py status` show the number as `undecided rules`. Tell it to the user. A board of the kind `index` is exempt: the engine makes it from the other boards.
+
+## 2. The self-check inside the board
+
+Each frame measures itself in a browser: touch size, cut text, contrast, sideways scroll, controls with no name. The badge in the bar shows the result, and one button copies the report.
+
+The reviewer has no browser. **You**, the main session, open the built board and save what you saw. The reviewer reads the files. No picture means not seen.
+
+**One folder for each board:** `<design>/reviews/<board stem>/seen/`. Each name begins with `<id>`, the first 12 characters of `build:` from `gates.py collect --board <board>`.
+
+| File | What it is |
+|---|---|
+| `<id>.txt` | The text of the button "Copy result", unchanged |
+| `<id>.<screen>-<state>-<language>-<theme>-<device>.png` | One picture. Leave out what the board does not have. `jpg` and `webp` work too |
+
+Do this after the last build, and before you send the reviewer:
+
+1. Run `gates.py collect --board <board>`, take `<id>`, and make the folder: `mkdir -p "<design>/reviews/<board stem>/seen"`.
+2. Open `<design>/dist/<board stem>.html` (the index is `index.html`) with the browser tool of this session. If the tool refuses a `file:` address, run `python3 -m http.server 8765 --bind 127.0.0.1 --directory "<design>/dist"` in the background, open `http://127.0.0.1:8765/<board stem>.html`, and stop that process when you are done.
+3. Wait until the badge shows a result. Press "Check all" and wait for its end. Press "Copy result" and save the text at once: `pbpaste > "<folder>/<id>.txt"` on a Mac, `Get-Clipboard | Set-Content -Encoding utf8 "<folder>/<id>.txt"` in PowerShell. With no clipboard the board shows the text in a box: write it to the file, unchanged.
+4. Take the pictures: every screen in every state once, and each language, theme and device at least once. The address `<board stem>.html#s=<screen>&st=<state>` opens one state. Save each picture as a file under its name.
+   If the tool cannot save a file, an installed Chrome, Chromium or Edge can, in the first language and all devices: `"<browser>" --headless=new --hide-scrollbars --user-data-dir="<empty folder>" --virtual-time-budget=5000 --window-size=1470,2400 --screenshot="<folder>/<id>.<name>.png" "file://<design>/dist/<board stem>.html#s=<screen>&st=<state>"`. Stop it by its process id if it stays open after the file is there.
+5. Look at the pictures yourself. Then run `gates.py collect --board <board>` again. The line `browser:` says how many pictures count, or what is missing.
+
+The reviewer gets the folder and `<id>`. It reads `<id>.txt` and opens the pictures of this `<id>` only. It writes `SEEN IN BROWSER: yes` only when it opened them, and it names the file of the picture in a finding about how something looks. A state with no picture is not seen: it says which.
+
+`gates.py` counts `SEEN IN BROWSER: yes`, from any reviewer, only when all of this is true. If not, the result says `not seen in a browser`:
+
+- `<id>.txt` is a copied self-check of this board and of the full hash of this build, and every frame answered.
+- There is at least one picture of this build, and each one is a real picture and not a link.
+
+A new build with another hash makes the old files count for nothing. Take new ones. The script cannot know what a picture shows, so never save one that you did not take from this build.
+
+- Not seen fails nothing, but tell the user. Issues in the report are findings: fix them or say why they stay.
+- After the look, write it to `seen` in `board.json` too: `{"tool":"<browser>","date":"<YYYY-MM-DD>","build":"<full hash>","issues":<n>}`. Then build once more: the hash stays the same, and the board no longer says that nobody checked it.
+- `not measured` in the report is a number to say aloud. It is not a pass.
+
+## 3. Gates a reviewer decides
+
+`uixmap:uixmap-reviewer` reads the board and answers. A gate passes only when its line is true.
+
+| Gate | Pass when |
+|---|---|
+| This product | The board would be wrong for another product. Its choices follow from the understanding file |
+| Cover | Each item marked `covered` is really answered at the place it names. Each reason in `not-applicable` is true |
+| Rules | Every applied rule can be seen. Every rule left out has a true reason |
+| States | Loading, empty, error, no permission, long text, one and very many are drawn, or a reason is written |
+| People | Every role, language, theme and device is drawn |
+| Words | Real words in every language. Each error says what happened and what to do |
+| Safety | Contrast, touch size, focus, keyboard, reduced motion, no meaning by colour alone |
+| Not the default | Scroll bar, cursor, selection, focus, menus and fields are designed. No starter is left as it came |
+| Backend | Every element is served, or listed as a gap. Read `backend/matrix.json` and `backend/gaps.json` |
+| Explanation | An owner understands it without help. A developer can build from it |
+| Agreement | Nothing clashes with an approved board or a project rule |
+
+`VERDICT: fail` when a critical or high finding is open. The same finding twice: stop and show it to the user.
+
+## 4. One result for each board
+
+Reviewers only read. You save each reply, unchanged, with one command. Never write the file by hand:
+
+`gates.py review save --board <board> --by <by> --build <hash> --from <file with the reply, or - for the input>`
+
+- `--build` is required. `<hash>` is `build:` from `gates.py collect --board <board>`. Its exit code is 1 until the board passes. Take it before you send the reviewer. If the board was built again since then, the reply is refused: send the new build to the reviewer.
+- The command checks the form, writes the first line itself (`# uixmap-review v1 by=<by> build=<board hash> date=<YYYY-MM-DD>`) and saves the reply as `<design>/reviews/<board stem>/<by>.md`. The stem of `merchant/20-orders` is `merchant--20-orders`. It fills in nothing else.
+- `Not saved:` and exit code 2: a line is missing, double or wrong. Ask the reviewer for the whole reply again. Never add a verdict or change a finding yourself.
+- A review of an older build is `outdated` and does not count.
+- `<by>` is `uixmap-reviewer`, `abofles-uiux`, `abofles-qa` or `better-design`. A helper with another form of answer: write its findings in the lines of `uixmap-reviewer`, with `FINDINGS:` and `VERDICT:`, and keep its own text below a line `--- original ---`.
+- Two reviewers with the same finding: both stay.
+
+| Step | Command |
+|---|---|
+| Save the exit codes of section 1 | `gates.py scripts --board <board> --set build=0 --set check=0 --set baseboards=0 --set tokens=0 --set rules=0 --set backend=0` |
+| Save the reply of a reviewer | `gates.py review save --board <board> --by <by> --build <hash> --from <file>` |
+| Read the reviews | `gates.py collect --board <board>` |
+| Close a finding | `gates.py finding --board <board> --by <by> --n <number> --state fixed --note "<what and where>"` |
+| Ask for the result | `gates.py check --board <board>` |
+| See all boards | `gates.py status` |
+
+Write the real exit code of each command. A command you did not run is left out. `fail`: a script gate failed, a critical or high finding is open, or a reviewer said fail. `incomplete`: something was not run on this build. `pass`: exit 0.
+
+`--state waived` on a critical or high finding needs `--exception <id>`: the exception with the user's own words, from `rules.py waiver add`.
+
+## 5. With helpers and without
+
+The steps, the file and the result have the same form. Only the names in it differ.
+
+| Gate | With the helper | Without it |
+|---|---|---|
+| UI and UX | the UI/UX reviewer of abofles, beside `uixmap-reviewer` | `uixmap-reviewer` |
+| Rules | `uixmap-reviewer` | the same |
+| Every state | the QA agent of abofles | `uixmap-reviewer` |
+| Better Design | you call its review tools on the built board | a line in `not checked` |
+| Backend | `backend.py check`, and `uixmap-analyst` for the lines | the same |
+| Owner | the user's sentence | the same |
+
+- A helper is there when this session shows its agent or its connector. If you do not see it, it is not checked. Never guess its name.
+- A missing helper fails nothing and passes nothing.
+- Better Design is an outside service. Use it only when the answer F1 is `connect`, and send only the board under review.
+- Advise each helper once. Never install or connect one.
+
+## 6. Cost and a limit
+
+- `gates.py cost report --board <board>` shows the agent runs, and their tokens when the transcript holds them. Add the receipt of a helper with `gates.py cost add --board <board> --agent <name> --tokens-in <n> --tokens-out <n>`.
+- A run counts for a board only when its prompt has the line `BOARD: <id>`.
+- The main session is never measured. Money is shown only when the user gave prices. Say both when you report a cost.
+- There is no limit until the user sets one: `gates.py budget set --per-board-runs <n> --said "<the user's words>"`. Also `--runs`, `--tokens` and `--price <model>=<in>,<out>`.
+- Before each designer or reviewer: `gates.py budget check --board <board>`. Exit code 3: start no agent, tell the user the numbers, and stop. Only the user raises a limit.
+- The limit works between runs. One run can go over it.
+
+## 7. Honest words
+
+| Situation | Write |
+|---|---|
+| A tool or a file was missing | not checked, and why |
+| There is no report and picture of this build, or no reviewer looked at them | not seen in a browser |
+| The self-check could not measure something | not measured, and how many |
+| A native name, a font or an icon licence came from memory | not checked |
+| Tokens or money of a run are not known | not measured |
+| A PDF was printed | printed. Printing does not check a board |
+
+Never write "passed" for one of these. Never leave them out to make the message shorter.
+
+## 8. Before `proposed`
+
+- [ ] `gates.py check --board <board>` exits 0.
+- [ ] Every gate of section 1 passes, with the status already set to `proposed`. Set the status, build, run them again, save the codes and ask for the result again.
+- [ ] Every item of the cover file is `covered` or `not-applicable`.
+- [ ] No part of this board is still a starter.
+- [ ] The reviewer said `VERDICT: pass`.
+- [ ] The boards it needs are approved, or the user was told which ones are not.
+- [ ] The summary for the owner says what was not checked.
+
+If a check fails at this point, set the status back to `wip` first. A board with an error is not shown as proposed.
+
+## 9. Before `approved`
+
+- [ ] The user wrote a sentence with a clear yes that names this board. "Continue" is not such a sentence, and the name alone is not a yes.
+- [ ] The sentence is saved, unchanged, with `build.py approve --id <board> --words "<sentence>"`.
+- [ ] The board did not change after the user saw it.
+- [ ] `build.py status` says `approved` after the last build.
+
+No agent, script or helper approves a board.
+
+## 10. A paper for a signature
+
+`export.py pdf --board <board> --out <folder>` prints one board with a browser that is already installed. The page carries the version, the build hash and lines for name, date and signature. A board that is not approved says so on the paper. With no browser the script makes no PDF and prints the way to do it by hand. A signature on paper does not replace the sentence of section 9.

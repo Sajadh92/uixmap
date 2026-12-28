@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frame</title>
+<style>
+__UIX_FONTS__
+</style>
+<style>
+__UIX_FRAME_CSS__
+</style>
+<style>
+/* Paper shows the colours of the design, not a version that saves ink. */
+:root{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* Review marks of the engine. They are not part of the design. */
+.uix-fail{margin:16px;padding:16px;border:2px dashed currentColor;font:14px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+.uix-fail b{display:block;margin-block-end:4px}
+.uix-sprite{position:absolute;inline-size:0;block-size:0;overflow:hidden}
+[data-review]{outline:1px dashed currentColor;outline-offset:2px}
+</style>
+</head>
+<body class="uix-page">
+<div class="uix-sprite" id="uix-sprite" aria-hidden="true">__UIX_SPRITE__</div>
+<script>
+__UIX_FRAME_JS__
+</script>
+<script>
+__UIX_PARTS_JS__
+</script>
+</body>
+</html>

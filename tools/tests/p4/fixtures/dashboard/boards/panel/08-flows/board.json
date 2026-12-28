@@ -1,0 +1,51 @@
+{
+  "v": 1,
+  "id": "panel/08-flows",
+  "step": 8,
+  "title": "Journeys",
+  "profile": {
+    "part": "unknown",
+    "job": "unknown",
+    "stakes": "unknown",
+    "shape": "unknown",
+    "volume": "unknown"
+  },
+  "screens": [],
+  "data": [
+    "normal"
+  ],
+  "axes": [],
+  "components": [],
+  "rules": [],
+  "motion": [],
+  "elements": [],
+  "behaviour": [
+    {
+      "what": "Roles",
+      "does": "The helper finds a tool and reads. The keeper also takes back, adds and corrects."
+    },
+    {
+      "what": "Ways in",
+      "does": "The menu, a link to one tool, the notice of a late tool, and the email with the code."
+    },
+    {
+      "what": "Kept",
+      "does": "Answers of a form stay on the device until they are saved. A search is not kept."
+    }
+  ],
+  "access": [],
+  "summary": [
+    "Four journeys, named after the work and not after pages.",
+    "Each one also shows what happens when a step fails.",
+    "Lending a tool out has no journey yet. It needs a page of its own: who takes it, and until when.",
+    "Decide: should that page be the next board?"
+  ],
+  "log": [
+    {
+      "version": 1,
+      "date": "2026-12-24",
+      "text": "First version."
+    }
+  ],
+  "seen": null
+}

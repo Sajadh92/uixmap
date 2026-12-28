@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "family": {
+    "en": {"$value": ["system-ui", "sans-serif"]},
+    "mono": {"$value": ["ui-monospace", "monospace"]}
+  },
+  "leading": {
+    "en": {"$value": 1.4}
+  },
+  "size": {
+    "xs": {"$value": 12}, "sm": {"$value": 14}, "md": {"$value": 16}, "lg": {"$value": 20}, "xl": {"$value": 28}
+  },
+  "weight": {
+    "regular": {"$value": 400}, "medium": {"$value": 500}, "bold": {"$value": 700}
+  },
+  "fonts": []
+}

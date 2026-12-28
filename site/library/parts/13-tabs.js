@@ -1,0 +1,10 @@
+LIB.on('tabs-scroll', root => { const row = LIB.$(root, '[role=tablist]'), next = LIB.$(root, '[data-next]'), way = getComputedStyle(row).direction === 'rtl' ? -1 : 1;
+  next.onclick = () => row.scrollBy({ left: way * 160, behavior: 'smooth' }); row.onscroll = () => next.setAttribute('aria-disabled', Math.abs(row.scrollLeft) + row.clientWidth > row.scrollWidth - 8);
+  row.addEventListener('click', e => { const t = e.target.closest('[role=tab]'); if (!t) return; LIB.$(root, '[data-kind]').textContent = t.textContent; t.scrollIntoView({ inline: 'center', block: 'nearest' }); }); });
+LIB.on('tabs-close', root => { const closed = [], undo = LIB.$(root, '.tab-undo'), none = LIB.$(root, '.tab-none'), open = () => LIB.$$(root, '.tab-file:not([hidden])');
+  const close = f => { const all = open(), i = all.indexOf(f), t = LIB.$(f, '[role=tab]'), on = t.getAttribute('aria-selected') === 'true'; f.hidden = t.hidden = true; closed.push(f); undo.disabled = false; const n = all[i + 1] || all[i - 1];
+    if (!n) { t.setAttribute('aria-selected', false); LIB.$(root, '#' + CSS.escape(t.getAttribute('aria-controls'))).hidden = true; none.hidden = false; return undo.focus(); } const to = LIB.$(n, '[role=tab]'); if (on) to.click(); to.focus(); };
+  root.addEventListener('click', e => { const x = e.target.closest('.tab-x'); if (x) close(x.parentElement); });
+  root.addEventListener('keydown', e => { const t = e.target.closest('[role=tab]'); if (t && e.key === 'Delete') close(t.parentElement); });
+  undo.onclick = () => { const f = closed.pop(); const t = LIB.$(f, "[role=tab]"); f.hidden = t.hidden = false; none.hidden = true; undo.disabled = !closed.length; t.click(); t.focus(); }; });
+LIB.on('tabs-select', root => { const s = LIB.$(root, 'select'), tabs = LIB.$$(root, '[role=tab]'); s.onchange = () => tabs[s.selectedIndex].click(); tabs.forEach((t, i) => t.addEventListener('click', () => { s.selectedIndex = i; })); });

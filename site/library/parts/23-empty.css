@@ -1,0 +1,4 @@
+@layer parts{
+.em-box{display:grid;justify-items:center;align-content:center;gap:var(--s3);padding:var(--s5) var(--s4);text-align:center}.em-box>.small{max-inline-size:36ch}
+.em-art{inline-size:min(100%,210px);block-size:auto;margin-block-end:var(--s1)}.em-acts{justify-content:center}.em-box>.btn,.em-box>.em-acts{margin-block-start:var(--s1)}.em-link{padding-block:var(--s2)}
+}

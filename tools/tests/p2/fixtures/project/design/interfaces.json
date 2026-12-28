@@ -1,0 +1,32 @@
+{
+  "v": 1,
+  "interfaces": [
+    {
+      "id": "merchant",
+      "name": "لوحة التاجر",
+      "tech": "vue 3",
+      "devices": [],
+      "roles": [
+        {
+          "id": "owner",
+          "label": "Owner"
+        },
+        {
+          "id": "staff",
+          "label": "Staff"
+        }
+      ],
+      "x-root": "apps/merchant",
+      "x-evidence": "apps/merchant/package.json:5"
+    },
+    {
+      "id": "shop",
+      "name": "Shop app",
+      "tech": "unknown",
+      "devices": [],
+      "roles": [],
+      "x-root": "",
+      "x-evidence": "user: we also want a shop app"
+    }
+  ]
+}

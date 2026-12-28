@@ -1,0 +1,67 @@
+{
+  "v": 1,
+  "name": "state-box",
+  "states": [
+    "default"
+  ],
+  "variants": [
+    "loading",
+    "empty",
+    "first",
+    "none",
+    "error",
+    "denied",
+    "offline"
+  ],
+  "strings": [
+    "c.state-box.loading",
+    "c.state-box.empty",
+    "c.state-box.empty.text",
+    "c.state-box.first",
+    "c.state-box.first.text",
+    "c.state-box.none",
+    "c.state-box.none.text",
+    "c.state-box.error",
+    "c.state-box.error.text",
+    "c.state-box.denied",
+    "c.state-box.denied.text",
+    "c.state-box.offline",
+    "c.state-box.offline.text"
+  ],
+  "rules": [],
+  "a11y": {
+    "role": "status; alert for error",
+    "name": "the title",
+    "keys": [
+      {
+        "key": "Tab",
+        "does": "move to the action"
+      }
+    ],
+    "focus": "not moved; the action is in page order",
+    "announces": "the title and the text when it replaces the content",
+    "touch": "device touch minimum on its button",
+    "reduced": "the grey bars stand still",
+    "source": "wcag:4.1.3"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": []
+  },
+  "native": {
+    "web": {
+      "name": "div role=status",
+      "checked": null,
+      "ref": null
+    },
+    "swiftui": {
+      "name": "ContentUnavailableView",
+      "checked": null,
+      "ref": null
+    }
+  },
+  "starter": {
+    "from": "state-box",
+    "sha": "34f069fe41cd4c575d7b6bfdad5acda3b3bd1cfa5ba889d4eff25dd616a3f8af"
+  }
+}

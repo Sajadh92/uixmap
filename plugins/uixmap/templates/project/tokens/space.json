@@ -1,0 +1,24 @@
+{
+  "v": 1,
+  "space": {
+    "1": {"$value": 4}, "2": {"$value": 8}, "3": {"$value": 12}, "4": {"$value": 16}, "6": {"$value": 24}, "8": {"$value": 32}
+  },
+  "radius": {
+    "sm": {"$value": 4}, "md": {"$value": 8}, "lg": {"$value": 16}, "full": {"$value": 999}
+  },
+  "border": {
+    "thin": {"$value": 1}, "thick": {"$value": 2}
+  },
+  "size": {
+    "touch": {"min": {"$value": 48}},
+    "icon": {"md": {"$value": 24}},
+    "scrollbar": {"$value": 10}
+  },
+  "shadow": {
+    "sm": {"$value": {"x": 0, "y": 1, "blur": 2, "spread": 0, "color": "{color.fixed.black}", "alpha": 31}},
+    "md": {"$value": {"x": 0, "y": 4, "blur": 12, "spread": 0, "color": "{color.fixed.black}", "alpha": 41}}
+  },
+  "breakpoint": {
+    "tablet": {"$value": 640}, "desktop": {"$value": 1024}, "tv": {"$value": 1800}
+  }
+}

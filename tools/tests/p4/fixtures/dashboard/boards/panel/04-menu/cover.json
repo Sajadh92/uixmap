@@ -1,0 +1,72 @@
+{
+  "v": 1,
+  "base": "menu",
+  "items": [
+    {
+      "id": "menu.open",
+      "status": "covered",
+      "where": "menu:default",
+      "reason": ""
+    },
+    {
+      "id": "menu.collapsed",
+      "status": "covered",
+      "where": "spec:behaviour",
+      "reason": ""
+    },
+    {
+      "id": "menu.drawer",
+      "status": "covered",
+      "where": "menu:drawer",
+      "reason": ""
+    },
+    {
+      "id": "menu.current",
+      "status": "covered",
+      "where": "menu:deeper",
+      "reason": ""
+    },
+    {
+      "id": "menu.nested",
+      "status": "not-applicable",
+      "where": "",
+      "reason": "Four entries need no second level."
+    },
+    {
+      "id": "menu.long",
+      "status": "covered",
+      "where": "menu:drawer",
+      "reason": ""
+    },
+    {
+      "id": "menu.badge",
+      "status": "covered",
+      "where": "menu:default",
+      "reason": ""
+    },
+    {
+      "id": "menu.role",
+      "status": "not-applicable",
+      "where": "",
+      "reason": "Both roles look for tools in the same four places. What they may do differs on the page."
+    },
+    {
+      "id": "menu.keyboard",
+      "status": "covered",
+      "where": "spec:access",
+      "reason": ""
+    },
+    {
+      "id": "menu.directions",
+      "status": "covered",
+      "where": "menu:default",
+      "reason": ""
+    },
+    {
+      "id": "menu.order",
+      "status": "covered",
+      "where": "spec:behaviour",
+      "reason": ""
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+const {$, $$, on, num, word} = LIB;
+const basket = root => {
+  const box = $(root, '[data-basket]'), put = (q, t) => { const e = $(box, q); if (e) e.textContent = t; }, gone = $(box, '[data-gone]'); let last;
+  const draw = () => { let n = 0, sum = 0; $$(box, '[data-line]').forEach(l => { const k = Math.max(1, +$(l, 'input').value || 1), s = k * l.dataset.line; $(l, '[data-sum]').textContent = num(s); if (!l.hidden) { n += k; sum += s; } }); put('[data-total]', num(sum)); put('[data-count]', n); };
+  $$(box, '[data-out]').forEach(b => { b.onclick = () => { last = b.closest('[data-line]'); if (!gone) return LIB.say(root, word(root, 'Removed', 'أزيل')); last.hidden = true; gone.hidden = false; draw(); $(gone, 'button').focus(); }; });
+  if (gone) $(gone, '[data-back]').onclick = () => { last.hidden = false; gone.hidden = true; draw(); $(last, '[data-out]').focus(); };
+  box.addEventListener('input', draw); draw();
+};
+on('shop-basket', basket); on('shop-line', basket);
+on('shop-coupon', root => { const f = $(root, 'form'), i = $(f, 'input'), p = $(f, '[role=status]'); f.onsubmit = e => { e.preventDefault(); const v = i.value.trim().toUpperCase(), ok = v === 'SPRING'; i.parentElement.className = 'ctl grow ' + (ok ? 'is-ok' : 'is-bad'); i.setAttribute('aria-invalid', !ok); p.className = ok ? 'small is-good' : 'err'; p.innerHTML = LIB.ico(ok ? 'check' : 'circle-alert') + '<span></span>'; $(p, 'span').textContent = ok ? word(p, '10% less, 9,200 IQD', 'خصم 10%، أي 9,200 د.ع') : v ? word(p, 'We do not know this code. Look at the letters again.', 'لا نعرف هذا الرمز. راجع الحروف مرة أخرى.') : word(p, 'Write the code first', 'اكتب الرمز أولا'); }; });
+on('shop-options', root => {
+  const said = $(root, '[data-said]'); root.addEventListener('change', e => { if (e.target.dataset.word) $(root, '[data-colour]').textContent = e.target.dataset.word; });
+  $(root, '[data-add]').onclick = () => { const n = $(root, '[type=number]').value, s = $(root, '.shp-size :checked').nextElementSibling.textContent, c = $(root, '[data-colour]').textContent; said.hidden = false; $(said, 'span').textContent = word(root, `In the basket: ${n} x size ${s}, ${c}`, `في السلة: ${n} × قياس ${s}، ${c}`); };
+});
+on('shop-payment', root => root.addEventListener('change', () => { $(root, '[data-more]').hidden = !$(root, '[data-card]').checked; }));
+on('shop-rating', root => { const all = $$(root, '[data-star]'); all.forEach(b => { b.onclick = () => { const yes = b.getAttribute('aria-pressed') !== 'true'; all.forEach(x => x.setAttribute('aria-pressed', x === b && yes)); $(root, '[data-said]').textContent = yes ? word(root, `Only opinions with ${b.dataset.star} stars`, `فقط الآراء بتقييم ${b.dataset.star}`) : word(root, 'All opinions', 'كل الآراء'); }; }); });
+on('shop-wish', root => root.addEventListener('click', e => { const b = e.target.closest('[data-heart]'); if (!b) return; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); $(root, '[data-count]').textContent = $$(root, '[data-heart][aria-pressed=true]').length; }));
+on('shop-seats', root => {
+  const hall = $(root, '[data-hall]'), taken = hall.dataset.taken.split(','), mine = ['C2', 'C3'], go = $(root, '[data-do]');
+  const draw = () => { mine.sort(); $(root, '[data-said]').textContent = mine.length ? word(root, 'Your seats: ', 'مقاعدك: ') + mine.join(word(root, ', ', '، ')) : word(root, 'Press a free seat', 'اضغط على مقعد فارغ'); go.disabled = !mine.length; go.textContent = mine.length ? word(root, `Book ${mine.length} for `, `احجز ${mine.length} مقابل `) + num(mine.length * 15000) : word(root, 'Book', 'احجز'); };
+  'ABCD'.split('').forEach(r => { for (let i = 1; i < 9; i++) { if (i === 5) hall.append(document.createElement('span')); const id = r + i, b = document.createElement('button'); b.className = 'shp-seat num'; b.innerHTML = `<span>${id}</span>`; b.disabled = taken.includes(id); b.setAttribute('aria-label', word(root, 'Seat ', 'مقعد ') + id + (b.disabled ? word(root, ', taken', '، محجوز') : '')); b.setAttribute('aria-pressed', mine.includes(id)); b.onclick = () => { const k = mine.indexOf(id); k < 0 ? mine.push(id) : mine.splice(k, 1); b.setAttribute('aria-pressed', k < 0); draw(); }; hall.append(b); } });
+  draw();
+});
+on('shop-table', root => { const draw = () => { const n = +$(root, '[type=number]').value, day = $(root, '[data-day][aria-pressed=true]').dataset.day, h = $(root, '[data-hour][aria-pressed=true]').textContent; $(root, '[data-do]').textContent = word(root, `Book for ${n}, ${day} ${h}`, `احجز لـ ${n}، ${day} ${h}`); }; root.addEventListener('input', draw); root.addEventListener('click', () => setTimeout(draw)); draw(); });
+on('shop-return', root => { const b = $(root, '[data-do]'), draw = () => { const sum = $$(root, '[data-back]:checked').reduce((t, c) => t + +c.dataset.back, 0); b.disabled = !sum; b.textContent = sum ? word(root, `Return and get ${num(sum)} back`, `أرجع واسترد ${num(sum)}`) : word(root, 'Choose what goes back', 'اختر ما تريد إرجاعه'); }; root.addEventListener('change', draw); draw(); });

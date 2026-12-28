@@ -1,0 +1,66 @@
+{
+  "v": 1,
+  "base": "auth",
+  "items": [
+    {
+      "id": "auth.sign-in",
+      "status": "covered",
+      "where": "sign-in:default",
+      "reason": ""
+    },
+    {
+      "id": "auth.register",
+      "status": "not-applicable",
+      "where": "",
+      "reason": "The keeper adds each helper. Nobody makes an account alone."
+    },
+    {
+      "id": "auth.reset",
+      "status": "covered",
+      "where": "reset:default",
+      "reason": ""
+    },
+    {
+      "id": "auth.confirm",
+      "status": "covered",
+      "where": "code:expired",
+      "reason": ""
+    },
+    {
+      "id": "auth.locked",
+      "status": "covered",
+      "where": "sign-in:locked",
+      "reason": ""
+    },
+    {
+      "id": "auth.shell",
+      "status": "covered",
+      "where": "sign-in:default",
+      "reason": ""
+    },
+    {
+      "id": "auth.rules-shown",
+      "status": "covered",
+      "where": "code:default",
+      "reason": ""
+    },
+    {
+      "id": "auth.language",
+      "status": "covered",
+      "where": "sign-in:default",
+      "reason": ""
+    },
+    {
+      "id": "auth.after",
+      "status": "covered",
+      "where": "spec:behaviour",
+      "reason": ""
+    },
+    {
+      "id": "auth.backend",
+      "status": "covered",
+      "where": "spec:elements",
+      "reason": ""
+    }
+  ]
+}

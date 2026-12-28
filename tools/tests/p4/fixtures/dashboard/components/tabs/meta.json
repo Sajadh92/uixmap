@@ -1,0 +1,98 @@
+{
+  "v": 1,
+  "name": "tabs",
+  "states": [
+    "default",
+    "hover",
+    "focus",
+    "pressed",
+    "selected",
+    "disabled"
+  ],
+  "variants": [],
+  "sample": {
+    "label": "@c.tabs.label",
+    "selected": "out",
+    "tabs": [
+      {
+        "id": "here",
+        "label": "@c.badge.here"
+      },
+      {
+        "id": "out",
+        "label": "@c.badge.out",
+        "count": 3
+      },
+      {
+        "id": "late",
+        "label": "@c.badge.late",
+        "count": 2
+      }
+    ]
+  },
+  "strings": [
+    "c.tabs.label"
+  ],
+  "rules": [],
+  "a11y": {
+    "role": "tab",
+    "name": "the label of the tab; \"label\" names the group",
+    "keys": [
+      {
+        "key": "Tab",
+        "does": "move to the chosen tab, then to its panel"
+      },
+      {
+        "key": "Arrow in reading direction",
+        "does": "next tab"
+      },
+      {
+        "key": "Arrow against it",
+        "does": "previous tab"
+      },
+      {
+        "key": "Home",
+        "does": "first tab"
+      },
+      {
+        "key": "End",
+        "does": "last tab"
+      }
+    ],
+    "focus": "visible ring inside the tab; one tab is in the page order",
+    "announces": "selected, and which panel it opens",
+    "touch": "device touch minimum",
+    "reduced": "no movement in any state",
+    "source": "apg:tabs"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": []
+  },
+  "native": {
+    "web": {
+      "name": "div role=tablist",
+      "checked": null,
+      "ref": null
+    },
+    "swiftui": {
+      "name": "TabView",
+      "checked": null,
+      "ref": null
+    },
+    "compose": {
+      "name": "TabRow",
+      "checked": null,
+      "ref": null
+    },
+    "flutter": {
+      "name": "TabBar",
+      "checked": null,
+      "ref": null
+    }
+  },
+  "starter": {
+    "from": "tabs",
+    "sha": "5c5166d74e37c7b12878a42234c707cd9d8cb927e75f8c1aaf47c3920b1fb49f"
+  }
+}

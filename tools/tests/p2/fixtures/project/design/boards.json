@@ -1,0 +1,50 @@
+{
+  "v": 1,
+  "boards": [
+    {
+      "id": "shared/01-logo",
+      "interface": "shared",
+      "kind": "brand",
+      "title": "shared/01-logo",
+      "needs": [],
+      "status": "approved",
+      "version": 1
+    },
+    {
+      "id": "shared/02-design-system",
+      "interface": "shared",
+      "kind": "system",
+      "title": "shared/02-design-system",
+      "needs": [],
+      "status": "approved",
+      "version": 1
+    },
+    {
+      "id": "merchant/10-orders",
+      "interface": "merchant",
+      "kind": "screens",
+      "title": "merchant/10-orders",
+      "needs": [],
+      "status": "approved",
+      "version": 1
+    },
+    {
+      "id": "merchant/20-details",
+      "interface": "merchant",
+      "kind": "screens",
+      "title": "merchant/20-details",
+      "needs": [],
+      "status": "wip",
+      "version": 1
+    },
+    {
+      "id": "shop/10-home",
+      "interface": "shop",
+      "kind": "screens",
+      "title": "shop/10-home",
+      "needs": [],
+      "status": "approved",
+      "version": 1
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+ "v": 1,
+ "note": "A list to start from, written from general knowledge. checked is null until someone reads the licence at the official source and writes {date, url}. Nothing is downloaded from here.",
+ "letters": "langs is a suggestion too. Run glyphs.py check on the real file for every language, because a font can miss letters.",
+ "fonts": [
+  {"family": "IBM Plex Sans Arabic", "langs": ["ar"], "license": "OFL", "checked": null},
+  {"family": "Noto Sans Arabic", "langs": ["ar", "ckb"], "license": "OFL", "checked": null},
+  {"family": "Cairo", "langs": ["ar"], "license": "OFL", "checked": null},
+  {"family": "Tajawal", "langs": ["ar"], "license": "OFL", "checked": null},
+  {"family": "Readex Pro", "langs": ["ar"], "license": "OFL", "checked": null},
+  {"family": "Almarai", "langs": ["ar"], "license": "OFL", "checked": null},
+  {"family": "Vazirmatn", "langs": ["ckb"], "license": "OFL", "checked": null},
+  {"family": "Noto Naskh Arabic", "langs": ["ckb"], "license": "OFL", "checked": null},
+  {"family": "Inter", "langs": ["en"], "license": "OFL", "checked": null},
+  {"family": "Plus Jakarta Sans", "langs": ["en"], "license": "OFL", "checked": null},
+  {"family": "IBM Plex Sans", "langs": ["en"], "license": "OFL", "checked": null},
+  {"family": "Manrope", "langs": ["en"], "license": "OFL", "checked": null}
+ ]
+}

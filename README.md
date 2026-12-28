@@ -1,0 +1,61 @@
+<p align="center"><a href="https://uixmap.com"><img src="site/app/brand/icon.png" width="128" alt="The uixmap mark: the letters U, I and X on a folded map"></a></p>
+
+# uixmap: UI/UX Design Boards
+
+**Your whole design, drawn before the code.**
+
+uixmap is a free plugin for [Claude Code](https://claude.com/claude-code). It studies your product first, asks what it does not know, then designs every page as a board: one HTML file that lives in your project and opens without a network. Each board shows the design in every language, theme, size and state you chose.
+
+**Website: [uixmap.com](https://uixmap.com)** · [The library](https://uixmap.com/#/library) · [Read about the plugin](plugins/uixmap/README.md) · [Add a style](CONTRIBUTING.md)
+
+Made by [Jamkhana LLC](https://jamkhana.com). Independent: not made or endorsed by Anthropic.
+
+## Install
+
+In Claude Code:
+
+```
+/plugin marketplace add Sajadh92/uixmap
+/plugin install uixmap@uixmap
+```
+
+It needs Python 3.9 or newer, and no account or key. The page on Claude Marketplace is not there yet. When it is, the link will stand here.
+
+Then open your project and say what you want:
+
+- "Make the design boards for this project."
+- "Build the login board."
+- "Change the main colour and show me what it affects."
+
+## Why
+
+Ask a tool for a screen, and you get everybody's screen. Then each page is made alone, and no two agree. uixmap works the other way round:
+
+1. **It understands first.** Agents read your project, or ask you when there is no code yet. Each fact names its file and line, and you approve the facts before any design.
+2. **It asks once.** The open questions come on one page, each with a proposal and its reason.
+3. **You choose the look.** At least three are drawn on a real screen of your product.
+4. **One source.** Colours, type and spacing come from one set of files. Change one, and every board follows.
+5. **It checks itself.** Scripts measure contrast, missing texts and sizes, and a second agent reviews each board against its rules. Nothing is approved in your name.
+
+## What is here
+
+| Folder | What it holds |
+| --- | --- |
+| [plugins/uixmap](plugins/uixmap) | The plugin: 3 skills, 7 agents, 664 design rules and 167 recipes, in English and Arabic |
+| [site/library](site/library) | The library: about 500 components and a set of finished screens, each one in every style, in Arabic and English, light and dark |
+| [site](site) | The website that shows the library. `python3 site/build.py` makes it |
+| [tools/tests](tools/tests) | The tests |
+
+The library is a seed. Take a part, then make it your own. The plugin does not contain it, and downloads a part only when you name it and say yes.
+
+For a language model: [uixmap.com/llms.txt](https://uixmap.com/llms.txt).
+
+## Take part
+
+You can add **a new style** to the library. It is one CSS file that dresses the components that exist, and a script checks it before a person does. A **new component** is welcome when it is there for every style, not for one. The conditions stand in [CONTRIBUTING.md](CONTRIBUTING.md). Read them before you draw.
+
+Something is wrong? [Open an issue](https://github.com/Sajadh92/uixmap/issues/new/choose).
+
+## License
+
+[MIT](LICENSE). Icons: Lucide (ISC). Fonts: Google Fonts (OFL 1.1), loaded by the page and not stored here.

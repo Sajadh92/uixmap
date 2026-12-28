@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "demo": false,
+  "project": {"id": "project", "name": "Project", "barLang": "en"},
+  "langs": [
+    {"id": "en", "label": "English", "dir": "ltr"}
+  ],
+  "themes": [
+    {"id": "light", "label": "Light", "kind": "light"},
+    {"id": "dark", "label": "Dark", "kind": "dark"}
+  ],
+  "systemTheme": true,
+  "chrome": "same",
+  "checks": {"copyMinNodes": 8, "copyMinChars": 400, "checkAllCap": 200, "strict": false},
+  "answers": {}
+}

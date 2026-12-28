@@ -1,0 +1,69 @@
+<!--group {"id":"dates","en":"Dates and times","ar":"التاريخ والوقت"}-->
+<x-item id="date-field" en="Date field with calendar" ar="حقل تاريخ مع تقويم" size="s">
+  <x-doc rules="FM27 FM87 IN14">{{For a day that is near. People can type it or choose it, and the line below says it in words.|ليوم قريب. يمكن كتابته أو اختياره، ويذكره السطر أسفله بالكلمات.}}</x-doc>
+  <div class="fld"><label class="lab" for="$id-d">{{Delivery day|يوم التوصيل}}</label><div class="ctl cal-end"><input id="$id-d" class="num" inputmode="numeric" autocomplete="off" placeholder="15/3/2027" aria-describedby="$id-w"><button class="btn btn--soft btn--sm btn--icon" aria-expanded="true" data-act="toggle:cal" aria-label="{{Open the calendar|فتح التقويم}}"><i class="ico" data-i="calendar"></i></button></div><p class="help" id="$id-w" role="status" data-say></p><div class="pop cal-pop" data-name="cal" data-cal></div></div>
+</x-item>
+<x-item id="date-month" en="Month calendar" ar="تقويم شهر" size="s">
+  <x-doc rules="AX3 PK9 IN8">{{Always open, when choosing the day is the main thing on the screen. Press the month to jump further.|مفتوح دائما، عندما يكون اختيار اليوم هو الأهم في الشاشة. اضغط على الشهر للانتقال أبعد.}}</x-doc>
+  <div class="card" data-cal></div>
+</x-item>
+<x-item id="date-range" en="Range in one month" ar="مدة في شهر واحد" size="s">
+  <x-doc rules="SR43 AX3">{{Press the first day, then the last. If the second is earlier, they are swapped.|اضغط اليوم الأول ثم الأخير. وإذا كان الثاني أسبق بُدّلا.}}</x-doc>
+  <div class="card col"><div class="row between nowrap"><div><p class="strong" data-say></p><p class="small muted">{{Cabin by the river|كوخ قرب النهر}}</p></div><span class="badge badge--main" data-count></span></div><div data-cal></div></div>
+</x-item>
+<x-item id="date-range-two" en="Range over two months" ar="مدة على شهرين" size="l">
+  <x-doc rules="SR43 FM27 LK6">{{For travel and reports on a wide screen. On a phone the months stand below each other.|للسفر والتقارير على شاشة عريضة. وفي الهاتف يقف الشهران تحت بعضهما.}}</x-doc>
+  <div class="card cal-wide"><div class="col cal-side"><p class="h4">{{When are you away?|متى تسافر؟}}</p><div class="cal-ends"><div><span class="small muted">{{From|من}}</span><b data-from></b></div><i class="ico" data-i="arrow-right" data-turn></i><div><span class="small muted">{{To|إلى}}</span><b data-to></b></div></div><p class="small muted" data-count role="status"></p><p class="small muted">{{We water your plants on every day you choose.|نسقي نباتاتك في كل يوم تختاره.}}</p><div class="row tight cal-foot"><button class="btn btn--main" data-ok>{{Book the care|احجز العناية}}</button><button class="btn btn--ghost" data-clear>{{Clear|مسح}}</button></div></div><div class="grow" data-cal></div></div>
+</x-item>
+<x-item id="date-month-picker" en="Month picker" ar="اختيار شهر" size="s">
+  <x-doc rules="AX3 PK4">{{When the day does not matter: a report, a payment, the end of a card.|عندما لا يهم اليوم: تقرير أو دفعة أو نهاية بطاقة.}}</x-doc>
+  <div class="card col"><div class="row between"><button class="btn btn--ghost btn--sm btn--icon" data-by="-1" aria-label="{{Year before|السنة السابقة}}"><i class="ico" data-i="chevron-left" data-turn></i></button><b class="h4 num" data-year aria-live="polite">2027</b><button class="btn btn--ghost btn--sm btn--icon" data-by="1" aria-label="{{Year after|السنة التالية}}"><i class="ico" data-i="chevron-right" data-turn></i></button></div><div class="cal-tiles" role="radiogroup" aria-label="{{Month|الشهر}}" data-tiles></div><p class="small muted center" data-say role="status"></p></div>
+</x-item>
+<x-item id="date-year-picker" en="Year picker" ar="اختيار سنة" size="s">
+  <x-doc rules="AX3 PK9">{{For a year that is far away. Twelve years at a time are easier than a long list.|لسنة بعيدة. اثنتا عشرة سنة في كل مرة أسهل من قائمة طويلة.}}</x-doc>
+  <div class="card col"><div class="row between"><button class="btn btn--ghost btn--sm btn--icon" data-by="-12" aria-label="{{Earlier years|سنوات أقدم}}"><i class="ico" data-i="chevron-left" data-turn></i></button><b class="h4 num" dir="ltr" data-span aria-live="polite"></b><button class="btn btn--ghost btn--sm btn--icon" data-by="12" aria-label="{{Later years|سنوات أحدث}}"><i class="ico" data-i="chevron-right" data-turn></i></button></div><div class="cal-tiles num" role="radiogroup" aria-label="{{Year|السنة}}" data-tiles></div><p class="small muted center" data-say role="status"></p></div>
+</x-item>
+<x-item id="date-time" en="Time picker" ar="اختيار وقت" size="s">
+  <x-doc rules="FM45 AX3">{{For any exact time. If only some times are free, show those times instead.|لأي وقت محدد. وإذا كانت أوقات معينة فقط متاحة فاعرضها هي.}}</x-doc>
+  <div class="fld"><span class="lab" id="$id-l">{{Wake me at|أيقظني عند}}</span><div class="card col cal-clock"><p class="h2 center"><span class="num" dir="ltr" data-out></span> <span class="h4" data-half></span></p><div class="cal-cols" dir="ltr"><div role="listbox" aria-label="{{Hour|الساعة}}" data-col="h"></div><div role="listbox" aria-label="{{Minutes|الدقائق}}" data-col="m"></div><div role="listbox" aria-label="{{Morning or evening|صباحا أو مساء}}" data-col="p"></div></div></div></div>
+</x-item>
+<x-item id="date-slots" en="Free times" ar="الأوقات المتاحة" size="s">
+  <x-doc rules="PK4 FM68">{{Show only real times. The taken ones stay visible and crossed out, so that the day is understood.|اعرض الأوقات الحقيقية. وتبقى المحجوزة ظاهرة ومشطوبة ليُفهم اليوم.}}</x-doc>
+  <fieldset class="col"><legend class="lab cal-gap">{{Haircut, Monday 15 March|قص شعر، الاثنين 15 مارس}}</legend><p class="small muted row tight"><i class="ico" data-i="sun"></i>{{Morning|الصباح}}</p><div class="cal-slots" data-slots="9:00 9:30* 10:00 10:30 11:00* 11:30"></div><p class="small muted row tight"><i class="ico" data-i="sunset"></i>{{Afternoon|بعد الظهر}}</p><div class="cal-slots" data-slots="4:00 4:30 5:00* 5:30"></div><p class="help" role="status" data-say></p></fieldset>
+</x-item>
+<x-item id="date-with-time" en="Date with time" ar="تاريخ مع وقت" size="m">
+  <x-doc rules="AC17 FM68">{{The day first, then its free times beside it. The button repeats the whole choice.|اليوم أولا، ثم أوقاته المتاحة بجانبه. ويكرر الزر الاختيار كاملا.}}</x-doc>
+  <div class="card cal-book"><div data-cal></div><div class="col cal-times"><p class="strong" data-day></p><div class="cal-slots" data-slots></div><button class="btn btn--main btn--block cal-foot" data-ok></button></div></div>
+</x-item>
+<x-item id="date-quick" en="Quick ranges" ar="مدد سريعة" size="s">
+  <x-doc rules="SR24 PK4">{{For reports and lists. One press gives the usual period, and its dates are written.|للتقارير والقوائم. ضغطة واحدة تعطي المدة المعتادة، وتُكتب تواريخها.}}</x-doc>
+  <div class="col"><div class="row tight" data-group role="group" aria-label="{{Period|المدة}}"><button class="chip" aria-pressed="false" data-act="one" data-r="day">{{Today|اليوم}}</button><button class="chip" aria-pressed="true" data-act="one" data-r="week">{{This week|هذا الأسبوع}}</button><button class="chip" aria-pressed="false" data-act="one" data-r="month">{{This month|هذا الشهر}}</button><button class="chip" aria-pressed="false" data-act="one" data-r="last">{{Last 30 days|آخر 30 يوما}}</button></div><div class="card row nowrap cal-out"><i class="ico" data-i="calendar-range"></i><div class="grow"><p class="strong" data-say aria-live="polite"></p><p class="small muted" data-count></p></div></div></div>
+</x-item>
+<x-item id="date-week" en="Week strip" ar="شريط الأسبوع" size="m">
+  <x-doc rules="NV34 IN8">{{For moving day by day in a schedule. A dot says that the day has something.|للتنقل يوما بيوم في جدول. والنقطة تعني أن في اليوم شيئا.}}</x-doc>
+  <div class="card col"><div class="row between nowrap"><b class="h4" data-title aria-live="polite"></b><div class="row tight nowrap"><button class="btn btn--sm btn--icon btn--ghost" data-by="-7" aria-label="{{Week before|الأسبوع السابق}}"><i class="ico" data-i="chevron-left" data-turn></i></button><button class="btn btn--sm btn--icon btn--ghost" data-by="7" aria-label="{{Week after|الأسبوع التالي}}"><i class="ico" data-i="chevron-right" data-turn></i></button></div></div><div class="cal-strip" role="radiogroup" aria-label="{{Day|اليوم}}" data-strip></div><div class="cal-event"><i></i><div class="grow"><p class="strong" data-what></p><p class="small muted" data-when></p></div></div></div>
+</x-item>
+<x-item id="date-birthday" en="Birthday" ar="تاريخ الميلاد" size="s">
+  <x-doc rules="FM87 FM86 FM5">{{People know this date, so they type it. No calendar to turn back thirty years.|يحفظ الناس هذا التاريخ فيكتبونه. لا تقويم يُرجع ثلاثين سنة.}}</x-doc>
+  <fieldset><legend class="lab cal-gap">{{Birthday|تاريخ الميلاد}}</legend><div class="cal-three"><div class="fld"><label class="small muted" for="$id-bd">{{Day|اليوم}}</label><div class="ctl"><input id="$id-bd" class="num center" inputmode="numeric" maxlength="2" autocomplete="bday-day" value="24"></div></div><div class="fld"><label class="small muted" for="$id-bm">{{Month|الشهر}}</label><div class="ctl"><input id="$id-bm" class="num center" inputmode="numeric" maxlength="2" autocomplete="bday-month" value="8"></div></div><div class="fld"><label class="small muted" for="$id-by">{{Year|السنة}}</label><div class="ctl"><input id="$id-by" class="num center" inputmode="numeric" maxlength="4" autocomplete="bday-year" value="1996"></div></div></div><p class="help cal-under" role="status" data-say></p></fieldset>
+</x-item>
+<x-item id="date-countdown" en="Countdown" ar="عد تنازلي" size="s">
+  <x-doc rules="LP9 DT54">{{Only for a real moment that people wait for. Never to push them to buy.|فقط للحظة حقيقية ينتظرها الناس. وليس لدفعهم إلى الشراء.}}</x-doc>
+  <div class="card col center"><p class="strong">{{The new shop opens in|يفتح المتجر الجديد بعد}}</p><div class="cal-count" role="timer"><div><b class="num" data-u="86400"></b><span class="small muted">{{days|يوم}}</span></div><div><b class="num" data-u="3600"></b><span class="small muted">{{hours|ساعة}}</span></div><div><b class="num" data-u="60"></b><span class="small muted">{{minutes|دقيقة}}</span></div><div><b class="num" data-u="1"></b><span class="small muted">{{seconds|ثانية}}</span></div></div><button class="btn btn--soft btn--sm" aria-pressed="false" data-act="press"><i class="ico" data-i="bell"></i>{{Remind me|ذكّرني}}</button></div>
+</x-item>
+<x-item id="date-events" en="Calendar with events" ar="تقويم مع أحداث" size="l">
+  <x-doc rules="AX3 NV34 LY1">{{To see how full a month is. In a narrow place the names become dots and the day opens below.|لرؤية مدى امتلاء الشهر. وفي المكان الضيق تصبح الأسماء نقاطا ويُعرض اليوم أسفلها.}}</x-doc>
+  <div class="card cal-big"><div data-cal></div><div class="cal-day-list"><p class="strong" data-day></p><ul class="col tight" data-list></ul></div></div>
+</x-item>
+<x-item id="date-duration" en="Duration" ar="مدة زمنية" size="s">
+  <x-doc rules="FM52 FM40">{{How long, not when. The end is calculated and shown.|كم تستغرق، لا متى تبدأ. وتُحسب النهاية وتظهر.}}</x-doc>
+  <fieldset class="col"><legend class="lab cal-gap">{{How long is the lesson?|كم مدة الدرس؟}}</legend><div class="ctl cal-long"><button class="btn btn--soft btn--sm btn--icon" data-by="-15" aria-label="{{15 minutes less|أقل بـ 15 دقيقة}}"><i class="ico" data-i="minus"></i></button><b class="grow center" data-out aria-live="polite"></b><button class="btn btn--soft btn--sm btn--icon" data-by="15" aria-label="{{15 minutes more|أكثر بـ 15 دقيقة}}"><i class="ico" data-i="plus"></i></button></div><div class="row tight"><button class="chip" aria-pressed="false" data-set="30">{{Half an hour|نصف ساعة}}</button><button class="chip" aria-pressed="false" data-set="60">{{One hour|ساعة}}</button><button class="chip" aria-pressed="false" data-set="120">{{Two hours|ساعتان}}</button></div><p class="help" data-say></p></fieldset>
+</x-item>
+<x-item id="date-hours" en="Opening hours" ar="ساعات العمل" size="m">
+  <x-doc rules="FM21 FM45 AX29">{{One row for each day. Copy one day to the others instead of typing it seven times.|صف لكل يوم. انسخ يوما إلى غيره بدلا من كتابته سبع مرات.}}</x-doc>
+  <div class="card col"><div class="row between"><p class="h4">{{When are you open?|متى تفتح؟}}</p><button class="btn btn--soft btn--sm" data-copy><i class="ico" data-i="copy"></i>{{First day to all|الأول للجميع}}</button></div><ul class="cal-hours" data-rows></ul><p class="small muted" data-say role="status"></p></div>
+</x-item>
+<x-item id="date-repeat" en="Repeating" ar="تكرار" size="s">
+  <x-doc rules="FM76 PK4">{{For something that comes back. The sentence below always says the whole rule.|لشيء يعود مرة بعد مرة. والجملة أسفله تذكر القاعدة كاملة دائما.}}</x-doc>
+  <fieldset class="col"><legend class="lab cal-gap">{{Water the olive plant on|اسقِ نبتة الزيتون في}}</legend><div class="cal-days" data-days></div><div class="note"><i class="ico" data-i="repeat"></i><p class="small" data-say role="status"></p></div></fieldset>
+</x-item>

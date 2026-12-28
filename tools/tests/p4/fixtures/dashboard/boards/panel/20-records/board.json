@@ -1,0 +1,234 @@
+{
+  "v": 1,
+  "id": "panel/20-records",
+  "step": 20,
+  "title": "List of tools",
+  "profile": {
+    "part": [
+      "table",
+      "filter",
+      "search"
+    ],
+    "job": [
+      "find",
+      "track"
+    ],
+    "stakes": [
+      "undoable"
+    ],
+    "shape": [
+      "records"
+    ],
+    "volume": [
+      "many"
+    ]
+  },
+  "screens": [
+    {
+      "id": "tools",
+      "label": "Tools",
+      "labels": {
+        "ar": "الأدوات",
+        "ckb": "ئامرازەکان"
+      },
+      "page": "panel/tools",
+      "states": [
+        {
+          "id": "default",
+          "label": "The list",
+          "labels": {
+            "ar": "القائمة",
+            "ckb": "لیستەکە"
+          }
+        },
+        {
+          "id": "loading",
+          "label": "First time",
+          "labels": {
+            "ar": "المرة الأولى",
+            "ckb": "یەکەم جار"
+          }
+        },
+        {
+          "id": "searching",
+          "label": "Another search",
+          "labels": {
+            "ar": "بحث آخر",
+            "ckb": "گەڕانێکی تر"
+          }
+        },
+        {
+          "id": "empty",
+          "label": "No tools yet",
+          "labels": {
+            "ar": "لا توجد أدوات بعد",
+            "ckb": "هێشتا هیچ ئامرازێک نییە"
+          }
+        },
+        {
+          "id": "none",
+          "label": "Nothing found",
+          "labels": {
+            "ar": "لا توجد نتائج",
+            "ckb": "هیچ نەدۆزرایەوە"
+          }
+        },
+        {
+          "id": "error",
+          "label": "Failed",
+          "labels": {
+            "ar": "حدث خطأ",
+            "ckb": "سەرکەوتوو نەبوو"
+          }
+        },
+        {
+          "id": "denied",
+          "label": "Not allowed",
+          "labels": {
+            "ar": "غير مسموح",
+            "ckb": "ڕێگەپێنەدراو"
+          }
+        },
+        {
+          "id": "offline",
+          "label": "No connection",
+          "labels": {
+            "ar": "لا يوجد اتصال",
+            "ckb": "پەیوەندی نییە"
+          }
+        }
+      ],
+      "notApplicable": {},
+      "roles": [
+        "admin",
+        "viewer"
+      ]
+    }
+  ],
+  "data": [
+    "normal",
+    "long",
+    "big",
+    "empty",
+    "one",
+    "many"
+  ],
+  "axes": [],
+  "components": [
+    "desk",
+    "app-header",
+    "icon-button",
+    "badge",
+    "menu",
+    "button",
+    "nav-menu",
+    "sheet",
+    "tabs",
+    "state-box",
+    "alert",
+    "table",
+    "checkbox",
+    "card",
+    "search-field",
+    "select",
+    "pagination",
+    "toast"
+  ],
+  "rules": [],
+  "motion": [
+    {
+      "what": "The message rises",
+      "trigger": "Take back",
+      "duration": "{motion.duration.normal}",
+      "easing": "{motion.easing.out}",
+      "reduced": "It is there at once"
+    }
+  ],
+  "elements": [
+    {
+      "screen": "tools",
+      "element": "list",
+      "endpoint": "-",
+      "field": "name, code, state, day of return, deposit",
+      "backend": "later"
+    },
+    {
+      "screen": "tools",
+      "element": "search",
+      "endpoint": "-",
+      "field": "name or code",
+      "backend": "later"
+    },
+    {
+      "screen": "tools",
+      "element": "kind",
+      "endpoint": "-",
+      "field": "filter by kind",
+      "backend": "later"
+    },
+    {
+      "screen": "tools",
+      "element": "take back",
+      "endpoint": "-",
+      "field": "one tool or many",
+      "backend": "later"
+    },
+    {
+      "screen": "tools",
+      "element": "send to repair",
+      "endpoint": "-",
+      "field": "many tools",
+      "backend": "later"
+    }
+  ],
+  "behaviour": [
+    {
+      "what": "One press",
+      "does": "Take back changes the state at once and offers Undo. It never asks first."
+    },
+    {
+      "what": "Many at once",
+      "does": "After a busy Saturday the keeper takes back many tools, so rows can be picked."
+    },
+    {
+      "what": "Pages",
+      "does": "25 tools on a page. The server sends one page and the number of all tools."
+    },
+    {
+      "what": "Phone",
+      "does": "A card for each tool with all five facts. Picking many is left out, because the counter has the tablet."
+    },
+    {
+      "what": "Helper",
+      "does": "Sees every fact and no actions."
+    }
+  ],
+  "access": [
+    {
+      "what": "State",
+      "how": "A drawing, a word and a colour."
+    },
+    {
+      "what": "Order",
+      "how": "The heading says how the list is sorted, and the change is read out."
+    },
+    {
+      "what": "Deposit",
+      "how": "Digits line up on the units in both directions."
+    }
+  ],
+  "summary": [
+    "Answers one question first: is this tool here?",
+    "Late and lent out tools have one button to take them back.",
+    "We propose: the last list stays readable without a connection.",
+    "Lending out has no button yet. It needs its own page."
+  ],
+  "log": [
+    {
+      "version": 1,
+      "date": "2026-12-24",
+      "text": "First version."
+    }
+  ],
+  "seen": null
+}

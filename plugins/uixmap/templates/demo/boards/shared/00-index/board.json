@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "id": "shared/00-index",
+  "step": 0,
+  "title": "Index",
+  "screens": [],
+  "components": [],
+  "rules": [],
+  "motion": [],
+  "elements": [],
+  "summary": [
+    "Every board of the project, with its status.",
+    "Open a card to see the board. The dot and the word show how far it is."
+  ],
+  "log": [],
+  "seen": null
+}

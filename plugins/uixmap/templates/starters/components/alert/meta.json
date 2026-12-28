@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "name": "alert",
+  "states": ["default"],
+  "variants": ["info", "success", "warning", "danger"],
+  "strings": ["c.alert.success", "c.alert.warning", "c.alert.danger", "c.alert.info", "c.alert.close"],
+  "rules": [],
+  "a11y": {
+    "role": "alert for warning and danger, status for info and success",
+    "name": "the kind in words, then the title and the text",
+    "keys": [
+      {"key": "Tab", "does": "move to the actions and the close button"}
+    ],
+    "focus": "a form may move the focus to it; after close it goes to the main part of the page",
+    "announces": "the whole message when it appears",
+    "touch": "device touch minimum on its buttons",
+    "reduced": "no movement",
+    "source": "apg:alert"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": []
+  },
+  "sample": {
+    "close": true
+  },
+  "native": {
+    "web": {"name": "div role=alert", "checked": null, "ref": null},
+    "flutter": {"name": "MaterialBanner", "checked": null, "ref": null}
+  }
+}

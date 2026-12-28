@@ -1,0 +1,227 @@
+"""look.py: the drawn directions, the owner's choice and the signs of a dated look."""
+import sys
+
+sys.dont_write_bytecode = True
+
+import copy
+import os
+import shutil
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import p1_helpers as h
+
+sys.path.insert(0, os.path.join(h.PLUGIN, "scripts"))
+import baseboards
+import look
+
+
+def direction(name, ar):
+    return {"id": name, "name": {"en": name.title(), "ar": ar}, "idea": "An idea.", "remember": "One thing.", "risk": "A risk.",
+            "from": ["counter.md:14"], "axes": {a: "%s of %s" % (a, name) for a in look.AXES}}
+
+
+LOOK = {"v": 1, "screen": "Seeds", "usual": "Green on cream", "directions":
+        [direction("market", "السوق"), direction("garden", "الحديقة"), direction("label", "الملصق")]}
+
+
+def page(ids, extra=""):
+    parts = "".join('<div data-part="%s"><input><br></div>' % p for p in look.PARTS)
+    return "<!DOCTYPE html><html><head>%s</head><body>%s</body></html>" % (
+        extra, "".join('<section data-look="%s">%s</section>' % (i, parts) for i in ids))
+
+
+class LookCase(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="uixmap-look-")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        code, out, err = h.run("scaffold", "init", "--project", self.tmp, "--id", "seed", "--name", "Seedbox", "--langs", "en,ar")
+        self.assertEqual(code, 0, out + err)
+        self.project = h.uixlib.find_project(self.tmp)
+        self.data = copy.deepcopy(LOOK)
+        self.save(page(["market", "garden", "label"]))
+
+    def save(self, source=None):
+        os.makedirs(self.project.path("look"), exist_ok=True)
+        h.uixlib.write_json(self.project.path("look", "look.json"), self.data)
+        if source is not None:
+            h.uixlib.write_text(self.project.path("look", "directions.html"), source)
+
+    def codes(self):
+        return sorted({f.code if hasattr(f, "code") else f.check for f in look.check(self.project)})
+
+    def look(self, *args):
+        return h.run("look", *args, "--project", self.tmp)
+
+
+class Directions(LookCase):
+    def test_complete(self):
+        self.assertEqual(self.codes(), ["L07"], "only the choice is open")
+
+    def test_nothing_yet(self):
+        shutil.rmtree(self.project.path("look"))
+        self.assertEqual(self.codes(), ["L01"])
+
+    def test_two_are_not_enough(self):
+        self.data["directions"].pop()
+        self.save()
+        self.assertIn("L02", self.codes())
+
+    def test_same_look_in_two_colours(self):
+        axes = dict(self.data["directions"][0]["axes"], colour="blue", type="other", shape="other")
+        self.data["directions"][1]["axes"] = axes
+        self.save()
+        self.assertIn("L03", self.codes())
+
+    def test_no_fact_of_the_product(self):
+        self.data["directions"][0]["from"] = [" "]
+        self.save()
+        self.assertIn("L04", self.codes())
+
+    def test_a_part_is_not_drawn(self):
+        self.save(page(["market", "garden", "label"]).replace('data-part="radio"', "", 1))
+        found = [f for f in look.check(self.project) if "does not draw" in f.message]
+        self.assertEqual(len(found), 1)
+        self.assertIn("radio", found[0].message)
+        self.data["leave_out"] = {"radio": "Nothing here is one of many."}
+        self.save()
+        self.assertNotIn("L05", self.codes())
+
+    def test_network(self):
+        fonts = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik">'
+        self.save(page(["market", "garden", "label"], fonts))
+        self.assertNotIn("L06", self.codes())
+        for bad in ('<script src="https://cdn.example.com/a.js"></script>', "<style>body{background:url(//x.example/a.png)}</style>",
+                    '<link href="https://fonts.googleapis.com.example/x.css">', '<script>fetch("https://api.x.com/a")</script>',
+                    '<object data="https://x.com/a.svg"></object>', '<svg><image xlink:href="//x.com/a.png"/></svg>',
+                    '<img srcset="a.png 1x, https://x.com/b.png 2x">', '<style>a{background:image-set("https://x.com/a.png" 1x)}</style>',
+                    '<p style="background:url(https://x.com/a.png)"></p>', '<script>import("//x.com/a.js")</script>'):
+            self.save(page(["market", "garden", "label"], bad))
+            self.assertIn("L06", self.codes(), bad)
+
+    def test_not_the_network(self):
+        for good in ('<a href="https://x.com">x</a>', "<p>Open https://x.com</p>", '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
+                     '<script>// a comment\nvar n="http://www.w3.org/2000/svg";</script>', '<input placeholder="https://x.com">',
+                     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'):
+            self.save(page(["market", "garden", "label"], good))
+            self.assertNotIn("L06", self.codes(), good)
+
+    def test_build(self):
+        self.assertEqual(self.look("build")[0], 0)
+        self.assertTrue(os.path.isfile(self.project.path("dist", "look.html")))
+        self.data["directions"].pop()
+        self.save()
+        os.remove(self.project.path("dist", "look.html"))
+        self.assertEqual(self.look("build")[0], 1)
+        self.assertFalse(os.path.exists(self.project.path("dist", "look.html")))
+
+
+class Choice(LookCase):
+    def choose(self, words, name="garden", *more):
+        return self.look("choose", "--direction", name, "--words", words, *more)[0]
+
+    def test_named(self):
+        for words in ("I take Garden", "number 2", "رقم ٢", "عجبتني الحديقة", "garden please", "the second one", "الثاني", "I like the second",
+                      "number 2, not number 1", "الحديقة أحلى من الكل"):
+            self.save()
+            self.assertEqual(self.choose(words), 0, words)
+            self.assertEqual(self.codes(), [], words)
+
+    def test_not_a_choice(self):
+        for words in ("continue", "the nice one", "not Garden", "مو الحديقة", "ما أريد رقم 2", "Garden?", "number 12", "number 1", "",
+                      "anything but number 2", "الحديقة لا، السوق", "garden. no wait, market", "give me 2 more days", "2.5", "wait a second",
+                      "كلشي إلا الحديقة", "كل شي غير الحديقة", "number 2 or number 3", "number 2 with the buttons of number 1"):
+            self.assertEqual(self.choose(words), 3, words)
+        self.assertEqual(self.codes(), ["L07"])
+
+    def test_a_name_is_not_yet_a_choice(self):
+        for words in ("garden is ugly", "I hate garden", "drop garden", "maybe garden", "what is garden", "garden - no", "garden if you fix the colour",
+                      "garden was the old one", "الحديقة بشعة", "الحديقة ممكن", "شيل الحديقة", "market is better than garden", "السوق أحلى من الحديقة",
+                      "garden is fine but I want market", "garden I think, not sure", "garden is meh", "garden gives me a headache", "الثاني سيء",
+                      "الحديقة مملة", "garden looks like every other shop", "why garden", "garden, my head hurts", "garden but market", "garden but market is nicer", "is garden good",
+                      "so-so garden", "garden really", "garden is good is it", "good garden", "garden but it is odd"):
+            self.assertEqual(self.choose(words), 3, words)
+        for words in ("let's go with the second one", "number two", "اختار الحديقة", "نمشي على رقم 2", "رقم 2 بس الظل خفيف", "garden, make the buttons bigger", "garden looks great, take it", "الحديقة هي الأفضل"):
+            self.assertEqual(self.choose(words), 0, words)
+        self.assertEqual(self.choose("garden, and nothing from market", "garden", "--mix", "button=market"), 3)
+
+    def test_mix(self):
+        self.assertEqual(self.choose("number 2 with the buttons of number 1", "garden", "--mix", "button=market"), 0)
+        self.assertEqual(look.data_of(self.project)["choice"]["mix"], {"button": "market"})
+        self.assertEqual(self.choose("number 2", "garden", "--mix", "button=market"), 3, "market was not named")
+        self.assertEqual(self.choose("number 2 and 1", "garden", "--mix", "hat=market"), 2)
+
+    def test_a_changed_direction_is_shown_again(self):
+        self.assertEqual(self.choose("number 2"), 0)
+        self.data = look.data_of(self.project)
+        self.data["directions"][1]["idea"] = "Something else."
+        self.save()
+        self.assertEqual(self.codes(), ["L07"])
+
+    def test_a_changed_page_or_mix_is_shown_again(self):
+        more = ("number 2 with the buttons of number 1", "garden", "--mix", "button=market")
+        self.assertEqual(self.choose(*more), 0)
+        self.assertEqual(self.codes(), [])
+        self.data = look.data_of(self.project)
+        self.data["directions"][0]["idea"] = "Something else."
+        self.save()
+        self.assertEqual(self.codes(), ["L07"])
+        self.assertEqual(self.choose(*more), 0)
+        h.uixlib.write_text(self.project.path("look", "directions.html"), page(["market", "garden", "label"]) + "<p>New</p>")
+        self.assertEqual(self.codes(), ["L07"])
+
+    def test_the_hook_shows_the_sentence(self):
+        import hook
+        hook.uixlib = h.uixlib
+        for command in ('python3 "$ROOT/scripts/look.py" choose --direction garden --words "number 2" --mix button=market',
+                        "python3 -c 'import look; look.choose(p, \"garden\", \"number 2\", [])'"):
+            given = {"tool_name": "Bash", "tool_input": {"command": command}, "cwd": self.tmp}
+            said = (hook.on_pre(given, self.project) or {}).get("hookSpecificOutput", {})
+            self.assertEqual(said.get("permissionDecision"), "ask", command)
+            self.assertIn("number 2", said["permissionDecisionReason"])
+        given["tool_input"]["command"] = "python3 look.py check"
+        self.assertIsNone(hook.on_pre(given, self.project))
+
+    def test_design_system_waits_for_it(self):
+        self.assertEqual(h.run("scaffold", "board", "--id", "shared/02-design-system", "--title", "Design system", "--kind", "system",
+                               "--add", "--project", self.tmp)[0], 0)
+
+        def found():
+            return [f for f in baseboards.Check(self.project).run() if f.check == "B15"]
+
+        self.assertEqual([f.level for f in found()], ["warning"])
+        h.edit_json(self.project.path("boards.json"), lambda d: next(
+            b for b in d["boards"] if b["id"] == "shared/02-design-system").update(status="proposed"))
+        self.assertEqual([f.level for f in found()], ["error"])
+        self.assertEqual(self.choose("number 2"), 0)
+        self.assertEqual(found(), [])
+
+
+class Signs(LookCase):
+    def test_signs_of_a_dated_look(self):
+        for name in "abcd":
+            os.makedirs(self.project.path("components", name))
+            h.uixlib.write_text(self.project.path("components", name, "component.css"),
+                                ".c-%s{border:var(--border-thin) solid var(--border-main)}" % name)
+        before = look.signs(self.project)
+        self.assertTrue([s for s in before if "4 of 4 components are held" in s], before)
+        self.assertTrue([s for s in before if "Only 0 of 4" in s], before)
+        for name in "abcd":
+            h.uixlib.write_text(self.project.path("components", name, "component.css"),
+                                ".c-%s{background:var(--bg-raised);transition:transform var(--motion-duration-fast)}" % name)
+        self.assertFalse([s for s in look.signs(self.project) if "components" in s])
+
+    def test_broken_files_do_not_crash(self):
+        for name in ("space", "type", "semantic", "primitives"):
+            h.uixlib.write_json(self.project.path("tokens", name + ".json"), {"radius": 3, "themes": [], "family": None})
+        self.assertEqual(look.signs(self.project), [])
+        self.data["directions"] = [3, {"id": None}, {"id": "a", "axes": 4, "from": 5}, {"id": "b", "from": True}]
+        self.save()
+        self.assertEqual(self.look("check")[0], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

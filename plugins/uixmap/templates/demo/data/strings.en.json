@@ -1,0 +1,20 @@
+{
+  "list.title": "Products",
+  "list.count": "Items",
+  "list.total": "Total value",
+  "list.user": "Signed in as",
+  "list.add": "Add product",
+  "list.edit": "Edit",
+  "list.edit.named": "Edit {name}",
+  "list.col.name": "Product",
+  "list.col.note": "Availability",
+  "list.col.price": "Price",
+  "list.empty": "No products yet",
+  "list.empty.admin": "Add the first product to start the list.",
+  "list.empty.viewer": "Products appear here when an admin adds them.",
+  "list.loading": "Loading products",
+  "list.error": "The products did not load",
+  "list.error.help": "Check the connection, then try again.",
+  "list.retry": "Try again",
+  "list.sample": "The next step is not part of this sample."
+}

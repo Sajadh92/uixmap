@@ -1,0 +1,270 @@
+{
+  "v": 1,
+  "id": "panel/10-auth",
+  "step": 10,
+  "title": "Sign in",
+  "profile": {
+    "part": [
+      "form",
+      "field"
+    ],
+    "job": [
+      "signin"
+    ],
+    "stakes": [
+      "undoable"
+    ],
+    "shape": [
+      "prose"
+    ],
+    "volume": [
+      "few"
+    ]
+  },
+  "screens": [
+    {
+      "id": "sign-in",
+      "label": "Sign in",
+      "labels": {
+        "ar": "تسجيل الدخول",
+        "ckb": "چوونەژوورەوە"
+      },
+      "page": "panel/sign-in",
+      "states": [
+        {
+          "id": "default",
+          "label": "First time",
+          "labels": {
+            "ar": "المرة الأولى",
+            "ckb": "یەکەم جار"
+          }
+        },
+        {
+          "id": "loading",
+          "label": "Checks",
+          "labels": {
+            "ar": "جارٍ التحقق",
+            "ckb": "دەپشکنرێت"
+          }
+        },
+        {
+          "id": "error",
+          "label": "Not right",
+          "labels": {
+            "ar": "بيانات غير صحيحة",
+            "ckb": "زانیاری هەڵە"
+          }
+        },
+        {
+          "id": "locked",
+          "label": "Too many tries",
+          "labels": {
+            "ar": "محاولات كثيرة",
+            "ckb": "هەوڵی زۆر"
+          }
+        }
+      ],
+      "notApplicable": {
+        "empty": "The page starts with two empty fields."
+      },
+      "roles": [
+        "admin",
+        "viewer"
+      ]
+    },
+    {
+      "id": "reset",
+      "label": "Forgotten password",
+      "labels": {
+        "ar": "نسيان كلمة المرور",
+        "ckb": "لەبیرکردنی وشەی نهێنی"
+      },
+      "page": "panel/reset",
+      "states": [
+        {
+          "id": "default",
+          "label": "Ask for a code",
+          "labels": {
+            "ar": "طلب رمز",
+            "ckb": "داوای کۆد بکە"
+          }
+        },
+        {
+          "id": "loading",
+          "label": "Sends",
+          "labels": {
+            "ar": "جارٍ الإرسال",
+            "ckb": "دەنێردرێت"
+          }
+        },
+        {
+          "id": "error",
+          "label": "Not sent",
+          "labels": {
+            "ar": "تعذر الإرسال",
+            "ckb": "نەنێردرا"
+          }
+        },
+        {
+          "id": "sent",
+          "label": "Sent",
+          "labels": {
+            "ar": "تم الإرسال",
+            "ckb": "نێردرا"
+          }
+        }
+      ],
+      "notApplicable": {
+        "empty": "The page starts with an empty field."
+      },
+      "roles": [
+        "admin",
+        "viewer"
+      ]
+    },
+    {
+      "id": "code",
+      "label": "New password",
+      "labels": {
+        "ar": "كلمة مرور جديدة",
+        "ckb": "وشەی نهێنیی نوێ"
+      },
+      "page": "panel/code",
+      "states": [
+        {
+          "id": "default",
+          "label": "Code and password",
+          "labels": {
+            "ar": "الرمز وكلمة المرور",
+            "ckb": "کۆد و وشەی نهێنی"
+          }
+        },
+        {
+          "id": "loading",
+          "label": "Saves",
+          "labels": {
+            "ar": "جارٍ الحفظ",
+            "ckb": "پاشەکەوت دەکرێت"
+          }
+        },
+        {
+          "id": "error",
+          "label": "Wrong code",
+          "labels": {
+            "ar": "رمز خاطئ",
+            "ckb": "کۆدی هەڵە"
+          }
+        },
+        {
+          "id": "expired",
+          "label": "Old code",
+          "labels": {
+            "ar": "رمز منتهي الصلاحية",
+            "ckb": "کۆدی بەسەرچوو"
+          }
+        }
+      ],
+      "notApplicable": {
+        "empty": "The page starts with two empty fields."
+      },
+      "roles": [
+        "admin",
+        "viewer"
+      ]
+    }
+  ],
+  "data": [
+    "normal"
+  ],
+  "axes": [],
+  "components": [
+    "alert",
+    "button",
+    "checkbox",
+    "field",
+    "select",
+    "icon-button"
+  ],
+  "rules": [],
+  "motion": [
+    {
+      "what": "The button waits",
+      "trigger": "The check runs",
+      "duration": "{motion.duration.slow}",
+      "easing": "{motion.easing.inout}",
+      "reduced": "A still ring and the words"
+    }
+  ],
+  "elements": [
+    {
+      "screen": "sign-in",
+      "element": "sign in",
+      "endpoint": "-",
+      "field": "email and password",
+      "backend": "later"
+    },
+    {
+      "screen": "sign-in",
+      "element": "lock",
+      "endpoint": "-",
+      "field": "after five tries, 15 minutes",
+      "backend": "later"
+    },
+    {
+      "screen": "reset",
+      "element": "send a code",
+      "endpoint": "-",
+      "field": "works for 10 minutes",
+      "backend": "later"
+    },
+    {
+      "screen": "code",
+      "element": "save the password",
+      "endpoint": "-",
+      "field": "code and new password",
+      "backend": "later"
+    }
+  ],
+  "behaviour": [
+    {
+      "what": "After sign in",
+      "does": "The list of tools, or the page of the link the person opened."
+    },
+    {
+      "what": "No register page",
+      "does": "The keeper adds a helper. A stranger cannot make an account."
+    },
+    {
+      "what": "What it never says",
+      "does": "If an email belongs to an account. The answer is the same for every email."
+    },
+    {
+      "what": "Backend",
+      "does": "None of these screens has a backend yet. They show what we need from it."
+    }
+  ],
+  "access": [
+    {
+      "what": "Fields",
+      "how": "A password can be pasted and shown. The browser can fill it."
+    },
+    {
+      "what": "Wrong answer",
+      "how": "The message comes first, and what was typed stays."
+    }
+  ],
+  "summary": [
+    "Three short pages: sign in, ask for a code, new password.",
+    "The language can be changed before sign in.",
+    "People do not register. The keeper adds them.",
+    "The numbers are proposals: 5 tries, 15 minutes, 10 minutes."
+  ],
+  "log": [
+    {
+      "version": 1,
+      "date": "2026-12-24",
+      "text": "First version."
+    }
+  ],
+  "seen": null
+}

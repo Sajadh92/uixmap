@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "id": "shared/02-design-system",
+  "step": 2,
+  "title": "Design system",
+  "screens": [],
+  "components": ["button", "list-row", "state-box"],
+  "rules": [],
+  "motion": [],
+  "elements": [],
+  "summary": [
+    "The colours, type, spacing, motion and components that every screen uses.",
+    "All values come from the token files. Change a token and every board changes with it.",
+    "Each colour pair shows its contrast ratio."
+  ],
+  "log": [],
+  "seen": null
+}

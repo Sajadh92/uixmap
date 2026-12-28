@@ -1,0 +1,189 @@
+<!--group {"id":"navigation","en":"Navigation","ar":"التنقل"}-->
+<x-item id="nav-shop" en="Top bar of a shop" ar="الشريط العلوي لمتجر" size="l"><x-doc rules="NV2 NV14 NV6">{{For a shop: the name first, search in the middle, basket and account at the end. On a phone the links go behind one button.|للمتجر: الاسم أولا، والبحث في الوسط، والسلة والحساب في النهاية. وفي الهاتف تدخل الروابط خلف زر واحد.}}</x-doc>
+<div class="nav-box"><header class="nav-bar nav-shop">
+<button type="button" class="btn btn--icon btn--ghost nav-burger" aria-label="{{Menu|القائمة}}" aria-expanded="false" data-act="toggle:links"><i class="ico" data-i="menu"></i></button>
+<a class="nav-logo" href="#"><i class="ico" data-i="sprout"></i><span>{{Warda|وردة}}</span></a>
+<nav class="nav-links" aria-label="{{Main|الرئيسية}}">
+<a class="nav-link" href="#" aria-current="page">{{Plants|النباتات}}</a>
+<a class="nav-link" href="#">{{Pots|الأصص}}</a>
+<a class="nav-link" href="#">{{Cups|الأكواب}}</a>
+<a class="nav-link" href="#">{{Offers|العروض}}</a>
+</nav>
+<label class="ctl nav-find"><i class="ico" data-i="search"></i><span class="sr">{{Search the shop|ابحث في المتجر}}</span><input type="search" placeholder="{{Olive tree, blue cup|شجرة زيتون، كوب أزرق}}"></label>
+<div class="row tight nowrap nav-tools"><button type="button" class="btn btn--icon btn--ghost nav-wide" aria-label="{{Saved items|المحفوظات}}"><i class="ico" data-i="heart"></i></button><button type="button" class="btn btn--icon btn--ghost" aria-label="{{Account|الحساب}}"><i class="ico" data-i="user"></i></button><button type="button" class="btn btn--main nav-cart" aria-label="{{Basket, 3 items|السلة، 3 منتجات}}"><i class="ico" data-i="shopping-bag"></i><span class="num">3</span></button></div>
+<nav class="nav-drop" data-name="links" hidden aria-label="{{Sections|الأقسام}}">
+<a class="item" href="#"><span class="grow">{{Plants|النباتات}}</span><i class="ico" data-i="chevron-right" data-turn></i></a>
+<a class="item" href="#"><span class="grow">{{Pots|الأصص}}</span><i class="ico" data-i="chevron-right" data-turn></i></a>
+<a class="item" href="#"><span class="grow">{{Cups|الأكواب}}</span><i class="ico" data-i="chevron-right" data-turn></i></a>
+<a class="item" href="#"><span class="grow">{{Offers|العروض}}</span><i class="ico" data-i="chevron-right" data-turn></i></a>
+</nav>
+</header></div>
+</x-item>
+<x-item id="nav-work" en="Top bar of a work system" ar="الشريط العلوي لنظام عمل" size="l"><x-doc rules="NV2 NV9 NV15">{{For people who work in it all day: where I am at the start, one search for everything, and the tools always in the same order.|لمن يعمل فيه طوال اليوم: أين أنا في البداية، وبحث واحد لكل شيء، والأدوات بالترتيب نفسه دائما.}}</x-doc>
+<div class="nav-box"><header class="nav-bar nav-work">
+<a class="nav-logo" href="#" aria-label="{{Mizan, home|ميزان، الرئيسية}}"><i class="ico" data-i="scale"></i><span class="nav-wide">{{Mizan|ميزان}}</span></a>
+<label class="ctl nav-context"><i class="ico" data-i="store"></i><span class="sr">{{Branch|الفرع}}</span><select><option>{{Karrada branch|فرع الكرادة}}</option><option>{{Mansour branch|فرع المنصور}}</option></select><i class="ico" data-i="chevrons-up-down"></i></label>
+<label class="ctl nav-find"><i class="ico" data-i="search"></i><span class="sr">{{Search everything|ابحث في كل شيء}}</span><input type="search" placeholder="{{Order, name or phone|طلب أو اسم أو هاتف}}"><kbd class="nav-key num nav-wide">Ctrl K</kbd></label>
+<div class="row tight nowrap nav-tools"><button type="button" class="btn btn--main" aria-label="{{New order|طلب جديد}}"><i class="ico" data-i="plus"></i><span class="nav-wide">{{New order|طلب جديد}}</span></button><button type="button" class="btn btn--icon btn--ghost" aria-label="{{Notifications, 5 waiting|التنبيهات، 5 بانتظارك}}"><i class="ico" data-i="bell"></i><span class="nav-count num">5</span></button><span class="nav-wide"><button type="button" class="btn btn--icon btn--ghost" aria-label="{{Help|المساعدة}}"><i class="ico" data-i="circle-question-mark"></i></button></span><button type="button" class="nav-me" aria-label="{{Account of Sara Ahmed|حساب سارة أحمد}}"><span class="avatar" style="--size:40px"><i class="art" data-art="person2" style="--ratio:1"></i></span><span class="nav-wide nav-two"><b>{{Sara Ahmed|سارة أحمد}}</b><small>{{Sales|المبيعات}}</small></span></button></div>
+</header></div>
+</x-item>
+<x-item id="nav-side" en="Side menu with groups and counts" ar="قائمة جانبية بمجموعات وأعداد" size="s"><x-doc rules="NV4 NV5 NV6">{{The main menu on a wide screen. Few groups, most used first, and a number only where something waits.|القائمة الرئيسية في الشاشة العريضة. مجموعات قليلة، والأكثر استخداما أولا، ورقم فقط حيث يوجد شيء ينتظر.}}</x-doc>
+<nav class="card nav-side" data-pick aria-label="{{Main menu|القائمة الرئيسية}}">
+<a class="nav-logo" href="#"><i class="ico" data-i="scale"></i><span>{{Mizan|ميزان}}</span></a>
+<div><p class="nav-title">{{Every day|كل يوم}}</p>
+<a class="item" href="#"><i class="ico" data-i="house"></i><span class="grow">{{Today|اليوم}}</span></a>
+<a class="item" href="#" aria-current="page"><i class="ico" data-i="clipboard-list"></i><span class="grow">{{Orders|الطلبات}}</span><span class="badge badge--main num" aria-label="{{12 waiting|12 بالانتظار}}">12</span></a>
+<a class="item" href="#"><i class="ico" data-i="calendar"></i><span class="grow">{{Appointments|المواعيد}}</span><span class="badge num" aria-label="{{3 today|3 اليوم}}">3</span></a>
+<a class="item" href="#"><i class="ico" data-i="message-circle"></i><span class="grow">{{Messages|الرسائل}}</span><span class="nav-live" role="img" aria-label="{{A customer is writing|زبون يكتب الآن}}"></span></a>
+</div><div><p class="nav-title">{{Shop|المتجر}}</p>
+<a class="item" href="#"><i class="ico" data-i="package"></i><span class="grow">{{Products|المنتجات}}</span></a>
+<a class="item" href="#"><i class="ico" data-i="users"></i><span class="grow">{{Customers|الزبائن}}</span></a>
+<a class="item" href="#"><i class="ico" data-i="chart-column"></i><span class="grow">{{Reports|التقارير}}</span></a>
+</div>
+<button type="button" class="nav-me"><span class="avatar" style="--size:40px"><i class="art" data-art="person2" style="--ratio:1"></i></span><span class="nav-two grow"><b>{{Sara Ahmed|سارة أحمد}}</b><small>{{Karrada branch|فرع الكرادة}}</small></span><i class="ico" data-i="chevrons-up-down"></i></button>
+</nav>
+</x-item>
+<x-item id="nav-rail" en="Narrow side menu with icons" ar="قائمة جانبية ضيقة بأيقونات" size="s"><x-doc rules="NV1 NV13 AX2">{{On a tablet, or when the work needs the width. The name shows on hover and focus, and one button opens the full menu.|في الجهاز اللوحي أو عندما يحتاج العمل إلى العرض. يظهر الاسم عند المرور والتركيز، وزر واحد يفتح القائمة كاملة.}}</x-doc>
+<div class="card card--flush nav-railbox"><nav class="nav-rail" data-pick aria-label="{{Main menu|القائمة الرئيسية}}">
+<button type="button" class="nav-tile" aria-expanded="false" aria-label="{{Show the names|أظهر الأسماء}}"><i class="ico" data-i="panel-left-open" data-turn></i><span class="nav-tip">{{Show the names|أظهر الأسماء}}</span></button>
+<a class="nav-tile" href="#" aria-label="{{Today|اليوم}}"><i class="ico" data-i="house"></i><span class="nav-tip">{{Today|اليوم}}</span></a>
+<a class="nav-tile" href="#" aria-label="{{Orders|الطلبات}}" aria-current="page"><i class="ico" data-i="clipboard-list"></i><span class="nav-tip">{{Orders|الطلبات}}</span><span class="nav-count num">12</span></a>
+<a class="nav-tile" href="#" aria-label="{{Appointments|المواعيد}}"><i class="ico" data-i="calendar"></i><span class="nav-tip">{{Appointments|المواعيد}}</span></a>
+<hr>
+<a class="nav-tile" href="#" aria-label="{{Products|المنتجات}}"><i class="ico" data-i="package"></i><span class="nav-tip">{{Products|المنتجات}}</span></a>
+<a class="nav-tile" href="#" aria-label="{{Customers|الزبائن}}"><i class="ico" data-i="users"></i><span class="nav-tip">{{Customers|الزبائن}}</span></a>
+<a class="nav-tile" href="#" aria-label="{{Settings|الإعدادات}}"><i class="ico" data-i="settings"></i><span class="nav-tip">{{Settings|الإعدادات}}</span></a>
+</nav><div class="nav-railpage"><p class="h4">{{Orders|الطلبات}}</p><p class="small muted">{{12 are waiting for you|12 طلبا بانتظارك}}</p>
+<div class="nav-line"><span class="num strong">2048</span><span class="small muted">{{Ready|جاهز}}</span></div>
+<div class="nav-line"><span class="num strong">2047</span><span class="small muted">{{Packing|قيد التغليف}}</span></div>
+<div class="nav-line"><span class="num strong">2046</span><span class="small muted">{{Paid|مدفوع}}</span></div>
+</div></div>
+</x-item>
+<x-item id="nav-inner" en="Menu inside the page" ar="قائمة داخل الصفحة" size="s"><x-doc rules="NV6 AX24 LK13">{{For a long section such as settings. Sub items open under their parent, and the line shows where you are.|لقسم طويل مثل الإعدادات. تفتح العناصر الفرعية تحت أصلها، ويبين الخط مكانك.}}</x-doc>
+<nav class="nav-inner" data-pick aria-label="{{Settings|الإعدادات}}"><p class="h4">{{Settings|الإعدادات}}</p>
+<a class="nav-in" href="#">{{Shop details|بيانات المتجر}}</a>
+<button type="button" class="nav-in" aria-expanded="true" data-act="toggle:pay"><span class="grow">{{Payment|الدفع}}</span><i class="ico" data-i="chevron-down"></i></button>
+<div class="nav-sub" data-name="pay"><a class="nav-in" href="#">{{Cash on delivery|الدفع عند الاستلام}}</a><a class="nav-in" href="#" aria-current="page">{{Cards|البطاقات}}</a><a class="nav-in" href="#">{{Refunds|استرجاع المبالغ}}</a></div>
+<button type="button" class="nav-in" aria-expanded="false" data-act="toggle:ship"><span class="grow">{{Delivery|التوصيل}}</span><i class="ico" data-i="chevron-down"></i></button>
+<div class="nav-sub" data-name="ship" hidden><a class="nav-in" href="#">{{Areas and prices|المناطق والأسعار}}</a><a class="nav-in" href="#">{{Working hours|ساعات العمل}}</a></div>
+<a class="nav-in" href="#">{{Team|الفريق}}</a></nav>
+</x-item>
+<x-item id="nav-bottom" en="Bottom bar of a phone app" ar="الشريط السفلي لتطبيق هاتف" size="s"><x-doc rules="NV10 NV5 SP2">{{Three to five main sections on a phone, near the thumb. With more sections, use a drawer.|ثلاثة إلى خمسة أقسام رئيسية في الهاتف قرب الإبهام. وإذا زادت الأقسام فاستخدم القائمة الجانبية.}}</x-doc>
+<div class="nav-phone"><div class="nav-screen"><p class="h4">{{Good morning, Ali|صباح الخير يا علي}}</p><i class="art nav-round" data-art="plant" style="--ratio:16/9"></i><p class="strong">{{Your fern needs water today|نبتة السرخس تحتاج إلى الماء اليوم}}</p><p class="small muted">{{Last time: 4 days ago|آخر مرة: قبل 4 أيام}}</p></div>
+<nav class="nav-bottom" data-pick aria-label="{{Main|الرئيسية}}">
+<a href="#" aria-current="page"><span class="nav-pill"><i class="ico" data-i="house"></i></span><span>{{Home|الرئيسية}}</span></a>
+<a href="#"><span class="nav-pill"><i class="ico" data-i="leaf"></i></span><span>{{My plants|نباتاتي}}</span></a>
+<a href="#"><span class="nav-pill"><i class="ico" data-i="shopping-bag"></i><span class="nav-count num" aria-label="{{2 items|منتجان}}">2</span></span><span>{{Basket|السلة}}</span></a>
+<a href="#"><span class="nav-pill"><i class="ico" data-i="user"></i></span><span>{{Account|حسابي}}</span></a>
+</nav></div>
+</x-item>
+<x-item id="nav-bottom-raised" en="Bottom bar with a raised button" ar="شريط سفلي بزر بارز" size="s"><x-doc rules="NV10 AC12 LY20">{{When people add one thing again and again: the add button sits in the middle, above the others.|عندما يضيف الناس شيئا واحدا مرة بعد مرة: زر الإضافة في الوسط وأعلى من غيره.}}</x-doc>
+<div class="nav-phone"><div class="nav-screen"><p class="small muted">{{Spent this month|مصروف هذا الشهر}}</p><p class="h3"><span class="num">312,000</span></p>
+<div class="nav-line"><i class="ico" data-i="coffee"></i><span class="grow">{{Coffee|قهوة}}</span><b class="num">4,500</b></div>
+<div class="nav-line"><i class="ico" data-i="bus"></i><span class="grow">{{Taxi|سيارة أجرة}}</span><b class="num">7,000</b></div>
+<div class="nav-line"><i class="ico" data-i="shopping-bag"></i><span class="grow">{{Groceries|بقالة}}</span><b class="num">38,250</b></div>
+</div><nav class="nav-bottom nav-bottom--raised" data-pick aria-label="{{Main|الرئيسية}}">
+<a href="#" aria-current="page"><span class="nav-pill"><i class="ico" data-i="wallet"></i></span><span>{{Spending|المصروف}}</span></a>
+<a href="#"><span class="nav-pill"><i class="ico" data-i="chart-column"></i></span><span>{{Months|الأشهر}}</span></a>
+<button type="button" class="btn btn--main nav-raise" aria-label="{{Add spending|أضف مصروفا}}"><i class="ico" data-i="plus"></i></button>
+<a href="#"><span class="nav-pill"><i class="ico" data-i="target"></i></span><span>{{Goals|الأهداف}}</span></a>
+<a href="#"><span class="nav-pill"><i class="ico" data-i="user"></i></span><span>{{Account|حسابي}}</span></a>
+</nav></div>
+</x-item>
+<x-item id="nav-drawer" en="Drawer of a phone" ar="قائمة منزلقة في الهاتف" size="s"><x-doc rules="NV1 NV10 AX4">{{On a phone with many sections. It comes from the start side, and a press outside or Esc closes it.|في الهاتف عند كثرة الأقسام. تأتي من جهة البداية، وتغلق بالضغط خارجها أو بزر Esc.}}</x-doc>
+<div class="nav-phone nav-phone--dim"><div class="nav-screen"><button type="button" class="btn btn--sm" data-act="toggle:drawer" aria-expanded="true"><i class="ico" data-i="menu"></i>{{Menu|القائمة}}</button></div>
+<div class="nav-drawer" data-name="drawer" role="dialog" aria-label="{{Menu|القائمة}}"><div class="row between nowrap"><span class="nav-logo"><i class="ico" data-i="sprout"></i><span>{{Warda|وردة}}</span></span><button type="button" class="btn btn--icon btn--ghost btn--sm" aria-label="{{Close|إغلاق}}" data-act="close:drawer"><i class="ico" data-i="x"></i></button></div>
+<nav data-pick aria-label="{{Sections|الأقسام}}">
+<a class="item" href="#" aria-current="page"><i class="ico" data-i="house"></i><span class="grow">{{Home|الرئيسية}}</span></a>
+<a class="item" href="#"><i class="ico" data-i="leaf"></i><span class="grow">{{Plants|النباتات}}</span></a>
+<a class="item" href="#"><i class="ico" data-i="coffee"></i><span class="grow">{{Cups|الأكواب}}</span></a>
+<a class="item" href="#"><i class="ico" data-i="tag"></i><span class="grow">{{Offers|العروض}}</span></a>
+<a class="item" href="#"><i class="ico" data-i="clipboard-list"></i><span class="grow">{{My orders|طلباتي}}</span></a>
+</nav><a class="item nav-foot" href="#"><i class="ico" data-i="log-out" data-turn></i>{{Sign out|تسجيل الخروج}}</a></div></div>
+</x-item>
+<x-item id="nav-crumb" en="Path of the page" ar="مسار الصفحة" size="s"><x-doc rules="IN3 NV32 AX35">{{From three levels deep. Every level is a link, and the last one is this page.|من ثلاثة مستويات فأكثر. كل مستوى رابط، والأخير هو هذه الصفحة.}}</x-doc>
+<nav aria-label="{{Path|المسار}}"><ol class="nav-crumb"><li><a href="#"><i class="ico" data-i="house"></i><span class="sr">{{Home|الرئيسية}}</span></a></li><li><i class="ico" data-i="chevron-right" data-turn></i><a href="#">{{Plants|النباتات}}</a></li><li><i class="ico" data-i="chevron-right" data-turn></i><a href="#">{{Indoor|داخلية}}</a></li><li><i class="ico" data-i="chevron-right" data-turn></i><span aria-current="page">{{Fern|سرخس}}</span></li></ol></nav>
+</x-item>
+<x-item id="nav-crumb-fold" en="Path that folds" ar="مسار يطوى" size="s"><x-doc rules="NV14 PK5">{{When the path is long or the screen is narrow: the middle levels go behind one button.|عندما يطول المسار أو تضيق الشاشة: تدخل المستويات الوسطى خلف زر واحد.}}</x-doc>
+<nav class="col tight" aria-label="{{Path|المسار}}"><ol class="nav-crumb"><li><a href="#">{{Files|الملفات}}</a></li><li><i class="ico" data-i="chevron-right" data-turn></i><button type="button" class="btn btn--sm btn--icon" aria-label="{{3 more levels|3 مستويات أخرى}}" aria-expanded="true" data-act="toggle:more"><i class="ico" data-i="ellipsis"></i></button></li><li><i class="ico" data-i="chevron-right" data-turn></i><a href="#">{{March|آذار}}</a></li><li><i class="ico" data-i="chevron-right" data-turn></i><span aria-current="page">{{Rent|الإيجار}}</span></li></ol>
+<div class="pop nav-folded" data-name="more">
+<a class="item" href="#"><i class="ico" data-i="folder"></i>{{Shop papers|أوراق المتجر}}</a>
+<a class="item" href="#"><i class="ico" data-i="folder"></i>{{Money|المال}}</a>
+<a class="item" href="#"><i class="ico" data-i="folder"></i>2026</a>
+</div></nav>
+</x-item>
+<x-item id="nav-pages" en="Page numbers" ar="أرقام الصفحات" size="s"><x-doc rules="AX15 DT9">{{For long lists where people want to return to the same place. Always the first, the last and the neighbours.|للقوائم الطويلة التي يريد الناس العودة إلى المكان نفسه فيها. الأولى والأخيرة والمجاورة ظاهرة دائما.}}</x-doc>
+<div class="nav-box"><nav class="nav-pages" data-total="12" data-now="5" aria-label="{{Pages|الصفحات}}"><button type="button" class="btn btn--icon btn--sm btn--ghost" aria-label="{{Previous page|الصفحة السابقة}}" data-go="-1"><i class="ico" data-i="chevron-left" data-turn></i></button><ol></ol><button type="button" class="btn btn--icon btn--sm btn--ghost" aria-label="{{Next page|الصفحة التالية}}" data-go="1"><i class="ico" data-i="chevron-right" data-turn></i></button></nav></div>
+</x-item>
+<x-item id="nav-pages-size" en="Pages with size choice" ar="صفحات مع اختيار العدد" size="m"><x-doc rules="DT9 DT43">{{Under a work table: which rows I see, how many on a page, and the pages.|تحت جدول العمل: أي صفوف أرى، وكم في الصفحة، والصفحات.}}</x-doc>
+<div class="nav-box"><div class="card nav-foottable"><p class="small"><b class="num" data-range>21-40</b> <span class="muted">{{of|من}} <span class="num">236</span> {{orders|طلبا}}</span></p><label class="row tight nowrap small"><span class="muted">{{On each page|في كل صفحة}}</span><span class="ctl nav-size"><select><option>10</option><option selected>20</option><option>50</option></select><i class="ico" data-i="chevron-down"></i></span></label><nav class="nav-pages" data-total="12" data-now="2" aria-label="{{Pages|الصفحات}}"><button type="button" class="btn btn--icon btn--sm btn--line" aria-label="{{Previous page|الصفحة السابقة}}" data-go="-1"><i class="ico" data-i="chevron-left" data-turn></i></button><ol></ol><button type="button" class="btn btn--icon btn--sm btn--line" aria-label="{{Next page|الصفحة التالية}}" data-go="1"><i class="ico" data-i="chevron-right" data-turn></i></button></nav></div></div>
+</x-item>
+<x-item id="nav-more" en="Load more" ar="عرض المزيد" size="s"><x-doc rules="ST51 AX27 LY28">{{For looking around, not for work. It says how much was seen, and the footer stays reachable.|للتصفح لا للعمل. يذكر كم شوهد، ويبقى أسفل الصفحة في المتناول.}}</x-doc>
+<div class="col"><ul class="nav-tiles">
+<li><i class="art nav-round" data-art="plant" style="--ratio:1"></i><span class="small strong">{{Fern|سرخس}}</span></li>
+<li><i class="art nav-round" data-art="cup" style="--ratio:1"></i><span class="small strong">{{Clay cup|كوب طين}}</span></li>
+<li><i class="art nav-round" data-art="shoe" style="--ratio:1"></i><span class="small strong">{{Trail shoe|حذاء المشي}}</span></li>
+<li hidden><i class="art nav-round" data-art="place" style="--ratio:1"></i><span class="small strong">{{Poster|ملصق}}</span></li>
+<li hidden><i class="art nav-round" data-art="food" style="--ratio:1"></i><span class="small strong">{{Bowl|وعاء}}</span></li>
+<li hidden><i class="art nav-round" data-art="plant" style="--ratio:1"></i><span class="small strong">{{Olive|زيتون}}</span></li>
+<li hidden><i class="art nav-round" data-art="shape" style="--ratio:1"></i><span class="small strong">{{Cushion|وسادة}}</span></li>
+<li hidden><i class="art nav-round" data-art="cup" style="--ratio:1"></i><span class="small strong">{{Tea cup|كوب شاي}}</span></li>
+<li hidden><i class="art nav-round" data-art="city" style="--ratio:1"></i><span class="small strong">{{Print|لوحة}}</span></li>
+</ul><p class="small muted center" data-say><span class="num" data-seen>3</span> {{of|من}} <span class="num">9</span> {{seen|شوهدت}}</p><div class="meter"><i style="--v:33%"></i></div><button type="button" class="btn btn--line btn--block" data-more><i class="ico" data-i="plus"></i>{{Show 3 more|اعرض 3 أخرى}}</button></div>
+</x-item>
+<x-item id="nav-mega" en="Wide menu with pictures" ar="قائمة عريضة بصور" size="l"><x-doc rules="NV4 LK12 LY42">{{For a shop with many kinds. People see all of it at once, and a picture leads faster than a word.|لمتجر كثير الأصناف. يرى الناس كل شيء دفعة واحدة، والصورة تدل أسرع من الكلمة.}}</x-doc>
+<div class="nav-box col tight"><div class="nav-bar"><button type="button" class="nav-link" aria-expanded="true" data-act="toggle:mega">{{Plants|النباتات}}<i class="ico" data-i="chevron-down"></i></button><a class="nav-link" href="#">{{Cups|الأكواب}}</a><a class="nav-link" href="#">{{Offers|العروض}}</a></div>
+<div class="pop nav-mega" data-name="mega">
+<div><p class="nav-title">{{By place|حسب المكان}}</p><a class="item" href="#">{{Sunny window|نافذة مشمسة}}</a><a class="item" href="#">{{Shade|الظل}}</a><a class="item" href="#">{{Balcony|الشرفة}}</a></div>
+<div><p class="nav-title">{{By size|حسب الحجم}}</p><a class="item" href="#">{{For the desk|للمكتب}}</a><a class="item" href="#">{{For the floor|للأرض}}</a><a class="item" href="#">{{Trees|أشجار}}</a></div>
+<div><p class="nav-title">{{Care|العناية}}</p><a class="item" href="#">{{Soil|تربة}}</a><a class="item" href="#">{{Water cans|أباريق السقي}}</a><a class="item" href="#">{{Tools|أدوات}}</a></div>
+<a class="nav-photo" href="#"><i class="art" data-art="plant" style="--ratio:4/3"></i><span><b>{{Easy ones|السهلة}}</b><small>{{Water once a week|ماء مرة في الأسبوع}}</small></span></a>
+<a class="nav-photo" href="#"><i class="art" data-art="place" style="--ratio:4/3"></i><span><b>{{For the garden|للحديقة}}</b><small>{{New this month|جديد هذا الشهر}}</small></span></a>
+</div></div>
+</x-item>
+<x-item id="nav-toc" en="On this page" ar="في هذه الصفحة" size="s"><x-doc rules="LY21 NV6">{{Beside a long text. It marks the part being read.|بجانب نص طويل. يعلم على الجزء الذي يقرأ الآن.}}</x-doc>
+<nav class="nav-toc" data-pick aria-label="{{On this page|في هذه الصفحة}}"><p class="nav-title">{{On this page|في هذه الصفحة}}</p>
+<a class="nav-in" href="#">{{Choose a pot|اختر الأصيص}}</a>
+<a class="nav-in" href="#" aria-current="location">{{Prepare the soil|جهز التربة}}</a>
+<a class="nav-in nav-in--deep" href="#">{{How much sand|كمية الرمل}}</a>
+<a class="nav-in nav-in--deep" href="#">{{Drainage|تصريف الماء}}</a>
+<a class="nav-in" href="#">{{Water it|اسقها}}</a>
+<a class="nav-in" href="#">{{The first month|الشهر الأول}}</a>
+<p class="row tight small muted"><i class="ico" data-i="clock"></i>{{3 minutes left|بقيت 3 دقائق}}</p></nav>
+</x-item>
+<x-item id="nav-top" en="Back to top" ar="العودة إلى الأعلى" size="s"><x-doc rules="NV29 AX1">{{On long pages. It shows after some scrolling and hides at the start.|في الصفحات الطويلة. يظهر بعد بعض التمرير ويختفي في البداية.}}</x-doc>
+<div class="card card--flush nav-topbox"><div class="nav-long" data-scroll tabindex="0" role="region" aria-label="{{Care of a fern|العناية بالسرخس}}"><p class="h4">{{Care of a fern|العناية بالسرخس}}</p><p>{{A fern likes soft light and air that is not dry. Keep it away from the heater.|يحب السرخس الضوء الخفيف والهواء غير الجاف. أبعده عن المدفأة.}}</p><i class="art nav-round" data-art="plant" style="--ratio:16/9"></i><p>{{Water it when the top of the soil feels dry. In summer that is every three days, in winter once a week.|اسقه عندما يجف سطح التربة. في الصيف كل ثلاثة أيام، وفي الشتاء مرة في الأسبوع.}}</p><p>{{Brown tips mean that the air is dry. Put a plate of water beside the pot.|الأطراف البنية تعني أن الهواء جاف. ضع صحن ماء بجانب الأصيص.}}</p><p>{{Every second spring give it a larger pot and new soil.|كل ربيعين انقله إلى أصيص أكبر وتربة جديدة.}}</p></div><button type="button" class="btn btn--main btn--icon nav-totop" aria-label="{{Back to top|العودة إلى الأعلى}}"><i class="ico" data-i="arrow-up"></i></button></div>
+</x-item>
+<x-item id="nav-language" en="Language switch" ar="تبديل اللغة" size="s"><x-doc rules="IN9 IN11 LK8">{{Each language is written in its own language, so that everyone finds theirs. No flags.|كل لغة مكتوبة بلغتها ليجد كل شخص لغته. من دون أعلام.}}</x-doc>
+<div class="pop" role="radiogroup" aria-label="{{Language|اللغة}}">
+<div data-group>
+<button type="button" class="item nav-choice" role="radio" aria-checked="{{false|true}}" tabindex="{{-1|0}}" data-act="one"><span class="nav-lang" aria-hidden="true">ع</span><span class="grow" lang="ar">العربية</span><i class="ico" data-i="check"></i></button>
+<button type="button" class="item nav-choice" role="radio" aria-checked="{{true|false}}" tabindex="{{0|-1}}" data-act="one"><span class="nav-lang" aria-hidden="true">En</span><span class="grow" lang="en">English</span><i class="ico" data-i="check"></i></button>
+<button type="button" class="item nav-choice" role="radio" aria-checked="false" tabindex="-1" data-act="one"><span class="nav-lang" aria-hidden="true">ک</span><span class="grow" lang="ku">کوردی</span><i class="ico" data-i="check"></i></button>
+<button type="button" class="item nav-choice" role="radio" aria-checked="false" tabindex="-1" data-act="one"><span class="nav-lang" aria-hidden="true">Tr</span><span class="grow" lang="tr">Türkçe</span><i class="ico" data-i="check"></i></button>
+</div></div>
+</x-item>
+<x-item id="nav-theme" en="Theme switch" ar="تبديل المظهر" size="s"><x-doc rules="CL13 AX23">{{Light, dark, or as the device. The device is the start value, and the choice is kept.|فاتح أو داكن أو مثل الجهاز. البداية مثل الجهاز، ويحفظ الاختيار.}}</x-doc>
+<div class="col"><div class="nav-seg" data-group role="radiogroup" aria-label="{{Theme|المظهر}}">
+<button type="button" role="radio" aria-checked="true" tabindex="0" data-act="one" data-mode-to="light"><i class="ico" data-i="sun"></i><span>{{Light|فاتح}}</span></button>
+<button type="button" role="radio" aria-checked="false" tabindex="-1" data-act="one" data-mode-to="dark"><i class="ico" data-i="moon"></i><span>{{Dark|داكن}}</span></button>
+<button type="button" role="radio" aria-checked="false" tabindex="-1" data-act="one" data-mode-to="auto"><i class="ico" data-i="monitor"></i><span>{{Device|الجهاز}}</span></button>
+</div><div class="nav-preview" data-preview><p class="h4">{{Evening reading|قراءة المساء}}</p><p class="small muted">{{This is how a page will look.|هكذا ستبدو الصفحة.}}</p><span class="badge badge--main">{{New|جديد}}</span></div></div>
+</x-item>
+<x-item id="nav-footer" en="Footer" ar="تذييل الصفحة" size="l"><x-doc rules="LY11 NV12 NV35">{{On public pages: help, hours and the papers. Not inside a work screen.|في الصفحات العامة: المساعدة وساعات العمل والوثائق. وليس داخل شاشة العمل.}}</x-doc>
+<div class="nav-box"><footer class="nav-footer"><div class="nav-about"><a class="nav-logo" href="#"><i class="ico" data-i="sprout"></i><span>{{Warda|وردة}}</span></a><p class="muted">{{Plants and cups for small homes, from a family shop in Baghdad.|نباتات وأكواب للبيوت الصغيرة، من متجر عائلي في بغداد.}}</p><div class="row tight"><button type="button" class="btn btn--icon btn--soft btn--sm" aria-label="{{Call us|اتصل بنا}}"><i class="ico" data-i="phone"></i></button><button type="button" class="btn btn--icon btn--soft btn--sm" aria-label="{{Write to us|راسلنا}}"><i class="ico" data-i="message-circle"></i></button><button type="button" class="btn btn--icon btn--soft btn--sm" aria-label="{{Find the shop|موقع المتجر}}"><i class="ico" data-i="map-pin"></i></button></div></div>
+<nav aria-label="{{Shop|المتجر}}"><p class="nav-title">{{Shop|المتجر}}</p><a href="#">{{Plants|النباتات}}</a><a href="#">{{Cups|الأكواب}}</a><a href="#">{{Gift cards|بطاقات الهدايا}}</a></nav>
+<nav aria-label="{{Help|المساعدة}}"><p class="nav-title">{{Help|المساعدة}}</p><a href="#">{{Track an order|تتبع طلبا}}</a><a href="#">{{Return something|أرجع منتجا}}</a><a href="#">{{Plant care|العناية بالنبات}}</a></nav>
+<div class="nav-hours"><p class="nav-title">{{We are open|ساعات العمل}}</p><p class="row between"><span>{{Saturday to Thursday|السبت إلى الخميس}}</span><b class="num">9:00-21:00</b></p><p class="row between"><span>{{Friday|الجمعة}}</span><b class="num">15:00-21:00</b></p></div>
+<div class="nav-legal small"><span class="muted">{{2026 Warda. All rights reserved.|2026 وردة. كل الحقوق محفوظة.}}</span><span class="row"><a class="link" href="#">{{Privacy|الخصوصية}}</a><a class="link" href="#">{{Terms|الشروط}}</a><a class="link" href="#">{{Returns|الإرجاع}}</a></span></div></footer></div>
+</x-item>
+<x-item id="nav-skip" en="Skip link" ar="رابط التخطي" size="s"><x-doc rules="AX6 AX1">{{The first stop of the Tab key on every page. It is seen only when it has the focus; here it is shown.|أول محطة لمفتاح Tab في كل صفحة. يرى فقط عند التركيز عليه، وهنا نعرضه ظاهرا.}}</x-doc>
+<div class="card card--flush nav-skipbox"><a class="btn btn--main nav-skip" href="#"><i class="ico" data-i="corner-down-right"></i>{{Skip to the content|انتقل إلى المحتوى}}</a><div class="nav-skiphead" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="nav-skipmain" tabindex="-1"><p class="h4">{{Our plants|نباتاتنا}}</p><p class="small muted">{{The focus lands here, after the whole menu.|يصل التركيز إلى هنا، بعد القائمة كلها.}}</p></div></div>
+</x-item>
+<x-item id="nav-detail" en="Header of a detail page" ar="رأس صفحة التفاصيل" size="m"><x-doc rules="NV3 NV18 NV26">{{One thing opened from a list: the way back by its name, what it is, its state, and what I can do.|عنصر فتح من قائمة: طريق الرجوع باسمه، وما هو، وحالته، وما يمكنني فعله.}}</x-doc>
+<div class="nav-box"><header class="card nav-detail"><div class="row between nowrap"><a class="btn btn--ghost btn--sm nav-back" href="#"><i class="ico" data-i="arrow-left" data-turn></i>{{All orders|كل الطلبات}}</a><div class="row tight nowrap"><span class="small muted nav-wide">{{4 of 18|4 من 18}}</span><button type="button" class="btn btn--icon btn--sm btn--ghost" aria-label="{{Previous order|الطلب السابق}}"><i class="ico" data-i="chevron-left" data-turn></i></button><button type="button" class="btn btn--icon btn--sm btn--ghost" aria-label="{{Next order|الطلب التالي}}"><i class="ico" data-i="chevron-right" data-turn></i></button></div></div>
+<div class="nav-detailrow"><div class="grow"><div class="row tight"><h4 class="h3">{{Order|طلب}} <span class="num">2048</span></h4><span class="badge badge--ok"><i class="ico" data-i="package-check"></i>{{Ready to send|جاهز للإرسال}}</span></div><p class="muted small">{{Sara Ahmed, 3 items, paid by card|سارة أحمد، 3 منتجات، مدفوع بالبطاقة}}</p></div><div class="row tight nowrap nav-acts"><button type="button" class="btn btn--main"><i class="ico" data-i="truck"></i>{{Send|أرسل}}</button><button type="button" class="btn btn--line" aria-label="{{Print|اطبع}}"><i class="ico" data-i="printer"></i><span class="nav-wide">{{Print|اطبع}}</span></button><button type="button" class="btn btn--icon btn--ghost" aria-label="{{More actions|أفعال أخرى}}"><i class="ico" data-i="ellipsis"></i></button></div></div></header></div>
+</x-item>
+<x-item id="nav-next" en="Before and after" ar="السابق والتالي" size="m"><x-doc rules="NV26 IN3 AX35">{{At the end of an article or a lesson. It names the next one; an arrow alone does not invite.|في نهاية مقال أو درس. يذكر اسم التالي، فالسهم وحده لا يدعو أحدا.}}</x-doc>
+<nav class="cols-2" aria-label="{{More lessons|دروس أخرى}}"><a class="card is-link nav-next" href="#"><i class="ico" data-i="arrow-left" data-turn></i><span><small>{{Before|السابق}}</small><b>{{Choose a pot|اختر الأصيص}}</b></span></a><a class="card is-link nav-next nav-next--on" href="#"><span><small>{{Next lesson|الدرس التالي}}</small><b>{{Water it the right way|اسقها بالطريقة الصحيحة}}</b></span><i class="ico" data-i="arrow-right" data-turn></i></a></nav>
+</x-item>

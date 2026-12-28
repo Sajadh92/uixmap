@@ -1,0 +1,5 @@
+.p-say{display:grid;align-content:start;gap:var(--space-4);max-inline-size:calc(var(--space-8) * 24);padding:var(--space-4)}
+.p-say:focus-visible{outline:none}
+.p-say>*{min-inline-size:0}
+.p-say-title{margin:0;font-size:var(--type-size-xl)}
+@media (min-width:640px){.p-say{padding:var(--space-6)}}

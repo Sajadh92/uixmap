@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "boards": [
+    {"id": "shared/00-index", "interface": "shared", "kind": "index", "title": "Index", "needs": [], "status": "wip", "version": 1},
+    {"id": "shared/02-design-system", "interface": "shared", "kind": "system", "title": "Design system", "needs": [], "status": "wip", "version": 1},
+    {"id": "app/10-sample", "interface": "app", "kind": "screens", "title": "Product list", "needs": ["shared/02-design-system"], "status": "wip", "version": 1, "twin": null}
+  ]
+}

@@ -1,0 +1,86 @@
+<!--group {"id":"images","en":"Images","ar":"الصور"}-->
+<x-item id="image-caption" en="Picture with caption" ar="صورة مع شرح" size="s"><x-doc rules="IC10 VM6">{{When the picture needs a line to be understood. The caption adds something the eye cannot see.|عندما تحتاج الصورة إلى سطر كي تُفهم. والشرح يضيف ما لا تراه العين.}}</x-doc>
+<figure class="col tight">
+  <i class="art img-pic" data-art="plant" role="img" aria-label="{{A tall fern in a clay pot|سرخس طويل في أصيص من الفخار}}"></i>
+  <figcaption class="img-cap"><span class="strong">{{Tall fern, three years old|سرخس طويل عمره ثلاث سنوات}}</span><span class="small muted">{{Photo: Mariam, our Karrada shop|تصوير مريم، متجرنا في الكرادة}}</span></figcaption>
+</figure></x-item>
+
+<x-item id="image-ratios" en="Picture ratios" ar="نسب الصورة" size="m"><x-doc rules="IC10 IC13">{{Choose one ratio for each place and keep it. Square for products, wide for scenes, tall for people.|اختر نسبة واحدة لكل مكان والتزم بها. المربع للمنتجات، والعريض للمشاهد، والطويل للأشخاص.}}</x-doc>
+<div class="col">
+  <div class="img-ratio"><i class="art img-pic" data-art="place" data-pic style="--ratio:16/9" role="img" aria-label="{{Hills behind the farm|تلال خلف المزرعة}}"></i></div>
+  <div class="row tight" data-group role="group" aria-label="{{Ratio|النسبة}}">
+    <button class="chip" aria-pressed="false" data-act="one" data-r="1"><span class="img-shape" style="--ratio:1"></span><span dir="ltr">1:1</span></button>
+    <button class="chip" aria-pressed="false" data-act="one" data-r="4/3"><span class="img-shape" style="--ratio:4/3"></span><span dir="ltr">4:3</span></button>
+    <button class="chip" aria-pressed="true" data-act="one" data-r="16/9"><span class="img-shape" style="--ratio:16/9"></span><span dir="ltr">16:9</span></button>
+    <button class="chip" aria-pressed="false" data-act="one" data-r="3/4"><span class="img-shape" style="--ratio:3/4"></span><span dir="ltr">3:4</span></button>
+  </div>
+</div></x-item>
+
+<x-item id="image-words" en="Words over the picture" ar="كلام فوق الصورة" size="m"><x-doc rules="DT55 SP7 CL18">{{For one short message that belongs to the scene. The words stand on their own ground, never on the picture itself.|لرسالة قصيرة واحدة من روح المشهد. ويقف الكلام على أرضية خاصة به، لا على الصورة نفسها.}}</x-doc>
+<article class="img-over">
+  <i class="art" data-art="city" style="--ratio:16/10"></i>
+  <span class="badge badge--second img-over__badge"><i class="ico" data-i="calendar"></i>{{This Friday|هذه الجمعة}}</span>
+  <button class="btn btn--icon img-over__save" aria-pressed="false" data-act="press" aria-label="{{Save this event|حفظ هذه الفعالية}}"><i class="ico" data-i="heart"></i></button>
+  <div class="img-over__text"><h4 class="h3">{{The street market opens at five|سوق الشارع يفتح في الخامسة}}</h4><a class="btn btn--main btn--sm" href="#">{{See the stalls|شاهد الأكشاك}}</a></div>
+</article></x-item>
+
+<x-item id="image-points" en="Points on a picture" ar="نقاط على الصورة" size="s"><x-doc rules="AX3 SP2 AX29">{{When parts of one picture need their own words. Three to five points; the words open below, so nothing is covered.|عندما تحتاج أجزاء من صورة واحدة إلى كلام خاص. من ثلاث نقاط إلى خمس، والكلام يفتح أسفلها فلا يغطي شيئا.}}</x-doc>
+<div class="card card--flush">
+  <div class="img-points" dir="ltr" role="tablist" aria-label="{{Parts of the shoe|أجزاء الحذاء}}">
+    <i class="art" data-art="shoe"></i>
+    <button class="img-point num" role="tab" aria-selected="true" aria-controls="$id-p1" id="$id-t1" style="inset-inline-start:49%;inset-block-start:44%" aria-label="{{1, laces|1، الأربطة}}">1</button>
+    <button class="img-point num" role="tab" aria-selected="false" tabindex="-1" aria-controls="$id-p2" id="$id-t2" style="inset-inline-start:22%;inset-block-start:55%" aria-label="{{2, heel|2، الكعب}}">2</button>
+    <button class="img-point num" role="tab" aria-selected="false" tabindex="-1" aria-controls="$id-p3" id="$id-t3" style="inset-inline-start:72%;inset-block-start:80%" aria-label="{{3, sole|3، النعل}}">3</button>
+  </div>
+  <div class="card__body">
+    <div id="$id-p1" role="tabpanel" aria-labelledby="$id-t1"><p class="strong">{{Laces that stay tied|أربطة لا تنفك}}</p><p class="small muted">{{Woven flat, with a spare pair in the box.|منسوجة مسطحة، ومعها زوج إضافي في العلبة.}}</p></div>
+    <div id="$id-p2" role="tabpanel" aria-labelledby="$id-t2" hidden><p class="strong">{{A soft heel|كعب لين}}</p><p class="small muted">{{A pad of 8 mm for long days on your feet.|بطانة بسمك 8 ملم لأيام الوقوف الطويلة.}}</p></div>
+    <div id="$id-p3" role="tabpanel" aria-labelledby="$id-t3" hidden><p class="strong">{{A sole you can replace|نعل يمكن تبديله}}</p><p class="small muted">{{Any of our shops changes it in one day.|يبدله أي متجر من متاجرنا في يوم واحد.}}</p></div>
+  </div>
+</div></x-item>
+
+<x-item id="image-compare" en="Before and after" ar="قبل وبعد" size="m"><x-doc rules="LY31 AX3 DT11">{{To prove a change in the same scene. It moves by finger, by mouse and by the arrow keys.|لإثبات تغير في المشهد نفسه. يتحرك بالإصبع وبالفأرة وبأسهم لوحة المفاتيح.}}</x-doc>
+<div class="img-cmp" style="--v:55%">
+  <i class="art" data-art="place" style="--ratio:16/9" role="img" aria-label="{{The garden after one spring|الحديقة بعد ربيع واحد}}"></i>
+  <i class="art img-cmp__old" data-art="place" style="--ratio:16/9" role="img" aria-label="{{The garden before the work|الحديقة قبل العمل}}"></i>
+  <span class="badge img-cmp__a">{{Before|قبل}}</span><span class="badge badge--main img-cmp__b">{{After|بعد}}</span>
+  <input type="range" min="0" max="100" value="55" aria-label="{{Move between before and after|تحرك بين قبل وبعد}}">
+  <span class="img-cmp__line" aria-hidden="true"><span class="img-cmp__grip"><i class="ico" data-i="chevrons-left-right"></i></span></span>
+</div></x-item>
+
+<x-item id="image-zoom" en="Picture that zooms" ar="صورة تكبر" size="s"><x-doc rules="AX40 LY31">{{For details people check before they buy. Buttons do what two fingers do.|للتفاصيل التي يفحصها الناس قبل الشراء. والأزرار تفعل ما يفعله إصبعان.}}</x-doc>
+<div class="col tight">
+  <div class="img-zoom" data-scroll tabindex="0" role="group" aria-label="{{Tea cup, close view. Arrows move the picture|كوب شاي، نظرة قريبة. الأسهم تحرك الصورة}}"><i class="art" data-art="cup"></i></div>
+  <div class="row between nowrap">
+    <div class="row tight nowrap"><button class="btn btn--icon btn--line" data-z="-50" aria-label="{{Zoom out|تصغير}}"><i class="ico" data-i="zoom-out"></i></button><output class="num strong img-zoom__v" dir="ltr">150%</output><button class="btn btn--icon btn--line" data-z="50" aria-label="{{Zoom in|تكبير}}"><i class="ico" data-i="zoom-in"></i></button></div>
+    <button class="btn btn--ghost btn--sm" data-z="0">{{Fit|ملاءمة}}</button>
+  </div>
+</div></x-item>
+
+<x-item id="image-beside" en="Picture beside text" ar="صورة بجانب نص" size="m"><x-doc rules="LY7 TY11">{{To tell one thing slowly. On a phone the picture goes first and the words follow.|لتروي شيئا واحدا على مهل. وفي الهاتف تأتي الصورة أولا ثم الكلام.}}</x-doc>
+<div class="img-side"><div>
+  <i class="art img-pic" data-art="cup" style="--ratio:4/5" role="img" aria-label="{{A cup from the first oven|كوب من الفرن الأول}}"></i>
+  <div class="col"><span class="small strong muted">{{Made by hand|صناعة يدوية}}</span><h4 class="h3">{{One cup takes nine days|الكوب الواحد يحتاج تسعة أيام}}</h4><p>{{Three days to shape, five to dry in the shade, and one long night in the oven. That is why no two are the same.|ثلاثة أيام للتشكيل، وخمسة ليجف في الظل، وليلة طويلة في الفرن. لهذا لا يتشابه كوبان.}}</p><a class="link" href="#">{{Visit the workshop|زر الورشة}}</a></div>
+</div></div></x-item>
+
+<x-item id="image-framed" en="Framed picture" ar="صورة في إطار" size="s"><x-doc rules="IC13 SP4">{{When the picture is the product: art, prints, a certificate. It is shown whole, with air around it.|عندما تكون الصورة هي المنتج: لوحة أو طبعة أو شهادة. تظهر كاملة وحولها فراغ.}}</x-doc>
+<figure class="img-wall"><div class="img-frame"><i class="art" data-art="shape" style="--ratio:4/5" role="img" aria-label="{{Print: Four shapes|طبعة: أربعة أشكال}}"></i></div><figcaption class="img-plate"><span class="strong">{{Four shapes|أربعة أشكال}}</span><span class="tiny num">{{Print, 40 x 50 cm, 2026|طبعة، 40 × 50 سم، 2026}}</span></figcaption></figure></x-item>
+
+<x-item id="image-missing" en="Missing picture" ar="صورة لم تصل" size="s"><x-doc rules="IC6 ST11">{{When a picture did not arrive. The place keeps its size, says what is missing, and tries again alone.|عندما لا تصل الصورة. يبقى المكان بحجمه، ويقول ما الناقص، ويعيد المحاولة وحده.}}</x-doc>
+<article class="card card--flush">
+  <div class="img-miss" data-miss><i class="ico" data-i="image-off"></i><span class="small strong">{{The picture did not load|لم تُحمل الصورة}}</span><button class="btn btn--sm btn--line"><i class="ico" data-i="rotate-cw"></i>{{Try again|حاول مرة أخرى}}</button></div>
+  <i class="art" data-art="cup" hidden role="img" aria-label="{{Blue tea cup|كوب شاي أزرق}}"></i>
+  <div class="card__body row between"><span class="strong">{{Tea cup, 300 ml|كوب شاي، 300 مل}}</span><span class="num">8,000 {{IQD|د.ع}}</span></div>
+</article></x-item>
+
+<x-item id="image-round" en="Round picture" ar="صورة مستديرة" size="s"><x-doc rules="IC11 LK12">{{For people only, so that a circle always means a person. Things stay in squares.|للأشخاص فقط، حتى تعني الدائرة شخصا دائما. أما الأشياء فتبقى في مربعات.}}</x-doc>
+<div class="row nowrap loose">
+  <span class="img-round"><span class="avatar" style="--size:112px"><i class="art" data-art="person2" style="--ratio:1" role="img" aria-label="{{Mariam Hassan|مريم حسن}}"></i></span><button class="btn btn--icon btn--main btn--sm" aria-label="{{Change the picture|تغيير الصورة}}"><i class="ico" data-i="camera"></i></button></span>
+  <div class="col tight"><span class="h4">{{Mariam Hassan|مريم حسن}}</span><span class="small muted">{{Cares for the plants since 2021|تعتني بالنباتات منذ 2021}}</span></div>
+</div></x-item>
+
+<x-item id="image-pair" en="Two pictures together" ar="صورتان معا" size="s"><x-doc rules="LK4 LK13">{{For a place and its detail: the scene behind, the thing in front.|لمكان وتفصيل منه: المشهد في الخلف والشيء في الأمام.}}</x-doc>
+<figure class="img-pair"><i class="art img-pic" data-art="city" style="--ratio:4/3" role="img" aria-label="{{The shop street|شارع المتجر}}"></i><i class="art img-pic" data-art="food" style="--ratio:1" role="img" aria-label="{{Dish of the day|طبق اليوم}}"></i><figcaption class="small muted">{{Our street, and what we cook in it today.|شارعنا، وما نطبخه فيه اليوم.}}</figcaption></figure></x-item>
+
+<x-item id="image-loading" en="Picture on its way" ar="صورة في الطريق" size="s"><x-doc rules="ST2 LY28">{{While pictures arrive. The place has its final size from the start, so the text never jumps.|بينما تصل الصور. للمكان حجمه النهائي من البداية، فلا يقفز النص.}}</x-doc>
+<div class="col"><div class="img-load"><span class="sk" style="aspect-ratio:4/3" role="img" aria-label="{{Picture is loading|الصورة قيد التحميل}}"></span><i class="art img-pic" data-art="place" hidden role="img" aria-label="{{Hills behind the farm|تلال خلف المزرعة}}"></i></div><button class="btn btn--line btn--sm" style="align-self:start">{{Show the picture|أظهر الصورة}}</button></div></x-item>

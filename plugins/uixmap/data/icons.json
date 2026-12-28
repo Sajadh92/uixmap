@@ -1,0 +1,14 @@
+{
+ "v": 1,
+ "note": "A list to start from, written from general knowledge. checked is null until someone reads the licence at the official source and writes {date, url}. Nothing is downloaded from here.",
+ "rules": ["One set for the whole project.", "List the icons that turn around in right-to-left text.", "Draw a missing icon on the same grid and with the same line."],
+ "sets": [
+  {"id": "lucide", "name": "Lucide", "license": "ISC", "grid": 24, "fits": "Simple to medium products, one line weight", "limit": null, "checked": null},
+  {"id": "tabler", "name": "Tabler Icons", "license": "MIT", "grid": 24, "fits": "Dashboards that need many icons", "limit": null, "checked": null},
+  {"id": "phosphor", "name": "Phosphor", "license": "MIT", "grid": 256, "fits": "A heavier look, several weights and two tones", "limit": null, "checked": null},
+  {"id": "material-symbols", "name": "Material Symbols", "license": "Apache-2.0", "grid": 24, "fits": "A design for Android alone", "limit": null, "checked": null},
+  {"id": "heroicons", "name": "Heroicons", "license": "MIT", "grid": 24, "fits": "Small sets and landing pages", "limit": null, "checked": null},
+  {"id": "sf-symbols", "name": "SF Symbols", "license": "Apple licence", "grid": null, "fits": "Apple platforms only", "limit": "Not for boards that are shared: it is not free to redistribute.", "checked": null},
+  {"id": "iconly-pro", "name": "Iconly Pro", "license": "paid", "grid": null, "fits": "A project whose owner bought it", "limit": "Only with the licence of the user. Never copied into a shared board.", "checked": null}
+ ]
+}

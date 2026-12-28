@@ -1,0 +1,72 @@
+{
+  "v": 1,
+  "base": "header",
+  "items": [
+    {
+      "id": "header.narrow",
+      "status": "covered",
+      "where": "header:default",
+      "reason": ""
+    },
+    {
+      "id": "header.roles",
+      "status": "covered",
+      "where": "spec:behaviour",
+      "reason": ""
+    },
+    {
+      "id": "header.signed-out",
+      "status": "not-applicable",
+      "where": "",
+      "reason": "Nobody sees the header before sign in. The sign in page has no header."
+    },
+    {
+      "id": "header.search-open",
+      "status": "not-applicable",
+      "where": "",
+      "reason": "The header has no search. The only thing to search is the list of tools, and the field is there."
+    },
+    {
+      "id": "header.notify-empty",
+      "status": "covered",
+      "where": "header:empty",
+      "reason": ""
+    },
+    {
+      "id": "header.notify-many",
+      "status": "covered",
+      "where": "header:many-open",
+      "reason": ""
+    },
+    {
+      "id": "header.tenants",
+      "status": "not-applicable",
+      "where": "",
+      "reason": "One desk has one panel. Nobody works in two."
+    },
+    {
+      "id": "header.directions",
+      "status": "covered",
+      "where": "header:default",
+      "reason": ""
+    },
+    {
+      "id": "header.keyboard",
+      "status": "covered",
+      "where": "spec:access",
+      "reason": ""
+    },
+    {
+      "id": "header.scroll",
+      "status": "covered",
+      "where": "spec:behaviour",
+      "reason": ""
+    },
+    {
+      "id": "header.offline",
+      "status": "covered",
+      "where": "header:offline",
+      "reason": ""
+    }
+  ]
+}

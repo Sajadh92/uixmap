@@ -1,0 +1,90 @@
+{
+  "v": 1,
+  "base": "logo",
+  "items": [
+    {
+      "id": "logo.idea",
+      "status": "covered",
+      "where": "story",
+      "reason": ""
+    },
+    {
+      "id": "logo.parts",
+      "status": "covered",
+      "where": "parts",
+      "reason": ""
+    },
+    {
+      "id": "logo.surfaces",
+      "status": "covered",
+      "where": "files",
+      "reason": ""
+    },
+    {
+      "id": "logo.app-icon",
+      "status": "not-applicable",
+      "where": "",
+      "reason": "The panel is a web page. There is no app to install."
+    },
+    {
+      "id": "logo.tab",
+      "status": "covered",
+      "where": "file:brand/logo/mark-small.svg",
+      "reason": ""
+    },
+    {
+      "id": "logo.small",
+      "status": "covered",
+      "where": "sizes",
+      "reason": ""
+    },
+    {
+      "id": "logo.one-colour",
+      "status": "covered",
+      "where": "one-colour",
+      "reason": ""
+    },
+    {
+      "id": "logo.clear-space",
+      "status": "covered",
+      "where": "clear",
+      "reason": ""
+    },
+    {
+      "id": "logo.smallest",
+      "status": "covered",
+      "where": "sizes",
+      "reason": ""
+    },
+    {
+      "id": "logo.use",
+      "status": "covered",
+      "where": "wrong",
+      "reason": ""
+    },
+    {
+      "id": "logo.construction",
+      "status": "covered",
+      "where": "shape",
+      "reason": ""
+    },
+    {
+      "id": "logo.colours-type",
+      "status": "covered",
+      "where": "colour",
+      "reason": ""
+    },
+    {
+      "id": "logo.ready",
+      "status": "covered",
+      "where": "ready",
+      "reason": ""
+    },
+    {
+      "id": "logo.files",
+      "status": "covered",
+      "where": "files",
+      "reason": ""
+    }
+  ]
+}

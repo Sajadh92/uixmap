@@ -1,0 +1,93 @@
+{
+  "v": 1,
+  "name": "desk",
+  "states": [
+    "default",
+    "drawer",
+    "notices",
+    "loading",
+    "error",
+    "offline"
+  ],
+  "variants": [],
+  "strings": [
+    "c.desk.name",
+    "c.desk.menu",
+    "c.desk.tools",
+    "c.desk.out",
+    "c.desk.late",
+    "c.desk.count-late",
+    "c.desk.repair",
+    "c.desk.notices",
+    "c.desk.notices.count",
+    "c.desk.new",
+    "c.desk.earlier",
+    "c.desk.quiet",
+    "c.desk.quiet.text",
+    "c.desk.unread",
+    "c.desk.again",
+    "c.desk.account",
+    "c.desk.keeper",
+    "c.desk.helper",
+    "c.desk.language",
+    "c.desk.theme",
+    "c.desk.leave",
+    "c.desk.offline",
+    "c.desk.offline.text"
+  ],
+  "rules": [
+    "P-LEND-1"
+  ],
+  "a11y": {
+    "role": "banner, navigation and dialog, from the parts inside",
+    "name": "the header has the name of the product; the bell says how many notices are new; the account button has the name of the person",
+    "keys": [
+      {
+        "key": "Tab",
+        "does": "skip link, menu, bell, account, then the page"
+      },
+      {
+        "key": "Escape",
+        "does": "closes the menu or the notices and gives the focus back"
+      }
+    ],
+    "focus": "goes into the open sheet and returns to the button that opened it",
+    "announces": "the lost connection, once",
+    "touch": "device touch minimum",
+    "reduced": "the sheets appear in place",
+    "source": "apg:dialog-modal"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": [
+      "mark"
+    ]
+  },
+  "native": {
+    "web": {
+      "name": "header, nav and dialog",
+      "checked": null,
+      "ref": null
+    },
+    "swiftui": {
+      "name": "NavigationSplitView",
+      "checked": null,
+      "ref": null
+    },
+    "compose": {
+      "name": "NavigationDrawer",
+      "checked": null,
+      "ref": null
+    },
+    "flutter": {
+      "name": "Scaffold",
+      "checked": null,
+      "ref": null
+    },
+    "react-native": {
+      "name": "View",
+      "checked": null,
+      "ref": null
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "v": 1,
+  "name": "dialog",
+  "states": [
+    "default",
+    "open",
+    "loading"
+  ],
+  "variants": [
+    "question",
+    "danger"
+  ],
+  "strings": [
+    "c.dialog.close",
+    "c.dialog.cancel"
+  ],
+  "rules": [],
+  "a11y": {
+    "role": "dialog; alertdialog when something is lost",
+    "name": "the title",
+    "keys": [
+      {
+        "key": "Tab",
+        "does": "move inside the dialog only"
+      },
+      {
+        "key": "Escape",
+        "does": "cancel"
+      }
+    ],
+    "focus": "goes to the first field, or to the dialog itself; returns to the button that opened it",
+    "announces": "the title and the text on open; the waiting text while it works",
+    "touch": "device touch minimum on its buttons",
+    "reduced": "it appears at once",
+    "source": "apg:dialog-modal"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": []
+  },
+  "native": {
+    "web": {
+      "name": "dialog",
+      "checked": null,
+      "ref": null
+    },
+    "swiftui": {
+      "name": "alert",
+      "checked": null,
+      "ref": null
+    },
+    "compose": {
+      "name": "AlertDialog",
+      "checked": null,
+      "ref": null
+    },
+    "flutter": {
+      "name": "AlertDialog",
+      "checked": null,
+      "ref": null
+    },
+    "react-native": {
+      "name": "Modal",
+      "checked": null,
+      "ref": null
+    }
+  },
+  "starter": {
+    "from": "dialog",
+    "sha": "68bd25b42af702f1e961095ea7de35a2fc436a05fe4a0a6aaa6c039a23207d9c"
+  }
+}

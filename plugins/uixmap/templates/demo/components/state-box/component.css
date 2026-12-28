@@ -1,0 +1,15 @@
+.c-state-box{display:grid;justify-items:center;gap:var(--space-2);padding-block:calc(var(--space-8) * 2);padding-inline:var(--space-4);text-align:center}
+.c-state-box-icon{inline-size:calc(var(--space-6) * 2);block-size:calc(var(--space-6) * 2);color:var(--text-muted)}
+.c-state-box-error .c-state-box-icon{color:var(--status-danger-text)}
+.c-state-box-title{margin:0;font-size:var(--type-size-lg);font-weight:var(--type-weight-bold)}
+.c-state-box-text{margin:0;max-inline-size:36ch;color:var(--text-muted)}
+.c-state-box-action{margin-block-start:var(--space-3)}
+.c-state-box-loading{gap:0;padding:0;justify-items:stretch}
+.c-state-box-row{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--space-8) * 2);align-items:center;column-gap:var(--space-8);padding-block:var(--space-6);padding-inline:var(--space-4)}
+.c-state-box-bar{block-size:var(--space-4);border-radius:var(--radius-sm);background-color:color-mix(in srgb,var(--border-main) 30%,var(--bg-surface))}
+.c-state-box-row:nth-child(even) .c-state-box-bar:first-child{max-inline-size:60%}
+.c-state-box-row:nth-child(odd) .c-state-box-bar:first-child{max-inline-size:80%}
+@media (prefers-reduced-motion:no-preference){
+:root:not([data-motion="reduce"]) .c-state-box-bar{animation:c-state-box-wait calc(var(--motion-duration-slow) * 3) var(--motion-easing-inout) infinite alternate}
+}
+@keyframes c-state-box-wait{from{opacity:1}to{opacity:.45}}

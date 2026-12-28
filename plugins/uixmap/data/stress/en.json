@@ -1,0 +1,88 @@
+{
+  "normal": {
+    "user": {
+      "name": "Sam Lee"
+    },
+    "items": [
+      {
+        "name": "Desk lamp",
+        "price": 25000,
+        "note": "In stock"
+      },
+      {
+        "name": "Wall clock",
+        "price": 18500,
+        "note": "In stock"
+      },
+      {
+        "name": "Notebook",
+        "price": 3000,
+        "note": "Out of stock"
+      },
+      {
+        "name": "Water bottle",
+        "price": 9750,
+        "note": "Low stock"
+      }
+    ],
+    "total": 56250
+  },
+  "long": {
+    "user": {
+      "name": "Maximiliana Alexandrina Featherstonehaugh-Montgomery"
+    },
+    "items": [
+      {
+        "name": "Adjustable aluminium desk lamp with wireless charging base and three colour temperatures",
+        "price": 25000,
+        "note": "Only a few left in the nearest warehouse, so delivery may take longer than usual"
+      },
+      {
+        "name": "Desk lamp",
+        "price": 25000,
+        "note": "In stock"
+      }
+    ],
+    "total": 50000
+  },
+  "big": {
+    "items": [
+      {
+        "name": "Desk lamp",
+        "price": 10000000,
+        "note": "In stock"
+      },
+      {
+        "name": "Wall clock",
+        "price": 987654321,
+        "note": "In stock"
+      }
+    ],
+    "total": 997654321
+  },
+  "empty": {
+    "items": [],
+    "total": 0
+  },
+  "one": {
+    "items": [
+      {
+        "name": "Desk lamp",
+        "price": 25000,
+        "note": "In stock"
+      }
+    ],
+    "total": 25000
+  },
+  "many": {
+    "items": {
+      "$repeat": 1000,
+      "item": {
+        "name": "Item {i}",
+        "price": 25000,
+        "note": "In stock"
+      }
+    },
+    "total": 25000000
+  }
+}

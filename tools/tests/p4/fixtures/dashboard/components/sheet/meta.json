@@ -1,0 +1,70 @@
+{
+  "v": 1,
+  "name": "sheet",
+  "states": [
+    "default",
+    "open"
+  ],
+  "variants": [
+    "side",
+    "start"
+  ],
+  "strings": [
+    "c.sheet.close"
+  ],
+  "rules": [],
+  "a11y": {
+    "role": "dialog",
+    "name": "the title",
+    "keys": [
+      {
+        "key": "Tab",
+        "does": "move inside the sheet only"
+      },
+      {
+        "key": "Escape",
+        "does": "close"
+      }
+    ],
+    "focus": "goes to the sheet on open; returns to the button that opened it",
+    "announces": "the title on open",
+    "touch": "device touch minimum on its buttons",
+    "reduced": "it appears at once",
+    "source": "apg:dialog-modal"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": []
+  },
+  "native": {
+    "web": {
+      "name": "dialog",
+      "checked": null,
+      "ref": null
+    },
+    "swiftui": {
+      "name": "sheet",
+      "checked": null,
+      "ref": null
+    },
+    "compose": {
+      "name": "ModalBottomSheet",
+      "checked": null,
+      "ref": null
+    },
+    "flutter": {
+      "name": "showModalBottomSheet",
+      "checked": null,
+      "ref": null
+    },
+    "react-native": {
+      "name": "Modal",
+      "checked": null,
+      "ref": null
+    }
+  },
+  "starter": {
+    "from": "sheet",
+    "sha": "a921598dd97c53029c800aa327ab21a05a86d72bb87ac69226eb0b9886a70a17"
+  }
+}

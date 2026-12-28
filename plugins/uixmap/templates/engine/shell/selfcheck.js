@@ -1,0 +1,268 @@
+/* uixmap self-check: five measures of what is really drawn. Runs inside each frame, in unscaled pixels. */
+(function () {
+  'use strict';
+
+  var CONTROLS = 'a[href],button,input:not([type="hidden"]),select,textarea,[role="button"],[role="link"],[role="checkbox"],[role="radio"],' +
+    '[role="switch"],[role="tab"],[role="menuitem"],[role="option"],[tabindex]:not([tabindex="-1"])';
+  var MAX_ISSUES = 300;
+  var timer = 0;
+
+  /* ---------------------------------------------------------------- helpers */
+
+  /* Every element of the page, open shadow roots included. */
+  function everything(root, out) {
+    Array.prototype.forEach.call(root.querySelectorAll('*'), function (node) {
+      out.push(node);
+      if (node.shadowRoot) everything(node.shadowRoot, out);
+    });
+    return out;
+  }
+  function parentOf(node) {
+    if (node.assignedSlot) return node.assignedSlot;
+    if (node.parentElement) return node.parentElement;
+    var root = node.getRootNode();
+    return root && root.host ? root.host : null;
+  }
+  function chain(node) { var out = []; while (node) { out.push(node); node = parentOf(node); } return out; }
+  function within(node, selector) { return chain(node).some(function (one) { return one.matches(selector); }); }
+  function ownText(node) {
+    return Array.prototype.some.call(node.childNodes, function (child) { return child.nodeType === 3 && child.nodeValue.trim(); });
+  }
+  function hiddenText(node, style) {
+    return (node.clientWidth <= 2 && node.clientHeight <= 2 && style.display !== 'inline') || /inset\((50%|100%)/.test(style.clipPath);
+  }
+  function shown(node, style) {
+    if (style.display === 'none' || style.visibility !== 'visible' || Number(style.opacity) === 0) return false;
+    var box = node.getBoundingClientRect();
+    if (box.width <= 0 || box.height <= 0) return false;
+    return !node.checkVisibility || node.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  }
+  function path(node) {
+    var steps = [];
+    while (node && node !== document.body && node !== document.documentElement && steps.length < 3) {
+      var step = node.localName;
+      if (node.id) { steps.unshift(step + '#' + node.id); break; }
+      if (node.classList.length) step += '.' + node.classList[0];
+      var parent = node.parentElement, same = parent ? Array.prototype.filter.call(parent.children, function (one) { return one.localName === node.localName; }) : [];
+      if (same.length > 1) step += ':nth-of-type(' + (same.indexOf(node) + 1) + ')';
+      steps.unshift(step);
+      node = parentOf(node);
+    }
+    return steps.join(' > ') || 'body';
+  }
+
+  /* ---------------------------------------------------------------- 1. touch size */
+
+  function inSentence(node, style) {
+    if (node.localName !== 'a' || style.display !== 'inline' || !node.parentNode) return false;
+    return Array.prototype.some.call(node.parentNode.childNodes, function (one) { return one.nodeType === 3 && one.nodeValue.trim(); });
+  }
+  /* 1: the finger lands on the control. 0: it lands on something else. null: the point cannot be measured. */
+  /* The part of the window that shows the page. In a right to left page the scroll bar takes room on the start side of x. */
+  function pageBox() {
+    var root = document.documentElement, start = root.getBoundingClientRect().left + window.scrollX;
+    return { start: start, end: start + root.clientWidth };
+  }
+  function probe(node, x, y, page, high) {
+    if (x < page.start || y < 0 || x >= page.end || y >= high) return null;
+    var root = node.getRootNode(), hit = (root.elementFromPoint ? root : document).elementFromPoint(x, y);
+    /* Beside a scroll bar on the start side a browser gives no element for the last pixels of the page. */
+    if (!hit) return null;
+    if (hit === node || node.contains(hit) || (node.shadowRoot && node.shadowRoot.contains(hit))) return 1;
+    var label = hit.closest('label');
+    return label && label.control === node ? 1 : 0;
+  }
+  /* The next parent, also out of a shadow root. */
+  function above(node) { return node.parentElement || node.getRootNode().host || null; }
+  function underBar(node, x, y) {
+    var root = node.getRootNode(), hit = (root.elementFromPoint ? root : document).elementFromPoint(x, y), own = [], one;
+    for (one = node; one; one = above(one)) own.push(one);
+    for (; hit && own.indexOf(hit) === -1; hit = above(hit)) {
+      if (/^(sticky|fixed)$/.test(getComputedStyle(hit).position)) return true;
+    }
+    return false;
+  }
+  function touch(node, style, ctx, out) {
+    if (within(node, '[aria-hidden="true"],[inert]') || inSentence(node, style)) return;
+    var box = node.getBoundingClientRect(), page = pageBox(), high = window.innerHeight;
+    if (hiddenText(node, style)) return;
+    var min = ctx.device.touch ? ctx.device.touchMin : 24, half = min / 2 - 1;
+    var x = box.left + box.width / 2, y = box.top + box.height / 2;
+    var centre = probe(node, x, y, page, high);
+    /* A control that is out of view, or covered by a sheet, cannot be pressed now. */
+    if (centre !== 1) { out.unmeasured += 1; return; }
+    var around = [probe(node, x - half, y, page, high), probe(node, x + half, y, page, high),
+      probe(node, x, y - half, page, high), probe(node, x, y + half, page, high)];
+    var big = box.width >= min && box.height >= min;
+    /* A control of a good size that is half under a sticky bar is free again after a small scroll. */
+    if (around.indexOf(0) !== -1 && big && [[-half, 0], [half, 0], [0, -half], [0, half]].every(function (step, at) {
+      return around[at] !== 0 || underBar(node, x + step[0], y + step[1]);
+    })) { out.unmeasured += 1; return; }
+    if (around.indexOf(0) !== -1) {
+      out.add('touch', node, Math.round(box.width) + ' x ' + Math.round(box.height) + ' px, ' + (big ? 'but another element covers a part of it' : 'needs ' + min + ' x ' + min));
+    } else if (around.indexOf(null) !== -1) out.unmeasured += 1;
+  }
+
+  /* ---------------------------------------------------------------- 2. cut text */
+
+  function cuts(value) { return value === 'hidden' || value === 'clip'; }
+  function blockOf(node, styleOf) {
+    while (node && (styleOf(node).display === 'inline' || styleOf(node).display === 'contents')) node = parentOf(node);
+    return node;
+  }
+  function wanted(node) {
+    return chain(node).slice(0, 3).some(function (one) { return one.getAttribute('data-truncate') === 'ok'; });
+  }
+  function cutText(node, styleOf, seen, out) {
+    var box = blockOf(node, styleOf);
+    if (!box || seen.has(box)) return;
+    seen.add(box);
+    var style = styleOf(box);
+    if (hiddenText(box, style) || wanted(node)) return;
+    var side = cuts(style.overflowX) && box.scrollWidth > box.clientWidth + 1;
+    var down = cuts(style.overflowY) && box.scrollHeight > box.clientHeight + 1;
+    if (side || down) {
+      out.add('cut', box, 'text is cut: ' + (side ? box.scrollWidth + ' px wide in ' + box.clientWidth : box.scrollHeight + ' px high in ' + box.clientHeight));
+    }
+  }
+  function outside(node, styleOf, page) {
+    var box = node.getBoundingClientRect();
+    if (box.right <= page.end + 1 && box.left >= page.start - 1) return false;
+    /* Inside a box that scrolls or clips, the edge of the page is not what hides it. */
+    return !chain(node).slice(1).some(function (one) {
+      return one !== document.body && one !== document.documentElement && styleOf(one).overflowX !== 'visible';
+    });
+  }
+
+  /* ---------------------------------------------------------------- 3. contrast */
+
+  var canvas = null, colours = {};
+  /* Any CSS colour becomes four 8-bit numbers by drawing it. */
+  function colour(value) {
+    if (value in colours) return colours[value];
+    if (!canvas) {
+      var node = document.createElement('canvas');
+      node.width = node.height = 1;
+      canvas = node.getContext('2d', { willReadFrequently: true });
+    }
+    canvas.clearRect(0, 0, 1, 1);
+    canvas.fillStyle = 'rgba(0,0,0,0)';
+    canvas.fillStyle = value;
+    canvas.fillRect(0, 0, 1, 1);
+    var pixel = canvas.getImageData(0, 0, 1, 1).data;
+    colours[value] = [pixel[0], pixel[1], pixel[2], pixel[3] / 255];
+    return colours[value];
+  }
+  function over(top, under, share) {
+    return [0, 1, 2].map(function (at) { return top[at] * share + under[at] * (1 - share); });
+  }
+  function light(rgb) {
+    var part = rgb.map(function (value) { value /= 255; return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4); });
+    return 0.2126 * part[0] + 0.7152 * part[1] + 0.0722 * part[2];
+  }
+  function ratio(a, b) { var x = light(a), y = light(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  /* The colours a person sees: every background, alpha and opacity from the page down to the text. */
+  function seenColours(nodes, styleOf) {
+    var text = colour(styleOf(nodes[nodes.length - 1]).color);
+    if (text[3] === 0) return null;
+    var clear = true;
+    var down = function (at, behind) {
+      var style = styleOf(nodes[at]), fill = colour(style.backgroundColor), ground = over(fill, behind, fill[3]);
+      if (fill[3] === 1) clear = true;
+      if (style.backgroundImage !== 'none' || (style.backdropFilter && style.backdropFilter !== 'none') ||
+        style.filter !== 'none' || style.mixBlendMode !== 'normal') clear = false;
+      var pair = at === nodes.length - 1 ? { back: ground, front: over(text, ground, text[3]) } : down(at + 1, ground);
+      var opacity = Number(style.opacity);
+      return opacity >= 1 ? pair : { back: over(pair.back, behind, opacity), front: over(pair.front, behind, opacity) };
+    };
+    var result = down(0, [255, 255, 255]);
+    return clear ? result : null;
+  }
+  function contrast(node, style, styleOf, out) {
+    if (hiddenText(node, style) || within(node, ':disabled,[aria-disabled="true"]')) return;
+    var pair = seenColours(chain(node).reverse(), styleOf);
+    if (!pair) { out.unmeasured += 1; return; }
+    var size = parseFloat(style.fontSize), bold = Number(style.fontWeight) >= 700;
+    var need = size >= 24 || (size >= 18.66 && bold) ? 3 : 4.5, now = ratio(pair.front, pair.back);
+    if (now < need) out.add('contrast', node, 'contrast ' + (Math.floor(now * 100) / 100).toFixed(2) + ':1, needs ' + need + ':1');
+  }
+
+  /* ---------------------------------------------------------------- 4 and 5. sideways scroll, unnamed control */
+
+  function sideways(node, style, out) {
+    if (node.getAttribute('data-scroll-x') === 'ok' || node.scrollWidth <= node.clientWidth + 1) return;
+    if (style.overflowX === 'auto' || style.overflowX === 'scroll') {
+      out.add('scroll', node, 'scrolls sideways: ' + node.scrollWidth + ' px in ' + node.clientWidth);
+    }
+  }
+  function named(node) {
+    var has = function (value) { return Boolean(value && value.trim()); };
+    if (has(node.getAttribute('aria-label')) || has(node.getAttribute('title'))) return true;
+    var ids = (node.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean), root = node.getRootNode();
+    if (ids.some(function (id) { var other = root.getElementById(id); return other && has(other.textContent); })) return true;
+    if (node.matches('input,select,textarea')) {
+      if (/^(button|submit|reset)$/.test(node.type) && has(node.value)) return true;
+      if (node.type === 'image' && has(node.alt)) return true;
+      return Array.prototype.some.call(node.labels || [], function (label) { return has(label.textContent); });
+    }
+    if (has(node.textContent)) return true;
+    return Array.prototype.some.call(node.querySelectorAll('img[alt],svg title,[aria-label]'), function (one) {
+      return has(one.getAttribute('alt')) || has(one.getAttribute('aria-label')) || (one.localName === 'title' && has(one.textContent));
+    });
+  }
+
+  /* ---------------------------------------------------------------- run */
+
+  function run(job) {
+    var ctx = job.ctx, issues = [], styles = new Map(), seen = new Set(), edges = pageBox();
+    var out = { unmeasured: 0, add: function (kind, node, msg) { if (issues.length < MAX_ISSUES) issues.push({ kind: kind, sel: path(node), msg: msg }); } };
+    var styleOf = function (node) {
+      var style = styles.get(node);
+      if (!style) { style = getComputedStyle(node); styles.set(node, style); }
+      return style;
+    };
+    if (job.problem) issues.push({ kind: 'draw', sel: 'body', msg: 'the frame could not be drawn: ' + job.problem });
+    var offPage = [];
+    everything(document.body, []).forEach(function (node) {
+      if (node.closest('.uix-fail,[data-review],[data-uix-skip]') || node.closest('svg') && node.localName !== 'svg') return;
+      var style = styleOf(node);
+      if (!shown(node, style)) return;
+      if (node.matches(CONTROLS)) {
+        touch(node, style, ctx, out);
+        if (!within(node, '[aria-hidden="true"],[inert]') && !named(node)) out.add('name', node, 'a control without a name');
+      }
+      if (ownText(node)) {
+        cutText(node, styleOf, seen, out);
+        contrast(node, style, styleOf, out);
+      }
+      sideways(node, style, out);
+      if (!offPage.some(function (one) { return one.contains(node); }) && outside(node, styleOf, edges)) {
+        offPage.push(node);
+        out.add('cut', node, 'reaches outside the page');
+      }
+    });
+    var page = document.scrollingElement;
+    if (page.scrollWidth > page.clientWidth + 1 && document.body.getAttribute('data-scroll-x') !== 'ok') {
+      issues.push({ kind: 'scroll', sel: 'html', msg: 'the page scrolls sideways: ' + page.scrollWidth + ' px in ' + page.clientWidth });
+    }
+    job.send({ type: 'check', device: ctx.device.id, turn: job.turn, result: { device: ctx.device.id, lang: ctx.lang, theme: ctx.theme,
+      screen: ctx.screen, state: ctx.state, role: ctx.role, data: ctx.variant, text: ctx.text, issues: issues, unmeasured: out.unmeasured } });
+  }
+  function schedule(job) {
+    clearTimeout(timer);
+    var fonts = document.fonts && document.fonts.status !== 'loaded' ? document.fonts.ready : Promise.resolve();
+    fonts.then(function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        try { run(job); } catch (error) {
+          console.error(error);
+          job.send({ type: 'check', device: job.ctx.device.id, turn: job.turn, result: { device: job.ctx.device.id, lang: job.ctx.lang, theme: job.ctx.theme,
+            screen: job.ctx.screen, state: job.ctx.state, role: job.ctx.role, data: job.ctx.variant, text: job.ctx.text,
+            issues: [{ kind: 'draw', sel: 'body', msg: 'the self-check stopped: ' + error.message }], unmeasured: 0 } });
+        }
+      }, job.fast ? 0 : 200);
+    });
+  }
+
+  window.UIXCHECK = { schedule: schedule };
+})();

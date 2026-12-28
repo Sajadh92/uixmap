@@ -1,0 +1,197 @@
+{
+  "v": 1,
+  "boards": [
+    {
+      "id": "shared/00-index",
+      "interface": "shared",
+      "kind": "index",
+      "title": "Index",
+      "titles": {
+        "ar": "الفهرس",
+        "ckb": "پێڕست"
+      },
+      "needs": [],
+      "status": "wip",
+      "version": 1,
+      "twin": null
+    },
+    {
+      "id": "shared/01-logo",
+      "interface": "shared",
+      "kind": "brand",
+      "title": "Logo",
+      "titles": {
+        "ar": "الشعار",
+        "ckb": "لۆگۆ"
+      },
+      "needs": [],
+      "status": "wip",
+      "version": 1,
+      "twin": null
+    },
+    {
+      "id": "shared/02-design-system",
+      "interface": "shared",
+      "kind": "system",
+      "title": "Design system",
+      "titles": {
+        "ar": "نظام التصميم",
+        "ckb": "سیستەمی دیزاین"
+      },
+      "needs": [
+        "shared/01-logo"
+      ],
+      "status": "wip",
+      "version": 1,
+      "twin": null
+    },
+    {
+      "id": "panel/03-header",
+      "interface": "panel",
+      "kind": "screens",
+      "title": "Header",
+      "titles": {
+        "ar": "الرأس",
+        "ckb": "سەرپەڕە"
+      },
+      "needs": [
+        "shared/02-design-system"
+      ],
+      "status": "wip",
+      "version": 1,
+      "twin": null
+    },
+    {
+      "id": "panel/04-menu",
+      "interface": "panel",
+      "kind": "screens",
+      "title": "Menu",
+      "titles": {
+        "ar": "القائمة",
+        "ckb": "لیست"
+      },
+      "needs": [
+        "shared/02-design-system",
+        "panel/03-header"
+      ],
+      "status": "wip",
+      "version": 1,
+      "twin": null
+    },
+    {
+      "id": "panel/05-feedback",
+      "interface": "panel",
+      "kind": "screens",
+      "title": "Messages",
+      "titles": {
+        "ar": "الرسائل",
+        "ckb": "پەیامەکان"
+      },
+      "needs": [
+        "shared/02-design-system"
+      ],
+      "status": "wip",
+      "version": 1,
+      "twin": null
+    },
+    {
+      "id": "panel/06-components",
+      "interface": "panel",
+      "kind": "screens",
+      "title": "Parts",
+      "titles": {
+        "ar": "الأجزاء",
+        "ckb": "بەشەکان"
+      },
+      "needs": [
+        "shared/02-design-system",
+        "panel/05-feedback"
+      ],
+      "status": "wip",
+      "version": 1,
+      "twin": null
+    },
+    {
+      "id": "panel/07-texts",
+      "interface": "panel",
+      "kind": "texts",
+      "title": "Texts",
+      "titles": {
+        "ar": "النصوص",
+        "ckb": "دەقەکان"
+      },
+      "needs": [
+        "shared/02-design-system"
+      ],
+      "status": "wip",
+      "version": 1,
+      "twin": null
+    },
+    {
+      "id": "panel/08-flows",
+      "interface": "panel",
+      "kind": "flows",
+      "title": "Journeys",
+      "titles": {
+        "ar": "المسارات",
+        "ckb": "گەشتەکان"
+      },
+      "needs": [],
+      "status": "wip",
+      "version": 1,
+      "twin": null
+    },
+    {
+      "id": "panel/10-auth",
+      "interface": "panel",
+      "kind": "screens",
+      "title": "Sign in",
+      "titles": {
+        "ar": "تسجيل الدخول",
+        "ckb": "چوونەژوورەوە"
+      },
+      "needs": [
+        "shared/02-design-system",
+        "panel/05-feedback"
+      ],
+      "status": "wip",
+      "version": 1,
+      "twin": null
+    },
+    {
+      "id": "panel/20-records",
+      "interface": "panel",
+      "kind": "screens",
+      "title": "List of tools",
+      "titles": {
+        "ar": "قائمة الأدوات",
+        "ckb": "لیستی ئامرازەکان"
+      },
+      "needs": [
+        "panel/03-header",
+        "panel/04-menu",
+        "panel/06-components"
+      ],
+      "status": "wip",
+      "version": 1,
+      "twin": null
+    },
+    {
+      "id": "panel/30-record-form",
+      "interface": "panel",
+      "kind": "screens",
+      "title": "Tool form",
+      "titles": {
+        "ar": "نموذج الأداة",
+        "ckb": "فۆرمی ئامراز"
+      },
+      "needs": [
+        "panel/06-components",
+        "panel/20-records"
+      ],
+      "status": "wip",
+      "version": 1,
+      "twin": null
+    }
+  ]
+}

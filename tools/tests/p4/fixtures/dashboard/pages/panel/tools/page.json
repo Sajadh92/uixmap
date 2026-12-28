@@ -1,0 +1,121 @@
+{
+  "v": 1,
+  "id": "panel/tools",
+  "level": "parts",
+  "template": "list-page",
+  "props": {
+    "user": "$user.name",
+    "late": "$late",
+    "notices": "$notices",
+    "title": "@tools.title",
+    "note": "@tools.note",
+    "current": "tools",
+    "rows": "$rows",
+    "total": "$total",
+    "pages": "$pages",
+    "page": 1,
+    "select": true,
+    "search": "@tools.search",
+    "columns": [
+      {
+        "key": "name",
+        "label": "@tools.name",
+        "sort": "ascending",
+        "main": true
+      },
+      {
+        "key": "code",
+        "label": "@tools.code",
+        "kind": "code"
+      },
+      {
+        "key": "state",
+        "label": "@tools.state",
+        "kind": "state",
+        "sort": true
+      },
+      {
+        "key": "back",
+        "label": "@tools.back",
+        "kind": "code"
+      },
+      {
+        "key": "deposit",
+        "label": "@tools.deposit",
+        "kind": "number",
+        "sort": true
+      }
+    ],
+    "card": {
+      "title": "name",
+      "over": "code",
+      "text": "back",
+      "value": "deposit",
+      "state": "state"
+    },
+    "filters": [
+      {
+        "id": "tools-kind",
+        "name": "kind",
+        "label": "@tools.kind",
+        "labelHidden": true,
+        "value": "all",
+        "options": [
+          {
+            "value": "all",
+            "label": "@tools.kind.all"
+          },
+          {
+            "value": "power",
+            "label": "@tools.kind.power"
+          },
+          {
+            "value": "hand",
+            "label": "@tools.kind.hand"
+          },
+          {
+            "value": "garden",
+            "label": "@tools.kind.garden"
+          }
+        ]
+      }
+    ],
+    "sort": {
+      "id": "tools-sort",
+      "name": "sort",
+      "label": "@tools.sort",
+      "labelHidden": true,
+      "value": "name",
+      "options": [
+        {
+          "value": "name",
+          "label": "@tools.sort.name"
+        },
+        {
+          "value": "back",
+          "label": "@tools.sort.back"
+        }
+      ]
+    },
+    "create": "@tools.add",
+    "createGo": "add:default",
+    "editGo": "edit:default",
+    "editors": [
+      "admin"
+    ],
+    "words": {
+      "empty": {
+        "title": "@say.first",
+        "text": "@say.first.text"
+      },
+      "none": {
+        "text": "@say.none.text"
+      }
+    }
+  },
+  "parts": {
+    "bulk": "parts/bulk.html"
+  },
+  "css": null,
+  "js": null
+}

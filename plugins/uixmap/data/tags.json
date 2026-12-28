@@ -1,0 +1,994 @@
+{
+ "version": 1,
+ "facets": [
+  {
+   "key": "part",
+   "ar": "الجزء",
+   "question": "Which piece of the interface does the rule talk about?",
+   "required": true,
+   "max": 2,
+   "side": "about",
+   "tags": [
+    {
+     "key": "board",
+     "ar": "اللوحة نفسها",
+     "means": "How the design board is built, reviewed and approved; not the product.",
+     "test": "Would the rule still be true if the product were swapped for another? Then it is about the board.",
+     "en": "The board itself",
+     "means_ar": "كيف تُبنى لوحة التصميم وتُراجع وتُعتمد، لا المنتج."
+    },
+    {
+     "key": "layout",
+     "ar": "تقسيم الصفحة",
+     "means": "Page regions, breakpoints, scrolling, what is rendered at each size.",
+     "test": "Does it say where regions go or how the page changes with width?",
+     "en": "Page layout",
+     "means_ar": "مناطق الصفحة، ونقاط تغير التخطيط، والتمرير، وما يُرسم في كل قياس."
+    },
+    {
+     "key": "shell",
+     "ar": "القائمة والشريط العلوي",
+     "means": "The frame around every page: side menu, header, account menu, context switcher.",
+     "test": "Is it visible on most pages without belonging to any of them?",
+     "en": "Menu and header",
+     "means_ar": "الإطار حول كل صفحة: القائمة الجانبية، والشريط العلوي، وقائمة الحساب، ومبدّل السياق."
+    },
+    {
+     "key": "nav",
+     "ar": "التنقل والرجوع",
+     "means": "Moving between places: back, breadcrumb, tabs, URL state, return position.",
+     "test": "Is it about getting somewhere or coming back?",
+     "en": "Navigation and going back",
+     "means_ar": "الانتقال بين الأماكن: الرجوع، ومسار الصفحة، والتبويبات، والحالة في الرابط، وموضع العودة."
+    },
+    {
+     "key": "button",
+     "ar": "الأزرار والأفعال",
+     "means": "Action hierarchy, primary action, destructive action, labels on actions.",
+     "test": "Is it about a control that does something when pressed?",
+     "en": "Buttons and actions",
+     "means_ar": "تدرج الأفعال، والفعل الأساسي، والفعل الخطر، وأسماء الأفعال."
+    },
+    {
+     "key": "menu",
+     "ar": "قائمة الأفعال",
+     "means": "Action menus: row menu, context menu, overflow, short choice menu.",
+     "test": "Is it a list of actions that opens on demand?",
+     "en": "Action menu",
+     "means_ar": "قوائم الأفعال: قائمة السطر، وقائمة الزر الأيمن، وقائمة المزيد، وقائمة الاختيار القصيرة."
+    },
+    {
+     "key": "overlay",
+     "ar": "نافذة الحوار والورقة السفلية واللوحة",
+     "means": "Anything that opens above the page: dialog, sheet, side panel, popover layers.",
+     "test": "Does it cover or float over the page and need closing?",
+     "en": "Dialog, sheet and panel",
+     "means_ar": "كل ما يُفتح فوق الصفحة: نافذة حوار، وورقة سفلية (sheet)، ولوحة جانبية، ونافذة منبثقة صغيرة."
+    },
+    {
+     "key": "message",
+     "ar": "الرسائل والتنبيهات",
+     "means": "Toast, inline message, confirm, warning, notification.",
+     "test": "Does the product speak to the user about something that happened or will happen?",
+     "en": "Messages and alerts",
+     "means_ar": "رسالة عابرة (toast)، ورسالة داخل الصفحة، وتأكيد، وتحذير، وإشعار."
+    },
+    {
+     "key": "status",
+     "ar": "شكل الحالة",
+     "means": "Loading, empty, error, progress, disabled, read-only views.",
+     "test": "Is it how a screen or component looks when it is not in its normal filled state?",
+     "en": "How a state looks",
+     "means_ar": "أشكال التحميل، والفراغ، والخطأ، والتقدم، والتعطيل، والقراءة فقط."
+    },
+    {
+     "key": "form",
+     "ar": "النموذج كله",
+     "means": "The form as a whole: shell, steps, save, draft, leave, conflict.",
+     "test": "Does it concern more than one field at once?",
+     "en": "The whole form",
+     "means_ar": "النموذج كوحدة: الإطار، والخطوات، والحفظ، والمسودة، والخروج، والتعارض."
+    },
+    {
+     "key": "field",
+     "ar": "الحقل والتحقق",
+     "means": "One input: label, hint, validation, error text.",
+     "test": "Would it apply to a single input standing alone?",
+     "en": "Field and validation",
+     "means_ar": "حقل واحد: الاسم، والتلميح، والتحقق، ونص الخطأ."
+    },
+    {
+     "key": "picker",
+     "ar": "الاختيار والقوائم المنسدلة",
+     "means": "Dropdown, multi-select, tree select, date and time choice.",
+     "test": "Does the user choose from given options instead of typing free text?",
+     "en": "Choosing and dropdowns",
+     "means_ar": "قائمة منسدلة، واختيار متعدد، واختيار من شجرة، واختيار التاريخ والوقت."
+    },
+    {
+     "key": "list",
+     "ar": "قائمة عناصر",
+     "means": "A collection of items and how it behaves: order, grouping, selection.",
+     "test": "Is it about many items together, whatever each one looks like?",
+     "en": "List of items",
+     "means_ar": "مجموعة عناصر وكيف تتصرف: الترتيب، والتجميع، والتحديد."
+    },
+    {
+     "key": "table",
+     "ar": "الجدول",
+     "means": "Rows and columns: headers, sorting, column choice, row behaviour.",
+     "test": "Are there columns the user reads down and compares?",
+     "en": "Table",
+     "means_ar": "صفوف وأعمدة: العناوين، والترتيب، واختيار الأعمدة، وسلوك السطر."
+    },
+    {
+     "key": "card",
+     "ar": "البطاقة",
+     "means": "One item box and how details are placed inside it.",
+     "test": "Is it about the anatomy of a single item tile or row?",
+     "en": "Card",
+     "means_ar": "صندوق عنصر واحد وكيف توضع التفاصيل داخله."
+    },
+    {
+     "key": "matrix",
+     "ar": "الشبكة والمصفوفة",
+     "means": "Two-axis grids: time grids, assignment matrices, paint grids.",
+     "test": "Does a cell get its meaning from both its row and its column?",
+     "en": "Grid and matrix",
+     "means_ar": "شبكات بمحورين: شبكات الأوقات، ومصفوفات التوزيع، وشبكات التعليم بالسحب."
+    },
+    {
+     "key": "search",
+     "ar": "البحث",
+     "means": "Search field, suggestions, recent, results head.",
+     "test": "Does the user type words to find something?",
+     "en": "Search",
+     "means_ar": "حقل البحث، والاقتراحات، وآخر عمليات البحث، ورأس النتائج."
+    },
+    {
+     "key": "filter",
+     "ar": "الفلتر والترتيب",
+     "means": "Narrowing and ordering a set: quick filters, filter panel, condition builder, sort.",
+     "test": "Does it reduce or reorder what is already listed?",
+     "en": "Filter and sort",
+     "means_ar": "تضييق مجموعة وترتيبها: الفلاتر السريعة، ولوحة الفلتر، ومنشئ الشروط، والترتيب."
+    },
+    {
+     "key": "paging",
+     "ar": "الصفحات والتحميل",
+     "means": "Pages, load more, end of list, position restore.",
+     "test": "Is it about getting the next part of a long set?",
+     "en": "Pages and loading",
+     "means_ar": "الصفحات، وتحميل المزيد، ونهاية القائمة، واستعادة الموضع."
+    },
+    {
+     "key": "guide",
+     "ar": "الدليل والجولة",
+     "means": "Tour, help panel, setup checklist, progress of onboarding.",
+     "test": "Does it exist to teach the interface or lead through setup?",
+     "en": "Guide and tour",
+     "means_ar": "الجولة التعريفية، ولوحة المساعدة، وقائمة خطوات الإعداد، والتقدم فيها."
+    },
+    {
+     "key": "chart",
+     "ar": "المخططات والتقارير",
+     "means": "Charts, report layouts, numbers with a conclusion.",
+     "test": "Is the data drawn or summarised instead of listed?",
+     "en": "Charts and reports",
+     "means_ar": "المخططات، وتخطيط التقارير، والأرقام التي معها استنتاج."
+    },
+    {
+     "key": "media",
+     "ar": "الصور والفيديو",
+     "means": "Photos, covers, banners, video, galleries, uploaded art.",
+     "test": "Is the picture or video itself the content?",
+     "en": "Images and video",
+     "means_ar": "الصور، والأغلفة، واللافتات، والفيديو، والمعارض، والرسوم المرفوعة."
+    },
+    {
+     "key": "offer",
+     "ar": "العروض والخطط",
+     "means": "A priced or conditional deal: discount, coupon, plan, bundle, trial.",
+     "test": "Does it have a value, conditions and an end, whoever sells it?",
+     "en": "Offers and plans",
+     "means_ar": "صفقة لها سعر أو شروط: خصم، أو قسيمة، أو خطة، أو حزمة، أو تجربة."
+    },
+    {
+     "key": "pitch",
+     "ar": "صفحة الإقناع",
+     "means": "Value statement, call to action, proof sections on a page meant to convince.",
+     "test": "Is the page judged by whether a visitor takes the next step?",
+     "en": "Persuasion page",
+     "means_ar": "جملة القيمة، والدعوة إلى الفعل، وأقسام الإثبات في صفحة هدفها الإقناع."
+    },
+    {
+     "key": "colour",
+     "ar": "الألوان",
+     "means": "Colour roles, tokens, contrast, themes.",
+     "test": "Is it about which colour and why?",
+     "en": "Colours",
+     "means_ar": "أدوار الألوان، ورموز التصميم (tokens)، والتباين، والمظاهر."
+    },
+    {
+     "key": "type",
+     "ar": "الخط والنص والأرقام",
+     "means": "Fonts, sizes, truncation, numbers and amounts as text.",
+     "test": "Is it about how text or digits are set?",
+     "en": "Fonts, text and numbers",
+     "means_ar": "الخطوط، والأحجام، وقطع النص، والأرقام والمبالغ كنص."
+    },
+    {
+     "key": "space",
+     "ar": "المسافات والأحجام والحواف",
+     "means": "Spacing scale, sizes, radius, depth, touch size.",
+     "test": "Is it a measure rather than a behaviour?",
+     "en": "Spacing, sizes and corners",
+     "means_ar": "سلّم المسافات، والأحجام، واستدارة الحواف، والعمق، وحجم اللمس."
+    },
+    {
+     "key": "motion",
+     "ar": "الحركة",
+     "means": "Transitions, press feedback, auto-moving content, reduced motion.",
+     "test": "Does something change over time on screen?",
+     "en": "Motion",
+     "means_ar": "الانتقالات، ورد فعل الضغط، والمحتوى المتحرك تلقائيا، وتقليل الحركة."
+    },
+    {
+     "key": "icon",
+     "ar": "الأيقونات والشعار",
+     "means": "Icon set, icon meaning, logo use, image fallbacks.",
+     "test": "Is it a small drawn sign rather than a photo?",
+     "en": "Icons and logo",
+     "means_ar": "مجموعة الأيقونات، ومعنى الأيقونة، واستخدام الشعار، وبدائل الصور."
+    },
+    {
+     "key": "copy",
+     "ar": "الكتابة والنبرة",
+     "means": "Wording, tone, dates and names as written, language list.",
+     "test": "Is it about which words are used?",
+     "en": "Writing and tone",
+     "means_ar": "الصياغة، والنبرة، وكتابة التواريخ والأسماء، وقائمة اللغات."
+    },
+    {
+     "key": "access",
+     "ar": "لوحة المفاتيح وقارئ الشاشة",
+     "means": "Keyboard order, focus, names and structure for assistive technology.",
+     "test": "Would someone who never sees or never touches the screen notice it first?",
+     "en": "Keyboard and screen reader",
+     "means_ar": "ترتيب لوحة المفاتيح، والتركيز، والأسماء والبنية للتقنيات المساعدة."
+    },
+    {
+     "key": "speed",
+     "ar": "السرعة والأداء",
+     "means": "Loading order, performance targets, being found and previewed.",
+     "test": "Is it measured in time or bytes rather than looks?",
+     "en": "Speed and performance",
+     "means_ar": "ترتيب التحميل، وأهداف الأداء، وظهور الصفحة في البحث وفي المعاينات."
+    }
+   ],
+   "en": "Part",
+   "question_ar": "عن أي جزء من الواجهة تتحدث القاعدة؟"
+  },
+  {
+   "key": "job",
+   "ar": "المهمة",
+   "question": "What is the user doing on this screen when the rule matters?",
+   "required": false,
+   "max": 2,
+   "side": "about",
+   "tags": [
+    {
+     "key": "browse",
+     "ar": "يتصفح",
+     "means": "Looks around with no fixed target.",
+     "test": "Would the user be happy leaving with something they did not plan to find?",
+     "en": "Browses",
+     "means_ar": "ينظر حوله بلا هدف محدد."
+    },
+    {
+     "key": "find",
+     "ar": "يبحث عن شيء يعرفه",
+     "means": "Has a name, number or idea and wants that one thing.",
+     "test": "Can the user say what they want before the screen opens?",
+     "en": "Looks for something known",
+     "means_ar": "لديه اسم أو رقم أو فكرة ويريد ذلك الشيء وحده."
+    },
+    {
+     "key": "compare",
+     "ar": "يقارن ويختار",
+     "means": "Weighs several items or options against each other.",
+     "test": "Does the user need two or more items in view to decide?",
+     "en": "Compares and chooses",
+     "means_ar": "يوازن بين عدة عناصر أو خيارات."
+    },
+    {
+     "key": "read",
+     "ar": "يقرأ",
+     "means": "Reads details or long content without changing it.",
+     "test": "Is the screen done when the user has understood, not when they pressed?",
+     "en": "Reads",
+     "means_ar": "يقرأ تفاصيل أو محتوى طويلا دون أن يغيره."
+    },
+    {
+     "key": "enter",
+     "ar": "يُدخل أو يعدّل",
+     "means": "Creates or edits one record.",
+     "test": "Does the user type or set values that get saved?",
+     "en": "Adds or edits",
+     "means_ar": "ينشئ سجلا واحدا أو يعدله."
+    },
+    {
+     "key": "bulk",
+     "ar": "التغيير نفسه على كثير",
+     "means": "Repeats one change over many rows or cells.",
+     "test": "Would doing it one by one be the main complaint?",
+     "en": "Same change on many",
+     "means_ar": "يكرر تغييرا واحدا على سطور أو خلايا كثيرة."
+    },
+    {
+     "key": "approve",
+     "ar": "يقرر في عمل غيره",
+     "means": "Reviews waiting items and accepts, rejects or sanctions.",
+     "test": "Does the decision land on someone else?",
+     "en": "Decides on the work of others",
+     "means_ar": "يراجع عناصر تنتظر فيقبلها أو يرفضها أو يطبق إجراء."
+    },
+    {
+     "key": "track",
+     "ar": "يتابع ويحقق",
+     "means": "Watches what is waiting or changing; traces who did what.",
+     "test": "Does the user come back to see what is new or what happened?",
+     "en": "Follows and investigates",
+     "means_ar": "يراقب ما ينتظر أو يتغير، ويتتبع من فعل ماذا."
+    },
+    {
+     "key": "run",
+     "ar": "يشغّل عملية طويلة",
+     "means": "Starts a job that takes time and waits for its result.",
+     "test": "Is there a gap of seconds to minutes between press and result?",
+     "en": "Runs a long job",
+     "means_ar": "يبدأ عملية تستغرق وقتا وينتظر نتيجتها."
+    },
+    {
+     "key": "plan",
+     "ar": "يوزع ويجدول",
+     "means": "Assigns people, time or resources that can clash.",
+     "test": "Can one choice break another choice elsewhere?",
+     "en": "Assigns and schedules",
+     "means_ar": "يوزع أشخاصا أو أوقاتا أو موارد قد تتعارض."
+    },
+    {
+     "key": "setup",
+     "ar": "يجهّز لأول مرة",
+     "means": "Prepares the product before first real use; settings.",
+     "test": "Is this done once or rarely, before the daily work starts?",
+     "en": "Sets up for the first time",
+     "means_ar": "يجهز المنتج قبل أول استخدام حقيقي، ويشمل الإعدادات."
+    },
+    {
+     "key": "learn",
+     "ar": "يتعلم الواجهة",
+     "means": "Finds out where things are and how they work.",
+     "test": "Is the outcome knowledge of the product, not a saved record?",
+     "en": "Learns the interface",
+     "means_ar": "يعرف أين توجد الأشياء وكيف تعمل."
+    },
+    {
+     "key": "signin",
+     "ar": "يسجل الدخول ويثبت هويته",
+     "means": "Signs up, signs in, verifies, recovers access.",
+     "test": "Is the user proving who they are?",
+     "en": "Signs in and proves identity",
+     "means_ar": "ينشئ حسابا، أو يدخل، أو يتحقق، أو يستعيد الوصول."
+    },
+    {
+     "key": "commit",
+     "ar": "يدفع أو يلتزم",
+     "means": "Pays, orders, subscribes, signs.",
+     "test": "Does the press cost money or bind the user?",
+     "en": "Pays or commits",
+     "means_ar": "يدفع، أو يطلب، أو يشترك، أو يوقّع."
+    },
+    {
+     "key": "consider",
+     "ar": "يقتنع",
+     "means": "Decides whether this product or offer is for them.",
+     "test": "Is the user still free to walk away with nothing?",
+     "en": "Is being convinced",
+     "means_ar": "يقرر إن كان هذا المنتج أو العرض مناسبا له."
+    }
+   ],
+   "en": "Task",
+   "question_ar": "ماذا يفعل المستخدم في هذه الشاشة عندما تهم القاعدة؟"
+  },
+  {
+   "key": "pull",
+   "ar": "سبب وجود المستخدم هنا",
+   "question": "Why is the user on this interface at all?",
+   "required": false,
+   "max": 2,
+   "side": "when",
+   "tags": [
+    {
+     "key": "duty",
+     "ar": "عمله",
+     "means": "It is their work; they must use it.",
+     "test": "Would they still open it if they did not want to?",
+     "en": "Their work",
+     "means_ar": "هذا عملهم ويجب أن يستخدموه."
+    },
+    {
+     "key": "errand",
+     "ar": "حاجة ينجزها ويذهب",
+     "means": "They come for one thing and want out.",
+     "test": "Is success measured by how fast they leave?",
+     "en": "A task to finish and leave",
+     "means_ar": "يأتون لشيء واحد ويريدون الخروج."
+    },
+    {
+     "key": "choice",
+     "ar": "برغبته ويستطيع أن يترك",
+     "means": "They are here by choice and can leave any second; the interface must earn attention.",
+     "test": "Does a dull screen lose the user?",
+     "en": "By choice and can leave",
+     "means_ar": "هم هنا باختيارهم ويمكنهم المغادرة في أي لحظة، وعلى الواجهة أن تكسب انتباههم."
+    }
+   ],
+   "en": "Why the user is here",
+   "question_ar": "لماذا يستخدم المستخدم هذه الواجهة أصلا؟"
+  },
+  {
+   "key": "habit",
+   "ar": "التعوّد",
+   "question": "How well does the user know this interface, from how often they use it?",
+   "required": false,
+   "max": 2,
+   "side": "when",
+   "tags": [
+    {
+     "key": "rare",
+     "ar": "نادر أو لأول مرة",
+     "means": "Every visit is like the first: nothing is remembered.",
+     "test": "Would the user need the labels read to them again?",
+     "en": "Rarely or for the first time",
+     "means_ar": "كل زيارة مثل الأولى: لا يُتذكر شيء."
+    },
+    {
+     "key": "regular",
+     "ar": "يرجع كل عدة أيام",
+     "means": "Knows the main paths, forgets the rest.",
+     "test": "Do they know where the main thing is but not the shortcuts?",
+     "en": "Returns every few days",
+     "means_ar": "يعرف الطرق الأساسية وينسى الباقي."
+    },
+    {
+     "key": "heavy",
+     "ar": "ساعات كل يوم",
+     "means": "Lives in it; speed and density beat explanation.",
+     "test": "Do they complain about clicks, not about confusion?",
+     "en": "Hours every day",
+     "means_ar": "يعمل فيها طوال الوقت، والسرعة وكثافة المعلومات أهم من الشرح."
+    }
+   ],
+   "en": "Familiarity",
+   "question_ar": "ما مدى معرفة المستخدم بهذه الواجهة حسب تكرار استخدامه لها؟"
+  },
+  {
+   "key": "stakes",
+   "ar": "كلفة الخطأ",
+   "question": "What does a wrong press cost on this screen?",
+   "required": false,
+   "max": 2,
+   "side": "when",
+   "tags": [
+    {
+     "key": "undoable",
+     "ar": "يُلغى بضغطة",
+     "means": "Nothing is lost; undo or redo is one step.",
+     "test": "Can the user fix it alone in seconds?",
+     "en": "Undone with one press",
+     "means_ar": "لا يضيع شيء، والتراجع أو الإعادة خطوة واحدة."
+    },
+    {
+     "key": "costly",
+     "ar": "يضيّع عملا أو يؤثر على غيره",
+     "means": "Loses real work or time, or reaches other people.",
+     "test": "Does fixing it need effort, an apology or someone else?",
+     "en": "Loses work or affects others",
+     "means_ar": "يضيع عمل أو وقت حقيقي، أو يصل الأثر إلى أشخاص آخرين."
+    },
+    {
+     "key": "final",
+     "ar": "مال أو قانون أو صحة ولا رجعة فيه",
+     "means": "Money, legal, health or safety; cannot be taken back.",
+     "test": "Would the user or someone else be harmed, and no button repairs it?",
+     "en": "Money, law or health, no way back",
+     "means_ar": "مال أو قانون أو صحة أو سلامة، ولا يمكن الرجوع عنه."
+    },
+    {
+     "key": "metered",
+     "ar": "يستهلك من رصيد أو حصة",
+     "means": "Each use spends a limited balance, credit, quota or paid plan.",
+     "test": "Does the user have fewer left after pressing?",
+     "en": "Uses up a balance or quota",
+     "means_ar": "كل استخدام ينفق من رصيد محدود أو نقاط أو حصة أو خطة مدفوعة."
+    }
+   ],
+   "en": "Cost of a mistake",
+   "question_ar": "ماذا تكلف الضغطة الخاطئة في هذه الشاشة؟"
+  },
+  {
+   "key": "input",
+   "ar": "وسيلة التحكم",
+   "question": "What does the user control it with?",
+   "required": false,
+   "max": 3,
+   "side": "when",
+   "tags": [
+    {
+     "key": "touch",
+     "ar": "لمس",
+     "means": "Finger on glass.",
+     "test": "Is there no hover and a fat pointer?",
+     "en": "Touch",
+     "means_ar": "الإصبع على الشاشة."
+    },
+    {
+     "key": "pointer",
+     "ar": "فأرة",
+     "means": "Mouse or trackpad with hover and right click.",
+     "test": "Can the user rest over something without pressing it?",
+     "en": "Mouse",
+     "means_ar": "فأرة أو لوحة لمس فيها مرور المؤشر والزر الأيمن."
+    },
+    {
+     "key": "keys",
+     "ar": "لوحة المفاتيح أساسا",
+     "means": "Typing is the main tool: shortcuts, Enter, arrows.",
+     "test": "Does the hand stay on the keyboard through the task?",
+     "en": "Mainly keyboard",
+     "means_ar": "الكتابة هي الأداة الأساسية: الاختصارات وEnter والأسهم."
+    },
+    {
+     "key": "dpad",
+     "ar": "اتجاهات وموافق",
+     "means": "Remote, gamepad or hardware buttons: four directions and OK.",
+     "test": "Can the user only move focus step by step?",
+     "en": "Arrows and OK",
+     "means_ar": "جهاز تحكم أو يد ألعاب أو أزرار الجهاز: أربعة اتجاهات وموافق."
+    }
+   ],
+   "en": "Means of control",
+   "question_ar": "بماذا يتحكم المستخدم؟"
+  },
+  {
+   "key": "screen",
+   "ar": "مكان العرض",
+   "question": "What surface is it shown on?",
+   "required": false,
+   "max": 3,
+   "side": "when",
+   "tags": [
+    {
+     "key": "phone",
+     "ar": "هاتف",
+     "means": "Narrow, one hand, thumb reach.",
+     "test": "Is it one column held in a hand?",
+     "en": "Phone",
+     "means_ar": "ضيقة، بيد واحدة، والإبهام يصل إلى جزء منها."
+    },
+    {
+     "key": "tablet",
+     "ar": "جهاز لوحي",
+     "means": "Medium, touch, often two regions.",
+     "test": "Is it touch with room for two panes?",
+     "en": "Tablet",
+     "means_ar": "متوسطة، باللمس، وغالبا بمنطقتين."
+    },
+    {
+     "key": "desktop",
+     "ar": "حاسوب",
+     "means": "Wide screen at arm's length.",
+     "test": "Is there room for menu, content and a side panel together?",
+     "en": "Desktop",
+     "means_ar": "شاشة عريضة على مسافة ذراع."
+    },
+    {
+     "key": "far",
+     "ar": "شاشة بعيدة",
+     "means": "TV, wall or kiosk screen read from metres away.",
+     "test": "Is the viewer farther than arm's length?",
+     "en": "Far screen",
+     "means_ar": "شاشة تلفاز أو حائط أو جهاز خدمة ذاتية تُقرأ من عدة أمتار."
+    },
+    {
+     "key": "paper",
+     "ar": "ورق",
+     "means": "Printed or exported page.",
+     "test": "Will it be read with no screen, hover or scroll?",
+     "en": "Paper",
+     "means_ar": "صفحة مطبوعة أو مصدّرة."
+    }
+   ],
+   "en": "Where it is shown",
+   "question_ar": "على أي سطح تُعرض؟"
+  },
+  {
+   "key": "host",
+   "ar": "مكان التشغيل",
+   "question": "What runs it, when the system brings its own parts?",
+   "required": false,
+   "max": 2,
+   "side": "when",
+   "tags": [
+    {
+     "key": "web",
+     "ar": "متصفح",
+     "means": "Runs in a browser.",
+     "test": "Is there a URL bar and browser back?",
+     "en": "Browser",
+     "means_ar": "تعمل في متصفح."
+    },
+    {
+     "key": "app-mobile",
+     "ar": "تطبيق هاتف",
+     "means": "Native or app-like on iOS or Android, with system bars, gestures and sheets.",
+     "test": "Do system parts differ between iPhone and Android here?",
+     "en": "Mobile app",
+     "means_ar": "تطبيق أصلي أو شبيه به على iOS أو Android، بأشرطة النظام وإيماءاته وأوراقه السفلية."
+    },
+    {
+     "key": "app-desktop",
+     "ar": "تطبيق حاسوب",
+     "means": "Native desktop window with OS menus and window chrome.",
+     "test": "Does the OS own the window frame and menus?",
+     "en": "Desktop app",
+     "means_ar": "نافذة تطبيق أصلي على الحاسوب بقوائم النظام وإطاره."
+    }
+   ],
+   "en": "Where it runs",
+   "question_ar": "ما الذي يشغّلها، عندما يأتي النظام بأجزائه الخاصة؟"
+  },
+  {
+   "key": "shape",
+   "ar": "شكل البيانات",
+   "question": "What is the content on this screen made of?",
+   "required": false,
+   "max": 2,
+   "side": "when",
+   "tags": [
+    {
+     "key": "records",
+     "ar": "سجلات تُقارَن",
+     "means": "Same-kind items with fields read side by side.",
+     "test": "Would a column header make sense for each field?",
+     "en": "Records to compare",
+     "means_ar": "عناصر من نوع واحد تُقرأ حقولها جنبا إلى جنب."
+    },
+    {
+     "key": "visual",
+     "ar": "الصورة أولا",
+     "means": "Items chosen first by how they look.",
+     "test": "Would the list be useless with images turned off?",
+     "en": "Image first",
+     "means_ar": "عناصر تُختار أولا حسب شكلها."
+    },
+    {
+     "key": "tree",
+     "ar": "هرمي",
+     "means": "Parents and children to any depth.",
+     "test": "Does an item contain items of the same kind?",
+     "en": "Hierarchy",
+     "means_ar": "آباء وأبناء بأي عمق."
+    },
+    {
+     "key": "grid",
+     "ar": "خانات بمحورين",
+     "means": "Cells that mean something by row and column, such as time by person.",
+     "test": "Would it break if flattened to a list?",
+     "en": "Cells on two axes",
+     "means_ar": "خلايا يتحدد معناها بالصف والعمود، مثل الوقت حسب الشخص."
+    },
+    {
+     "key": "feed",
+     "ar": "أحداث بالتسلسل",
+     "means": "Events in time order: log, history, activity.",
+     "test": "Is the order of time the main order?",
+     "en": "Events in order",
+     "means_ar": "أحداث بترتيب الزمن: سجل أو تاريخ تغييرات أو نشاط."
+    },
+    {
+     "key": "amount",
+     "ar": "مبالغ وأرقام دقيقة",
+     "means": "Amounts, prices, balances, doses, measures that must be exact.",
+     "test": "Would one wrong digit be the worst error on the screen?",
+     "en": "Exact amounts and numbers",
+     "means_ar": "مبالغ وأسعار وأرصدة وجرعات وقياسات يجب أن تكون دقيقة."
+    },
+    {
+     "key": "prose",
+     "ar": "نص طويل",
+     "means": "Long text meant to be read in full.",
+     "test": "Is it paragraphs, not labels?",
+     "en": "Long text",
+     "means_ar": "نص طويل كُتب ليُقرأ كاملا."
+    },
+    {
+     "key": "periods",
+     "ar": "فترات ونسخ",
+     "means": "Data that lives in periods or versions: year, season, plan version.",
+     "test": "Is there a current one and older ones of the same thing?",
+     "en": "Periods and versions",
+     "means_ar": "بيانات موزعة على فترات أو نسخ: سنة، أو موسم، أو نسخة خطة."
+    }
+   ],
+   "en": "Shape of the data",
+   "question_ar": "مم يتكون محتوى هذه الشاشة؟"
+  },
+  {
+   "key": "volume",
+   "ar": "حجم البيانات",
+   "question": "How many items does the user face at once?",
+   "required": false,
+   "max": 2,
+   "side": "when",
+   "tags": [
+    {
+     "key": "few",
+     "ar": "تُرى في شاشة واحدة",
+     "means": "Fits one screen; no search needed.",
+     "test": "Can the user see all of it without scrolling far?",
+     "en": "Seen on one screen",
+     "means_ar": "تتسع في شاشة واحدة ولا تحتاج إلى بحث."
+    },
+    {
+     "key": "many",
+     "ar": "صفحات",
+     "means": "Needs paging, sort or simple search.",
+     "test": "Would the user scroll and lose their place?",
+     "en": "Pages",
+     "means_ar": "تحتاج إلى صفحات أو ترتيب أو بحث بسيط."
+    },
+    {
+     "key": "huge",
+     "ar": "آلاف وأكثر",
+     "means": "Cannot be scanned; needs filters, saved views or a query.",
+     "test": "Is finding by eye impossible?",
+     "en": "Thousands and more",
+     "means_ar": "لا يمكن تصفحها بالعين، وتحتاج إلى فلاتر أو عروض محفوظة أو استعلام."
+    }
+   ],
+   "en": "Amount of data",
+   "question_ar": "كم عنصرا يواجه المستخدم في وقت واحد؟"
+  },
+  {
+   "key": "people",
+   "ar": "من معه",
+   "question": "Who else touches the same data?",
+   "required": false,
+   "max": 2,
+   "side": "when",
+   "tags": [
+    {
+     "key": "shared",
+     "ar": "أكثر من شخص يعدّل",
+     "means": "Several people edit the same records.",
+     "test": "Can two people save the same record in the same minute?",
+     "en": "Several people edit",
+     "means_ar": "عدة أشخاص يعدلون السجلات نفسها."
+    },
+    {
+     "key": "roles",
+     "ar": "صلاحيات مختلفة",
+     "means": "Users see or do different things by role.",
+     "test": "Is there something one user sees and another must not?",
+     "en": "Different permissions",
+     "means_ar": "يرى المستخدمون أو يفعلون أشياء مختلفة حسب الدور."
+    },
+    {
+     "key": "tenants",
+     "ar": "أكثر من جهة أو فرع",
+     "means": "Data is split by organisation, branch or workspace, each with its own look or scope.",
+     "test": "Can the user be in the wrong organisation or branch by mistake?",
+     "en": "Several organisations or branches",
+     "means_ar": "البيانات مقسمة حسب الجهة أو الفرع أو مساحة العمل، ولكل منها شكلها أو نطاقها."
+    },
+    {
+     "key": "proxy",
+     "ar": "يعمل نيابة عن غيره",
+     "means": "Staff act on or inside another person's account.",
+     "test": "Does someone else live with the result and need to be told?",
+     "en": "Acts for someone else",
+     "means_ar": "موظفون يعملون على حساب شخص آخر أو داخله."
+    }
+   ],
+   "en": "Who else is involved",
+   "question_ar": "من غيره يتعامل مع البيانات نفسها؟"
+  },
+  {
+   "key": "lang",
+   "ar": "اللغة والاتجاه",
+   "question": "Which language conditions hold?",
+   "required": false,
+   "max": 2,
+   "side": "when",
+   "tags": [
+    {
+     "key": "rtl",
+     "ar": "من اليمين",
+     "means": "At least one right-to-left language.",
+     "test": "Does any supported language read from the right?",
+     "en": "Right to left",
+     "means_ar": "لغة واحدة على الأقل تُكتب من اليمين إلى اليسار."
+    },
+    {
+     "key": "multilang",
+     "ar": "أكثر من لغة",
+     "means": "More than one interface language.",
+     "test": "Is there a language switch?",
+     "en": "More than one language",
+     "means_ar": "للواجهة أكثر من لغة."
+    },
+    {
+     "key": "bidi",
+     "ar": "نص مختلط",
+     "means": "Both directions meet in one line: names, numbers, codes inside Arabic or Kurdish text.",
+     "test": "Can Latin text or digits sit inside a right-to-left sentence?",
+     "en": "Mixed text",
+     "means_ar": "يلتقي الاتجاهان في سطر واحد: أسماء وأرقام ورموز داخل نص عربي أو كردي."
+    }
+   ],
+   "en": "Language and direction",
+   "question_ar": "أي حالات اللغة تنطبق؟"
+  },
+  {
+   "key": "net",
+   "ar": "الاتصال",
+   "question": "Is the connection ever a problem?",
+   "required": false,
+   "max": 2,
+   "side": "when",
+   "tags": [
+    {
+     "key": "weak",
+     "ar": "ضعيف أو ينقطع",
+     "means": "Slow or dropping connection is normal for these users.",
+     "test": "Would a three-second wait be common, not rare?",
+     "en": "Weak or dropping",
+     "means_ar": "الاتصال البطيء أو المتقطع أمر عادي لهؤلاء المستخدمين."
+    },
+    {
+     "key": "offline",
+     "ar": "يجب أن يعمل دون إنترنت",
+     "means": "The task must continue without a connection.",
+     "test": "Must the user be able to finish while disconnected?",
+     "en": "Must work without internet",
+     "means_ar": "يجب أن تستمر المهمة دون اتصال."
+    }
+   ],
+   "en": "Connection",
+   "question_ar": "هل يكون الاتصال مشكلة أحيانا؟"
+  }
+ ],
+ "matching": {
+  "rule_shape": {
+   "about": {
+    "part": [
+     "1 or more, required"
+    ],
+    "job": [
+     "0-2 tags"
+    ]
+   },
+   "when": {
+    "<facet>": [
+     "values the rule holds for"
+    ]
+   },
+   "suits": {
+    "<facet>": [
+     "where the rule helps most; ranks and searches only, never filters; any facet except part; 9 tags at most"
+    ]
+   },
+   "guard": "true for safety rules; never filtered",
+   "tag_why": "for every when tag, the phrase in the rule text or why that proves it"
+  },
+  "profile": {
+   "interface": [
+    "pull",
+    "habit",
+    "input",
+    "screen",
+    "host",
+    "people",
+    "lang",
+    "net"
+   ],
+   "board": [
+    "part",
+    "job",
+    "stakes",
+    "shape",
+    "volume"
+   ],
+   "empty_set": "A facet answered with none of its tags is an empty set: rules that need that facet are OUT. This is different from unknown.",
+   "note": "A board inherits the interface values and may override them. Each value is a set, or 'unknown'. Each value carries its evidence (file and line, or the user's words)."
+  },
+  "steps": [
+   "1. Always in: level=core or guard=true. They are never compared with the profile.",
+   "2. For every facet the rule names: pass if the rule's tags and the board profile share one tag (OR inside a facet). The rule is IN only if every named facet passes (AND across facets).",
+   "3. A facet the rule does not name = the rule does not depend on it. A rule with no when tags is general.",
+   "4. A facet the profile marks unknown never fails a rule: the rule is ASK (kept, with the question that would settle it).",
+   "5. A rule that fails goes to OUT with the failing facet, what it needed and what the profile has. One failing facet = near miss, listed first.",
+   "6. The designer agent reads IN, ASK and near misses, and confirms each IN rule by its 'why'. It may pull an OUT rule back with a written reason; that is recorded as a project exception."
+  ],
+  "inside_facet": "OR",
+  "across_facets": "AND",
+  "missing_in_rule": "does not care",
+  "unknown_in_profile": "keep and ask",
+  "never_filtered": [
+   "level=core",
+   "guard=true"
+  ],
+  "tag_ref": "facet:tag in conflicts and reports; nested by facet in rule files",
+  "project_tags": {
+   "prefix": "x-",
+   "where": "design/tags.json",
+   "rule": "only inside an existing facet; needs key, ar, means, test, nearest library tag and why it is not enough, and the first rule that uses it",
+   "no_new_facets": true,
+   "joins_library_when": [
+    "used by rules in 2 projects of different industries",
+    "5 or more rules use it",
+    "passes the industry test",
+    "removing it changes the selected rules of at least one reference profile",
+    "added by a plugin release, never automatically"
+   ]
+  },
+  "banned_as_tags": [
+   "admin",
+   "shop",
+   "store",
+   "ecommerce",
+   "school",
+   "clinic",
+   "hospital",
+   "bank",
+   "game",
+   "pos",
+   "crm",
+   "erp",
+   "dashboard",
+   "landing",
+   "saas",
+   "delivery",
+   "booking"
+  ],
+  "checks": [
+   "unknown facet or tag (aliases rejected with the right key)",
+   "banned industry word as tag key",
+   "missing part",
+   "when: more tags in one facet than that facet's max (about and suits are not limited per facet)",
+   "more than 3 when facets, or more than 9 suits tags",
+   "a facet listing all its values",
+   "core or guard rule with when tags",
+   "when tag without tag_why",
+   "library tag used by fewer than 5 rules+recipes (warn; merge or drop at 0-2)",
+   "when tag used by more than 40% of rules (warn: not a condition)",
+   "rule that is IN for none of the reference profiles",
+   "per reference profile and per part on its boards: fewer than 3 rules IN (gap report)",
+   "any two reference profiles with more than 85% the same IN set, counted over rules that carry when tags only (warn). Rules without when are IN for every product by design, so counting them makes every pair look alike",
+   "recipe IN while one of its linked rules is OUT (warn)",
+   "two taggers disagree on a when facet (goes to a judge)",
+   "rule or recipe text still naming an industry or a product type"
+  ]
+ },
+ "conflict_reading": "Tags shortlist each entry in when[] (same facet OR, different facets AND); the if text decides per element on the screen; every matching entry applies together; with none, use default.",
+ "limits": {
+  "applies_to": "when only; about and suits have no facet limit",
+  "when_facets_per_rule": 3,
+  "when_tags_per_facet": "facet max",
+  "suits_total": 9,
+  "all_values_of_a_facet": "error: remove the facet instead",
+  "core_or_guard_with_when_tags": "error"
+ }
+}

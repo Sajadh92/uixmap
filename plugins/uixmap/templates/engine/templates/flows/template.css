@@ -1,0 +1,40 @@
+.t-flows-page{max-inline-size:1200px;margin-inline:auto;padding:var(--space-6,24px) var(--space-4,16px);display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-8,32px);overflow-wrap:break-word}
+.t-flows-page :is(h1,h2,h3,p,ul,ol){margin:0}
+:where(.t-flows-page) :is(ul,ol){padding:0;list-style:none}
+.t-flows-page h1{font-size:var(--type-size-xl,1.75rem);line-height:1.3}
+.t-flows-page h2{font-size:var(--type-size-lg,1.25rem);line-height:1.35}
+.t-flows-page h3{font-size:var(--type-size-md,1rem)}
+.t-flows-page p{max-inline-size:75ch}
+.t-flows-page a{color:var(--link-text)}
+.t-flows-top{display:grid;gap:var(--space-2,8px)}
+.t-flows-toc{display:flex;flex-wrap:wrap;gap:var(--space-1,4px) var(--space-4,16px)}
+.t-flows-toc a{display:inline-block;min-inline-size:var(--size-touch-min,44px);padding-block:var(--space-1,4px)}
+.t-flows-part{scroll-margin-block-start:130px;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-3,12px);padding-block-start:var(--space-4,16px);border-block-start:var(--border-thin,1px) solid var(--border-main)}
+.t-flows-facts{display:flex;flex-wrap:wrap;gap:var(--space-1,4px) var(--space-6,24px);color:var(--text-muted)}
+.t-flows-quiet{color:var(--text-muted);font-size:var(--type-size-sm,.875rem)}
+.t-flows-steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:var(--space-4,16px)}
+.t-flows-step{scroll-margin-block-start:130px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:var(--space-2,8px);min-inline-size:0;padding:var(--space-3,12px);border:var(--border-thin,1px) solid var(--border-main);border-radius:var(--radius-md,8px);background:var(--bg-surface)}
+/* A step outside the product has another border and says so in words */
+.t-flows-step[data-beyond="yes"]{border:var(--border-thick,2px) dashed var(--border-main);background:var(--bg-page)}
+.t-flows-row{display:flex;flex-wrap:wrap;gap:var(--space-2,8px);align-items:center}
+.t-flows-n{display:grid;place-items:center;min-inline-size:28px;block-size:28px;padding-inline:var(--space-1,4px);border-radius:var(--radius-full,999px);background:var(--action-bg);color:var(--action-text);font-size:var(--type-size-sm,.875rem);font-variant-numeric:tabular-nums}
+.t-flows-tag{justify-self:start;padding:0 var(--space-2,8px);border:var(--border-thin,1px) solid var(--border-main);border-radius:var(--radius-full,999px);font-size:var(--type-size-sm,.875rem)}
+.t-flows-open{justify-self:start;display:inline-block;padding-block:var(--space-1,4px)}
+:root[data-touch="true"] .t-flows-open{padding-block:var(--space-3,12px)}
+:root[data-touch="true"] .t-flows-toc a{padding-block:var(--space-3,12px)}
+@media (pointer:coarse){.t-flows-toc a{padding-block:var(--space-3,12px)}}
+.t-flows-hide{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.t-flows-next{display:grid;gap:var(--space-2,8px);margin-block-start:var(--space-1,4px);padding-block-start:var(--space-2,8px);border-block-start:var(--border-thin,1px) solid var(--border-main)}
+.t-flows-next li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-2,8px);align-items:baseline}
+.t-flows-arrow{inline-size:8px;block-size:8px;border-block-start:2px solid var(--text-muted);border-inline-end:2px solid var(--text-muted);transform:rotate(45deg)}
+:root[dir="rtl"] .t-flows-page[dir="rtl"] .t-flows-arrow{transform:rotate(-45deg)}
+.t-flows-end{color:var(--status-success-text);font-weight:var(--type-weight-medium,500)}
+.t-flows-end::before{content:"";display:inline-block;inline-size:.7em;block-size:.7em;margin-inline-end:.5em;border-radius:50%;background:currentColor}
+.t-flows-bad{color:var(--status-danger-text);font-weight:var(--type-weight-medium,500)}
+.t-flows-bad::before{content:"";display:inline-block;inline-size:.7em;block-size:.7em;margin-inline-end:.5em;background:currentColor;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.t-flows-list{display:grid;gap:var(--space-3,12px)}
+.t-flows-list li{display:grid;gap:2px;max-inline-size:75ch}
+/* The folded review bar covers the top of the window, and is taller in a narrow one */
+@media (max-width:700px){
+.t-flows-part,.t-flows-step{scroll-margin-block-start:230px}
+}

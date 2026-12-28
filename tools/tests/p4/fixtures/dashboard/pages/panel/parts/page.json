@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "id": "panel/parts",
+  "level": "full",
+  "template": null,
+  "props": {},
+  "parts": {},
+  "css": "page.css",
+  "js": null,
+  "html": "page.html"
+}

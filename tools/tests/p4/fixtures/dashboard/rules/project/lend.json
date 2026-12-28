@@ -1,0 +1,63 @@
+{
+  "v": 1,
+  "topic": "LEND",
+  "title": "LEND",
+  "rules": [
+    {
+      "id": "P-LEND-1",
+      "name": "Filled is here",
+      "text": "A tool on the shelf has a filled drawing. A tool that is away has only an outline. The word stands beside both.",
+      "why": "People at the desk look from a standing distance and must not send someone to an empty place.",
+      "source": {
+        "type": "page",
+        "ref": "shared/02-design-system"
+      },
+      "scope": "project",
+      "where": "",
+      "about": {
+        "part": [
+          "status",
+          "icon"
+        ]
+      },
+      "when": {},
+      "tag_why": {},
+      "suits": {},
+      "overrides": [],
+      "waiver": null,
+      "status": "proposed",
+      "approved": null,
+      "first_board": null,
+      "created": "2026-12-24",
+      "retired": null
+    },
+    {
+      "id": "P-LEND-2",
+      "name": "Undo before asking",
+      "text": "An action that can be undone never asks first. It offers Undo. Only deleting asks.",
+      "why": "On a Saturday many tools come back in an hour, and a question for each one would stop the line.",
+      "source": {
+        "type": "file",
+        "ref": "understanding/panel.md:29"
+      },
+      "scope": "interface",
+      "where": "panel",
+      "about": {
+        "part": [
+          "message",
+          "button"
+        ]
+      },
+      "when": {},
+      "tag_why": {},
+      "suits": {},
+      "overrides": [],
+      "waiver": null,
+      "status": "proposed",
+      "approved": null,
+      "first_board": null,
+      "created": "2026-12-24",
+      "retired": null
+    }
+  ]
+}

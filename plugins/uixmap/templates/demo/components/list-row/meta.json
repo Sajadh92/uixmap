@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "name": "list-row",
+  "states": ["default", "hover"],
+  "variants": ["row", "head"],
+  "strings": ["list.col.name", "list.col.note", "list.col.price", "list.edit", "list.edit.named"],
+  "rules": ["P-SMP-1", "P-SMP-2", "P-SMP-3"]
+}

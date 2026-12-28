@@ -1,0 +1,38 @@
+/* props: id, text, variant (success, danger, loading), action, act, go, time (milliseconds; 0 stays), state (open), inline (true shows it in place on a board); uses: button, icon-button */
+(function () {
+  var clock = 0;
+  function hide(toast) {
+    clearTimeout(clock);
+    var button = document.querySelector('[aria-controls="' + CSS.escape(toast.id) + '"]'), held = toast.contains(document.activeElement);
+    toast.querySelector('.c-toast-box').hidden = true;
+    if (held && button) button.focus();
+  }
+  /* The time stops while a person reads it, points at it, or has the focus in it. */
+  function wait(toast) {
+    var time = Number(toast.dataset.time);
+    clearTimeout(clock);
+    if (time > 0 && !toast.matches(':hover,:focus-within')) clock = setTimeout(function () { if (document.hidden) wait(toast); else hide(toast); }, time);
+  }
+  UIX.component('toast', function (props, ctx) {
+    var variant = ['danger', 'loading'].indexOf(props.variant) === -1 ? 'success' : props.variant, shown = props.state === 'open';
+    /* A message with an action, an error and a wait never leave alone. */
+    var stays = props.action || variant === 'danger' || variant === 'loading', time = stays ? 0 : props.time === undefined ? 6000 : Number(props.time);
+    var icon = variant === 'success' ? ctx.icon('success') : variant === 'danger' ? ctx.icon('error') : '<span class="c-toast-ring"></span>';
+    return UIX.html`<div class="c-toast c-toast-${variant}${props.inline ? ' is-inline' : ''}" id="${props.id || 'c-toast'}" data-time="${String(time)}" role="${variant === 'danger' ? 'alert' : 'status'}">` +
+      '<div class="c-toast-box' + (shown ? ' is-open' : '') + '"' + (shown ? '' : ' hidden') + '><span class="c-toast-icon" aria-hidden="true">' + icon + '</span>' + UIX.html`<p class="c-toast-text">${props.text}</p>` +
+      (props.action ? '<span class="c-toast-action">' + ctx.c('button', { label: props.action, variant: 'quiet', act: props.act, go: props.go }) + '</span>' : '') +
+      (variant === 'loading' ? '' : ctx.c('icon-button', { icon: 'close', label: ctx.t('c.toast.close'), act: 'c-toast-close' })) + '</div></div>';
+  });
+  UIX.action('c-toast-show', function (el) {
+    var toast = document.getElementById(el.getAttribute('aria-controls'));
+    toast.querySelector('.c-toast-box').hidden = false;
+    wait(toast);
+  });
+  UIX.action('c-toast-close', function (el) { hide(el.closest('.c-toast')); });
+  ['pointerover', 'pointerout', 'focusin', 'focusout'].forEach(function (name) {
+    document.addEventListener(name, function (event) {
+      var toast = event.target.closest && event.target.closest('.c-toast');
+      if (toast) setTimeout(wait, 0, toast);
+    });
+  });
+})();

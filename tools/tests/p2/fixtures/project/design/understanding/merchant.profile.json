@@ -1,0 +1,68 @@
+{
+  "v": 1,
+  "interface": "merchant",
+  "facets": {
+    "pull": {
+      "tags": [
+        "duty"
+      ],
+      "evidence": "apps/merchant/src/router/index.ts:2"
+    },
+    "habit": {
+      "tags": [
+        "heavy"
+      ],
+      "evidence": "user: we live in this screen all day; every day"
+    },
+    "people": {
+      "tags": [
+        "roles"
+      ],
+      "evidence": "api/auth/roles.cs:3"
+    },
+    "net": "unknown"
+  },
+  "screens": [
+    {
+      "id": "orders-list",
+      "part": [
+        "table",
+        "paging"
+      ],
+      "job": [
+        "find",
+        "track"
+      ],
+      "stakes": [
+        "costly"
+      ],
+      "shape": [
+        "records",
+        "amount"
+      ],
+      "volume": [
+        "many"
+      ],
+      "evidence": "apps/merchant/src/pages/orders/index.vue:1"
+    },
+    {
+      "id": "order-details",
+      "part": [
+        "card"
+      ],
+      "job": [
+        "read"
+      ],
+      "stakes": [
+        "undoable"
+      ],
+      "shape": [
+        "records"
+      ],
+      "volume": [
+        "few"
+      ],
+      "evidence": "apps/merchant/src/pages/orders/details.vue:1"
+    }
+  ]
+}

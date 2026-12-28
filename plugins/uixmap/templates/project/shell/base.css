@@ -1,0 +1,28 @@
+/* The base layer of every page: nothing stays at the browser default.
+   A neutral start. Redesign it for the project, with tokens only. */
+:root{color-scheme:light dark;accent-color:var(--action-bg);caret-color:var(--action-bg);scrollbar-color:var(--border-main) transparent;scrollbar-width:thin;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background-color:var(--bg-page);color:var(--text-main);font-family:var(--type-family);font-size:var(--type-size-md);font-weight:var(--type-weight-regular);line-height:var(--type-leading);cursor:default}
+p,li,dd,dt,td,th,h1,h2,h3,h4,h5,h6{cursor:text}
+h1,h2,h3,h4,h5,h6{line-height:var(--type-leading);text-wrap:balance}
+::selection{background-color:var(--action-bg);color:var(--action-text)}
+:focus{outline:none}
+:focus-visible{outline:var(--border-thick) solid var(--focus-ring);outline-offset:var(--border-thick)}
+::-webkit-scrollbar{inline-size:var(--size-scrollbar);block-size:var(--size-scrollbar)}
+::-webkit-scrollbar-track{background-color:transparent}
+::-webkit-scrollbar-thumb{background-color:var(--border-main);border-radius:var(--radius-full)}
+::-webkit-scrollbar-corner{background-color:transparent}
+button,input,select,textarea{appearance:none;margin:0;font:inherit;color:inherit}
+button{padding:0;border:0;background-color:transparent;cursor:pointer}
+input,select,textarea{border:var(--border-thin) solid var(--border-main);border-radius:var(--radius-md);background-color:var(--bg-surface);padding-block:var(--space-2);padding-inline:var(--space-3)}
+input,textarea{cursor:text}
+select{cursor:pointer}
+textarea{resize:vertical}
+[disabled]{cursor:not-allowed}
+::placeholder{color:var(--text-muted);opacity:1}
+::-webkit-search-cancel-button{appearance:none}
+a{color:var(--link-text);text-decoration-line:underline;text-underline-offset:var(--space-1);cursor:pointer}
+a:hover{text-decoration-thickness:var(--border-thick)}
+img,svg,video{max-inline-size:100%}
+.b-n{unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.b-ic{flex:none;inline-size:var(--size-icon-md);block-size:var(--size-icon-md);fill:currentcolor}

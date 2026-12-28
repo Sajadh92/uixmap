@@ -1,0 +1,90 @@
+{
+  "v": 1,
+  "base": "feedback",
+  "items": [
+    {
+      "id": "feedback.toast",
+      "status": "covered",
+      "where": "after:default",
+      "reason": ""
+    },
+    {
+      "id": "feedback.inline",
+      "status": "covered",
+      "where": "beside:error",
+      "reason": ""
+    },
+    {
+      "id": "feedback.confirm",
+      "status": "covered",
+      "where": "ask:danger",
+      "reason": ""
+    },
+    {
+      "id": "feedback.warning",
+      "status": "covered",
+      "where": "beside:default",
+      "reason": ""
+    },
+    {
+      "id": "feedback.sheet",
+      "status": "covered",
+      "where": "sheet:default",
+      "reason": ""
+    },
+    {
+      "id": "feedback.loading",
+      "status": "covered",
+      "where": "page:slow",
+      "reason": ""
+    },
+    {
+      "id": "feedback.empty",
+      "status": "covered",
+      "where": "page:none",
+      "reason": ""
+    },
+    {
+      "id": "feedback.error",
+      "status": "covered",
+      "where": "page:error",
+      "reason": ""
+    },
+    {
+      "id": "feedback.no-permission",
+      "status": "covered",
+      "where": "page:denied",
+      "reason": ""
+    },
+    {
+      "id": "feedback.offline",
+      "status": "covered",
+      "where": "page:offline",
+      "reason": ""
+    },
+    {
+      "id": "feedback.several",
+      "status": "covered",
+      "where": "after:several",
+      "reason": ""
+    },
+    {
+      "id": "feedback.long",
+      "status": "covered",
+      "where": "after:error",
+      "reason": ""
+    },
+    {
+      "id": "feedback.words",
+      "status": "covered",
+      "where": "spec:behaviour",
+      "reason": ""
+    },
+    {
+      "id": "feedback.announce",
+      "status": "covered",
+      "where": "spec:access",
+      "reason": ""
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "v": 1,
+  "level": "light",
+  "duration": {
+    "fast": {
+      "$value": 120,
+      "$why": "A press must feel immediate."
+    },
+    "normal": {
+      "$value": 240,
+      "$why": "A sheet or a message arrives."
+    },
+    "slow": {
+      "$value": 420,
+      "$why": "Only for waiting."
+    }
+  },
+  "easing": {
+    "out": {
+      "$value": [
+        0.2,
+        0,
+        0,
+        1
+      ]
+    },
+    "inout": {
+      "$value": [
+        0.4,
+        0,
+        0.2,
+        1
+      ]
+    }
+  },
+  "distance": {
+    "sm": {
+      "$value": 4
+    },
+    "md": {
+      "$value": 12,
+      "$why": "Far enough to show where a sheet comes from."
+    }
+  },
+  "stagger": {
+    "$value": 30
+  }
+}

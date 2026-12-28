@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "interfaces": [
+    {
+      "id": "app",
+      "name": "Sample app",
+      "names": {"ar": "تطبيق تجريبي", "ckb": "ئەپی نموونە"},
+      "tech": "unknown",
+      "devices": ["phone-ios", "phone-android", "tablet", "laptop"],
+      "roles": [
+        {"id": "admin", "label": "Admin"},
+        {"id": "viewer", "label": "Viewer"}
+      ]
+    }
+  ]
+}

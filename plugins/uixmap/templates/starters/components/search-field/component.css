@@ -1,0 +1,19 @@
+.c-search-field{min-inline-size:0}
+.c-search-field-label{position:absolute;inline-size:var(--border-thin);block-size:var(--border-thin);overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.c-search-field-row{display:flex;align-items:center;min-block-size:var(--size-touch-min);border:var(--border-thin) solid var(--border-main);border-radius:var(--radius-md);background-color:var(--bg-surface)}
+.c-search-field-icon{display:grid;flex:none;padding-inline-start:var(--space-3);color:var(--text-muted);pointer-events:none}
+.c-search-field-box{flex:1;align-self:stretch;min-inline-size:0;min-block-size:var(--size-touch-min);padding-inline:var(--space-2);border:0;background-color:transparent;color:var(--text-main);text-overflow:ellipsis}
+.c-search-field-clear[hidden]{display:none}
+.c-search-field-row:hover,.c-search-field-row.is-hover{border-color:var(--text-main)}
+.c-search-field-row.is-filled{border-color:var(--text-main)}
+.c-search-field-box:focus-visible{outline:none}
+.c-search-field-row:has(.c-search-field-box:focus-visible),.c-search-field-row.is-focus{border-color:var(--focus-ring);outline:var(--border-thick) solid var(--focus-ring);outline-offset:0}
+.c-search-field-row.is-disabled{border-style:dashed;border-color:var(--border-main);background-color:transparent}
+.c-search-field-box:disabled{color:var(--text-muted);cursor:not-allowed}
+.c-search-field-result{margin:0;color:var(--text-muted);font-size:var(--type-size-sm);overflow-wrap:anywhere}
+.c-search-field-result:not(:empty){padding-block-start:var(--space-1)}
+.c-search-field-result.is-loading{font-style:normal}
+:root[data-touch="false"] .c-search-field-row,:root[data-touch="false"] .c-search-field-box{min-block-size:calc(var(--space-2) * 5)}
+@media (prefers-reduced-motion:no-preference){
+:root:not([data-motion="reduce"]) .c-search-field-row{transition:border-color var(--motion-duration-fast) var(--motion-easing-out)}
+}

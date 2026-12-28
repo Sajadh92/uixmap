@@ -1,0 +1,90 @@
+{
+  "v": 1,
+  "base": "list-page",
+  "items": [
+    {
+      "id": "list-page.views",
+      "status": "covered",
+      "where": "tools:default",
+      "reason": ""
+    },
+    {
+      "id": "list-page.loading",
+      "status": "covered",
+      "where": "tools:searching",
+      "reason": ""
+    },
+    {
+      "id": "list-page.empty",
+      "status": "covered",
+      "where": "tools:none",
+      "reason": ""
+    },
+    {
+      "id": "list-page.first-time",
+      "status": "covered",
+      "where": "tools:empty",
+      "reason": ""
+    },
+    {
+      "id": "list-page.error",
+      "status": "covered",
+      "where": "tools:error",
+      "reason": ""
+    },
+    {
+      "id": "list-page.no-permission",
+      "status": "covered",
+      "where": "tools:denied",
+      "reason": ""
+    },
+    {
+      "id": "list-page.one",
+      "status": "covered",
+      "where": "tools:default",
+      "reason": ""
+    },
+    {
+      "id": "list-page.many",
+      "status": "covered",
+      "where": "tools:default",
+      "reason": ""
+    },
+    {
+      "id": "list-page.filter",
+      "status": "covered",
+      "where": "tools:none",
+      "reason": ""
+    },
+    {
+      "id": "list-page.bulk",
+      "status": "covered",
+      "where": "spec:behaviour",
+      "reason": ""
+    },
+    {
+      "id": "list-page.row-actions",
+      "status": "covered",
+      "where": "spec:behaviour",
+      "reason": ""
+    },
+    {
+      "id": "list-page.numbers",
+      "status": "covered",
+      "where": "spec:access",
+      "reason": ""
+    },
+    {
+      "id": "list-page.narrow",
+      "status": "covered",
+      "where": "spec:behaviour",
+      "reason": ""
+    },
+    {
+      "id": "x-offline",
+      "status": "covered",
+      "where": "tools:offline",
+      "reason": ""
+    }
+  ]
+}

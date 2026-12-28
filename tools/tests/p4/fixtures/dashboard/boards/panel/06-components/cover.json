@@ -1,0 +1,60 @@
+{
+  "v": 1,
+  "base": "components",
+  "items": [
+    {
+      "id": "components.states",
+      "status": "covered",
+      "where": "actions:default",
+      "reason": ""
+    },
+    {
+      "id": "components.variants",
+      "status": "covered",
+      "where": "spec:behaviour",
+      "reason": ""
+    },
+    {
+      "id": "components.stress",
+      "status": "covered",
+      "where": "data:default",
+      "reason": ""
+    },
+    {
+      "id": "components.directions",
+      "status": "covered",
+      "where": "shell:default",
+      "reason": ""
+    },
+    {
+      "id": "components.sizes",
+      "status": "covered",
+      "where": "spec:access",
+      "reason": ""
+    },
+    {
+      "id": "components.layout-table",
+      "status": "covered",
+      "where": "spec:behaviour",
+      "reason": ""
+    },
+    {
+      "id": "components.native",
+      "status": "covered",
+      "where": "spec:access",
+      "reason": ""
+    },
+    {
+      "id": "components.report",
+      "status": "covered",
+      "where": "spec:behaviour",
+      "reason": ""
+    },
+    {
+      "id": "components.keyboard",
+      "status": "covered",
+      "where": "spec:access",
+      "reason": ""
+    }
+  ]
+}

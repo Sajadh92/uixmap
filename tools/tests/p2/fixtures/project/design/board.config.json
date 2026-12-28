@@ -1,0 +1,32 @@
+{
+  "v": 1,
+  "demo": false,
+  "project": {
+    "id": "souq",
+    "name": "Souq",
+    "barLang": "en"
+  },
+  "langs": [
+    {
+      "id": "en",
+      "label": "English",
+      "dir": "ltr"
+    }
+  ],
+  "themes": [
+    {
+      "id": "light",
+      "label": "Light",
+      "kind": "light"
+    }
+  ],
+  "systemTheme": true,
+  "chrome": "same",
+  "checks": {
+    "copyMinNodes": 8,
+    "copyMinChars": 400,
+    "checkAllCap": 200,
+    "strict": false
+  },
+  "answers": {}
+}

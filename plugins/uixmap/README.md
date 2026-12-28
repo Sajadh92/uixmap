@@ -1,0 +1,62 @@
+# uixmap: UI/UX Design Boards
+
+**Claude studies your product first, then designs it as boards that live in your repository as code.**
+
+uixmap makes the design of a whole product: brand, design system, menus, page boards, texts and flows. Each board is one HTML file. It opens in a browser without a network, and shows the design in every language, theme, screen size and state you chose. Colours, type and spacing come from one set of token files, so one change reaches every board.
+
+## Who it is for
+
+Product owners, designers and developers who want a complete, checked design before the code is written, or a clear map of a product that already exists. It is made for software: web, mobile and desktop.
+
+## Try it
+
+- "Make the design boards for this project."
+- "Continue the uixmap boards."
+- "Build the login board."
+- "Change the main colour to #0b6e4f and show me what it affects."
+
+Or call a skill by name: `/uixmap:uixmap`, `/uixmap:uixmap-board`, `/uixmap:uixmap-settings`.
+
+## How it works
+
+1. **Understand.** Agents read your project, or ask you if there is no code yet. Each fact names its file and line. A second agent checks them.
+2. **You approve the understanding.** No design board is built before that.
+3. **Ask.** The open questions come as one board. Each has a proposal with its reason. You choose or write your own answer, then paste the result back.
+4. **Choose the look.** At least three directions are drawn on one real screen of your product, with every form control. You take one or mix them. No two products get the same look from a template.
+5. **Build.** Boards are built in order, from the brand and the design system to the pages.
+6. **Check.** Scripts check contrast, missing texts, sizes and loose values. An agent reviews the board against its rules.
+7. **You approve each board.** If its source changes later, the approval no longer counts.
+
+## What is inside
+
+| Part | What it does |
+| --- | --- |
+| 3 skills, 7 agents | Plan, read, draw the look, design, review, change a setting |
+| 664 design rules, 167 page and component recipes | Matched to your product by its users, tasks and risks. In English and Arabic |
+| 20 starter components, 3 starter pages | Working keyboard use, right to left and dark theme. They must be redesigned for your product |
+| Exports | Tokens for CSS, Tailwind, Dart, Swift, Kotlin and JSON. Texts for developers. PDF of a board |
+
+## What it runs, sends and changes
+
+- **Runs:** Python 3.9 or newer, standard library only. If Python is missing, the hooks do nothing and the boards cannot be built. The PDF export starts a browser you already have. The token check uses Node, Swift, Dart or Kotlin tools only if they are installed.
+- **Permission:** the scripts run as `python3` commands, so Claude Code may ask you before each one. To allow only the scripts of this plugin, add one rule with `/permissions`, with your own home folder and marketplace name: `Bash(python3 "/Users/you/.claude/plugins/cache/<marketplace>/uixmap/*)`. When you try the plugin from a folder with `--plugin-dir`, write that folder instead: `Bash(python3 "/path/to/uixmap/*)`. Inside a settings file, write each `"` of the rule as `\"`. The question before an approval still comes, because a hook asks it.
+- **Hooks:** they work only in a project that has a uixmap design folder. They mark changed boards, build and check them when Claude stops, and ask you before an approval of the understanding, a board, a rule, an exception or an issue list is recorded. This guards against accidents. It is not a security boundary.
+- **Changes:** files in the design folder of your project, a small `.uixmap.json` at its root, and the folder you name for an export. The hooks and the build refuse to write through links that lead outside it.
+- **Sends:** the scripts and hooks collect no data. One script can use the network: `library.py`, and only after your yes. It downloads the components you named from uixmap.com, and its request holds only the name of the file. Every other script and hook makes no network request. The plugin needs no account or key. Claude itself may open official pages: to check a library, a font, an icon set or a native name, and the DynamicWhere.ex reference when a project uses that library or its ideas. Such a request holds only the address of the page. As in any Claude session, what Claude reads goes to your model provider.
+- **Private page:** if you say yes, Claude puts the boards on one private claude.ai page, so that you can open them on your phone. Only you see it until you share it yourself. The page with the drawn looks may load Google Fonts. Boards load nothing.
+- **Issues:** it writes drafts only. Opening them needs your own words for that exact list.
+- **Cost:** reading a large project uses several agents and many tokens.
+
+## Limits
+
+- The checks find many faults, not all. A person should still review the result.
+- Arabic and Kurdish texts need a native reader before release.
+- It is tested on macOS. Windows and Linux are not tested yet.
+- The design folder itself cannot be a link to another place.
+- Font and icon suggestions are not licence advice. Check each licence before you use one.
+
+## Credits
+
+The rules are written in our own words, with links to the public guidance behind them. See [SOURCES.md](SOURCES.md).
+
+MIT license. Published by [Jamkhana LLC](https://jamkhana.com). Not made or endorsed by Anthropic or by the owners of the sources.

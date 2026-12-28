@@ -1,0 +1,54 @@
+{
+  "v": 1,
+  "base": "flows",
+  "items": [
+    {
+      "id": "flows.main",
+      "status": "covered",
+      "where": "find",
+      "reason": ""
+    },
+    {
+      "id": "flows.entry",
+      "status": "covered",
+      "where": "spec:behaviour",
+      "reason": ""
+    },
+    {
+      "id": "flows.errors",
+      "status": "covered",
+      "where": "back",
+      "reason": ""
+    },
+    {
+      "id": "flows.back",
+      "status": "covered",
+      "where": "add",
+      "reason": ""
+    },
+    {
+      "id": "flows.roles",
+      "status": "covered",
+      "where": "spec:behaviour",
+      "reason": ""
+    },
+    {
+      "id": "flows.outside-steps",
+      "status": "covered",
+      "where": "enter",
+      "reason": ""
+    },
+    {
+      "id": "flows.outside",
+      "status": "covered",
+      "where": "outside",
+      "reason": ""
+    },
+    {
+      "id": "x-lending-out",
+      "status": "covered",
+      "where": "spec:summary",
+      "reason": ""
+    }
+  ]
+}

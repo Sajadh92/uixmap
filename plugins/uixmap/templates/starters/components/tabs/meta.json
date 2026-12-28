@@ -1,0 +1,43 @@
+{
+  "v": 1,
+  "name": "tabs",
+  "states": ["default", "hover", "focus", "pressed", "selected", "disabled"],
+  "variants": [],
+  "strings": ["c.tabs.label"],
+  "rules": [],
+  "a11y": {
+    "role": "tab",
+    "name": "the label of the tab; \"label\" names the group",
+    "keys": [
+      {"key": "Tab", "does": "move to the chosen tab, then to its panel"},
+      {"key": "Arrow in reading direction", "does": "next tab"},
+      {"key": "Arrow against it", "does": "previous tab"},
+      {"key": "Home", "does": "first tab"},
+      {"key": "End", "does": "last tab"}
+    ],
+    "focus": "visible ring inside the tab; one tab is in the page order",
+    "announces": "selected, and which panel it opens",
+    "touch": "device touch minimum",
+    "reduced": "no movement in any state",
+    "source": "apg:tabs"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": []
+  },
+  "sample": {
+    "label": "@c.tabs.label",
+    "selected": "b",
+    "tabs": [
+      {"id": "a", "label": "A"},
+      {"id": "b", "label": "B", "count": 3},
+      {"id": "c", "label": "C"}
+    ]
+  },
+  "native": {
+    "web": {"name": "div role=tablist", "checked": null, "ref": null},
+    "swiftui": {"name": "TabView", "checked": null, "ref": null},
+    "compose": {"name": "TabRow", "checked": null, "ref": null},
+    "flutter": {"name": "TabBar", "checked": null, "ref": null}
+  }
+}

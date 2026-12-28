@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "interfaces": [
+    {
+      "id": "panel",
+      "name": "Desk panel",
+      "names": {
+        "ar": "لوحة مكتب الإعارة",
+        "ckb": "پانێڵی مێزی خواستن"
+      },
+      "tech": "web",
+      "devices": [
+        "phone-ios",
+        "tablet",
+        "laptop"
+      ],
+      "roles": [
+        {
+          "id": "admin",
+          "label": "Keeper",
+          "labels": {
+            "ar": "مسؤول المكتب",
+            "ckb": "بەرپرسی مێز"
+          }
+        },
+        {
+          "id": "viewer",
+          "label": "Helper",
+          "labels": {
+            "ar": "مساعد",
+            "ckb": "یاریدەدەر"
+          }
+        }
+      ]
+    }
+  ]
+}

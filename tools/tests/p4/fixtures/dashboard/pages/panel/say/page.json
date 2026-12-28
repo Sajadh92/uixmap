@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "id": "panel/say",
+  "level": "full",
+  "template": null,
+  "props": {},
+  "parts": {},
+  "css": "page.css",
+  "js": "page.js"
+}

@@ -1,0 +1,152 @@
+/*style {"id":"night","en":"Night","ar":"ليل","idea":{"en":"A cockpit at night: thin lines of light, corners cut at an angle, and only what you chose glows.","ar":"مقصورة قيادة في الليل: خطوط ضوء رفيعة وزوايا مقطوعة، ولا يضيء إلا ما اخترته."},"fits":{"en":"Games, trading screens, monitoring, cars and developer tools.","ar":"الألعاب وشاشات التداول والمراقبة والسيارات وأدوات المبرمجين."},"fonts":"Cairo:wght@400..800&family=Oxanium:wght@400..700","light":false}*/
+/* The language: a part is a plate drawn with one thin line and two cut corners. Cyan is on. Amber is look here. Nothing has a shade; light is the only depth.
+   The cut is corner-shape:bevel, which also cuts line, light and focus ring. Browsers without it get square plates with a drawn corner mark (end of file). */
+@layer style{
+/* by day: the same instrument in pale steel, drawn with ink */
+[data-style=night]{
+  --page:#c6d1d5;--surface:#d6dfe2;--raised:#e3eaec;--sunken:#b8c5ca;--ink:#07191f;--ink-2:#2a424b;--ink-3:#35505a;--line:#93a7ae;--line-strong:#4b6771;--track:#9db0b7;
+  --accent:#00596c;--accent-ink:#effcff;--accent-soft:#abd3db;--accent-text:#003f4d;--second:#7a4100;--second-ink:#fff4e2;
+  --ok:#064f33;--ok-soft:#b1d9c3;--warn:#5e3600;--warn-soft:#efd29b;--bad:#93131f;--bad-ink:#fff2f1;--bad-soft:#efc4c2;--info:#0a4668;--info-soft:#b3d3e6;
+  --focus:#00404e;--scrim:rgb(7 25 31/.5);--art-1:#4f93a3;--art-2:#e2a04a;--art-3:#86b3a8;--art-4:#0c3441;--art-5:#e9eeea;
+  --cut:14px;--r-xs:3px;--r-sm:6px;--r-control:9px;--r-card:16px;--r-lg:24px;--r-pill:999px;--edge:1px;
+  --glow:0 0 0 0 transparent;--beam:color-mix(in srgb,var(--accent) 20%,transparent);
+  --sh-control:none;--sh-1:none;--sh-2:0 14px 30px -14px rgb(7 25 31/.5);--sh-3:0 30px 60px -20px rgb(7 25 31/.65);
+  --font:"Cairo",system-ui,sans-serif;--font-head:"Oxanium","Cairo",sans-serif;--font-num:"Oxanium","Cairo",sans-serif;--font-mono:ui-monospace,Menlo,monospace;
+  --w-body:500;--w-mid:600;--w-head:600;--lh:1.7;--lh-head:1.35;
+  --fs-xs:12px;--fs-sm:14px;--fs-md:15.5px;--fs-lg:19px;--fs-xl:28px;--fs-2xl:clamp(32px,4vw,44px);--fs-3xl:clamp(42px,6vw,72px);
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:22px;--s6:36px;--s7:56px;--h-control:46px;--h-sm:36px;--pad-x:14px;--pad-card:20px;
+  --t:120ms;--ease:cubic-bezier(.2,0,0,1);--ico-w:1.6}
+[data-style=night][data-mode=dark]{
+  --page:#04141a;--surface:#081e26;--raised:#0c2932;--sunken:#020c10;--ink:#e2f4f7;--ink-2:#9fbdc5;--ink-3:#86a5ae;--line:#1c4551;--line-strong:#50808e;--track:#17404b;
+  --accent:#35e2ff;--accent-ink:#00222a;--accent-soft:#0a3a46;--accent-text:#82efff;--second:#ffb52e;--second-ink:#2a1700;
+  --ok:#62e6a8;--ok-soft:#0a3828;--warn:#ffc65c;--warn-soft:#3a2a08;--bad:#ff8f85;--bad-ink:#360503;--bad-soft:#451a1b;--info:#8acbff;--info-soft:#0d3049;
+  --focus:#c5f7ff;--scrim:rgb(0 6 8/.7);--art-1:#23788b;--art-2:#ffb052;--art-3:#4aa698;--art-4:#07303c;--art-5:#cfe8ec;
+  --glow:0 0 18px -2px rgb(53 226 255/.55);--sh-2:0 0 0 1px rgb(53 226 255/.12),0 18px 40px -10px #000;--sh-3:0 0 50px -14px rgb(53 226 255/.35),0 30px 70px -10px #000}
+
+[data-style=night]{
+/* the cut: two corners across from each other, never all four */
+*,*::before,*::after{corner-shape:bevel}
+.btn,.ctl,.card,.pop,.dlg,.note,.stage,.up-drop,.cal-event,.ms-toast,.ms-bar,.g-look,.g-model{border-radius:0;border-start-end-radius:var(--cut);border-end-start-radius:var(--cut)}
+.btn{--cut:12px}.btn--sm{--cut:9px}.btn--lg{--cut:16px}.ctl{--cut:10px}.card,.note,.pop{--cut:18px}.dlg,.stage{--cut:28px}
+/* faces and round signs become plates; circles stay only where a circle is meant */
+.avatar,.up-mark,.up-face,.sel-round,.src-round,.bg-medal,.tab-mark,.dl-sign,.frm-ok,.ls-tick,.shp-paper__ok,.tb-yes,.tb-no,.med-n,.sec-how__n,.gal-story__ring,.img-round,.cd-new>.cd-sign,.txt-rules .ico{border-radius:26%}
+.rng-dots button,.cho-dot,.cho-dot>.ico,.shp-swatch>span,.rng-area i,.img-point,.img-point::before,.up-shutter,.ld-line>:first-child{border-radius:30%}
+.btn:is(.cd-like,.ls-people .btn,.up-tool,.shp-wish .btn,.nav-totop,.med-big,.med-round,.med-main,.img-round .btn,.gal-view__mid>.btn,.ppl-call__bar .btn),.up-cam,.up-pic button,.cd-pin,.cd-go,.cd-play,.img-cmp__grip,.rng-bar .ico,.src-mic,.up-rec,.tab-next,.nav-raise{border-radius:0;border-start-end-radius:12px;border-end-start-radius:12px}
+
+/* letters: the technical face carries every number */
+.h1,.h2{font-weight:600}.h1{line-height:1.16}:is(.h1,.h2,.h3,.h4):lang(ar){line-height:1.45}.h1:lang(ar){line-height:1.3}
+.link{text-decoration-thickness:1px}.link:hover{text-decoration-thickness:2px}
+.lab{color:var(--ink-2)}
+
+/* button: a drawn plate. The act is a lit plate; pressed, the light goes inside */
+.btn{background:var(--surface);border-color:var(--line-strong)}.btn:hover{background:var(--accent-soft);border-color:var(--accent)}.btn:active{transform:none;background:var(--sunken);box-shadow:inset 0 0 0 1px var(--accent)}
+.btn--main,.btn--main:hover{background:var(--accent);border-color:var(--accent);box-shadow:var(--glow);font-weight:700}.btn--main:hover{background:color-mix(in srgb,var(--accent) 86%,var(--ink))}
+.btn--main:active{background:var(--accent-soft);color:var(--accent-text);box-shadow:inset 0 0 0 2px var(--accent)}
+.btn--soft{background:var(--accent-soft);border-color:transparent}.btn--soft:hover{border-color:var(--accent)}
+.btn--line{background:transparent}.btn--ghost{background:none;border-color:transparent;box-shadow:none}.btn--ghost:hover{background:var(--accent-soft);border-color:transparent}
+.btn--bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}.btn--bad:hover{background:var(--bad);border-color:var(--bad);color:var(--bad-ink)}
+.btn[aria-pressed=true]:not(.med-player .btn){background:var(--accent-soft);color:var(--accent-text);border-color:var(--accent);box-shadow:var(--glow)}
+.btn:disabled,.btn[aria-disabled=true]{opacity:1;border:1px dashed var(--line-strong);background:none;color:var(--ink-3);box-shadow:none}
+
+/* by day the act is a dark display with a lit word */
+&:not([data-mode=dark]) .btn--main{background:#09262f;border-color:#09262f;color:#8df1ff}&:not([data-mode=dark]) .btn--main:hover{background:#0d3a47}&:not([data-mode=dark]) .btn--main:active{background:var(--accent);box-shadow:inset 0 0 0 2px #8df1ff}
+&:not([data-mode=dark]) .btn--main:is(:disabled,[aria-disabled=true]){background:none;border-color:var(--line-strong);color:var(--ink-3)}
+
+/* rows of keys: cells side by side, the chosen one has a lamp under it */
+.btn-join,.tab-box,.cho-seg,.src-seg,.num-seg,.tb-seg,.nav-seg{gap:0;padding:0;border:1px solid var(--line-strong);border-radius:0;border-start-end-radius:12px;border-end-start-radius:12px;background:var(--surface);overflow:clip}
+.btn-join .btn{margin:0!important;border:0;border-radius:0!important;box-shadow:none}
+:is(.tab-box>.tab,.cho-seg label,.src-seg>label,.num-seg button,.tb-seg>button,.nav-seg>button){border-radius:0}
+:is(.btn-join>.btn,.tab-box>.tab,.cho-seg>label,.src-seg>label,.num-seg>button,.tb-seg>button,.nav-seg>button)+*{border-inline-start:1px solid var(--line)}
+.btn-join .btn[aria-pressed=true],.tab-box>.tab[aria-selected=true],.cho-seg label:has(:checked),.src-seg>label:has(:checked),.num-seg [aria-pressed=true],.tb-seg>[aria-pressed=true],.nav-seg>[aria-checked=true]{background:linear-gradient(to top,var(--beam),transparent 80%),var(--surface);color:var(--accent-text);box-shadow:inset 0 -3px var(--accent)}
+:is(.btn-join,.tab-box,.cho-seg,.src-seg,.num-seg,.tb-seg,.nav-seg) :focus-visible{outline-offset:-4px}
+
+/* field: a dark slot with a signal post at its start; the post lights when you write */
+.ctl{background:var(--sunken);border-color:var(--line-strong);border-inline-start-width:4px}&:not([data-mode=dark]) .ctl{background:var(--raised)}
+.ctl:hover{border-color:var(--ink-2)}.ctl:focus-within{outline-width:2px;outline-offset:2px;border-color:var(--accent);box-shadow:var(--glow)}
+.ctl.is-bad,&:not([data-mode=dark]) .ctl.is-bad{border-color:var(--bad);background:var(--bad-soft)}.ctl.is-off,&:not([data-mode=dark]) .ctl.is-off{border-style:dashed;background:none}
+.ctl>input,.ctl>textarea{caret-color:var(--second)}
+.txt-fix,.num-code{background:none;border-inline-end:1px solid var(--line);color:var(--accent-text)}.txt-affix>input+.txt-fix{border-inline:1px solid var(--line);border-inline-end:0}
+.txt-otp i,.frm-cells>i{border-width:0 0 3px;border-radius:0;background:var(--raised)}.txt-otp i.is-full,.frm-cells>i:not(:empty){background:linear-gradient(to top,var(--beam),transparent),var(--raised);color:var(--accent-text)}
+.txt-power i{border-radius:0}.ctl.is-ok{border-color:var(--ok)}.num-mini{border-radius:0;border-start-end-radius:10px;border-end-start-radius:10px}
+
+/* choices: a square is many, a diamond is one */
+.check,.radio{border-width:1.5px;background:var(--sunken)}&:not([data-mode=dark]) :is(.check,.radio){background:var(--raised)}.check{border-radius:0;border-start-end-radius:7px}.radio{inline-size:28px;block-size:28px}.radio::before{inline-size:12px;block-size:12px}
+:is(.check,.radio):checked,.check:indeterminate,&:not([data-mode=dark]) :is(:is(.check,.radio):checked,.check:indeterminate){background:var(--accent);box-shadow:var(--glow)}
+.switch{inline-size:58px;block-size:28px;padding:3px;border:1.5px solid var(--line-strong);border-radius:0;border-start-end-radius:9px;border-end-start-radius:9px;background:var(--sunken)}
+.switch::before{inline-size:20px;block-size:19px;border-radius:0;border-start-end-radius:6px;border-end-start-radius:6px;background:var(--line-strong)}
+.switch:checked{border-color:var(--accent);background:var(--accent-soft);box-shadow:var(--glow)}.switch:checked::before{translate:29px 0;background:var(--accent)}.switch:dir(rtl):checked::before{translate:-29px 0}
+/* slider: a fine line and a needle */
+.range::-webkit-slider-runnable-track{block-size:4px;border-radius:0}.range::-moz-range-track,.range::-moz-range-progress{block-size:4px;border-radius:0}
+.range::-webkit-slider-thumb{inline-size:14px;block-size:28px;margin-block-start:-12px;border:0;border-radius:5px;background:linear-gradient(90deg,var(--accent) 5px,var(--accent-ink) 0 9px,var(--accent) 0);box-shadow:var(--glow)}
+.range::-moz-range-thumb{inline-size:14px;block-size:28px;border:0;border-radius:3px;background:linear-gradient(90deg,var(--accent) 5px,var(--accent-ink) 0 9px,var(--accent) 0)}
+.rng-two::before,.rng-band,.src-track{inset-block-start:12px;block-size:4px;border-radius:0;background:var(--track)}.rng-band,.src-track>i{background:var(--accent);border-radius:0}
+.cho-card:has(:checked),.cho-plan:has(:checked),.cho-pic:has(:checked),.cd-choose>.card:has(:checked),.dl-branch:has(:checked),.shp-opt:has(:checked),.cho-big:has(:checked){border-color:var(--accent);background:var(--accent-soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--accent),var(--glow)}
+.cho-size:has(:checked),.cho-scale label:has(:checked),.cal-slot:has(:checked),.shp-days>[aria-pressed=true]{box-shadow:var(--glow)}
+
+/* marks: a chip is a hexagon, a badge a thin tag */
+.chip{border-radius:12px;padding-inline:var(--s4);background:var(--surface);border-color:var(--line-strong)}.chip:is(button,a,label):hover{border-color:var(--accent)}.chip:is([aria-pressed=true],[aria-checked=true],.is-on),.chip:has(:checked){background:var(--accent-soft);border-color:var(--accent);color:var(--accent-text);box-shadow:var(--glow)}
+.cal-slot{border-radius:9px}.mnu-order .mnu-pop{border-radius:0}.shp-step .btn{border:0;background:none}
+.badge{padding-inline:12px;border:1px solid color-mix(in srgb,currentColor 55%,transparent);background:var(--sunken);font-family:var(--font-num);line-height:1.6}.badge--main{background:var(--accent)}.badge--second{background:var(--second)}.badge--ok{background:var(--ok-soft)}.badge--warn{background:var(--warn-soft)}.badge--bad{background:var(--bad-soft)}.badge--info{background:var(--info-soft)}
+
+/* plates */
+.is-link:hover{border-color:var(--accent);box-shadow:var(--glow)}
+.card{border-color:var(--line)}.pop,.dlg{border-color:var(--line-strong)}.dlg{border-block-start:3px solid var(--accent)}
+.stage{border:1px solid var(--line);background:linear-gradient(var(--scrim),var(--scrim)),repeating-linear-gradient(var(--line) 0 1px,transparent 1px 28px),var(--page)}
+.item{border-radius:0}.item[aria-selected=true],.item[aria-current]:not([aria-current=false]),.item[aria-checked=true]:not(.mnu-side .item){background:linear-gradient(to left,transparent,var(--beam));box-shadow:inset 3px 0 var(--accent)}
+:is(.item[aria-selected=true],.item[aria-current]:not([aria-current=false]),.item[aria-checked=true]:not(.mnu-side .item)):dir(rtl){background:linear-gradient(to right,transparent,var(--beam));box-shadow:inset -3px 0 var(--accent)}
+.note{align-items:start;border-color:var(--c);background:var(--surface);color:var(--ink);box-shadow:inset 0 3px var(--c)}
+.ms-toast{background:var(--raised);color:var(--ink);border:1px solid var(--accent);box-shadow:var(--sh-2)}.ms-time{background:var(--accent)}
+/* meters count in steps */
+.meter{block-size:12px;border-radius:0;mask:repeating-linear-gradient(90deg,#000 0 6px,transparent 6px 8px)}.meter>i{border-radius:0}.lay-read__top>.meter{mask:none}
+.spin{border:0;border-radius:50%;corner-shape:round;background:conic-gradient(color-mix(in srgb,currentColor 18%,transparent) 20%,currentColor);mask:repeating-conic-gradient(#000 0 30deg,transparent 30deg 45deg),radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5.5px));mask-composite:intersect;animation-timing-function:steps(8)}
+.sk{border-radius:0;background:linear-gradient(100deg,var(--line) 35%,var(--track) 50%,var(--line) 65%) 0 0/250% 100%}.up-wave i,.med-wave i,.st-parts>i,.cd-lessons>i,.med-parts>i,.shp-pips>i,.st-row>li+li::before,.st-down>li::before{border-radius:0}
+
+/* tabs: the light falls down from the chosen one */
+.tab-line,.src-tabs{gap:0;border:0;box-shadow:inset 0 -1px var(--line-strong)}.tab-line>.tab,.src-tab{padding-inline:var(--s4);border:0;border-radius:0}.tab-line>.tab:hover,.src-tab:hover{background:var(--surface)}
+.tab-line>.tab[aria-selected=true],.src-tab[aria-selected=true],.tab-figures>.tab[aria-selected=true]{background:linear-gradient(var(--beam),transparent);box-shadow:inset 0 3px var(--accent),inset 1px 0 var(--line-strong),inset -1px 0 var(--line-strong),inset 0 -1px var(--page)}
+.tab-pills>.tab{border-radius:12px;border:1px solid var(--line-strong);background:none}.tab-pills>.tab[aria-selected=true],.tab-icons>.tab[aria-selected=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-text);box-shadow:var(--glow)}
+.tab-n{padding-inline:9px;font-family:var(--font-num)}.tab-down>.tab{border-radius:0}.tab-down>.tab[aria-selected=true]{background:linear-gradient(to top,var(--beam),transparent);box-shadow:inset 0 -3px var(--accent)}
+
+/* days: a drawn grid of cells */
+.cal-day{border-radius:0;max-inline-size:none;font-weight:600}.cal-grid:not(.cal-big *) td{border-block-start:1px solid var(--line);padding:0}.cal-grid th{font-weight:600}
+.cal-day[aria-pressed=true]{border-start-end-radius:12px;border-end-start-radius:12px;box-shadow:var(--glow)}.cal-day[aria-current=date]:not([aria-pressed=true]){color:var(--warn)}.cal-day[aria-current=date]:not([aria-pressed=true])::after{border-radius:0;background:var(--second)}
+.cal-strip button{border:1px solid var(--line)}.cal-strip b,.cal-tiles button{font-family:var(--font-num)}.cal-strip [aria-checked=true]{box-shadow:var(--glow)}.cal-count>div{border:1px solid var(--line)}.cal-count b{font-size:var(--fs-2xl)}
+
+/* table: a readout. Thin head, a lamp beside the row under the pointer */
+.tb thead th:not(.is-best){background:none}.tb thead :is(th,td){color:var(--ink-2);border-block-end:2px solid var(--line-strong)}.tb tbody :is(th,td){font-variant-numeric:tabular-nums}
+.tb:not(.tb-plain,.tb-week,.tb-heat) tbody tr:not(.tb-inside):hover>:first-child{box-shadow:inset 3px 0 var(--accent)}.tb:not(.tb-plain,.tb-week,.tb-heat):dir(rtl) tbody tr:not(.tb-inside):hover>:first-child{box-shadow:inset -3px 0 var(--accent)}
+.tb-foot{background:none}
+
+/* numbers are the picture */
+.cd-price>b,.tx-amount,.sec-price b,.num-shown{font-family:var(--font-num);font-size:calc(var(--fs-xl)*1.2);line-height:1.2}.cd-number b,.cha-tiles__main b{font-size:var(--fs-2xl)}
+.cd-sign,.ls-sign,.ms-ico,.cho-ico,.mnu-ico,.up-kind,.dl-sign,.st-file,.up-mark{border:1px solid var(--accent-text);background:none}.ms-ico--bad,.dl-sign--bad{border-color:var(--bad)}.cho-card:has(:checked)>.cho-ico{background:var(--accent)}.ms-offline .ms-ico{border:0;background:var(--page)}
+[aria-current=step]>.st-dot{box-shadow:var(--glow)}
+/* large areas do not shine: they are drawn plates too */
+.cd-ticket,.cd-action,.sec-call,.cd-bank,.num-plastic,.frm-card,.shp-points,.frm-side,.ppl-help>header{background:repeating-linear-gradient(115deg,rgb(130 239 255/.09) 0 1px,transparent 1px 13px),#0a3a46;color:#e8fbff;--accent-ink:#e8fbff}
+.cd-bank .cd-peek{background:none;border-color:currentColor;color:inherit}
+.cd-action .btn,.sec-call__btn{background:#35e2ff;border-color:transparent;color:#00222a}
+.nav-phone,.tab-phone,.st-phone,.ls-phone{border-width:3px;border-radius:26px}
+
+/* states that must win over the general look above */
+.src-tab[aria-selected=true]>.badge{background:var(--accent)}.lay-side .item>.badge{background:var(--second)}.is-bad>.st-dot{border-color:var(--bad);background:var(--bad)}.up-files .is-bad .up-line>i{background:var(--bad)}
+&[data-mode=dark] :is(.med-player,.gal-view,.dl-viewer,.ppl-call,.ms-offline){--ink:#00080b;--page:#e2f4f7;--surface:#d6e7eb;--sunken:#c3d8dd;border:1px solid #1c4551}
+&[data-mode=dark] :is(.med-player,.gal-view,.dl-viewer,.ppl-call) .btn--main{color:var(--accent-ink)}
+.nav-count,.bg-count{border-radius:5px}
+
+/* the site */
+.g-top{border-block-end:1px solid var(--line-strong)}.g-side{border-inline-end:1px solid var(--line)}.g-name{color:var(--ink-2)}
+.g-look,.g-model{--cut:24px;border-color:var(--line-strong)}.g-look>header{border-color:var(--line-strong)}
+.g-groups .num{font-size:var(--fs-xl);color:var(--accent-text)}
+
+/* without corner-shape: square plates, a drawn corner; the lit plate is really cut and keeps its ring inside */
+@supports not (corner-shape:bevel){
+  .btn,.ctl,.card,.pop,.dlg,.note,.stage,.up-drop,.cal-event,.ms-toast,.ms-bar,.g-look,.g-model,.btn-join,.tab-box,.cho-seg,.src-seg,.num-seg,.tb-seg,.nav-seg,.switch,.switch::before,.check,.cal-day[aria-pressed=true]{border-radius:2px}
+  .card:not(.cd-ticket,.cd-action,.cd-bank),.dlg,.pop{background-image:linear-gradient(to top right,transparent calc(50% - .8px),var(--line-strong) 0 calc(50% + .8px),transparent 0);background-size:16px 16px;background-repeat:no-repeat;background-position:100% 100%}
+  .btn--main{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}.btn--main:focus-visible{outline-color:var(--accent-ink);outline-offset:-5px}.btn-join .btn--main{clip-path:none}
+  .badge,.chip,.tab-pills>.tab{border-radius:4px}.radio{border-radius:50%}
+}
+}
+/* the scroll bar: a row of lights */
+[data-style=night]{--sb:14px;--sb-bed:var(--sunken);--sb-ink:var(--accent);--sb-hot:var(--second);--sb-gap:4px;--sb-r:0}
+[data-style=night]::-webkit-scrollbar-thumb:vertical,[data-style=night] ::-webkit-scrollbar-thumb:vertical{background-image:repeating-linear-gradient(0deg,var(--sunken) 0 2px,transparent 2px 9px)}[data-style=night]::-webkit-scrollbar-thumb:horizontal,[data-style=night] ::-webkit-scrollbar-thumb:horizontal{background-image:repeating-linear-gradient(90deg,var(--sunken) 0 2px,transparent 2px 9px)}
+}

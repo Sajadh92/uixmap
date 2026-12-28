@@ -1,0 +1,396 @@
+/* uixmap frame: the UIX registry, ctx, page expansion, and drawing on a message from the host.
+   One source draws every language, theme, device, state, role and data set. Runs inside each frame. */
+(function () {
+  'use strict';
+
+  var kinds = { component: {}, template: {}, page: {}, rule: {}, action: {} };
+  var HOLD = '\uE000';     /* splits "{{" in inserted text, so it is never read as a placeholder; removed at the end */
+  var MAX_LEVELS = 8;
+  var frameData = null;
+  var trusted = new Set(); /* strings that already are safe HTML in this drawing */
+  var ctx = null, last = null, undo = null, stress = {};
+
+  /* ---------------------------------------------------------------- safe text */
+
+  function safe(html) { trusted.add(html); return html; }
+  function escape(value) {
+    return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/\{\{/g, '{' + HOLD + '{');
+  }
+  /* Text from ctx.t, ctx.c, UIX.html and so on is already safe and is not escaped again. */
+  function toHtml(value) {
+    if (value === null || value === undefined || value === false) return '';
+    if (Array.isArray(value)) return value.map(toHtml).join('');
+    var text = String(value);
+    return trusted.has(text) ? text : escape(text);
+  }
+  function html(parts) {
+    var out = parts[0];
+    for (var at = 1; at < arguments.length; at += 1) out += toHtml(arguments[at]) + parts[at];
+    return safe(out);
+  }
+
+  /* ---------------------------------------------------------------- data */
+
+  /* The data script is found by its type, wherever the build put it in this document. */
+  function readData() {
+    if (frameData) return frameData;
+    var script = document.querySelector('script[type="application/json"]');
+    if (!script) throw new Error('This frame has no data script.');
+    frameData = JSON.parse(script.textContent);
+    return frameData;
+  }
+  function isMap(value) { return Boolean(value) && typeof value === 'object' && !Array.isArray(value); }
+  function merge(base, over) {
+    if (!isMap(base) || !isMap(over)) return over === undefined ? base : over;
+    var out = Object.assign({}, base);
+    Object.keys(over).forEach(function (key) { out[key] = merge(base[key], over[key]); });
+    return out;
+  }
+  function number(value, at) {
+    if (typeof value === 'string') return value.replace(/\{i\}/g, String(at));
+    if (Array.isArray(value)) return value.map(function (one) { return number(one, at); });
+    if (!isMap(value)) return value;
+    var out = {};
+    Object.keys(value).forEach(function (key) { out[key] = number(value[key], at); });
+    return out;
+  }
+  /* {"$repeat": 1000, "item": {...}} becomes a list of 1000 items. */
+  function repeat(value) {
+    if (Array.isArray(value)) return value.map(repeat);
+    if (!isMap(value)) return value;
+    if (typeof value.$repeat === 'number') {
+      var list = [];
+      for (var at = 1; at <= value.$repeat; at += 1) list.push(number(value.item, at));
+      return list;
+    }
+    var out = {};
+    Object.keys(value).forEach(function (key) { out[key] = repeat(value[key]); });
+    return out;
+  }
+  function dataFor(lang, variant) {
+    var key = lang + ' ' + variant;
+    if (!(key in stress)) {
+      var all = frameData.data || {}, own = all[lang] || all[(frameData.langs[0] || {}).id] || {};
+      /* A merge into "normal" would keep the keys of a list, so a list from $repeat replaces it. */
+      var normal = repeat(own.normal || {});
+      stress[key] = variant === 'normal' ? normal : merge(normal, repeat(own[variant] || {}));
+    }
+    return stress[key];
+  }
+  function walk(value, path) {
+    if (!path) return value;
+    return path.split('.').reduce(function (one, key) { return one === null || one === undefined ? undefined : one[key]; }, value);
+  }
+
+  /* ---------------------------------------------------------------- ctx */
+
+  function makeCtx(given) {
+    var strings = frameData.strings || {}, table = strings[given.lang] || {};
+    var pages = frameData.pages || {}, screen = (frameData.screens || []).filter(function (one) { return one.id === given.screen; })[0];
+    var page = pages[screen ? screen.page : (frameData.board || {}).id] || null;
+    var parts = {};
+    var made = {
+      lang: given.lang, dir: given.dir, theme: given.theme, device: Object.freeze(given.device), screen: given.screen,
+      state: given.state, role: given.role, axes: Object.freeze(given.axes || {}), motion: given.motion, text: given.text,
+      data: dataFor(given.lang, given.data || 'normal'), variant: given.data || 'normal', page: page,
+      t: function (key, vars) {
+        var text = table[key];
+        if (typeof text !== 'string') return safe('[' + escape(key) + ']');
+        return safe(escape(text).replace(/\{(\w+)\}/g, function (all, name) { return vars && name in vars ? toHtml(vars[name]) : all; }));
+      },
+      /* Text comes back escaped. Lists, objects and numbers come back as they are. */
+      d: function (path, fallback) { return present(walk(made.data, path), fallback); },
+      c: function (name, props) {
+        var draw = kinds.component[name];
+        if (!draw) throw new Error('There is no component "' + name + '". Add it to "components" in board.json.');
+        return safe(String(draw(props || {}, made)));
+      },
+      part: function (name) {
+        if (!page || !page.parts || !(name in page.parts)) throw new Error('The page has no part "' + name + '".');
+        if (!(name in parts)) parts[name] = safe(page.parts[name]);
+        return parts[name];
+      },
+      n: function (value) {
+        var text = typeof value === 'number' ? value.toLocaleString('en-US') : value === null || value === undefined ? '' : value;
+        return safe('<bdi class="b-n" dir="ltr">' + toHtml(text) + '</bdi>');
+      },
+      icon: function (id) { return safe('<svg class="b-ic" aria-hidden="true" focusable="false"><use href="#' + escape(id) + '"></use></svg>'); },
+      /* The name of a board, screen, state or role in the language of the page. Without it, the plain name. */
+      name: function (row) {
+        var own = (row.titles || row.labels || row.names || {})[given.lang], found = typeof own === 'string' && own.trim();
+        var plain = [row.title, row.label, row.name, row.id].filter(Boolean)[0];
+        return safe(found ? '<bdi lang="' + escape(given.lang) + '">' + escape(own) + '</bdi>' : '<bdi>' + escape(plain === undefined ? '' : plain) + '</bdi>');
+      },
+      is: function () { return Array.prototype.indexOf.call(arguments, given.state) !== -1; },
+      can: function () { return Array.prototype.indexOf.call(arguments, given.role) !== -1; }
+    };
+    return Object.freeze(made);
+  }
+  function present(value, fallback) {
+    if (value === undefined || value === null) value = fallback === undefined ? '' : fallback;
+    return typeof value === 'string' ? safe(toHtml(value)) : value;
+  }
+
+  /* ---------------------------------------------------------------- expansion */
+
+  /* "$items.0.name" reads the data, "$.name" and ".name" read the item of data-each. */
+  function lookup(path, item) {
+    if (path.charAt(0) === '$') path = path.slice(1);
+    return path.charAt(0) === '.' ? walk(item, path.slice(1)) : walk(ctx.data, path);
+  }
+  /* "@key" is a text, "$path" is data, "\@" and "\$" are the sign itself. */
+  function prop(value, item) {
+    if (typeof value !== 'string') return value;
+    if (value.charAt(0) === '\\' && (value.charAt(1) === '@' || value.charAt(1) === '$')) return value.slice(1);
+    if (value.charAt(0) === '@') return ctx.t(value.slice(1));
+    if (value.charAt(0) === '$') { var found = lookup(value, item); return typeof found === 'string' ? present(found) : found; }
+    return value;
+  }
+  function props(given, item) {
+    var out = {};
+    Object.keys(given || {}).forEach(function (key) { out[key] = prop(given[key], item); });
+    return out;
+  }
+  function decode(text) {
+    var box = document.createElement('textarea');
+    box.innerHTML = text;
+    return box.value;
+  }
+  var TOKEN = /\{\{\s*([tdn]):\s*([^{}\s]+)\s*\}\}/g;
+  function token(kind, key, item) {
+    if (kind === 't') return ctx.t(key);
+    var value = lookup(key, item);
+    if (kind === 'n') return ctx.n(value);
+    return typeof value === 'object' && value !== null ? toHtml(JSON.stringify(value)) : toHtml(present(value));
+  }
+  function matches(rule) {
+    var device = ctx.device;
+    return rule.trim().split(/\s+/).every(function (one) {
+      var cut = one.indexOf(':'), axis = one.slice(0, cut), wanted = one.slice(cut + 1).split(',');
+      var now = axis === 'data' ? [ctx.variant] : axis === 'device' ? [device.id, device.group, device.touch ? 'touch' : 'pointer']
+        : axis in ctx.axes ? [ctx.axes[axis]] : ['state', 'role', 'screen', 'lang', 'dir', 'theme', 'motion', 'text'].indexOf(axis) !== -1 ? [String(ctx[axis])] : [];
+      return now.some(function (value) { return wanted.indexOf(value) !== -1; });
+    });
+  }
+  function fragment(source) {
+    var box = document.createElement('template');
+    box.innerHTML = source;
+    return box.content;
+  }
+  function expandNode(node, item) {
+    if (node.nodeType === 3) {
+      if (node.nodeValue.indexOf('{{') === -1) return;
+      var text = escapeText(node.nodeValue).replace(TOKEN, function (all, kind, key) { return token(kind, key, item); });
+      node.replaceWith(fragment(text));
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    if (node.hasAttribute('data-each')) {
+      var list = lookup(node.getAttribute('data-each'), item);
+      node.removeAttribute('data-each');
+      (Array.isArray(list) ? list : []).forEach(function (one) {
+        var copy = node.cloneNode(true);
+        node.before(copy);
+        expandNode(copy, one);
+      });
+      node.remove();
+      return;
+    }
+    if (node.hasAttribute('data-when')) {
+      if (!matches(node.getAttribute('data-when'))) { node.remove(); return; }
+      node.removeAttribute('data-when');
+    }
+    var component = node.localName === 'uix-c';
+    Array.prototype.slice.call(node.attributes).forEach(function (attribute) {
+      if (attribute.value.indexOf('{{') === -1) return;
+      attribute.value = attribute.value.replace(TOKEN, function (all, kind, key) {
+        return kind === 'n' ? String(lookup(key, item)) : decode(token(kind, key, item));
+      });
+    });
+    Array.prototype.slice.call(node.childNodes).forEach(function (child) { expandNode(child, item); });
+    if (component) place(node, item, 1);
+  }
+  /* Like escape, but the placeholders in the author's text stay readable. */
+  function escapeText(value) { return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function place(node, item, level) {
+    if (level > MAX_LEVELS) throw new Error('Components are nested deeper than ' + MAX_LEVELS + ' levels: ' + node.getAttribute('name'));
+    var given = {}, name = node.getAttribute('name');
+    Array.prototype.slice.call(node.attributes).forEach(function (attribute) {
+      if (attribute.name === 'name' || attribute.name === 'data-el') return;
+      if (attribute.name === 'props') { Object.assign(given, props(JSON.parse(attribute.value), item)); return; }
+      var key = attribute.name.replace(/-([a-z])/g, function (all, letter) { return letter.toUpperCase(); }), value = attribute.value;
+      given[key] = value === '' || value === 'true' ? true : value === 'false' ? false : prop(value, item);
+    });
+    if (node.innerHTML.trim()) given.children = safe(node.innerHTML);
+    var drawn = fragment(ctx.c(name, given)), root = drawn.firstElementChild;
+    /* The name of the element, for the list "elements" of the board, stays on what the component draws. */
+    if (root && node.hasAttribute('data-el') && !root.hasAttribute('data-el')) root.setAttribute('data-el', node.getAttribute('data-el'));
+    Array.prototype.slice.call(drawn.querySelectorAll('uix-c')).forEach(function (inner) {
+      if (drawn.contains(inner)) place(inner, item, level + 1);
+    });
+    node.replaceWith(drawn);
+  }
+  function expand(source) {
+    var box = document.createElement('div');
+    box.append(fragment(source));
+    Array.prototype.slice.call(box.childNodes).forEach(function (node) { expandNode(node, undefined); });
+    return box.innerHTML.split(HOLD).join('');
+  }
+
+  function source() {
+    var board = frameData.board || {}, page = ctx.page;
+    if (!page) {
+      var engine = kinds.template[board.kind];
+      if (!engine) throw new Error('No page is set for the screen "' + ctx.screen + '".');
+      return { html: String(engine({ id: board.id, props: {} }, ctx)), done: true };
+    }
+    var id = page.id || (frameData.screens || []).filter(function (one) { return one.id === ctx.screen; }).map(function (one) { return one.page; })[0] || board.id;
+    if (kinds.page[id]) return { html: String(kinds.page[id](ctx)) };
+    if (page.template) {
+      var draw = kinds.template[page.template];
+      if (!draw) throw new Error('There is no template "' + page.template + '".');
+      return { html: String(draw({ id: id, level: page.level, template: page.template, props: props(page.props) }, ctx)) };
+    }
+    if (!page.html) throw new Error('The page "' + id + '" has no HTML.');
+    return { html: page.html };
+  }
+
+  /* ---------------------------------------------------------------- drawing */
+
+  function rootMarks() {
+    var root = document.documentElement;
+    root.lang = ctx.lang;
+    root.dir = ctx.dir;
+    var marks = { theme: ctx.theme, device: ctx.device.id, touch: ctx.device.touch, screen: ctx.screen, state: ctx.state, role: ctx.role,
+      data: ctx.variant, motion: ctx.motion, text: ctx.text };
+    Object.keys(marks).forEach(function (name) { root.setAttribute('data-' + name, String(marks[name] === undefined ? '' : marks[name])); });
+  }
+  function endRule() {
+    if (typeof undo === 'function') { try { undo(); } catch (error) { console.error(error); } }
+    undo = null;
+  }
+  function draw() {
+    var problem = '', before = last.before, scroll = document.scrollingElement;
+    var place = [ctx.screen, ctx.state, ctx.role, ctx.variant].join(' '), top = before === place ? scroll.scrollTop : 0;
+    last.before = place;
+    endRule();
+    trusted.clear();
+    rootMarks();
+    try {
+      var made = source();
+      document.body.innerHTML = made.done ? made.html.split(HOLD).join('') : expand(made.html);
+      if (last.rule) {
+        if (!kinds.rule[last.rule]) throw new Error('There is no rule demo "' + last.rule + '".');
+        undo = kinds.rule[last.rule](document.body, ctx);
+      }
+    } catch (error) {
+      console.error(error);
+      problem = error && error.message ? error.message : String(error);
+      var box = document.createElement('div'), head = document.createElement('b');
+      box.className = 'uix-fail';
+      box.dir = 'ltr';
+      head.textContent = 'This frame could not be drawn';
+      box.append(head, problem);
+      document.body.prepend(box);
+    }
+    scroll.scrollTop = top;
+    size();
+    if (window.UIXCHECK) window.UIXCHECK.schedule({ ctx: ctx, turn: last.turn, fast: last.fast, problem: problem, send: post });
+  }
+
+  function post(message) { window.parent.postMessage(Object.assign({ uix: 1 }, message), '*'); }
+  function ownId() { try { return window.frameElement.dataset.f; } catch (error) { return ''; } }
+  /* A fluid frame is as high as its content. The body may be stretched, so the children are measured. */
+  function size() {
+    if (!ctx || ctx.device.id !== 'fluid') return;
+    var end = 0;
+    Array.prototype.forEach.call(document.body.children, function (child) { end = Math.max(end, child.getBoundingClientRect().bottom); });
+    var padding = parseFloat(getComputedStyle(document.body).paddingBlockEnd) || 0;
+    post({ type: 'size', device: 'fluid', height: Math.ceil(end + window.scrollY + padding) });
+  }
+
+  window.addEventListener('message', function (event) {
+    if (event.source !== window.parent || !event.data || event.data.uix !== 1 || event.data.type !== 'render') return;
+    var message = event.data;
+    readData();
+    UIX.data = frameData;
+    UIX.host = message.host || UIX.host || {};
+    last = { turn: message.turn, fast: message.fast, rule: message.ctx.rule, before: last && last.before };
+    ctx = makeCtx(message.ctx);
+    draw();
+  });
+
+  /* ---------------------------------------------------------------- presses */
+
+  var api = {
+    go: function (screen, state) { post({ type: 'go', screen: screen, state: state }); },
+    rerender: function () { if (ctx) draw(); }
+  };
+  function off(node) { return node.closest(':disabled,[aria-disabled="true"],[inert]'); }
+  function press(event, node) {
+    if (off(node)) { event.preventDefault(); return; }
+    if (node.hasAttribute('data-go')) {
+      var to = node.getAttribute('data-go').split(':');
+      event.preventDefault();
+      api.go(to[0], to[1]);
+      return;
+    }
+    var name = node.getAttribute('data-act'), run = kinds.action[name];
+    if (!run) { console.error('There is no action "' + name + '".'); return; }
+    if (node.localName === 'a') event.preventDefault();
+    run(node, ctx, api);
+  }
+  document.addEventListener('click', function (event) {
+    var node = event.target.closest('[data-go],[data-act]'), link = event.target.closest('a[href]');
+    if (node) { press(event, node); return; }
+    /* A plain link would load another document into the frame. */
+    if (!link || link.target === '_blank') return;
+    if (link.target === '_top') {
+      /* The page opens the board itself: where the boards are shown inside another page, a frame may not do it. */
+      if (/^[\w.-]+\.html(?:#.*)?$/.test(link.getAttribute('href')) && window.parent !== window
+          && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+        event.preventDefault();
+        post({ type: 'open', file: link.getAttribute('href') });
+      }
+      return;
+    }
+    event.preventDefault();
+    var hash = link.getAttribute('href');
+    var target = hash.length > 1 && hash.charAt(0) === '#' && document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (target) target.scrollIntoView();
+  });
+  document.addEventListener('keydown', function (event) {
+    var node = event.target;
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    if (!node.matches || !node.matches('[data-go],[data-act]') || node.matches('button,a[href],input,select,textarea,summary')) return;
+    event.preventDefault();
+    press(event, node);
+  });
+  document.addEventListener('submit', function (event) { event.preventDefault(); });
+
+  /* ---------------------------------------------------------------- registry */
+
+  function register(kind) {
+    return function (name, value) {
+      if (typeof value !== 'function') throw new Error('UIX.' + kind + '("' + name + '") needs a function.');
+      kinds[kind][name] = value;
+    };
+  }
+  var UIX = {
+    component: register('component'), template: register('template'), page: register('page'), rule: register('rule'), action: register('action'),
+    html: html, raw: function (value) { return safe(String(value)); }, props: props, api: api, data: null, host: {}
+  };
+  window.UIX = UIX;
+
+  function start() {
+    /* The icons live beside the body, because every drawing replaces the body. */
+    var sprite = document.getElementById('uix-sprite');
+    try { readData(); } catch (error) { console.error(error); }
+    if (sprite) document.documentElement.append(sprite);
+    if (window.ResizeObserver) new ResizeObserver(size).observe(document.documentElement);
+    post({ type: 'ready', device: ownId() });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else setTimeout(start, 0);
+})();

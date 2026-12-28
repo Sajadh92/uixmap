@@ -1,0 +1,27 @@
+name: A new component
+description: Something that the library does not have. It must be there for every style.
+title: "Component: "
+labels: [component]
+body:
+  - type: markdown
+    attributes:
+      value: "Read [the conditions](https://github.com/Sajadh92/uixmap/blob/main/CONTRIBUTING.md#a-new-component) first. A component that only one style knows is refused."
+  - type: input
+    id: name
+    attributes: {label: "Name, in English and Arabic"}
+    validations: {required: true}
+  - type: textarea
+    id: work
+    attributes: {label: "What does a person do with it, and in which product?"}
+    validations: {required: true}
+  - type: textarea
+    id: near
+    attributes: {label: "The nearest component in the library, and why it is not enough"}
+    validations: {required: true}
+  - type: checkboxes
+    id: all
+    attributes:
+      label: For every style
+      options:
+        - {label: "I will add it for every style in the library, not for one.", required: true}
+        - {label: "It is mine to give, and I give it under the MIT license.", required: true}

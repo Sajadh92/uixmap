@@ -1,0 +1,14 @@
+{
+  "name": "uixmap",
+  "displayName": "uixmap: UI/UX Design Boards",
+  "version": "0.1.0",
+  "description": "Design boards as code from one source: tokens, screens, states and checks. Every board is one HTML file that opens without a network.",
+  "author": {
+    "name": "Jamkhana LLC",
+    "url": "https://jamkhana.com"
+  },
+  "homepage": "https://uixmap.com",
+  "repository": "https://github.com/Sajadh92/uixmap",
+  "license": "MIT",
+  "keywords": ["design", "ui", "ux", "tokens", "boards"]
+}

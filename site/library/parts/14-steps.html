@@ -1,0 +1,96 @@
+<!--group {"id":"steps","en":"Steps and progress","ar":"الخطوات والتقدم"}-->
+<x-item id="steps-row" en="Steps in a row" ar="خطوات في صف" size="m"><x-doc rules="AU9 LK8 FM71">{{Three to five steps on a wide screen. The names are short, and a finished step can be opened again.|ثلاث إلى خمس خطوات في الشاشة العريضة. الأسماء قصيرة، ويمكن فتح الخطوة المنتهية من جديد.}}</x-doc>
+<div class="col loose"><ol class="st-row">
+<li class="is-done"><button type="button" class="st-step"><span class="st-dot"><span class="num">1</span><i class="ico" data-i="check"></i></span><span class="st-name">{{Basket|السلة}}</span></button></li>
+<li class=""><button type="button" class="st-step" aria-current="step"><span class="st-dot"><span class="num">2</span><i class="ico" data-i="check"></i></span><span class="st-name">{{Address|العنوان}}</span></button></li>
+<li class=""><button type="button" class="st-step"><span class="st-dot"><span class="num">3</span><i class="ico" data-i="check"></i></span><span class="st-name">{{Payment|الدفع}}</span></button></li>
+<li class=""><button type="button" class="st-step"><span class="st-dot"><span class="num">4</span><i class="ico" data-i="check"></i></span><span class="st-name">{{Check|المراجعة}}</span></button></li>
+</ol><div class="card st-pane"><div><p class="small muted" data-count>{{Step 2 of 4|الخطوة 2 من 4}}</p><p class="h4" data-title>{{Address|العنوان}}</p></div><div class="row tight nowrap"><button type="button" class="btn btn--line" data-back>{{Back|رجوع}}</button><button type="button" class="btn btn--main" data-next>{{Next|التالي}}<i class="ico" data-i="arrow-right" data-turn></i></button></div></div></div>
+</x-item>
+<x-item id="steps-down" en="Steps down" ar="خطوات عمودية" size="s"><x-doc rules="LY17 LY18 GD1">{{For steps with an explanation, or on a narrow place. One is open, the rest say what waits.|لخطوات تحتاج شرحا أو في مكان ضيق. واحدة مفتوحة، والباقي يذكر ما ينتظر.}}</x-doc>
+<ol class="st-down">
+<li class="is-done"><span class="st-dot"><span class="num">1</span><i class="ico" data-i="check"></i></span><div><p class="strong">{{Open the shop|افتح المتجر}}</p><p class="small muted">{{Name and phone are saved|الاسم والهاتف محفوظان}}</p></div></li>
+<li aria-current="step"><span class="st-dot"><span class="num">2</span></span><div class="st-open"><p class="h4">{{Add your first product|أضف أول منتج}}</p><p class="small muted">{{A photo, a name and a price are enough. About 2 minutes.|تكفي صورة واسم وسعر. نحو دقيقتين.}}</p><button type="button" class="btn btn--main btn--sm"><i class="ico" data-i="plus"></i>{{Add a product|أضف منتجا}}</button></div></li>
+<li><span class="st-dot"><span class="num">3</span></span><div><p class="strong">{{Set the delivery|حدد التوصيل}}</p><p class="small muted">{{Areas and prices|المناطق والأسعار}}</p></div></li>
+<li><span class="st-dot"><span class="num">4</span></span><div><p class="strong">{{Share the link|شارك الرابط}}</p><p class="small muted">{{Waits for one product|ينتظر منتجا واحدا}}</p></div></li></ol>
+</x-item>
+<x-item id="steps-dots" en="Dots" ar="نقاط" size="s"><x-doc rules="LY19 LY31">{{For a short tour of three to five pictures. The dots can be pressed, and the tour can be skipped.|لجولة قصيرة من ثلاث إلى خمس صور. يمكن ضغط النقاط، ويمكن تخطي الجولة.}}</x-doc>
+<div class="card card--flush st-tour">
+<div data-slide><i class="art" data-art="plant" style="--ratio:16/10"></i><div class="st-tourtext"><p class="h4">{{Know your plants|اعرف نباتاتك}}</p><p class="muted">{{Take a photo and read its name.|التقط صورة واقرأ اسمها.}}</p></div></div>
+<div data-slide hidden><i class="art" data-art="cup" style="--ratio:16/10"></i><div class="st-tourtext"><p class="h4">{{Never forget the water|لا تنس الماء}}</p><p class="muted">{{We remind you on the right day.|نذكرك في اليوم المناسب.}}</p></div></div>
+<div data-slide hidden><i class="art" data-art="place" style="--ratio:16/10"></i><div class="st-tourtext"><p class="h4">{{Grow a garden|ازرع حديقة}}</p><p class="muted">{{See what fits your place and weather.|شاهد ما يناسب مكانك وطقسك.}}</p></div></div>
+<div class="st-tourfoot"><button type="button" class="btn btn--ghost btn--sm" data-skip>{{Skip|تخطي}}</button><div class="st-dots">
+<button type="button" aria-label="{{Picture 1 of 3|الصورة 1 من 3}}" aria-current="step"></button>
+<button type="button" aria-label="{{Picture 2 of 3|الصورة 2 من 3}}"></button>
+<button type="button" aria-label="{{Picture 3 of 3|الصورة 3 من 3}}"></button>
+</div><button type="button" class="btn btn--main btn--sm" data-next>{{Next|التالي}}</button></div></div>
+</x-item>
+<x-item id="steps-percent" en="Progress with percent" ar="تقدم بالنسبة" size="s"><x-doc rules="ST17 AC10">{{When the end is known: how much is done, how long is left, and a way to stop.|عندما تكون النهاية معروفة: كم اكتمل، وكم بقي، وطريقة للإيقاف.}}</x-doc>
+<div class="card st-load"><div class="row nowrap"><span class="st-file"><i class="ico" data-i="file-image"></i></span><div class="grow"><p class="strong clip">{{Photos of the shop|صور المتجر}}</p><p class="small muted" data-left>{{24 of 38 photos, 1 minute left|24 من 38 صورة، بقيت دقيقة}}</p></div><b class="h3 num">64%</b></div><div class="meter" role="progressbar" aria-label="{{Upload|الرفع}}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64"><i style="--v:64%"></i></div><div class="row tight"><button type="button" class="btn btn--soft btn--sm" data-go data-stop="{{Pause|أوقف مؤقتا}}"><i class="ico" data-i="play"></i><span>{{Continue|تابع}}</span></button><button type="button" class="btn btn--ghost btn--sm" data-reset>{{Start again|ابدأ من جديد}}</button></div></div>
+</x-item>
+<x-item id="steps-tracking" en="Where is my order" ar="أين طلبي" size="m"><x-doc rules="ST18 LY14 CL5">{{After buying. First one sentence that answers, then the way with times.|بعد الشراء. أولا جملة واحدة تجيب، ثم الطريق مع الأوقات.}}</x-doc>
+<div class="st-box"><div class="card st-track"><div class="row between"><div><p class="small muted">{{Order 2048|طلب 2048}}</p><p class="h3">{{It reaches you today before 6 pm|يصلك اليوم قبل 6 مساء}}</p></div><button type="button" class="btn btn--line btn--sm"><i class="ico" data-i="phone"></i>{{Call the driver|اتصل بالسائق}}</button></div><ol class="st-way">
+<li class="is-done"><span class="st-dot"><i class="ico" data-i="clipboard-check"></i></span><span><b>{{Ordered|تم الطلب}}</b><small>{{Sat 10:12|السبت 10:12}}</small></span></li>
+<li class="is-done"><span class="st-dot"><i class="ico" data-i="package"></i></span><span><b>{{Packed|تم التغليف}}</b><small>{{Sat 14:30|السبت 14:30}}</small></span></li>
+<li class="" aria-current="step"><span class="st-dot"><i class="ico" data-i="truck"></i></span><span><b>{{On the way|في الطريق}}</b><small>{{Since 15:05|منذ 15:05}}</small></span></li>
+<li class=""><span class="st-dot"><i class="ico" data-i="house"></i></span><span><b>{{At your door|عند بابك}}</b><small>{{Before 18:00|قبل 18:00}}</small></span></li>
+</ol></div></div>
+</x-item>
+<x-item id="steps-timeline" en="Timeline" ar="خط زمني" size="s"><x-doc rules="LK9 LK13">{{For a story with dates: a company, a project, a patient file. The date is read first.|لقصة بتواريخ: شركة أو مشروع أو ملف مريض. ويقرأ التاريخ أولا.}}</x-doc>
+<ol class="st-time">
+<li><b class="st-year num">2019</b><div><p class="strong">{{A table in the market|طاولة في السوق}}</p><p class="small muted">{{Twelve plants, sold by noon.|اثنتا عشرة نبتة، بيعت قبل الظهر.}}</p></div></li>
+<li><b class="st-year num">2022</b><div><p class="strong">{{The first shop|المتجر الأول}}</p><p class="small muted">{{Karrada, with a small garden behind it.|في الكرادة، وخلفه حديقة صغيرة.}}</p><i class="art st-pic" data-art="city" style="--ratio:16/7"></i></div></li>
+<li><b class="st-year num">2024</b><div><p class="strong">{{Delivery to all of Baghdad|توصيل إلى كل بغداد}}</p><p class="small muted">{{Two cars and three drivers.|سيارتان وثلاثة سائقين.}}</p></div></li>
+<li><b class="st-year num">2026</b><div><p class="strong">{{Our own clay cups|أكواب الطين الخاصة بنا}}</p><p class="small muted">{{Made by hand in the back room.|تصنع يدويا في الغرفة الخلفية.}}</p></div></li>
+</ol>
+</x-item>
+<x-item id="steps-log" en="Activity log" ar="سجل النشاط" size="s"><x-doc rules="NV23 DT49 NV8">{{Who did what and when, by day, the newest first. What changed is shown as before and after.|من فعل ماذا ومتى، بحسب اليوم، والأحدث أولا. ويظهر التغيير كقبل وبعد.}}</x-doc>
+<div class="st-log">
+<p class="st-day">{{Today|اليوم}}</p>
+<ul><li><span class="avatar" style="--size:36px"><i class="art" data-art="person2" style="--ratio:1"></i></span><div><p><b>{{Sara|سارة}}</b> {{changed the price of|غيرت سعر}} <a class="link" href="#">{{Fern|السرخس}}</a></p><p class="st-change small"><s class="num"><span class="sr">{{before|قبل}}</span>25,000</s><i class="ico" data-i="arrow-right" data-turn></i><b class="num"><span class="sr">{{after|بعد}}</span>28,000</b></p></div><time class="num">14:20</time></li>
+<li><span class="avatar" style="--size:36px"><i class="ico" data-i="bot"></i></span><div><p><b>{{System|النظام}}</b> {{sent 12 reminders|أرسل 12 تذكيرا}}</p></div><time class="num">09:00</time></li></ul>
+<p class="st-day">{{Yesterday|أمس}}</p>
+<ul><li><span class="avatar" style="--size:36px"><i class="art" data-art="person" style="--ratio:1"></i></span><div><p><b>{{Ali|علي}}</b> {{deleted|حذف}} <s class="muted">{{Red cup|الكوب الأحمر}}</s></p><button type="button" class="btn btn--sm btn--line" data-back><i class="ico" data-i="undo-2"></i>{{Bring it back|أعده}}</button></div><time class="num">18:45</time></li></ul><p class="small muted center">{{That is everything from this week|هذا كل ما حدث هذا الأسبوع}}</p></div>
+</x-item>
+<x-item id="steps-checklist" en="Checklist with progress" ar="قائمة مهام مع التقدم" size="s"><x-doc rules="LY17 GD1 DT16">{{For work that has an end, such as opening the shop. The bar moves with each check.|لعمل له نهاية مثل فتح المتجر صباحا. ويتحرك الشريط مع كل علامة.}}</x-doc>
+<div class="card st-card"><div class="row between nowrap"><p class="h4">{{Open the shop|فتح المتجر}}</p><p class="small strong"><span class="num" data-done>2</span> {{of|من}} <span class="num">4</span></p></div><div class="meter"><i style="--v:50%"></i></div><div class="st-checks">
+<label class="pick"><input type="checkbox" class="check" checked><span>{{Turn on the lights|شغل الأضواء}}</span></label>
+<label class="pick"><input type="checkbox" class="check" checked><span>{{Water the plants|اسق النباتات}}</span></label>
+<label class="pick"><input type="checkbox" class="check"><span>{{Count the cash|عد النقد}}</span></label>
+<label class="pick"><input type="checkbox" class="check"><span>{{Turn the sign to open|اقلب اللافتة إلى مفتوح}}</span></label>
+</div><p class="note note--ok" data-all hidden><i class="ico" data-i="party-popper"></i><span>{{All done. Good morning!|اكتمل كل شيء. صباح الخير!}}</span></p></div>
+</x-item>
+<x-item id="steps-error" en="A step with an error" ar="خطوة فيها خطأ" size="s"><x-doc rules="FM43 ST4 CL5">{{The step that failed says why, and has the one button that solves it. The others keep their state.|الخطوة التي فشلت تقول السبب، ومعها الزر الذي يحل المشكلة. وتبقى حالة الأخرى كما هي.}}</x-doc>
+<ol class="st-down">
+<li class="is-done"><span class="st-dot"><i class="ico" data-i="check"></i></span><div><p class="strong">{{Read the file|قراءة الملف}}</p><p class="small muted">{{236 rows|236 صفا}}</p></div></li>
+<li class="is-bad" aria-current="step"><span class="st-dot"><i class="ico" data-i="x"></i></span><div class="st-open"><p class="strong">{{Check the prices|فحص الأسعار}}</p><p class="small">{{3 rows have no price: 14, 52 and 90. Nothing was saved yet.|3 صفوف بلا سعر: 14 و52 و90. لم يحفظ شيء بعد.}}</p><div class="row tight"><button type="button" class="btn btn--main btn--sm">{{Fix the 3 rows|أصلح الصفوف الثلاثة}}</button><button type="button" class="btn btn--ghost btn--sm">{{Leave them out|اتركها}}</button></div></div></li>
+<li><span class="st-dot"><span class="num">3</span></span><div><p class="strong">{{Add to the shop|الإضافة إلى المتجر}}</p><p class="small muted">{{Waits for the prices|تنتظر الأسعار}}</p></div></li></ol>
+</x-item>
+<x-item id="steps-phone" en="Steps on a phone" ar="خطوات على الهاتف" size="s"><x-doc rules="AU8 FM10 LY20">{{On a phone the names do not fit. Say "2 of 4", the name of this step, and what comes next.|لا تتسع الأسماء في الهاتف. اكتب "2 من 4" واسم هذه الخطوة وما يأتي بعدها.}}</x-doc>
+<div class="st-phone"><div class="st-phonehead"><div class="row between nowrap"><button type="button" class="btn btn--icon btn--ghost btn--sm" aria-label="{{Back|رجوع}}" data-back><i class="ico" data-i="arrow-left" data-turn></i></button><p class="small strong"><span class="num" data-n>2</span> {{of|من}} <span class="num">4</span></p></div><div class="st-parts" aria-hidden="true"><i class="is-on"></i><i class="is-on"></i><i></i><i></i></div></div>
+<div class="st-phonebody">
+<div data-slide hidden><p class="h3">{{What do you need?|ماذا تحتاج؟}}</p><p class="muted">{{Next: the day|التالي: اليوم}}</p><div class="st-picks"><label class="chip"><input class="sr" type="radio" name="$id-w" checked>{{Haircut|قص شعر}}</label><label class="chip"><input class="sr" type="radio" name="$id-w">{{Beard|لحية}}</label></div></div>
+<div data-slide><p class="h3">{{Which day?|أي يوم؟}}</p><p class="muted">{{Next: the hour|التالي: الساعة}}</p><div class="st-picks"><label class="chip"><input class="sr" type="radio" name="$id-d" checked>{{Today|اليوم}}</label><label class="chip"><input class="sr" type="radio" name="$id-d">{{Tomorrow|غدا}}</label><label class="chip"><input class="sr" type="radio" name="$id-d">{{Sunday|الأحد}}</label></div></div>
+<div data-slide hidden><p class="h3">{{What time?|أي ساعة؟}}</p><p class="muted">{{Next: your phone|التالي: هاتفك}}</p><div class="st-picks"><label class="chip"><input class="sr" type="radio" name="$id-t" checked>10:00</label><label class="chip"><input class="sr" type="radio" name="$id-t">11:30</label><label class="chip"><input class="sr" type="radio" name="$id-t">16:00</label></div></div>
+<div data-slide hidden><p class="h3">{{Your phone|رقم هاتفك}}</p><p class="muted">{{The last step. We send one message.|الخطوة الأخيرة. نرسل رسالة واحدة.}}</p><label class="ctl"><i class="ico" data-i="phone"></i><span class="sr">{{Phone|الهاتف}}</span><input type="tel" dir="ltr" autocomplete="tel" placeholder="0770 123 4567"></label></div>
+</div><div class="st-phonefoot"><button type="button" class="btn btn--main btn--block" data-next data-end="{{Book it|احجز}}">{{Next|التالي}}</button></div></div>
+</x-item>
+<x-item id="steps-ring" en="Goals ring" ar="حلقة الهدف" size="s"><x-doc rules="DT16 LK9">{{For one goal that people come back to each day. Both numbers are written, not only the ring.|لهدف واحد يعود إليه الناس كل يوم. يكتب الرقمان معا وليس الحلقة فقط.}}</x-doc>
+<div class="card st-goal"><div class="st-ring" role="img" aria-label="{{6 of 8 glasses|6 من 8 أكواب}}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" pathLength="100"/><circle cx="60" cy="60" r="52" pathLength="100" class="st-arc"/></svg><div><b class="h2 num" data-n>6</b><span class="small muted">{{of 8 glasses|من 8 أكواب}}</span></div></div><div class="st-goaltext"><p class="h4" data-say>{{2 more today|بقي 2 اليوم}}</p><p class="small muted">{{4 days in a row|4 أيام متتالية}}</p><button type="button" class="btn btn--main btn--sm" data-add><i class="ico" data-i="droplets"></i>{{One more glass|كوب آخر}}</button></div></div>
+</x-item>
+<x-item id="steps-phases" en="Phases of a project" ar="مراحل المشروع" size="m"><x-doc rules="DT16 NV34 CL11">{{A project on one line: how long each phase is, where we are today, and what is late.|مشروع على خط واحد: مدة كل مرحلة، وأين نحن اليوم، وما الذي تأخر.}}</x-doc>
+<div class="st-box"><div class="card st-card"><div class="row between"><p class="h4">{{New shop in Mansour|متجر المنصور الجديد}}</p><span class="badge badge--warn"><i class="ico" data-i="clock"></i>{{4 days late|متأخر 4 أيام}}</span></div><div class="st-gantt"><div class="st-months small muted" aria-hidden="true"><span>{{January|كانون الثاني}}</span><span>{{February|شباط}}</span><span>{{March|آذار}}</span><span>{{April|نيسان}}</span></div><ul><li class="st-today" style="--x:.58"><span class="badge badge--second">{{Today|اليوم}}</span></li>
+<li class="st-phase is-done"><span class="st-phasename small"><b>{{Papers|الأوراق}}</b><span>{{Done|انتهت}}</span></span><span class="st-bar" style="--from:0%;--to:24%"><i class="ico" data-i="check"></i><span>{{Done|انتهت}}</span></span></li>
+<li class="st-phase is-late"><span class="st-phasename small"><b>{{Building|البناء}}</b><span>{{70%, 4 days late|70%، متأخرة 4 أيام}}</span></span><span class="st-bar" style="--from:20%;--to:66%"><i class="ico" data-i="clock"></i><span>{{70%, 4 days late|70%، متأخرة 4 أيام}}</span></span></li>
+<li class="st-phase"><span class="st-phasename small"><b>{{Shelves|الرفوف}}</b><span>{{Next|التالية}}</span></span><span class="st-bar" style="--from:62%;--to:82%"><i class="ico" data-i="circle"></i><span>{{Next|التالية}}</span></span></li>
+<li class="st-phase"><span class="st-phasename small"><b>{{Opening|الافتتاح}}</b><span>{{Later|لاحقا}}</span></span><span class="st-bar" style="--from:82%;--to:100%"><i class="ico" data-i="circle"></i><span>{{Later|لاحقا}}</span></span></li>
+</ul></div></div></div>
+</x-item>
+<x-item id="steps-storage" en="What fills the space" ar="ما الذي يملأ المساحة" size="s"><x-doc rules="DT22 VM8 AC18">{{For a limit made of parts: storage, a budget, a plan. The rest is said in numbers.|لحد مكون من أجزاء: مساحة أو ميزانية أو اشتراك. ويذكر الباقي بالأرقام.}}</x-doc>
+<div class="card st-card"><div><p class="h3"><span class="num">11.4</span> <span class="small muted">{{of 15 GB used|من 15 غيغابايت مستخدمة}}</span></p></div><div class="st-stack" role="img" aria-label="{{Photos 6.2, videos 3.7, files 1.5, free 3.6|الصور 6.2، الفيديو 3.7، الملفات 1.5، الفارغ 3.6}}"><i style="--n:62" class="st-c1"></i><i style="--n:37" class="st-c2"></i><i style="--n:15" class="st-c3"></i><i style="--n:36" class="st-c0"></i></div><ul class="st-keys">
+<li><i class="st-c1"></i><span class="grow">{{Photos|الصور}}</span><b class="num">6.2</b></li>
+<li><i class="st-c2"></i><span class="grow">{{Videos|الفيديو}}</span><b class="num">3.7</b></li>
+<li><i class="st-c3"></i><span class="grow">{{Files|الملفات}}</span><b class="num">1.5</b></li>
+<li><i class="st-c0"></i><span class="grow">{{Free|الفارغ}}</span><b class="num">3.6</b></li>
+</ul></div>
+</x-item>

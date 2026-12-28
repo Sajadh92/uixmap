@@ -1,0 +1,19 @@
+// [data-pick]: a pressed link becomes the current one
+const pick = root => LIB.$$(root, '[data-pick]').forEach(nav => nav.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); const was = nav.querySelector('[aria-current]'), kind = was?.getAttribute('aria-current') || 'page'; was?.removeAttribute('aria-current'); a.setAttribute('aria-current', kind); }));
+['nav-side', 'nav-inner', 'nav-bottom', 'nav-bottom-raised', 'nav-toc'].forEach(id => LIB.on(id, pick));
+LIB.on('nav-drawer', root => { pick(root); root.addEventListener('keydown', e => { if (e.key === 'Escape' && !LIB.$(root, '.nav-drawer').hidden) { LIB.$(root, '[data-act="close:drawer"]').click(); LIB.$(root, '[data-act^=toggle]').focus(); } }); });
+LIB.on('nav-rail', root => { pick(root); const b = LIB.$(root, '[aria-expanded]'); b.onclick = () => b.setAttribute('aria-expanded', LIB.$(root, '.nav-rail').classList.toggle('is-wide')); });
+const pager = (root, after) => {
+  const nav = LIB.$(root, '.nav-pages'), list = LIB.$(nav, 'ol'), go = LIB.$$(nav, '[data-go]');
+  const draw = focus => { const total = +nav.dataset.total, now = Math.min(+nav.dataset.now, total), near = [now - 1, now, now + 1], show = [...new Set([1, ...near, total])].filter(n => n > 0 && n <= total).sort((a, b) => a - b); let last = 0;
+    nav.dataset.now = now; list.innerHTML = show.map(n => { const gap = n - last > 1 ? '<li class="muted" aria-hidden="true"><span>&hellip;</span></li>' : ''; last = n; return `${gap}<li${n !== now && n !== 1 && n !== total ? ' class="is-far"' : ''}><button type="button" class="num" data-n="${n}" aria-label="${LIB.word(nav, 'Page', 'صفحة')} ${n}"${n === now ? ' aria-current="page"' : ''}>${n}</button></li>`; }).join('');
+    go.forEach(b => b.setAttribute('aria-disabled', b.dataset.go < 0 ? now === 1 : now === total)); if (focus) LIB.$(list, '[aria-current]').focus(); after?.(now); };
+  nav.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.getAttribute('aria-disabled') === 'true') return; nav.dataset.now = b.dataset.n || +nav.dataset.now + +b.dataset.go; draw(b.dataset.n); });
+  draw(); return draw;
+};
+LIB.on('nav-pages', root => { pager(root); });
+LIB.on('nav-pages-size', root => { const s = LIB.$(root, 'select'), nav = LIB.$(root, '.nav-pages'), draw = pager(root, now => { LIB.$(root, '[data-range]').textContent = `${(now - 1) * s.value + 1}-${Math.min(now * s.value, 236)}`; }); s.onchange = () => { nav.dataset.total = Math.ceil(236 / s.value); nav.dataset.now = 1; draw(); }; });
+LIB.on('nav-more', root => { const b = LIB.$(root, '[data-more]'); b.onclick = () => { LIB.$$(root, 'li[hidden]').slice(0, 3).forEach(l => { l.hidden = false; }); const n = LIB.$$(root, 'li:not([hidden])').length; LIB.$(root, '[data-seen]').textContent = n; LIB.$(root, '.meter>i').style.setProperty('--v', n / 9 * 100 + '%'); LIB.say(root, `${n} / 9`); if (n === 9) b.replaceWith(Object.assign(document.createElement('p'), { className: 'strong center', textContent: LIB.word(root, 'You have seen everything', 'شاهدت كل شيء') })); }; });
+LIB.on('nav-top', root => { const box = LIB.$(root, '.nav-long'), b = LIB.$(root, '.nav-totop'); box.onscroll = () => { b.hidden = box.scrollTop < 60; }; b.onclick = () => { box.focus({ preventScroll: true }); box.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }; box.scrollTop = 130; });
+LIB.on('nav-theme', root => { const p = LIB.$(root, '[data-preview]'); root.addEventListener('click', e => { const to = e.target.closest('[data-mode-to]')?.dataset.modeTo; if (!to) return; p.dataset.style = root.closest('[data-style]').dataset.style; p.dataset.mode = to === 'auto' ? (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light') : to; }); });
+LIB.on('nav-skip', root => { LIB.$(root, '.nav-skip').onclick = e => { e.preventDefault(); LIB.$(root, '.nav-skipmain').focus(); }; });

@@ -1,0 +1,461 @@
+{
+  "v": 1,
+  "rules": {
+    "P-LEND-1": {
+      "h": "acbf46ae6da9",
+      "library": "project",
+      "boards": {
+        "panel/20-records": {
+          "status": "applied",
+          "reason": null,
+          "as": "component",
+          "component": "badge",
+          "waiver": null,
+          "pulled": false,
+          "h": "acbf46ae6da9",
+          "library": "project"
+        },
+        "panel/30-record-form": {
+          "status": "skipped",
+          "reason": "The form does not show where the tool is. The list does.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "acbf46ae6da9",
+          "library": "project"
+        }
+      }
+    },
+    "P-LEND-2": {
+      "h": "e21b1d8e132c",
+      "library": "project",
+      "boards": {
+        "panel/20-records": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "e21b1d8e132c",
+          "library": "project"
+        },
+        "panel/30-record-form": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "e21b1d8e132c",
+          "library": "project"
+        }
+      }
+    },
+    "CL5": {
+      "h": "f2508a19d343",
+      "library": "2026-12-24",
+      "boards": {
+        "panel/20-records": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f2508a19d343",
+          "library": "2026-12-24"
+        }
+      }
+    },
+    "AC3": {
+      "h": "bcb0f3e7e48b",
+      "library": "2026-12-24",
+      "boards": {
+        "panel/20-records": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "bcb0f3e7e48b",
+          "library": "2026-12-24"
+        },
+        "panel/30-record-form": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "bcb0f3e7e48b",
+          "library": "2026-12-24"
+        }
+      }
+    },
+    "ST1": {
+      "h": "98ce60247cf3",
+      "library": "2026-12-24",
+      "boards": {
+        "panel/20-records": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "98ce60247cf3",
+          "library": "2026-12-24"
+        },
+        "panel/30-record-form": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "98ce60247cf3",
+          "library": "2026-12-24"
+        }
+      }
+    },
+    "IN1": {
+      "h": "8a19be4080e4",
+      "library": "2026-12-24",
+      "boards": {
+        "panel/20-records": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "8a19be4080e4",
+          "library": "2026-12-24"
+        }
+      }
+    },
+    "DT8": {
+      "h": "43ddf0e99bb6",
+      "library": "2026-12-24",
+      "boards": {
+        "panel/20-records": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "43ddf0e99bb6",
+          "library": "2026-12-24"
+        }
+      }
+    },
+    "DT42": {
+      "h": "87b06866d0c3",
+      "library": "2026-12-24",
+      "boards": {
+        "panel/20-records": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "87b06866d0c3",
+          "library": "2026-12-24"
+        }
+      }
+    },
+    "TY6": {
+      "h": "d6e91dc4bddf",
+      "library": "2026-12-24",
+      "boards": {
+        "panel/20-records": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "d6e91dc4bddf",
+          "library": "2026-12-24"
+        }
+      }
+    },
+    "ST32": {
+      "h": "d2fc385ea3ca",
+      "library": "2026-12-24",
+      "boards": {
+        "panel/20-records": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "d2fc385ea3ca",
+          "library": "2026-12-24"
+        }
+      }
+    },
+    "ST42": {
+      "h": "74a8ed03ed57",
+      "library": "2026-12-24",
+      "boards": {
+        "panel/20-records": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "74a8ed03ed57",
+          "library": "2026-12-24"
+        }
+      }
+    },
+    "SR1": {
+      "h": "0c9db6eaae07",
+      "library": "2026-12-24",
+      "boards": {
+        "panel/20-records": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0c9db6eaae07",
+          "library": "2026-12-24"
+        }
+      }
+    },
+    "SR16": {
+      "h": "c6011092a107",
+      "library": "2026-12-24",
+      "boards": {
+        "panel/20-records": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "c6011092a107",
+          "library": "2026-12-24"
+        }
+      }
+    },
+    "SR18": {
+      "h": "67411feaf87b",
+      "library": "2026-12-24",
+      "boards": {
+        "panel/20-records": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "67411feaf87b",
+          "library": "2026-12-24"
+        }
+      }
+    },
+    "SR4": {
+      "h": "4abd0f46aeb5",
+      "library": "2026-12-24",
+      "boards": {
+        "panel/20-records": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "4abd0f46aeb5",
+          "library": "2026-12-24"
+        }
+      }
+    },
+    "DT41": {
+      "h": "b7351ebe740f",
+      "library": "2026-12-24",
+      "boards": {
+        "panel/20-records": {
+          "status": "skipped",
+          "reason": "Five facts fit on the tablet, and the phone shows all five on a card.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "b7351ebe740f",
+          "library": "2026-12-24"
+        }
+      }
+    },
+    "SR31": {
+      "h": "af9909f84e9d",
+      "library": "2026-12-24",
+      "boards": {
+        "panel/20-records": {
+          "status": "skipped",
+          "reason": "One filter that works at once. There is no button to apply it.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "af9909f84e9d",
+          "library": "2026-12-24"
+        }
+      }
+    },
+    "SR40": {
+      "h": "543fbef0fbed",
+      "library": "2026-12-24",
+      "boards": {
+        "panel/20-records": {
+          "status": "skipped",
+          "reason": "There are no conditions to build. People ask by name or by code.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "543fbef0fbed",
+          "library": "2026-12-24"
+        }
+      }
+    },
+    "NV9": {
+      "h": "c10bbb20b85d",
+      "library": "2026-12-24",
+      "boards": {
+        "panel/20-records": {
+          "status": "skipped",
+          "reason": "The list of tools is the only thing to search.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "c10bbb20b85d",
+          "library": "2026-12-24"
+        }
+      }
+    },
+    "FM1": {
+      "h": "271cd4926371",
+      "library": "2026-12-24",
+      "boards": {
+        "panel/30-record-form": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "271cd4926371",
+          "library": "2026-12-24"
+        }
+      }
+    },
+    "AC1": {
+      "h": "538e0b263276",
+      "library": "2026-12-24",
+      "boards": {
+        "panel/30-record-form": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "538e0b263276",
+          "library": "2026-12-24"
+        }
+      }
+    },
+    "AX4": {
+      "h": "b0dc9ef0c73b",
+      "library": "2026-12-24",
+      "boards": {
+        "panel/30-record-form": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "b0dc9ef0c73b",
+          "library": "2026-12-24"
+        }
+      }
+    },
+    "FM80": {
+      "h": "f63397d6bac8",
+      "library": "2026-12-24",
+      "boards": {
+        "panel/30-record-form": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f63397d6bac8",
+          "library": "2026-12-24"
+        }
+      }
+    },
+    "TY7": {
+      "h": "a19d530e04fa",
+      "library": "2026-12-24",
+      "boards": {
+        "panel/30-record-form": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "a19d530e04fa",
+          "library": "2026-12-24"
+        }
+      }
+    },
+    "AC27": {
+      "h": "7ea50017c51a",
+      "library": "2026-12-24",
+      "boards": {
+        "panel/30-record-form": {
+          "status": "skipped",
+          "reason": "One tool changes, and nobody else is affected.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "7ea50017c51a",
+          "library": "2026-12-24"
+        }
+      }
+    },
+    "AC32": {
+      "h": "7b19c2b737a6",
+      "library": "2026-12-24",
+      "boards": {
+        "panel/30-record-form": {
+          "status": "skipped",
+          "reason": "Eight short answers on one page. Seeing them again before saving would cost more than it helps.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "7b19c2b737a6",
+          "library": "2026-12-24"
+        }
+      }
+    }
+  }
+}
