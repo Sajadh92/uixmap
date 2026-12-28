@@ -56,7 +56,7 @@ def write(out, page, site, wanted):
     # Only the scripts of the page may run: each one is named by its hash.
     scripts = " ".join("'sha256-%s'" % base64.b64encode(hashlib.sha256(s.encode("utf-8")).digest()).decode() for s in re.findall(r"<script>(.*?)</script>", page, re.S))
     policy = "default-src 'none'; script-src %s; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" % scripts
-    # no-transform: nothing on the way may rewrite the page, or its scripts would no longer match
+    # no "no-transform" here: with it Cloudflare sends the page without compression, 2 MB in place of 400 KB
     (out / "_headers").write_text("""/*
   Content-Security-Policy: %s
   Strict-Transport-Security: max-age=31536000
@@ -64,7 +64,7 @@ def write(out, page, site, wanted):
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Cache-Control: public, max-age=0, must-revalidate, no-transform
+  Cache-Control: public, max-age=0, must-revalidate
 /fonts/*.woff2
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
