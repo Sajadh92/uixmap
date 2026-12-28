@@ -640,7 +640,7 @@ class Environment(base.Case):
         with open(os.path.join(helpers.PLUGIN, "hooks", "hooks.json"), encoding="utf-8") as fh:
             groups = json.load(fh)["hooks"].values()
         for command in [hook["command"] for rows in groups for row in rows for hook in row["hooks"]]:
-            self.assertEqual(command.count(' -I "$P" '), 2)
+            self.assertEqual(command.count(' -I "${CLAUDE_PLUGIN_ROOT}/scripts/hook.py" '), 2)
 
     @base.NEEDS_BASH
     def test_a_planted_standard_module_is_not_loaded(self):

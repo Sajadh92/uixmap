@@ -8,6 +8,14 @@ uixmap makes the design of a whole product: brand, design system, menus, page bo
 
 Product owners, designers and developers who want a complete, checked design before the code is written, or a clear map of a product that already exists. It is made for software: web, mobile and desktop.
 
+## Install
+
+In Claude Code:
+
+```
+/plugin install uixmap --marketplace Sajadh92/uixmap
+```
+
 ## Try it
 
 - "Make the design boards for this project."

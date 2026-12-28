@@ -427,8 +427,9 @@ class HooksFile(Case):
         for event, hooks in self.commands().items():
             for number, hook in enumerate(hooks):
                 word = "cost" if (event, number) == ("SubagentStop", 1) else words[event]
-                self.assertEqual(re.findall(r'"\$P" (\w+)', hook["command"]), [word] * 2)
-                self.assertIn('"${CLAUDE_PLUGIN_ROOT}"/scripts/hook.py', hook["command"])
+                self.assertEqual(re.findall(r'"\$\{CLAUDE_PLUGIN_ROOT\}/scripts/hook\.py" (\w+)', hook["command"]), [word] * 2)
+                # the directory follows only full paths: no other variable in the command
+                self.assertEqual(set(re.findall(r"\$\{?\w+", hook["command"])), {"${CLAUDE_PLUGIN_ROOT"})
                 self.assertTrue(hook["command"].endswith("; exit 0"))
 
     @NEEDS_BASH

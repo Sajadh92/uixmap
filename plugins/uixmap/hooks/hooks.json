@@ -9,7 +9,7 @@
             "type": "command",
             "shell": "bash",
             "timeout": 10,
-            "command": "P=\"${CLAUDE_PLUGIN_ROOT}\"/scripts/hook.py; command -v python3 >/dev/null 2>&1 && exec python3 -I \"$P\" pre; command -v python >/dev/null 2>&1 && exec python -I \"$P\" pre; exit 0"
+            "command": "command -v python3 >/dev/null 2>&1 && exec python3 -I \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\" pre; command -v python >/dev/null 2>&1 && exec python -I \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\" pre; exit 0"
           }
         ]
       }
@@ -22,7 +22,7 @@
             "type": "command",
             "shell": "bash",
             "timeout": 15,
-            "command": "P=\"${CLAUDE_PLUGIN_ROOT}\"/scripts/hook.py; command -v python3 >/dev/null 2>&1 && exec python3 -I \"$P\" post; command -v python >/dev/null 2>&1 && exec python -I \"$P\" post; exit 0"
+            "command": "command -v python3 >/dev/null 2>&1 && exec python3 -I \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\" post; command -v python >/dev/null 2>&1 && exec python -I \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\" post; exit 0"
           }
         ]
       }
@@ -34,7 +34,7 @@
             "type": "command",
             "shell": "bash",
             "timeout": 180,
-            "command": "P=\"${CLAUDE_PLUGIN_ROOT}\"/scripts/hook.py; command -v python3 >/dev/null 2>&1 && exec python3 -I \"$P\" stop; command -v python >/dev/null 2>&1 && exec python -I \"$P\" stop; exit 0"
+            "command": "command -v python3 >/dev/null 2>&1 && exec python3 -I \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\" stop; command -v python >/dev/null 2>&1 && exec python -I \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\" stop; exit 0"
           }
         ]
       }
@@ -47,7 +47,7 @@
             "type": "command",
             "shell": "bash",
             "timeout": 180,
-            "command": "P=\"${CLAUDE_PLUGIN_ROOT}\"/scripts/hook.py; command -v python3 >/dev/null 2>&1 && exec python3 -I \"$P\" stop; command -v python >/dev/null 2>&1 && exec python -I \"$P\" stop; exit 0"
+            "command": "command -v python3 >/dev/null 2>&1 && exec python3 -I \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\" stop; command -v python >/dev/null 2>&1 && exec python -I \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\" stop; exit 0"
           }
         ]
       },
@@ -58,7 +58,7 @@
             "type": "command",
             "shell": "bash",
             "timeout": 10,
-            "command": "P=\"${CLAUDE_PLUGIN_ROOT}\"/scripts/hook.py; command -v python3 >/dev/null 2>&1 && exec python3 -I \"$P\" cost; command -v python >/dev/null 2>&1 && exec python -I \"$P\" cost; exit 0"
+            "command": "command -v python3 >/dev/null 2>&1 && exec python3 -I \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\" cost; command -v python >/dev/null 2>&1 && exec python -I \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\" cost; exit 0"
           }
         ]
       }
@@ -70,7 +70,7 @@
             "type": "command",
             "shell": "bash",
             "timeout": 10,
-            "command": "P=\"${CLAUDE_PLUGIN_ROOT}\"/scripts/hook.py; command -v python3 >/dev/null 2>&1 && exec python3 -I \"$P\" session; command -v python >/dev/null 2>&1 && exec python -I \"$P\" session; exit 0"
+            "command": "command -v python3 >/dev/null 2>&1 && exec python3 -I \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\" session; command -v python >/dev/null 2>&1 && exec python -I \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\" session; exit 0"
           }
         ]
       }

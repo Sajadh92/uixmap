@@ -1,8 +1,9 @@
 {
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "uixmap",
   "displayName": "uixmap: UI/UX Design Boards",
   "version": "0.1.0",
-  "description": "Design boards as code from one source: tokens, screens, states and checks. Every board is one HTML file that opens without a network.",
+  "description": "Claude studies your product first, then designs it as boards that live in your repository as code: brand, design system, menus, pages, texts and flows. Every board is one HTML file that opens without a network, in every language, theme, size and state you chose.",
   "author": {
     "name": "Jamkhana LLC",
     "url": "https://jamkhana.com"
@@ -10,5 +11,31 @@
   "homepage": "https://uixmap.com",
   "repository": "https://github.com/Sajadh92/uixmap",
   "license": "MIT",
-  "keywords": ["design", "ui", "ux", "tokens", "boards"]
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/Sajadh92/uixmap/blob/main/plugins/uixmap/README.md",
+  "supportUrl": "https://github.com/Sajadh92/uixmap/issues",
+  "privacyPolicyUrl": "https://github.com/Sajadh92/uixmap/blob/main/plugins/uixmap/README.md#what-it-runs-sends-and-changes",
+  "keywords": [
+    "design",
+    "ui",
+    "ux",
+    "design-system",
+    "design-tokens",
+    "wireframe",
+    "mockup",
+    "boards",
+    "accessibility",
+    "rtl",
+    "arabic",
+    "localization",
+    "components",
+    "handoff"
+  ],
+  "network": {
+    "hosts": [
+      "uixmap.com",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com"
+    ]
+  }
 }
