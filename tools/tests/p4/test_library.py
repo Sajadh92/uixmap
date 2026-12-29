@@ -63,6 +63,19 @@ class Library(unittest.TestCase):
         self.assertNotIn("button-copy", self.call("list", "--find", "main")[1])
         self.assertIn("Nothing", self.call("list", "--find", "zebra")[1])
 
+    def test_a_style_is_found_by_what_it_fits(self):
+        self.data["styles"].append({"id": "vitals", "en": "Vitals", "ar": "طبي", "fits": {"en": "Clinics and\x1b[31m\npharmacies.", "ar": "العيادات والصيدليات."}})
+        self.save()
+        for word in ("pharmacies", "الصيدليات", "VITALS"):
+            code, text = self.call("list", "--find", word)
+            self.assertEqual((code, text.splitlines()), (0, ["style vitals (Vitals): Clinics and [31m pharmacies."]), word)
+        self.assertIn("style play (Play)\n", self.call("list")[1])
+        self.assertNotIn("style", self.call("list", "--group", "buttons")[1])
+        for wrong in ("text", ["a"], None, {"en": 3}):
+            self.data["styles"][1]["fits"] = wrong
+            self.save()
+            self.assertEqual(self.call("list")[0], 0, wrong)
+
     def test_get_only_what_was_named(self):
         self.assertEqual(self.get("button-main=play")[0], 0)
         self.assertEqual(self.got(), ["base.css", "button-main.html", "buttons.css", "buttons.js.txt", "style-play.css", "taken.json"])

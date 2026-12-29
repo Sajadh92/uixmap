@@ -528,7 +528,11 @@ class HelperTest(Temp):
 
     def test_plugin_json(self):
         plugin = uixlib.read_json(os.path.join(h.PLUGIN, ".claude-plugin", "plugin.json"))
-        self.assertEqual((plugin["name"], plugin["version"]), ("uixmap", uixlib.ENGINE_VERSION))
+        # The engine has its own number. It rises only when the files that go into _engine/ change: a new one asks every
+        # project for an upgrade and sends its approved boards back to review.
+        number = lambda text: tuple(int(n) for n in text.split("."))
+        self.assertEqual(plugin["name"], "uixmap")
+        self.assertLessEqual(number(uixlib.ENGINE_VERSION), number(plugin["version"]))
         self.assertNotIn("email", plugin["author"])
 
 

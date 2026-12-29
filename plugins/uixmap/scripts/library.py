@@ -62,6 +62,11 @@ def fetch(name):
         raise Away("The library cannot be reached: %s" % getattr(err, "reason", err))
 
 
+def line(value, most):
+    """Words of the site, printed on the screen: one short line, no control letters."""
+    return " ".join("".join(c if c.isprintable() else " " for c in str(value or "")).split())[:most]
+
+
 def index():
     try:
         data = json.loads(fetch("index.json").decode("utf-8"))
@@ -70,8 +75,11 @@ def index():
         for row in data["styles"] + data["groups"] + [i for g in data["groups"] for i in g["items"]]:
             if not NAME.match(row["id"]):
                 raise ValueError
-            for key in ("en", "ar"):                # printed on the screen: one short line, no control letters
-                row[key] = " ".join("".join(c if c.isprintable() else " " for c in str(row.get(key) or "")).split())[:80]
+            for key in ("en", "ar"):
+                row[key] = line(row.get(key), 80)
+        for style in data["styles"]:                # what the style is good for; an older list does not say it
+            fits = style.get("fits") if isinstance(style.get("fits"), dict) else {}
+            style["fits"] = {key: line(fits.get(key), 200) for key in ("en", "ar")}
         return data
     except (ValueError, KeyError, TypeError, AttributeError):
         raise Away("The list of the library cannot be read. A newer plugin may be needed.")
@@ -90,7 +98,10 @@ def checked(data, name):
 
 def show(data, group, find):
     words = (find or "").lower().split()
-    lines = ["styles: %s" % ", ".join("%s (%s)" % (s["id"], s.get("en", "")) for s in data["styles"])] if not words and not group else []
+    lines = []
+    for one in [] if group else data["styles"]:
+        if all(w in ("%s %s %s %s %s" % (one["id"], one["en"], one["ar"], one["fits"]["en"], one["fits"]["ar"])).lower() for w in words):
+            lines.append("style %s (%s)%s" % (one["id"], one["en"], ": " + one["fits"]["en"] if one["fits"]["en"] else ""))
     for one in data["groups"]:
         if group and one["id"] != group:
             continue
@@ -138,7 +149,7 @@ def get(project, data, wanted):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="library.py", description="Components of uixmap.com as a start for a look.")
     commands = parser.add_subparsers(dest="command", required=True)
-    one = commands.add_parser("list", help="the styles and components, or those that fit a word")
+    one = commands.add_parser("list", help="the styles, what each one fits, and the components; or those that fit a word")
     one.add_argument("--group", metavar="ID")
     one.add_argument("--find", metavar="WORDS")
     two = commands.add_parser("get", help="download the named components into look/library/")
