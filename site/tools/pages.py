@@ -21,7 +21,7 @@ def page(links, path, title, about, body):
 <meta name="description" content="%(about)s"><link rel="canonical" href="%(url)s"><meta property="og:type" content="website"><meta property="og:site_name" content="uixmap"><meta property="og:title" content="%(title)s | uixmap"><meta property="og:description" content="%(about)s"><meta property="og:url" content="%(url)s"><meta property="og:image" content="%(site)s/og.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="640"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/icon.png"><link rel="stylesheet" href="/fonts/home.css"><style>%(style)s</style></head>
 <body><header><a href="/"><img src="/icon.png" width="44" height="44" alt=""><span>uixmap</span></a></header>
-<main>%(body)s</main><footer>%(foot)s</footer></body></html>
+<main>%(body)s</main><footer><span lang="en" dir="ltr">Powered by <a href="https://jamkhana.com">Jamkhana LLC</a></span>%(foot)s</footer></body></html>
 """ % {"title": esc(title), "about": esc(about), "url": links["site"] + path, "site": links["site"], "style": STYLE, "body": body,
        "foot": "".join('<a href="%s">%s</a>' % (esc(u), esc(t)) for u, t in foot)}
 
