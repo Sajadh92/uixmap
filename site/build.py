@@ -4,6 +4,8 @@ import base64, hashlib, html.parser, json, re, shutil, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "tools"))
+import pages
 LIB, OUT = ROOT / "library", ROOT / "dist"
 VERSION = "library/v1"
 MARK = ".uixmap-build"
@@ -152,18 +154,19 @@ def main():
             sys.exit("%s is not empty and is not a build (it has no %s). Name another folder." % (OUT, MARK))
         for made in [OUT / "index.html", OUT / "icon.png", OUT / "llms.txt", OUT / "robots.txt", OUT / "og.jpg", OUT / "_headers", OUT / "404.html", OUT / "sitemap.xml", OUT / MARK]:
             made.unlink(missing_ok=True)
-        shutil.rmtree(OUT / "library", ignore_errors=True)
-        shutil.rmtree(OUT / "fonts", ignore_errors=True)
+        for made in ("library", "fonts", "privacy", "terms", "components"):
+            shutil.rmtree(OUT / made, ignore_errors=True)
     (OUT / VERSION).mkdir(parents=True)
     (OUT / MARK).write_text("Made by site/build.py, which replaces what it made here.\n", encoding="utf-8")
     slim = [{k: v for k, v in g.items() if k not in ("css", "js", "file")} for g in parts]
-    about = plugin()
+    about, faq = plugin(), json.loads(read(ROOT / "app/faq.json"))
     shown = {r for g in parts for i in g["items"] for r in i.get("rules", [])} | {r for s in about["subjects"] for r in s["show"]}
-    data = {"links": LINKS, "fonts": "fonts/" if ONLINE else "", "plugin": about, "groups": slim, "styles": [{k: v for k, v in s.items() if k != "css"} for s in looks], "icons": icons, "art": art,
+    data = {"links": LINKS, "fonts": "fonts/" if ONLINE else "", "plugin": about, "faq": faq, "groups": slim, "styles": [{k: v for k, v in s.items() if k != "css"} for s in looks], "icons": icons, "art": art,
             "rules": {r: {k: RULES[r].get(k, "") for k in ("en", "ar", "why", "why_ar")} for r in sorted(shown) if r in RULES}}
     page = read(ROOT / "app/index.html")
     if ONLINE:
         page = re.sub(r'<link rel="preconnect"[^>]*>', "", page)
+    page = page.replace("<!--STRUCTURED-->", "".join('<script type="application/ld+json">%s</script>' % json.dumps(d, ensure_ascii=False).replace("</", "<\\/") for d in pages.structured(LINKS, about, faq)))
     css = "\n".join([read(LIB / "base.css")] + [g["css"] for g in parts] + [scoped(s) for s in looks])
     js = "\n".join([read(LIB / "library.js")] + [";(()=>{%s\n})();" % g["js"] for g in parts if g["js"]])
     logo = '[data-style]{--mark:url("%s")}[data-style=home]{--logo:url("%s")}' % (picture("mark.webp", "webp"), picture("logo.webp", "webp"))
@@ -177,10 +180,9 @@ def main():
     (OUT / "llms.txt").write_text(llms(about, parts, looks), encoding="utf-8")
     (OUT / "robots.txt").write_text("User-agent: *\nAllow: /\n", encoding="utf-8")
     if ONLINE:
-        sys.path.insert(0, str(ROOT / "tools"))
         import online
         own = dict({s["id"]: s["fonts"] for s in looks}, home=re.search(r"HOME_FONT = \{ id: 'home', fonts: '([^']+)'", read(ROOT / "app/app.js")).group(1))
-        print("%d font files" % online.write(OUT, page, LINKS["site"], own))
+        print("%d font files" % online.write(OUT, page, LINKS["site"], own, pages.write(OUT, LINKS, slim, looks)))
     # The files for tools: a list with hashes, then each group and each style alone.
     files = {"base.css": read(LIB / "base.css"), "library.js": read(LIB / "library.js"), "art.json": json.dumps(art),
              "icons.json": json.dumps(icons), "README.md": read(LIB / "README.md"), "LICENSE-icons.txt": read(LIB / "icons.LICENSE"), "FONTS.md": read(LIB / "FONTS.md")}

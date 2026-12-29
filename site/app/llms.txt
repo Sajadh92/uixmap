@@ -8,6 +8,8 @@ Latest version: {{version}}. Made by Jamkhana LLC (https://jamkhana.com).
 - [Website]({{site}}/): what uixmap does, its rules, and the component library
 - [Source on GitHub]({{github}}): the plugin, the library, issues, how to contribute
 {{market}}
+- [Every component]({{site}}/components/): the whole library as one plain page
+- [Privacy]({{site}}/privacy/) and [Terms]({{site}}/terms/)
 - [How to take part]({{github}}/blob/main/CONTRIBUTING.md): the conditions for a new style, and for a new component, which must be there for every style
 
 ## Install
