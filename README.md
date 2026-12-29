@@ -49,6 +49,13 @@ The library is a seed. Take a part, then make it your own. The plugin does not c
 
 For a language model: [uixmap.com/llms.txt](https://uixmap.com/llms.txt).
 
+## More free plugins from us
+
+This is our own promotion: we, [Jamkhana LLC](https://jamkhana.com), make these two as well. Each one works alone, and you do not need them here.
+
+- **[Abo Fles](https://abofles.com)** picks the model and effort for every Claude Code subagent, and ends the task with a receipt in real tokens and dollars. For anyone who runs agents. [On Claude Marketplace](https://claude.com/marketplace/plugins/abo-fles)
+- **[DynamicWhere.ex](https://doc.dynamicwhere.com)** is a .NET library that turns a JSON filter into an Entity Framework Core query, and its plugin gives Claude the full reference. For ASP.NET Core and EF Core projects. [On Claude Marketplace](https://claude.com/marketplace/plugins/dynamicwhere-ex)
+
 ## Take part
 
 You can add **a new style** to the library. It is one CSS file that dresses the components that exist, and a script checks it before a person does. A **new component** is welcome when it is there for every style, not for one. The conditions stand in [CONTRIBUTING.md](CONTRIBUTING.md). Read them before you draw.

@@ -65,6 +65,15 @@ Or call a skill by name: `/uixmap:uixmap`, `/uixmap:uixmap-board`, `/uixmap:uixm
 - The design folder itself cannot be a link to another place.
 - Font and icon suggestions are not licence advice. Check each licence before you use one.
 
+## More free plugins from us
+
+This is our own promotion: we, [Jamkhana LLC](https://jamkhana.com), make these two as well. Each one works alone, and you do not need them here.
+
+- **[Abo Fles](https://abofles.com)** picks the model and effort for every Claude Code subagent, and ends the task with a receipt in real tokens and dollars. For anyone who runs agents. [On Claude Marketplace](https://claude.com/marketplace/plugins/abo-fles)
+- **[DynamicWhere.ex](https://doc.dynamicwhere.com)** is a .NET library that turns a JSON filter into an Entity Framework Core query, and its plugin gives Claude the full reference. For ASP.NET Core and EF Core projects. [On Claude Marketplace](https://claude.com/marketplace/plugins/dynamicwhere-ex)
+
+If Abo Fles is installed, uixmap can use its reviewers. If your product uses DynamicWhere.ex, uixmap can show which of its features fit your screens.
+
 ## Credits
 
 The rules are written in our own words, with links to the public guidance behind them. See [SOURCES.md](SOURCES.md).
