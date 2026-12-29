@@ -1,5 +1,7 @@
 # uixmap: UI/UX Design Boards
 
+Powered by [Jamkhana LLC](https://jamkhana.com)
+
 **Claude studies your product first, then designs it as boards that live in your repository as code.**
 
 uixmap makes the design of a whole product: brand, design system, menus, page boards, texts and flows. Each board is one HTML file. It opens in a browser without a network, and shows the design in every language, theme, screen size and state you chose. Colours, type and spacing come from one set of token files, so one change reaches every board.

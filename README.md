@@ -8,7 +8,7 @@ uixmap is a free plugin for [Claude Code](https://claude.com/claude-code). It st
 
 **Website: [uixmap.com](https://uixmap.com)** · [The library](https://uixmap.com/#/library) · [Read about the plugin](plugins/uixmap/README.md) · [Add a style](CONTRIBUTING.md)
 
-Made by [Jamkhana LLC](https://jamkhana.com). Independent: not made or endorsed by Anthropic.
+Powered by [Jamkhana LLC](https://jamkhana.com). Independent: not made or endorsed by Anthropic.
 
 ## Install
 
