@@ -1,0 +1,16 @@
+[
+ {"en": ["Is it free?", "Yes. It is open source under the MIT license, at work too. It needs no account and no key."],
+  "ar": ["هل هي مجانية؟", "نعم. هي مفتوحة المصدر برخصة MIT، وفي العمل أيضا. ولا تحتاج إلى حساب ولا مفتاح."]},
+ {"en": ["Do I need code before I start?", "No. If there is code, uixmap reads it and names the file and line of each fact. If there is none, it asks you."],
+  "ar": ["هل أحتاج إلى كود قبل أن أبدأ؟", "لا. إن وُجد كود قرأه uixmap وذكر ملف كل معلومة وسطرها. وإن لم يوجد سألك."]},
+ {"en": ["Must my product look like one of the styles here?", "No. The library is a seed. The plugin draws at least three looks for your own product, and a part that you take from here is changed to fit it."],
+  "ar": ["هل يجب أن يشبه منتجي أحد الأشكال هنا؟", "لا. المكتبة بذرة. ترسم الإضافة ثلاثة أشكال على الأقل لمنتجك أنت، وكل جزء تأخذه من هنا يتغير ليناسبه."]},
+ {"en": ["Does it change my code?", "No. It changes only the design folder of your project, one small settings file, and a folder that you name for an export. Developers take the colours and sizes from there, for CSS, Tailwind, Dart, Swift, Kotlin or JSON."],
+  "ar": ["هل تغيّر الكود عندي؟", "لا. تغيّر مجلد التصميم في مشروعك وملف إعدادات صغيرا والمجلد الذي تسميه للتصدير فقط. ومنه يأخذ المطورون الألوان والأحجام إلى CSS أو Tailwind أو Dart أو Swift أو Kotlin أو JSON."]},
+ {"en": ["Does it send my data anywhere?", "Its scripts collect nothing. One of them can use the network, only after your yes, to download the parts you named from uixmap.com. Boards go on a private claude.ai page only if you say yes. What Claude reads goes to your model provider, as in any session."],
+  "ar": ["هل ترسل بياناتي إلى مكان؟", "برامجها لا تجمع شيئا. ويستطيع واحد منها استخدام الشبكة، بعد موافقتك فقط، لينزّل الأجزاء التي سميتها من uixmap.com. ولا توضع اللوحات على صفحة خاصة في claude.ai إلا إن وافقت. وما يقرؤه Claude يذهب إلى مزود النموذج كما في أي جلسة."]},
+ {"en": ["Where does it run?", "In Claude Code, with Python 3.9 or newer. It is tested on macOS. Windows and Linux are not tested yet."],
+  "ar": ["أين تعمل؟", "في Claude Code، مع Python 3.9 أو أحدث. جُربت على macOS، ولم تُجرّب على Windows وLinux بعد."]},
+ {"en": ["Is it made by Anthropic?", "No. Jamkhana LLC makes it. It is independent, and Anthropic did not make or endorse it. You can install it from Claude Marketplace."],
+  "ar": ["هل هي من صنع Anthropic؟", "لا. تصنعها شركة Jamkhana LLC. هي مستقلة، وليست من صنع Anthropic ولا بتأييد منها. ويمكنك تثبيتها من Claude Marketplace."]}
+]
