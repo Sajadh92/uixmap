@@ -59,6 +59,8 @@ def write(out, page, site, wanted, more=()):
     # Only the scripts of the page may run: each one is named by its hash.
     scripts = " ".join("'sha256-%s'" % base64.b64encode(hashlib.sha256(s.encode("utf-8")).digest()).decode() for s in re.findall(r"<script>(.*?)</script>", page, re.S))
     policy = "default-src 'none'; script-src %s; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" % scripts
+    # The fonts keep a day, not a year: for a minute after a deploy Cloudflare still answers from the old version, and a
+    # new font is then a 404 that this rule covers too. A browser would keep that 404 as long as it keeps the font.
     # no "no-transform" here: with it Cloudflare sends the page without compression, 2 MB in place of 400 KB
     (out / "_headers").write_text("""/*
   Content-Security-Policy: %s
@@ -70,7 +72,7 @@ def write(out, page, site, wanted, more=()):
   Cache-Control: public, max-age=0, must-revalidate
 /fonts/*.woff2
   ! Cache-Control
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=86400
 /library/*
   Access-Control-Allow-Origin: *
 /llms.txt
