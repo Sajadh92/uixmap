@@ -62,5 +62,10 @@ To use one component: load base.css, its group and one style, and put `data-styl
 ### Groups
 {{groups}}
 
+## Also by Jamkhana LLC
+Two more free plugins from the same maker. Each works alone; uixmap does not need them.
+- [Abo Fles](https://abofles.com): picks the model and effort for every Claude Code subagent, and prints a receipt in real tokens and dollars
+- [DynamicWhere.ex](https://doc.dynamicwhere.com): a .NET library that turns a JSON filter into an EF Core query, with a plugin that holds its reference
+
 ## License
 MIT. Icons: Lucide (ISC). Fonts: Google Fonts (OFL 1.1).
