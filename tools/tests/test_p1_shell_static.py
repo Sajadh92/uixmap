@@ -80,7 +80,7 @@ class Pages(unittest.TestCase):
         host = read("shell/host.js")
         self.assertIn("role: 'group', 'data-grp': name", host)
         self.assertIn("holder.setAttribute('aria-label', label)", host)
-        order = [host.index("group('uix-%s', %s" % one) for one in (("own", "'lang'"), ("own", "'theme'"), ("ctl", "'dev'"), ("ctl", "'size'"),
+        order = [host.index("group('uix-%s', %s" % one) for one in (("own", "'dev'"), ("own", "'size'"), ("own", "'lang'"), ("own", "'theme'"),
                                                                      ("ctl", "'scr'"), ("ctl", "'st'"), ("ctl", "'ax-'"), ("ctl", "'rules'"))]
         self.assertEqual(order, sorted(order))
         body = host[host.index("  function controls("):host.index("  function ruleText(")]

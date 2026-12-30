@@ -18,7 +18,7 @@
 .uix-host .uix-skip{color:var(--wb-on-fg)}
 .uix-skip:not(:focus){inline-size:1px;block-size:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
 
-/* Header. First line: go somewhere, which board, the language and look of the design, the settings. Then every choice, open. */
+/* Header. First line: go somewhere, which board, then what every board has: device, size, language, look and the settings. Below it: what changes from board to board, open. */
 .wb{position:relative;z-index:20;background:var(--wb-bg)}
 .wb[data-stick]{position:sticky;inset-block-start:0}
 .wb::after{content:"";display:block;block-size:3px;background:linear-gradient(90deg,#10d8fc,#0b62f0,#4527f4,#8a18ee,#c40f98,#e3125e,#ff7a1a,#ffc703)}
@@ -45,6 +45,14 @@
 .grp{position:relative;flex:1 1 auto;min-inline-size:0;padding:6px 3px 3px;border:1px solid var(--wb-edge);border-radius:10px}
 .grp > span{position:absolute;inset-block-start:-8px;inset-inline-start:9px;padding:0 5px;background:var(--wb-bg);color:var(--wb-muted);font-size:12.5px;line-height:14px;white-space:nowrap;pointer-events:none}
 .uix-own .grp{flex:none}
+@media (min-width:1301px){
+  .uix-top:has(#c-dev) .uix-who{flex:1 1 0;margin-inline-end:0}
+}
+@media (max-width:1300px){
+  .uix-own:has(#c-dev){order:2;flex:1 1 100%;gap:9px 8px;margin-block-start:4px}
+  .uix-own:has(#c-dev) + .uix-gear{order:1;margin-inline-start:auto}
+  .uix-own:has(#c-dev) .grp{flex:1 1 auto}
+}
 .uix-host .seg button{text-align:center}
 .seg{display:flex;flex-wrap:wrap;gap:2px}
 .uix-host .seg button{display:inline-flex;flex:1 1 auto;align-items:center;justify-content:center;gap:6px;min-block-size:28px;min-inline-size:32px;padding:2px 10px;border-radius:7px;font-size:14px;line-height:1.35}
@@ -231,6 +239,12 @@
 [dir="rtl"] .uix-part{background:linear-gradient(270deg,var(--_a),var(--_b))}
 .uix-host .uix-part[data-wide]{flex-grow:2;clip-path:polygon(0 20px,50% 0,100% 20px,100% calc(100% - 20px),50% 100%,0 calc(100% - 20px))}
 .uix-part > :not(.uix-wave){position:relative}
+/* One light on the folded sheet: a side is lit or in shade, and a lit side catches the light at its fold. */
+.uix-part::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#00000011,#00000055)}
+.uix-part:nth-child(even)::before{background:linear-gradient(90deg,#ffffff33,#ffffff00 7%)}
+.uix-host .uix-part[data-wide]::before{background:linear-gradient(90deg,#ffffff33,#ffffff00 3.5%,#00000000 50%,#00000022 50%,#00000055)}
+[dir="rtl"] .uix-part::before{transform:scaleX(-1)}
+.uix-part:nth-child(even) .uix-wave{opacity:.22}
 .uix-part h2{margin:0;font-size:23px;font-weight:700;line-height:1.35}
 .uix-part p{margin:0;font-size:14.5px;line-height:1.5}
 .uix-pills{display:flex;gap:4px;margin-block:9px 3px}
@@ -296,6 +310,7 @@
 @media (max-width:640px){
   .uix-map{display:block}
   .uix-host .uix-part.uix-part{padding:20px 18px;clip-path:none;margin:0}
+  .uix-host .uix-part.uix-part::before{content:none}
   .uix-part:first-child{border-radius:16px 16px 0 0}
   .uix-part:last-child{border-radius:0 0 16px 16px}
   .uix-sums{flex:1 1 100%}
@@ -344,7 +359,6 @@
   .uix-host .uix-gear span{display:none}
   .uix-who{order:-1;flex:1 1 100%}
   .uix-top:has(.uix-nav:empty) .uix-who{flex:1 1 0}
-  .uix-nav:empty,.uix-own:not(:has(.grp:not([hidden]))){display:none}
   .uix-top > .uix-nav{margin-inline-end:auto}
   .uix-host .uix-menu{inset-inline:8px;padding:10px}
   .uix-spot > div{min-block-size:48px}

@@ -29,10 +29,18 @@
     return holder.content.firstChild;
   }
   function icon(name) { var svg = drawing('uix-ic', '0 0 24 24', ICONS[name]); svg.setAttribute('data-ic', name); return svg; }
-  /* One long wave, 1500 wide. The folds of the map each show their own piece of it, so its lines run on from fold to fold. */
-  var WAVE = 'M-110 34C-18 34 3 12 95 12C181 12 199 46 285 46C368 46 387 16 470 16C558 16 577 42 665 42C748 42 767 10 850 10C936 10 954 44 1040 44C1128 44 1147 18 1235 18C1318 18 1337 40 1420 40C1506 40 1524 14 1610 14M-110 76C-18 76 3 56 95 56C181 56 199 86 285 86C368 86 387 60 470 60C558 60 577 86 665 86C748 86 767 54 850 54C936 54 954 84 1040 84C1128 84 1147 58 1235 58C1318 58 1337 84 1420 84C1506 84 1524 54 1610 54M-110 120C-18 120 3 96 95 96C181 96 199 130 285 130C368 130 387 98 470 98C558 98 577 126 665 126C748 126 767 96 850 96C936 96 954 130 1040 130C1128 130 1147 102 1235 102C1318 102 1337 124 1420 124C1506 124 1524 98 1610 98';
+  /* One long wave on one sheet that folds with the map. There is a fold every 300: the sheet is near the reader at 0, 600 and 1200, and far at 300, 900 and 1500.
+     A line slants with its side of the fold and shrinks with distance, so it runs on through every fold and bends there. With no start the sheet lies flat. */
   function wave(from, wide) {
-    var svg = drawing('uix-wave', (from || 0) + ' 0 ' + (wide || 900) + ' 130', WAVE);
+    var start = from || 0, width = wide || 900, path = '';
+    [[27, 13], [66, 12], [105, 13]].forEach(function (line) {
+      for (var x = start - 20; x <= start + width + 20; x += 10) {
+        var y = line[0] + line[1] * Math.cos((x - 95) * Math.PI / 187), far = 1 - Math.abs(((x / 300) % 2 + 2) % 2 - 1);
+        if (from !== undefined) y = 65 + (y - 65) * (1 - 0.15 * far) + 42 * (far - 0.5);
+        path += (x === start - 20 ? 'M' : 'L') + x + ' ' + y.toFixed(1);
+      }
+    });
+    var svg = drawing('uix-wave', start + ' 0 ' + width + ' 130', path);
     svg.setAttribute('preserveAspectRatio', 'none');
     return svg;
   }

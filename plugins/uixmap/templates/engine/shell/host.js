@@ -240,7 +240,11 @@
   function a11yItems(name) { return A11Y[name].map(function (id) { return { id: id, label: bar(name + '.' + id) }; }); }
 
   function controls() {
-    /* The language and the look of the design stand beside the settings, the rest below them. */
+    /* The first line has what every board has: device, size, language and look of the design. Below it stands only what changes from board to board. */
+    if (!FLUID) {
+      group('uix-own', 'dev', 'dev', bar('grp.dev'), deviceChoices(), S.dev);
+      group('uix-own', 'size', 'size', word('size'), [{ id: 'fit', label: word('fit') }, { id: 'real', label: word('real') }], S.size);
+    }
     var short = data.langs.every(function (lang) { return lang.id.length <= 3; });
     group('uix-own', 'lang', 'lang', bar('grp.lang'), INDEX ? [] : data.langs.map(function (lang) {
       return { id: lang.id, label: lang.label, short: short && data.langs.length > 1 ? lang.id.toUpperCase() : lang.label, lang: lang.id, dir: lang.dir };
@@ -250,8 +254,6 @@
       return { id: theme.id, label: theme.label, icon: plainThemes ? marks[theme.id] : null };
     }), S.theme);
     if (!FLUID) {
-      group('uix-ctl', 'dev', 'dev', bar('grp.dev'), deviceChoices(), S.dev);
-      group('uix-ctl', 'size', 'size', word('size'), [{ id: 'fit', label: word('fit') }, { id: 'real', label: word('real') }], S.size);
       group('uix-ctl', 'scr', 'scr', bar('grp.scr'), screens, S.scr);
       /* The states are always there: they say which states exist. */
       group('uix-ctl', 'st', 'st', bar('grp.st'), screenOf(S.scr).states || [], S.st, 1);

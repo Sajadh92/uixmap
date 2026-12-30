@@ -6,9 +6,9 @@ What every board has, in which order, and which file each part comes from. Read 
 
 The page is not part of the design. It has its own colours, the same on every project, so nobody mistakes it for the product. The logo and the name of the project stand in it. It reads in Arabic or English, light or dark, as the reader chooses, and keeps that choice on every board. From the top:
 
-1. **The top line**, which stays in view: back to the map of all boards, the menu of all boards, number, name, status and time of this board, and the language and look of the page.
+1. **The top line**, which stays in view: back to the map of all boards, the menu of all boards, number, name, status and time of this board, then what every board has: device, size, and the language and look of the design. The language and look of the page itself are in the board settings.
 2. **The head:** title, one line, the figures of the board, and the board that comes next.
-3. **The choices for the design**, all visible, none in a list: language, theme, device, size, screen, state, role, data, the board's own axes, and the rules that can be shown on the frames. A group with one choice is hidden. They stay in view while the page scrolls.
+3. **The choices for the design**, all visible, none in a list. Device, size, language and theme are on every board, so they stand in the top line. Below them stands only what changes from board to board: screen, state, role, data, the board's own axes, and the rules that can be shown on the frames. A group with one choice is hidden. They stay in view while the page scrolls.
 4. **The project note:** what follows the brand and what is fixed.
 5. **The stage:** live frames at real size, scaled to fit. The model of each device is chosen above it.
 6. **The full text**, from `text.<lang>.md`, with filters for its sections. "See it on the screen" chooses the screen, state, role and data, goes there, and draws a border around exactly that part.
