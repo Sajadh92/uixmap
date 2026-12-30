@@ -9,7 +9,7 @@
 .t-brand-surface[data-on="dark"]{color-scheme:dark}
 .t-brand-surface[data-on="brand"]{background:var(--action-bg);color:var(--action-text)}
 .t-brand-logo{display:grid;place-items:center;inline-size:100%;min-inline-size:0}
-.t-brand-logo :is(svg,.t-brand-img){display:block;inline-size:auto;block-size:auto;min-inline-size:min(160px,100%);max-inline-size:100%;max-block-size:120px}
+.t-brand-logo :is(svg,.t-brand-img){display:block;object-fit:contain;inline-size:auto;block-size:auto;min-inline-size:min(160px,100%);max-inline-size:100%;max-block-size:120px}
 .t-brand-sizes{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end}
 .t-brand-size{display:grid;gap:8px;min-inline-size:0}
 .t-brand-size .t-brand-surface{min-block-size:0}
@@ -32,8 +32,8 @@
 .t-brand-state::before{content:"";flex:none;inline-size:.75em;block-size:.75em;border-radius:50%;background:var(--wb-ok)}
 .t-brand-state[data-state="needs-version"]::before{border-radius:0;background:var(--wb-warn);clip-path:polygon(50% 0,100% 100%,0 100%)}
 .t-brand-state[data-state="unfit"]::before{border-radius:0;background:var(--wb-bad)}
-.t-brand-thumb{inline-size:96px}
-.t-brand-thumb .t-brand-logo :is(svg,.t-brand-img){min-inline-size:0;inline-size:100%;max-block-size:48px}
+/* A picture of a place is read, so it takes the width of its card */
+.t-brand-place .t-brand-logo .t-brand-img{max-block-size:260px}
 .t-brand-story{max-inline-size:75ch;font-size:19px;line-height:1.7}
 .t-brand-surface svg{color:inherit}
 .t-brand-tale{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:16px 28px;align-items:center}

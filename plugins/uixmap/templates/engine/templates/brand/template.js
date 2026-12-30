@@ -106,7 +106,7 @@
       add('ready', w('ready'), html`${w('readyT')} <b>${w('readyOf', good, places.length)}</b>`, html`${cards(places.map(function (one) {
         var id = 'ready:' + one.file, known = words['s_' + one.status];
         return { name: say(one.place), rows: [['reason', one.reason], ['fix', one.fix]],
-          mark: html`<p><span class="t-brand-state" data-state="${one.status}">${known || one.status}</span></p>${one.file && logos[id] ? html`<div class="t-brand-thumb">${logo(id, String(one.file).split('/').pop())}</div>` : ''}` };
+          mark: html`<p><span class="t-brand-state" data-state="${one.status}">${known || one.status}</span></p>${one.file && logos[id] ? html`<div class="t-brand-place">${surface(one.file, files.filter(function (row) { return row.file === one.file; }).map(function (row) { return row.on; })[0], logo(id, String(one.file).split('/').pop()))}</div>` : ''}` };
       }))}`);
     }
     if (files.length || places.length || rows('missing').length) {

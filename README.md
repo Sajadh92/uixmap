@@ -18,7 +18,7 @@ In Claude Code:
 /plugin install uixmap-ui-ux-design-boards
 ```
 
-Or open [its page on Claude Marketplace](https://claude.ai/plugins/id/5e2e771e-1b68-45c0-a55d-be42d81f4a96%40anthropic-plugin-directory) and add it there. It needs Python 3.9 or newer, and no account or key.
+Or open [its page on Claude Marketplace](https://claude.ai/plugins/id/5e2e771e-1b68-45c0-a55d-be42d81f4a96%40anthropic-plugin-directory) and add it there, then restart Claude Code or the Claude app. It needs Python 3.9 or newer, and no account or key.
 
 Then open your project and say what you want:
 
@@ -31,10 +31,10 @@ Then open your project and say what you want:
 Ask a tool for a screen, and you get everybody's screen. Then each page is made alone, and no two agree. UIX-Map works the other way round:
 
 1. **It understands first.** Agents read your project, or ask you when there is no code yet. Each fact names its file and line, and you approve the facts before any design.
-2. **It asks once.** The open questions come on one page, each with a proposal and its reason.
+2. **It asks once.** The open questions come on one page, each with a proposal and its reason. Your first screen is drawn as a draft meanwhile.
 3. **You choose the look.** At least three are drawn on a real screen of your product.
 4. **One source.** Colours, type and spacing come from one set of files. Change one, and every board follows.
-5. **It checks itself.** Scripts measure contrast, missing texts and sizes, and a second agent reviews each board against its rules. Nothing is approved in your name.
+5. **It checks itself.** Scripts measure contrast, missing texts and sizes, one agent reviews each board against its rules, and another judges how it looks. Nothing is approved in your name.
 
 ## What is here
 
@@ -45,7 +45,7 @@ Ask a tool for a screen, and you get everybody's screen. Then each page is made 
 | [site](site) | The website that shows the library. `python3 site/build.py` makes it |
 | [tools/tests](tools/tests) | The tests |
 
-The library is a seed. Take a part, then make it your own. The plugin does not contain it, and downloads a part only when you name it and say yes.
+The library is a seed. Take a part, then make it your own. The plugin knows the names of its parts, and downloads one only when you name it and say yes.
 
 For a language model: [uixmap.com/llms.txt](https://uixmap.com/llms.txt).
 

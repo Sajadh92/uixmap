@@ -48,7 +48,7 @@ The same holds for a matched rule with `x` and no decision (`W_UNDECIDED`, then 
 
 ## 2. The self-check inside the board
 
-Each frame measures itself in a browser: touch size, cut text, contrast, sideways scroll, controls with no name. The page around the frames, the map and the boards that the engine draws are measured too, also for small text, order of headings, text over other text and an empty side.
+Each frame measures itself in a browser: touch size, cut text, contrast, sideways scroll, stretched pictures, controls with no name, parts that stand under the bars of a phone, and a field that the open keyboard hides. "Check all" also names two states of one screen that look the same. The page around the frames, the map and the boards that the engine draws are measured too, also for small text, order of headings, text over other text and an empty side.
 
 The badge, the text size, the views for colour blindness and the buttons "Copy result", "Check all" and "Print" are there only when the address ends with **`?review=1`**. The owner never sees them, so never send the owner this address. The badge counts measures. It is not a review, and "0 issues" never means that a person looked.
 

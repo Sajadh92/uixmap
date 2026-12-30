@@ -506,6 +506,17 @@ class Finding(NamedTuple):
     board: str = ""     # "" = shared
 
 
+# Boards that draw no part of the product. A fault in its tokens or parts is a fault of the boards that show them.
+NO_PARTS, PARTS = ("brand", "texts", "flows"), ("tokens/", "components/", "templates/", "pages/")
+
+
+def concerns(finding, board):
+    """True when a finding counts for this board: its own ones, and the shared ones that it shows."""
+    if finding.board:
+        return finding.board == board["id"]
+    return not (board.get("kind") in NO_PARTS and finding.path.startswith(PARTS))
+
+
 def format_finding(f):
     where = "%s:%d" % (f.path, f.line) if f.line else f.path
     return "%s %s %s %s" % (f.check, f.level, where, f.message)

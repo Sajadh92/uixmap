@@ -213,6 +213,33 @@
     });
   }
 
+  /* A page that draws behind the bars of a phone keeps its words and controls out of them. What scrolls under them is fine, so at
+     the lower edge only what stands still counts. With the keyboard open, a bar that stands still may not hide the field. */
+  function system(node, box, still, ctx, out) {
+    var safe = ctx.device.safe || {}, high = window.innerHeight, wide = window.innerWidth;
+    var where = safe.top && box.top < safe.top - 1 && box.bottom > 0 && (still || !document.scrollingElement.scrollTop) ? 'top'
+      : safe.end && still && box.bottom > high - safe.end + 1 && box.top < high ? 'lower edge'
+        : safe.left && box.left < safe.left - 1 || safe.right && box.right > wide - safe.right + 1 ? 'side' : '';
+    if (where) out.add('system', node, 'stands under the bars of the phone at the ' + where + '. Keep var(--safe-top), var(--safe-end), var(--safe-left) and var(--safe-right) free');
+  }
+  function typing(nodes, ctx, out) {
+    var one = ctx.device.keys && nodes.filter(function (node) { return node.matches('input:not([type]),input:is([type=text],[type=search],[type=email],[type=tel],[type=url],[type=number],[type=password]),textarea') && !node.disabled && !node.readOnly; })[0];
+    if (!one) return;
+    var box = one.getBoundingClientRect(), x = box.left + box.width / 2;
+    if ([box.top + 3, box.bottom - 3].some(function (y) { return y < 0 || y > window.innerHeight || underBar(one, x, y); })) out.add('keyboard', one, 'cannot be seen while the keyboard is open');
+  }
+
+  /* A logo or a photo keeps its own shape. With object-fit the browser keeps it, whatever the box is. A turned picture tells no size. */
+  function picture(node, style, out) {
+    if (node.localName !== 'img' || !node.naturalWidth || !node.naturalHeight || style.objectFit !== 'fill' || style.transform !== 'none') return;
+    var wide = node.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    var high = node.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    if (wide < 8 || high < 8) return;
+    var own = node.naturalWidth / node.naturalHeight, off = Math.max(wide / high, own) / Math.min(wide / high, own);
+    /* One pixel of rounding is no stretch, and it counts for more in a small picture. */
+    if (off > 1.03 + 1 / Math.min(wide, high)) out.add('stretched', node, 'a picture of ' + node.naturalWidth + ' x ' + node.naturalHeight + ' is drawn as ' + Math.round(wide) + ' x ' + Math.round(high) + ' px');
+  }
+
   /* ---------------------------------------------------------------- 6 to 9. the page of a board */
 
   var SMALLEST = 12, EMPTY = 0.4, WIDE = 800, TALL = 260;
@@ -323,24 +350,37 @@
         cutText(node, styleOf, seen, out);
         contrast(node, style, styleOf, out);
       }
+      if (ctx.device.safe && (ownText(node) || node.matches(CONTROLS)) && !hiddenText(node, style)) system(node, node.getBoundingClientRect(), floats(node, styleOf), ctx, out);
       sideways(node, style, out);
+      picture(node, style, out);
       if (!offPage.some(function (one) { return one.contains(node); }) && outside(node, styleOf, edges)) {
         offPage.push(node);
         out.add('cut', node, 'reaches outside the page');
       }
     });
+    typing(drawn, ctx, out);
     var page = document.scrollingElement;
     if (page.scrollWidth > page.clientWidth + 1 && document.body.getAttribute('data-scroll-x') !== 'ok') {
       issues.push({ kind: 'scroll', sel: 'html', msg: 'the page scrolls sideways: ' + page.scrollWidth + ' px in ' + page.clientWidth });
     }
     if (board) pageOf(drawn, styleOf, out);
-    return { issues: issues, unmeasured: out.unmeasured };
+    return { issues: issues, unmeasured: out.unmeasured, look: board ? '' : lookOf(drawn, styleOf) };
+  }
+  /* What a reader sees of this view, as one short number: two states with the same number look the same. */
+  function lookOf(nodes, styleOf) {
+    var sum = 5381, text = nodes.map(function (node) {
+      var box = node.getBoundingClientRect(), style = styleOf(node);
+      var words = Array.prototype.map.call(node.childNodes, function (one) { return one.nodeType === 3 ? one.nodeValue.trim() : ''; }).join('');
+      return [node.localName, Math.round(box.left), Math.round(box.top), Math.round(box.width), Math.round(box.height), words, node.value || '', style.color, style.backgroundColor, style.opacity].join();
+    }).join(';');
+    for (var at = 0; at < text.length; at += 1) sum = (sum * 33 + text.charCodeAt(at)) % 4294967296;
+    return sum.toString(36);
   }
   function run(job) {
     var ctx = job.ctx, found = measure(ctx, Boolean(document.querySelector('.uix-fluid'))), issues = found.issues;
     if (job.problem) issues.unshift({ kind: 'draw', sel: 'body', msg: 'the frame could not be drawn: ' + job.problem });
     job.send({ type: 'check', device: ctx.device.id, turn: job.turn, result: { device: ctx.device.id, lang: ctx.lang, theme: ctx.theme,
-      screen: ctx.screen, state: ctx.state, role: ctx.role, data: ctx.variant, text: ctx.text, issues: issues, unmeasured: found.unmeasured } });
+      screen: ctx.screen, state: ctx.state, role: ctx.role, data: ctx.variant, text: ctx.text, issues: issues, unmeasured: found.unmeasured, look: found.look } });
   }
   function schedule(job) {
     clearTimeout(timer);

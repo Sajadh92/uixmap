@@ -8,6 +8,7 @@
       s0: 'The style', p0: 'The look that was chosen for this product. Every part below, and every page, follows it.', remember: 'What people remember', laws: 'Its laws',
       r0: ['A new part is drawn by these laws, as if it had been there from the start.', 'A part that needs to break a law is a question for the owner.'], near: 'Closest style of the library: {n}', main: 'The main parts in this style',
       s1: 'Colour ramps', p1: 'The only place where a colour is written as a number. Each family has steps from light to dark.',
+      idle: 'Not in use', idleT: 'No role takes its colour from these families. They wait here until a role needs them.',
       r1: ['A screen never uses a step directly. It uses a colour by its job, from the next section.', 'The colour of the brand stays exactly as it was given.'],
       s2: 'Colours by job', p2: 'Each colour is named after what it does. Every pair that is used together shows its measured contrast.',
       r2: ['Text needs 4.5:1 on its background. Large text, borders and the focus ring need 3:1.', 'Colour never carries a meaning alone. Add a word or an icon.'],
@@ -48,6 +49,7 @@
       s0: 'الستايل', p0: 'الشكل الذي اختير لهذا المنتج. كل جزء في الأسفل وكل صفحة تتبعه.', remember: 'ما يتذكره الناس', laws: 'قوانينه',
       r0: ['أي جزء جديد يُرسم حسب هذه القوانين، كأنه كان موجودا من البداية.', 'الجزء الذي يحتاج أن يخالف قانونا هو سؤال لصاحب المشروع.'], near: 'أقرب ستايل من المكتبة: {n}', main: 'الأجزاء الأساسية بهذا الستايل',
       s1: 'درجات الألوان', p1: 'المكان الوحيد الذي يُكتب فيه اللون كرقم. كل عائلة لها درجات من الفاتح إلى الغامق.',
+      idle: 'غير مستخدمة', idleT: 'لا توجد وظيفة تأخذ لونها من هذه العائلات. تبقى هنا إلى أن تحتاجها وظيفة.',
       r1: ['الشاشة لا تستخدم الدرجة مباشرة، بل تستخدم اللون حسب وظيفته من القسم التالي.', 'لون الهوية يبقى كما أُعطي بالضبط.'],
       s2: 'الألوان حسب الوظيفة', p2: 'كل لون اسمه حسب عمله. وكل زوج يُستخدم معا يظهر معه تباينه المقاس.',
       r2: ['النص يحتاج 4.5:1 فوق خلفيته. النص الكبير والحدود وحلقة التركيز تحتاج 3:1.', 'اللون لا يحمل المعنى وحده. أضف كلمة أو أيقونة.'],
@@ -171,11 +173,15 @@
       });
       var list = Object.keys(groups);
       if (!list.length) return none();
-      return list.map(function (family) {
+      /* A family that no role points to is still here, but it does not stand among the colours of the product. */
+      var idle = tokens.roles ? list.filter(function (family) { return tokens.roles.indexOf(family) === -1; }) : [];
+      var draw = function (family) {
         return html`<div class="t-system-field t-system-family"><h3 dir="ltr">${family}</h3><div class="t-system-ramp">${groups[family].map(function (one) {
           return html`<div class="t-system-step"><i class="t-system-fill" style="background:${css(one[1])}" aria-hidden="true"></i>${code(one[0])}${code(hex(one[1]))}</div>`;
         })}</div></div>`;
-      });
+      };
+      return html`${list.filter(function (family) { return idle.indexOf(family) === -1; }).map(draw)}${idle.length
+        ? html`<h3>${w('idle')}</h3><p class="t-system-quiet">${w('idleT')}</p>${idle.map(draw)}` : ''}`;
     };
 
     var pairs = function (theme) {

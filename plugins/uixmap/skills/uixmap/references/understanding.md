@@ -10,6 +10,7 @@ Stage 2, and the start of a project with no code. Every design choice later come
 
    - `name` is in the user's language: it is the display name, and the user can approve with it. `names` holds it in other languages.
    - `devices` stays empty. `boardconfig.py apply` fills it from the answers about screens and platform. The ids are those of `data/viewports.json`.
+   - `runs` says where the pages open: `browser` (the bars of the browser are drawn on phones and tablets), `installed` (a web app on the home screen) or `native`. Left out, an app tech means `native` and everything else `browser`. A page gets the room that the system leaves. `"behind":true` is only for an app that draws under the bars itself (`page-source.md`, section 4).
    - `roles` are the real roles of the code, each with `id` and `label`, and `labels` for the other languages.
 2. Send `uixmap-analyst` with `MODE: understanding`, once for each interface.
 3. Run `understanding.py check --interface <id>` and fix what it reports.

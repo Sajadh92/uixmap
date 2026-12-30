@@ -150,6 +150,7 @@
 .dev{display:grid;justify-items:center;gap:12px;min-inline-size:0;max-inline-size:100%}
 .dev[data-dev="fluid"]{flex:1 1 100%;grid-template-columns:minmax(0,1fr);justify-items:stretch}
 .dev-h{display:flex;flex-wrap:wrap;gap:6px 9px;align-items:center;justify-content:center;inline-size:0;min-inline-size:100%;color:var(--wb-muted);font-size:14px}
+.uix-sizes{display:flex;flex:0 0 100%;flex-wrap:wrap;gap:2px 14px;justify-content:center}
 .uix-pick{position:relative;display:inline-flex;align-items:center}
 .uix-pick select{min-block-size:34px;padding-block:0;padding-inline:14px 36px;font-size:14.5px;font-weight:600}
 .dev-h .uix-pick{flex:1 1 104px;max-inline-size:176px}
@@ -172,6 +173,22 @@
 .uix-base{display:none;block-size:calc(20px*var(--_z,1));margin-block-start:-12px}
 .dev[data-kind="desk"] .uix-base{display:block;inline-size:calc(100% + 160px*var(--_z,1));border-radius:0 0 calc(24px*var(--_z,1)) calc(24px*var(--_z,1));background:linear-gradient(#c9ced6,#8e949e)}
 .dev:is([data-kind="tv"],[data-monitor]) .uix-base{display:block;inline-size:34%;border-radius:0 0 calc(10px*var(--_z,1)) calc(10px*var(--_z,1));background:#7d838d}
+/* The bars of the phone and of the browser around the page, in the colours of the page beside them */
+.uix-glass{position:absolute;inset:0;display:block;inline-size:100%;block-size:100%;pointer-events:none;font:600 16px system-ui,-apple-system,Roboto,sans-serif}
+.uix-glass .a{fill:var(--g-top,var(--wb-card))}
+.uix-glass .b{fill:var(--g-end,var(--g-top,var(--wb-card)))}
+.uix-glass .f{fill:var(--i-top,var(--wb-fg))}
+.uix-glass .l{fill:none;stroke:var(--i-top,var(--wb-fg));stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.uix-glass .s{fill:var(--i-top,var(--wb-fg));fill-opacity:.09}
+.uix-glass .m{fill:var(--i-top,var(--wb-fg));fill-opacity:.4}
+.uix-glass .h{fill:#000;stroke:#80808055}
+.uix-glass .k{fill:#c9ccd3}
+.uix-glass .c{fill:#fff}
+.shell[data-night] .uix-glass .k{fill:#2a2c31}
+.shell[data-night] .uix-glass .c{fill:#6a6d75}
+.shell[data-night] .uix-glass .low[data-keys]{--i-top:#fff}
+.uix-glass .low{--i-top:var(--i-end)}
+.uix-glass .low[data-keys]{--i-top:#000}
 .frame{position:absolute;inset-block-start:0;inset-inline-start:0;display:block;border:0;background:var(--wb-card);transform-origin:0 0}
 .shell[data-fluid]{border-radius:0;background:none}
 .shell[data-fluid] .frame{position:static;inline-size:100%;background:none}

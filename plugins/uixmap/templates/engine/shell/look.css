@@ -48,7 +48,7 @@
 .uix-head-n li:nth-child(odd){background:color-mix(in srgb,var(--_b),#000000 16%)}
 .uix-head-n b{font-size:27px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
 .uix-head-n span{font-size:14.5px;line-height:1.35}
-.uix-head-n a{display:contents;color:inherit}
+.uix-ui .uix-head-n a{display:contents;color:inherit}
 .uix-head-n a span{text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor,transparent 45%);text-underline-offset:.25em}
 .uix-head-n li:has(a):hover span{text-decoration-color:currentColor}
 .uix-head-n li:has(a:focus-visible){outline:3px solid currentColor;outline-offset:-6px}

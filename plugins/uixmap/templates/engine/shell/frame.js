@@ -264,6 +264,9 @@
     root.dir = ctx.dir;
     var marks = { theme: ctx.theme, device: ctx.device.id, touch: ctx.device.touch, screen: ctx.screen, state: ctx.state, role: ctx.role,
       data: ctx.variant, motion: ctx.motion, text: ctx.text };
+    var safe = ctx.device.safe || {};
+    ['top', 'end', 'left', 'right'].forEach(function (side) { root.style.setProperty('--safe-' + side, (safe[side] || 0) + 'px'); });
+    root.toggleAttribute('data-bare', Boolean(ctx.device.touch) && ctx.device.id !== 'fluid');
     Object.keys(marks).forEach(function (name) { root.setAttribute('data-' + name, String(marks[name] === undefined ? '' : marks[name])); });
   }
   function endRule() {
@@ -295,9 +298,44 @@
       document.body.prepend(box);
     }
     scroll.scrollTop = top;
+    if (ctx.device.keys) toField();
     size();
+    edges();
     if (window.UIXCHECK) window.UIXCHECK.schedule({ ctx: ctx, turn: last.turn, fast: last.fast, problem: problem, send: post });
   }
+
+  /* With the keyboard open, a phone brings the field into the room that is left. The first field that can be typed in stands for it. */
+  function toField() {
+    var one = document.querySelector('input:not([type]),input:is([type=text],[type=search],[type=email],[type=tel],[type=url],[type=number],[type=password]),textarea');
+    if (one && !one.disabled && !one.readOnly) one.scrollIntoView({ block: 'nearest' });
+  }
+  /* The colours at the upper and the lower edge, so that the bars of the phone continue the page. */
+  var pen = null, told = '';
+  function ground(y) {
+    pen = pen || document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    pen.fillStyle = 'dark' === getComputedStyle(document.documentElement).colorScheme ? '#121212' : '#fff';
+    pen.fillRect(0, 0, 1, 1);
+    /* The colour of the page itself fills the window, also where the body ends early. A bar reaches the side, a card does not. */
+    [document.documentElement, document.body].concat(document.elementsFromPoint(2, y).reverse()).forEach(function (node) {
+      pen.fillStyle = 'transparent';
+      pen.fillStyle = getComputedStyle(node).backgroundColor;
+      pen.fillRect(0, 0, 1, 1);
+    });
+    var one = pen.getImageData(0, 0, 1, 1).data;
+    return { g: 'rgb(' + one[0] + ', ' + one[1] + ', ' + one[2] + ')', i: one[0] * 0.299 + one[1] * 0.587 + one[2] * 0.114 > 140 ? '#000' : '#fff' };
+  }
+  function edges() {
+    if (!ctx || !ctx.device.safe) return;
+    var made = { top: ground(1), end: ground(window.innerHeight - 2) }, now = JSON.stringify(made);
+    if (now === told) return;
+    told = now;
+    post(Object.assign({ type: 'edges' }, made));
+  }
+  var later = 0;
+  window.addEventListener('scroll', function () {
+    if (later) return;
+    later = setTimeout(function () { later = 0; edges(); }, 80);
+  }, { passive: true });
 
   function post(message) { window.parent.postMessage(Object.assign({ uix: 1 }, message), '*'); }
   function ownId() { try { return window.frameElement.dataset.f; } catch (error) { return ''; } }

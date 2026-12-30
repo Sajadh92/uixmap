@@ -93,6 +93,8 @@ class Pages(unittest.TestCase):
     def test_news_is_announced(self):
         say = [attrs for _, attrs in Tags(self.board).tags if attrs.get("id") == "uix-say"][0]
         self.assertEqual(("status", "polite"), (say["role"], say["aria-live"]))
+        self.assertIn("out.add('stretched', node", read("shell/selfcheck.js"))
+        self.assertRegex(read("templates/brand/template.css"), r"t-brand-img\)\{[^}]*object-fit:contain")
         self.assertIn("id: 'wb-check', role: 'status', 'aria-live': 'polite'", read("shell/host.js"))
 
     def test_no_id_of_the_page_is_asked_for_and_missing(self):
@@ -124,6 +126,29 @@ class CheckAll(unittest.TestCase):
         done = subprocess.run([node, "-e", body + tail], stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
         self.assertEqual(done.returncode, 0, done.stderr)
         return json.loads(done.stdout)
+
+    def test_two_states_that_look_the_same_are_named(self):
+        said = self.run_node("alike", """
+          var looks = {}, one = function (state, look, data) { var r = { device: 'p', lang: 'en', theme: 'l', screen: 's', role: '', state: state, look: look, data: data, issues: [] };
+            alike(looks, r); return r.issues.map(function (i) { return i.msg; }); };
+          process.stdout.write(JSON.stringify([one('default', 'a', 'normal'), one('loading', 'a', 'normal'), one('error', 'b', 'normal'), one('empty', 'a', 'empty')]));""")
+        self.assertEqual(said, [[], ['the states "default" and "loading" look the same'], [], []])
+
+    def test_a_phone_gives_the_page_less_than_its_glass(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node is not installed")
+        code = "global.window = {};" + read("shell/devices.js") + """
+          var D = window.UIXDEVICES, phone = { id: 'phone-ios', label: 'iPhone', w: 402, h: 874 }, wide = Object.assign({}, phone, { w: 874, h: 402 });
+          var small = function (d, runs, keys) { var r = D.roomOf(d, runs, keys); return [r.w, r.h, r.top, r.end]; };
+          var bars = D.glass(phone, D.roomOf(phone, 'browser', true), false);
+          process.stdout.write(JSON.stringify([small(phone, 'browser'), small(phone, 'native'), small(wide, 'native'), small(phone, 'browser', true),
+            small({ id: 'phone-android', label: 'Android', w: 412, h: 915 }, 'browser'), small({ id: 'laptop', label: 'Laptop', group: 'desk', w: 1470, h: 956 }, 'browser'),
+            /NaN|undefined/.test(bars), D.glass({ id: 'tv', group: 'tv', w: 1, h: 1 }, { kind: 'tv' }, false)]));"""
+        done = subprocess.run([node, "-e", code], stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(json.loads(done.stdout), [[402, 728, 62, 84], [402, 778, 62, 34], [750, 382, 0, 20], [402, 476, 62, 336],
+                                                   [412, 795, 96, 24], [1470, 956, 0, 0], False, ""])
 
     def test_the_limit_never_cuts_a_language_a_theme_or_a_state(self):
         order = self.run_node("spread", """

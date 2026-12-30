@@ -21,7 +21,7 @@
     en: { controls: 'Choices for the design', skip: 'Skip to the design', note: 'Project note', running: 'Self-check is running', stop: 'Stop ({n} of {m})', why: 'Why:', tryIt: 'Try:',
       page: 'Page', gone: '{n} more are in the build report.', combos: 'Combinations checked: {n}', changed: 'Last change',
       skipped: 'Combinations skipped by the limit: {n}', silent: 'Frames that gave no answer in time: {n}', nav: 'All boards', menu: 'Open the list of boards', settings: 'Board settings',
-      issues_one: '1 issue', frames_one: '1 frame', size: 'Size', fit: 'Fit', real: '100%', light: 'Light', dark: 'Dark', model: 'Device model', turn: 'Turn the device', shownAt: '{n}% of its real size',
+      issues_one: '1 issue', frames_one: '1 frame', size: 'Size', fit: 'Fit', real: '100%', light: 'Light', dark: 'Dark', model: 'Device model', turn: 'Turn the device', keys: 'Show the keyboard', room: 'page {n}', roomT: 'What the system and the browser leave free for the page', shownAt: '{n}% of its real size',
       f_scr_one: 'screen', f_scr_other: 'screens', f_st_one: 'state', f_st_other: 'states', f_dev_one: 'device', f_dev_other: 'devices', f_role_one: 'role', f_role_other: 'roles',
       f_part_one: 'component', f_part_other: 'components', f_rule_one: 'rule applied', f_rule_other: 'rules applied', f_lang_one: 'language', f_lang_other: 'languages',
       next: 'Next board', twin: 'The same page on the other side', powered: 'Powered by', site: 'Website', library: 'Component library', style: 'Style of this project: {n}', foot: 'About UIX-Map',
@@ -32,7 +32,7 @@
       skipped: 'تركيبات تركها الحد الأعلى: {n}', silent: 'إطارات لم ترد في الوقت: {n}', nav: 'كل اللوحات', menu: 'افتح قائمة اللوحات', settings: 'إعدادات اللوحات',
       issues_one: 'مشكلة واحدة', issues_two: 'مشكلتان', issues_few: '{n} مشاكل', issues_many: '{n} مشكلة',
       frames_one: 'إطار واحد', frames_two: 'إطاران', frames_few: '{n} إطارات', frames_many: '{n} إطارا',
-      size: 'الحجم', fit: 'ملائم', real: '100%', light: 'فاتح', dark: 'داكن', model: 'نوع الجهاز', turn: 'أدر الجهاز', shownAt: '{n}% من حجمه الحقيقي',
+      size: 'الحجم', fit: 'ملائم', real: '100%', light: 'فاتح', dark: 'داكن', model: 'نوع الجهاز', turn: 'أدر الجهاز', keys: 'أظهر لوحة المفاتيح', room: 'الصفحة {n}', roomT: 'ما يتركه النظام والمتصفح للصفحة', shownAt: '{n}% من حجمه الحقيقي',
       f_scr_one: 'شاشة', f_scr_few: 'شاشات', f_scr_other: 'شاشة', f_st_one: 'حالة', f_st_few: 'حالات', f_st_other: 'حالة', f_dev_one: 'جهاز', f_dev_few: 'أجهزة', f_dev_other: 'جهازا',
       f_role_one: 'دور', f_role_few: 'أدوار', f_role_other: 'دورا', f_part_one: 'مكون', f_part_few: 'مكونات', f_part_other: 'مكونا',
       f_rule_one: 'قاعدة مطبقة', f_rule_few: 'قواعد مطبقة', f_rule_other: 'قاعدة مطبقة', f_lang_one: 'لغة', f_lang_few: 'لغات', f_lang_other: 'لغة',
@@ -138,7 +138,7 @@
 
   /* ---------------------------------------------------------------- state and storage */
 
-  var S = { v: 1, lang: '', theme: '', dev: '', scr: '', st: '', ax: {}, a11y: { motion: 'full', text: 100, vision: 'none' }, rule: null, size: 'fit', turned: {}, models: {} };
+  var S = { v: 1, lang: '', theme: '', dev: '', scr: '', st: '', ax: {}, a11y: { motion: 'full', text: 100, vision: 'none' }, rule: null, size: 'fit', turned: {}, keys: {}, models: {} };
 
   function readStore(key) {
     try { var value = JSON.parse(localStorage.getItem(key)); return value && value.v === 1 ? value : {}; } catch (error) { return {}; }
@@ -147,7 +147,7 @@
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (error) { /* No storage: the choices last until the page closes. */ }
   }
   function save() {
-    store(KEYS.board, { v: 1, dev: S.dev, scr: S.scr, st: S.st, ax: S.ax, size: S.size, turned: S.turned, models: S.models });
+    store(KEYS.board, { v: 1, dev: S.dev, scr: S.scr, st: S.st, ax: S.ax, size: S.size, turned: S.turned, keys: S.keys, models: S.models });
     store(KEYS.project, { v: 1, lang: S.lang, theme: S.theme, a11y: S.a11y });
   }
   function pick(list, wanted, fallback) { return has(list, wanted) ? wanted : fallback !== undefined ? fallback : (list[0] || { id: '' }).id; }
@@ -177,7 +177,7 @@
     var project = readStore(KEYS.project), own = readStore(KEYS.board);
     S.lang = project.lang; S.theme = project.theme; S.a11y = REVIEW ? project.a11y || {} : {};
     S.dev = own.dev; S.scr = own.scr; S.st = own.st; S.ax = own.ax || {};
-    S.size = own.size; S.turned = plainObject(own.turned); S.models = plainObject(own.models);
+    S.size = own.size; S.turned = plainObject(own.turned); S.keys = plainObject(own.keys); S.models = plainObject(own.models);
     fromAddress();
     normalise();
   }
@@ -417,7 +417,34 @@
   function real(device) {
     var models = window.UIXDEVICES.modelsOf(device), name = S.models[device.id] || tool.models[device.id];
     var model = models.filter(function (one) { return one.name === name; })[0] || models[0], turned = canTurn(device) && S.turned[device.id];
-    return Object.assign({}, device, { model: model.name, w: turned ? model.h : model.w, h: turned ? model.w : model.h });
+    var made = Object.assign({}, device, { model: model.name, w: turned ? model.h : model.w, h: turned ? model.w : model.h });
+    made.room = window.UIXDEVICES.roomOf(made, SURFACE.runs, hasKeys(device) && S.keys[device.id]);
+    return made;
+  }
+  /* Where the pages of this interface run: in a browser, installed, or as an app. "behind" is a page that draws under the bars itself. */
+  var SURFACE = Object.assign({ runs: 'browser', behind: false }, data.surface);
+  function hasKeys(device) { return canTurn(device) && device.touch !== false; }
+  /* The part of the glass that the frame takes: what the system leaves free, or all of it for a page that draws behind the bars. */
+  function pane(device) {
+    var room = device.room;
+    return SURFACE.behind ? { x: 0, y: 0, w: device.w, h: device.h - room.keys } : { x: room.left, y: room.top, w: room.w, h: room.h };
+  }
+  function lay(iframe, shell, device, z) {
+    var box = pane(device);
+    iframe.style.cssText = 'width:' + box.w + 'px;height:' + box.h + 'px;top:' + box.y * z + 'px;left:' + box.x * z + 'px;transform-origin:0 0;transform:scale(' + z + ')';
+    shell.style.width = device.w * z + 'px';
+    shell.style.height = device.h * z + 'px';
+    Array.prototype.forEach.call(shell.querySelectorAll('.uix-glass'), function (one) { one.remove(); });
+    shell.insertAdjacentHTML('beforeend', window.UIXDEVICES.glass(device, device.room, SURFACE.behind));
+  }
+  /* The bars take the colour of the page beside them. */
+  function tint(shell, message) {
+    ['top', 'end'].forEach(function (side) {
+      var one = message[side] || {};
+      if (/^rgb\([\d, ]+\)$/.test(one.g)) shell.style.setProperty('--g-' + side, one.g);
+      if (/^(?:#000|#fff)$/.test(one.i)) shell.style.setProperty('--i-' + side, one.i);
+    });
+    shell.toggleAttribute('data-night', (message.top || {}).i === '#fff');
   }
   function canTurn(device) { return ['desk', 'tv'].indexOf(window.UIXDEVICES.kindOf(device)) === -1; }
   function isMonitor(device) { return /^Monitor/.test(device.model); }
@@ -447,7 +474,9 @@
       frame.badge = REVIEW ? el('em', { class: 'dev-chk', 'data-level': 'none', text: '…' }) : null;
       line.replaceChildren(el('span', { class: 'uix-pick' }, [choice, icon('down')]),
         canTurn(device) ? el('button', { type: 'button', class: 'uix-turn', 'data-turn': id, 'data-k': 'turn', 'data-v': id, 'aria-pressed': String(Boolean(S.turned[id])), title: word('turn'), 'aria-label': word('turn') }, [icon('turn')]) : '',
-        el('span', { class: 'uix-num', dir: 'ltr', text: device.w + ' × ' + device.h }), el('span', { class: 'uix-num uix-scale' }), frame.badge || '');
+        hasKeys(device) ? el('button', { type: 'button', class: 'uix-turn', 'data-keys': id, 'data-k': 'keys', 'data-v': id, 'aria-pressed': String(Boolean(S.keys[id])), title: word('keys'), 'aria-label': word('keys') }, [icon('keys')]) : '',
+        el('span', { class: 'uix-sizes' }, [el('span', { class: 'uix-num', dir: 'ltr', text: device.w + ' × ' + device.h }),
+        pane(device).h < device.h ? el('span', { class: 'uix-num', title: word('roomT'), text: word('room', { n: pane(device).w + ' × ' + pane(device).h }) }) : '', el('span', { class: 'uix-num uix-scale' }), frame.badge || '']));
       frame.iframe.title = device.model + ', ' + device.w + ' × ' + device.h;
       frame.section.setAttribute('aria-label', device.label);
     });
@@ -497,8 +526,7 @@
         frame.section.style.setProperty('--_z', z);
         frame.section.toggleAttribute('data-monitor', isMonitor(device));
         frame.section.toggleAttribute('data-turned', device.w > device.h);
-        frame.iframe.style.cssText = 'width:' + device.w + 'px;height:' + device.h + 'px;transform:scale(' + z + ')';
-        frame.shell.style.cssText = 'width:' + device.w * z + 'px;height:' + device.h * z + 'px';
+        lay(frame.iframe, frame.shell, device, z);
         frame.section.querySelector('.uix-scale').textContent = Math.round(z * 100) + '%';
         frame.section.querySelector('.uix-scale').title = word('shownAt', { n: Math.round(z * 100) });
       });
@@ -510,6 +538,12 @@
     var rule = rules.filter(function (one) { return one.id === view.rule; })[0];
     var own = {};
     Object.keys(view.ax).forEach(function (id) { if (id !== 'role' && id !== 'data') own[id] = view.ax[id]; });
+    /* A page is told the room it has. "safe" is what it must keep free itself: nothing, when the frame ends at the bars. */
+    if (device.room) {
+      var box = pane(device), room = device.room;
+      device = Object.assign({}, device, { w: box.w, h: box.h, keys: room.keys > 0,
+        safe: SURFACE.behind ? { top: room.top, end: room.keys ? 0 : room.end, left: room.left, right: room.right } : { top: 0, end: 0, left: 0, right: 0 } });
+    }
     return { lang: lang.id, dir: lang.dir, theme: concreteTheme(view.theme), device: device, screen: view.scr, state: view.st,
       role: view.ax.role || '', data: view.ax.data || 'normal', axes: own, motion: view.a11y.motion, text: view.a11y.text,
       rule: rule ? rule.demo : null };
@@ -612,7 +646,7 @@
     if (!spot || !spot.id) return;
     var frame = frames[spot.id], rect = spot.seen[spot.id], mark = $('uix-spot');
     if (!frame || !rect) { mark.hidden = true; return; }
-    var at = frame.shell.getBoundingClientRect(), z = spot.id === 'fluid' ? 1 : frame.scale, page = document.documentElement.clientWidth, edge = 4;
+    var at = frame.iframe.getBoundingClientRect(), z = spot.id === 'fluid' ? 1 : frame.scale, page = document.documentElement.clientWidth, edge = 4;
     var start = Math.max(3, at.left + rect.x * z - edge), end = Math.min(page - 3, at.left + (rect.x + rect.w) * z + edge), rtl = document.documentElement.dir === 'rtl';
     mark.hidden = false;
     mark.style.cssText = 'inset-block-start:' + (at.top + window.scrollY + rect.y * z - edge) + 'px;inset-inline-start:' + (rtl ? page - end : start) + 'px;inline-size:' + (end - start) + 'px;block-size:' + (rect.h * z + 2 * edge) + 'px';
@@ -650,6 +684,8 @@
       render();
     } else if (message.type === 'where') {
       heard(id, message);
+    } else if (message.type === 'edges') {
+      tint(frames[id].shell, message);
     } else if (message.type === 'open') {
       openBoard(message.file);
     } else if (message.type === 'size' && id === 'fluid') {
@@ -811,12 +847,21 @@
       return 0;
     }).map(function (entry) { return entry.one; });
   }
+  /* Two states of one screen that look the same: nobody can tell them apart without their names. Only with the normal data,
+     because the state "empty" and a data set with nothing in it are the same view on purpose. */
+  function alike(looks, result) {
+    if (!result.look || !result.state || (result.data || 'normal') !== 'normal') return;
+    var key = [result.device, result.lang, result.theme, result.screen, result.role, result.look].join('|');
+    if (looks[key] === undefined) looks[key] = result.state;
+    else if (looks[key] !== result.state) result.issues.push({ kind: 'alike', sel: 'body', msg: 'the states "' + looks[key] + '" and "' + result.state + '" look the same' });
+  }
   var cancel = null;
   function stopAll() { if (cancel) cancel(); }
   function checkAll() {
     if (cancel) { cancel(); render(); return; }
     var button = $('wb-all'), all = combinations(), cap = (data.checks || {}).checkAllCap || 200;
     var list = all.slice(0, cap), at = 0, timer = 0;
+    var looks = {};
     walked = { lines: [], combos: 0, skipped: all.length - list.length, silent: 0, unmeasured: 0, stopped: false };
     var end = function (stopped) {
       clearTimeout(timer);
@@ -833,6 +878,7 @@
       button.textContent = word('stop', { n: at + 1, m: list.length });
       var next = function () { clearTimeout(timer); waiting = null; at += 1; walked.combos = at; setTimeout(function () { if (cancel) step(); }, 0); };
       waiting = function (id, result) {
+        alike(looks, result);
         lines(result).forEach(function (line) { if (walked.lines.indexOf(line) === -1) walked.lines.push(line); });
         walked.unmeasured += result.unmeasured || 0;
         left -= 1;
@@ -904,6 +950,7 @@
     one.iframe.style.cssText = 'width:' + wide + 'px;height:' + (fluid ? 600 : device.h) + 'px;transform-origin:0 0;transform:scale(' + one.scale + ')';
     one.shell = el('div', { class: 'shell', dir: 'ltr' }, [one.iframe]);
     one.shell.style.cssText = 'width:' + wide * one.scale + 'px;height:' + (fluid ? 600 : device.h) * one.scale + 'px';
+    if (!fluid) lay(one.iframe, one.shell, device, one.scale);
     return el('figure', { class: 'uix-sheet', 'data-fluid': fluid }, [fluid ? null : el('figcaption', {}, [el('b', { dir: 'auto', text: one.name }), ' ',
       el('bdi', { text: device.label }), ' ', el('bdi', { dir: 'ltr', text: device.w + ' × ' + device.h })]), one.shell]);
   }
@@ -959,6 +1006,8 @@
         if (!one) return false;
         if (message.type === 'ready') {
           from.postMessage({ uix: 1, type: 'render', turn: 0, fast: true, ctx: context(one.device, one.view), host: extras() }, '*');
+        } else if (message.type === 'edges') {
+          tint(one.shell, message);
         } else if (message.type === 'open') {
           openBoard(message.file);
         } else if (message.type === 'size' && one.device.id === 'fluid') {
@@ -1006,8 +1055,10 @@
     render(rebuild);
   }
   document.addEventListener('click', function (event) {
-    var button = event.target.closest('.seg button[data-k]'), turned = event.target.closest('[data-turn]');
+    var button = event.target.closest('.seg button[data-k]'), turned = event.target.closest('[data-turn]'), typed = event.target.closest('[data-keys]');
     if (button) set(button.dataset.k, button.dataset.v);
+    if (typed) S.keys[typed.dataset.keys] = !S.keys[typed.dataset.keys];
+    if (typed) { dropSpot(); keepFocus(function () { render(); }); }
     if (!turned) return;
     S.turned[turned.dataset.turn] = !S.turned[turned.dataset.turn];
     dropSpot();

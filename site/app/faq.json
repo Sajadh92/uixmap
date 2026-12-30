@@ -11,6 +11,10 @@
   "ar": ["هل ترسل بياناتي إلى مكان؟", "برامجها لا ترسل إلينا شيئا. وتُحفظ رسائلك في مشروع UIX-Map في ملف واحد على جهازك لتكفي كلمة موافقة بسيطة، وتستطيع حذفه. ويستطيع واحد منها استخدام الشبكة، بعد موافقتك فقط، لينزّل الأجزاء التي سميتها من uixmap.com. ولا توضع اللوحات على صفحة خاصة في claude.ai إلا إن وافقت. وما يقرؤه Claude يذهب إلى مزود النموذج كما في أي جلسة."]},
  {"en": ["Where does it run?", "In Claude Code, with Python 3.9 or newer. It is tested on macOS. Windows and Linux are not tested yet."],
   "ar": ["أين تعمل؟", "في Claude Code، مع Python 3.9 أو أحدث. جُربت على macOS، ولم تُجرّب على Windows وLinux بعد."]},
+ {"en": ["I installed it and Claude does not know it. Why?", "A session that was open before the install does not see the plugin. Restart Claude Code or the Claude app, then open your project again."],
+  "ar": ["ثبتّها وClaude لا يعرفها. لماذا؟", "الجلسة التي كانت مفتوحة قبل التثبيت لا ترى الإضافة. أعد تشغيل Claude Code أو تطبيق Claude، ثم افتح مشروعك من جديد."]},
+ {"en": ["Can I see the boards on my phone?", "Yes. The first question is where your boards open: in your own browser, or on one private claude.ai page that opens on your phone too. Only you see that page until you share it."],
+  "ar": ["هل أستطيع رؤية اللوحات على هاتفي؟", "نعم. السؤال الأول هو أين تُفتح لوحاتك: في متصفحك أنت، أو في صفحة خاصة واحدة على claude.ai تُفتح على هاتفك أيضا. ولا يراها غيرك حتى تشاركها."]},
  {"en": ["Is it made by Anthropic?", "No. Jamkhana LLC makes it. It is independent, and Anthropic did not make or endorse it. You can install it from Claude Marketplace."],
   "ar": ["هل هي من صنع Anthropic؟", "لا. تصنعها شركة Jamkhana LLC. هي مستقلة، وليست من صنع Anthropic ولا بتأييد منها. ويمكنك تثبيتها من Claude Marketplace."]}
 ]

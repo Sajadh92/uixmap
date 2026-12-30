@@ -20,6 +20,8 @@ In Claude Code:
 
 Or add it from [its page on Claude Marketplace](https://claude.ai/plugins/id/5e2e771e-1b68-45c0-a55d-be42d81f4a96%40anthropic-plugin-directory).
 
+Then restart Claude Code or the Claude app: a session that was open before the install does not see the plugin.
+
 ## Try it
 
 - "Make the design boards for this project."
@@ -32,12 +34,19 @@ Or call a skill by name: `/uixmap:uixmap`, `/uixmap:uixmap-board`, `/uixmap:uixm
 ## How it works
 
 1. **Understand.** Agents read your project, or ask you if there is no code yet. Each fact names its file and line. A second agent checks them.
-2. **You approve the understanding.** No design board is built before that.
-3. **Ask.** The open questions come as one board. Each has a proposal with its reason. You choose or write your own answer, then paste the result back.
-4. **Choose the look.** At least three directions are drawn on one real screen of your product, with every form control. You take one or mix them. No two products get the same look from a template.
-5. **Build.** Boards are built in order, from the brand and the design system to the pages.
-6. **Check.** Scripts check contrast, missing texts, sizes and loose values. An agent reviews the board against its rules.
-7. **You approve each board.** If its source changes later, the approval no longer counts.
+2. **You approve the understanding.** No design board is built before that. Right after it you see one screen as a first draft.
+3. **Ask.** The open questions come on one page, shortest first. Each has a proposal with its reason. You choose or write your own answer, then paste the result back.
+4. **Choose the look.** At least three directions are drawn on one real screen of your product, with every form control. You take one, or ask for a mix and see it drawn before you say yes. No two products get the same look from a template.
+5. **Build.** Boards are built in order, from the brand and the design system to the pages. A part that a page needs is drawn on the components board first, so every page uses the same one.
+6. **Check.** Scripts and the board itself measure contrast, missing texts, sizes, loose values, covered controls and states that look the same. One agent reviews the board against its rules, and another one judges only how it looks, from pictures.
+7. **You approve each board.** Any plain yes is enough. If its source changes later, the approval no longer counts.
+
+## What a board shows
+
+- **The index** lists every board with its number, purpose, status and the time of your yes. It also holds the pages of the start: what was understood, what you chose, the looks and the rules. It counts what the rules gave your project, for the whole project and for each board.
+- **Devices** have the real size of current models. A phone shows its status bar, the island, the bars of the browser, the home line and the keyboard, upright and turned, and your page gets the room between them.
+- **The full text** under the screens says what each part is and why. Filters bring you to a topic, and "see it on the screen" draws a border around the exact part.
+- **The footer** says "Powered by UIX-Map" and links to the website and the component library. It is not an ad: it names the plugin that built the board. The links open only when you press them, and the board loads nothing.
 
 ## What is inside
 
@@ -52,10 +61,12 @@ Or call a skill by name: `/uixmap:uixmap`, `/uixmap:uixmap-board`, `/uixmap:uixm
 
 - **Runs:** Python 3.9 or newer, standard library only. If Python is missing, the hooks do nothing and the boards cannot be built. The PDF export starts a browser you already have. The token check uses Node, Swift, Dart or Kotlin tools only if they are installed.
 - **Permission:** the scripts run as `python3` commands, so Claude Code may ask you before each one. To allow only the scripts of this plugin, add one rule with `/permissions`, with your own home folder: `Bash(python3 "/Users/you/.claude/plugins/cache/anthropic-plugin-directory/uixmap-ui-ux-design-boards/*)`. When you try the plugin from a folder with `--plugin-dir`, write that folder instead: `Bash(python3 "/path/to/uixmap/*)`. Inside a settings file, write each `"` of the rule as `\"`. When your reply is not a clear yes, a hook still asks you once in a window.
+- **Opens:** the first question is where your boards open: in your own browser, or on a private page. `build.py open` starts that browser with the index, and does nothing else.
 - **Hooks:** they work only in a project that has a UIX-Map design folder. They mark changed boards, build and check them when Claude stops, and check that an approval of the understanding, a board, a rule, an exception or an issue list rests on a yes that you wrote. This guards against accidents. It is not a security boundary.
 - **Your replies:** so that a plain "ok" is enough, a hook keeps the messages you write in such a project, and the list you were shown, in one file on your computer: `~/.claude/uixmap/owner-<number>.jsonl`. It holds the last 200 entries at most, 400 KB, and up to 4,000 letters of each message, and only your user account can read it. It is never sent anywhere and stands outside your project, so it does not get into your repository. An approval in the project holds a fingerprint and the time, not your words. To delete it, ask Claude or run `owner.py clear`.
+- **Reads outside:** a backend or another product in a folder beside your project is read only after you allow that folder (`scaffold.py source`). It is written in `.uixmap.json`, and nothing there is changed.
 - **Changes:** files in the design folder of your project, a small `.uixmap.json` at its root, and the folder you name for an export. The hooks and the build refuse to write through links that lead outside it.
-- **Sends:** the scripts and hooks collect no data. One script can use the network: `library.py`, and only after your yes. It downloads the components you named from uixmap.com, and its request holds only the name of the file. Every other script and hook makes no network request. The plugin needs no account or key. Claude itself may open official pages: to check a library, a font, an icon set or a native name, and the DynamicWhere.ex reference when a project uses that library or its ideas. Such a request holds only the address of the page. As in any Claude session, what Claude reads goes to your model provider.
+- **Sends:** the scripts and hooks collect no data. One script can use the network: `library.py`, and only after your yes. It downloads the components you named from uixmap.com, and its request holds only the name of the file. The plugin holds the names and uses of the library parts, not the parts. Every other script and hook makes no network request. The plugin needs no account or key. Claude itself may open official pages: to check a library, a font, an icon set or a native name, and the DynamicWhere.ex reference when a project uses that library or its ideas. Such a request holds only the address of the page. As in any Claude session, what Claude reads goes to your model provider.
 - **Private page:** if you say yes, Claude puts the boards on one private claude.ai page, so that you can open them on your phone. Only you see it until you share it yourself. The page with the drawn looks may load Google Fonts. Boards load nothing.
 - **Issues:** it writes drafts only. Opening them needs your yes to that exact list, asked alone.
 - **Cost:** reading a large project uses several agents and many tokens.
@@ -66,7 +77,8 @@ Or call a skill by name: `/uixmap:uixmap`, `/uixmap:uixmap-board`, `/uixmap:uixm
 - Arabic and Kurdish texts need a native reader before release.
 - It is tested on macOS. Windows and Linux are not tested yet.
 - The design folder itself cannot be a link to another place.
-- Font and icon suggestions are not licence advice. Check each licence before you use one.
+- Font and icon suggestions are not licence advice. Check each licence before you use one. A font with no confirmed licence stays out of the boards; `build.py preview` shows it in a file for your computer only.
+- The bars of phones and browsers are drawn at their usual sizes. A real phone may differ by some pixels.
 
 ## More free plugins from us
 

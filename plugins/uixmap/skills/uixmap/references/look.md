@@ -8,7 +8,7 @@ The plugin has **no look of its own**. It has rules for a good one (group `LK`),
 
 1. **Send `uixmap-stylist`** when the understanding, the answers (style, colour, fonts, themes, languages) and the logo board are there. It writes `look/look.json` and `look/directions.html`.
 2. **Check.** `look.py check`. Send errors back to the stylist.
-3. **Look at the page yourself**, in light and dark, in each language, and on a phone width. Ask the five questions below. A weak direction goes back; do not show it only to have three.
+3. **Look at the page yourself**, in light and dark, in each language, and on a phone width. Take a picture of each theme and read it: every amount, and every chosen or pressed row. Ask the five questions below. A weak direction goes back; do not show it only to have three.
 4. **Build.** `look.py build` writes `dist/look.html`, and `build.py build` puts it on the index. Open it where the user chose: `build.py open --page look.html` (`share.md`).
 5. **Stop.** The user takes one direction, or asks for a mix: "number 2, with the buttons of number 1". A note such as "none of them, warmer" goes back to step 1 with their exact words.
 6. **Save the choice.** `look.py choose --direction <id>`. The user's reply must say which direction, by its name or number; the script reads it from the record (`--words` only where no hook ran). A later change to the page or to one of these directions ends the choice: show it again.

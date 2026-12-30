@@ -13,6 +13,9 @@ __UIX_FRAME_CSS__
 <style>
 /* Paper shows the colours of the design, not a version that saves ink. */
 :root{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* The scroll bar of a phone lies over the page and takes no width. */
+:root[data-bare],:root[data-bare] *{scrollbar-width:none}
+:root[data-bare] ::-webkit-scrollbar{display:none}
 /* Review marks of the engine. They are not part of the design. */
 .uix-fail{margin:16px;padding:16px;border:2px dashed currentColor;font:14px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
 .uix-fail b{display:block;margin-block-end:4px}

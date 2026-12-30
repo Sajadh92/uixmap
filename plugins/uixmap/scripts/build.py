@@ -848,6 +848,7 @@ class Content:
                        for t in config["themes"]],
             "systemTheme": config.get("systemTheme") is True,
             "devices": self.devices,
+            "surface": surface(self.source, self.id.split("/")[0]),
             "screens": screens,
             "axes": self._axes(),
             "rules": [{k: r.get(k) for k in ("id", "name", "text", "why", "try", "demo")
@@ -892,7 +893,8 @@ class Content:
             derive = ((self._json("tokens/primitives.json").get("$extensions") or {}).get("derive") or {})
             frame["tokens"] = {k: self.lock.get(k) or {} for k in ("colors", "primitives", "numbers")}
             frame["tokens"].update(pairs=self.lock.get("pairs") or [], collisions=derive.get("collisions") or [],
-                                   button=derive.get("button") or "", buttons=derive.get("buttons") or [])
+                                   button=derive.get("button") or "", buttons=derive.get("buttons") or [],
+                                   roles=sorted(set(re.findall(r"\{color\.([^.{}]+)\.", json.dumps(self._json("tokens/semantic.json"))))))
             frame["icons"] = sprite_icons(self.sprite)
             frame["components"] = [dict(row, dir=c["meta"].get("dir"), sample=c["meta"].get("sample"))
                                    for row, c in zip(self.data["spec"]["components"], self.components)]
@@ -953,6 +955,18 @@ def starter_of(component):
     text = (component["js"] + component["css"]).replace("\r\n", "\n")
     return {"from": starter.get("from"), "sha": starter["sha"],
             "unchanged": uixlib.sha256_bytes(text.encode("utf-8")) == starter["sha"]}
+
+
+RUNS = ("browser", "installed", "native")
+
+
+def surface(source, name):
+    """Where the pages of an interface run, so that a phone shows the right bars around them. An app when its tech says so, else a browser."""
+    row = next((i for i in source.interfaces if i.get("id") == name), source.interfaces[0] if source.interfaces else {})
+    runs = row.get("runs")
+    if runs not in RUNS:
+        runs = "browser" if platform(source, row) in (None, "web") else "native"
+    return {"runs": runs, "behind": runs != "browser" and row.get("behind") is True}
 
 
 def platform(source, interface):
@@ -1278,7 +1292,7 @@ def assemble(project, board, reader, findings):
     source = Source(project)
     content = Content(project, source, board, reader, findings)
     entry = {"effective": board.get("status"), "stale": None, "step": content.step}
-    errors = [uixlib.format_finding(f) for f in findings if f.level == "error" and f.board in ("", board["id"])]
+    errors = [uixlib.format_finding(f) for f in findings if f.level == "error" and uixlib.concerns(f, board)]
     return render(content, board_state(source, content, {board["id"]: entry}, errors, set(), {}))
 
 
@@ -1472,7 +1486,7 @@ def _faults(project, source, entry, findings):
     if as_shown and board.get("status") not in ("proposed", "approved"):    # else rules.py has said it already
         findings += _open_rules(content)
     errors = [uixlib.format_finding(f) for f in findings
-              if f.level == "error" and f.board in ("", id) and not _only_missing_approval(f, id)]
+              if f.level == "error" and uixlib.concerns(f, board) and not _only_missing_approval(f, id)]
     if errors:
         raise BuildError("\n".join(errors + ['"%s" has %d errors and cannot be approved' % (id, len(errors))]), 1)
 
@@ -1936,7 +1950,7 @@ def _run(project, only, every, dirty_only, discard_edits):
     stale = [dict({"id": name}, **entry["stale"]) for name, entry in entries.items() if entry["stale"]]
 
     def errors_of(name):
-        return [uixlib.format_finding(f) for f in findings if f.level == "error" and f.board in ("", name)]
+        return [uixlib.format_finding(f) for f in findings if f.level == "error" and uixlib.concerns(f, source.by_id.get(name) or {"id": name})]
 
     found, totals, first = call_rules(project, "totals")[0] if index in touched else None, None, []
     if index in touched:

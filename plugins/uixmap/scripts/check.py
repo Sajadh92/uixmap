@@ -90,7 +90,7 @@ SCHEMAS = {
         "systemTheme": ANY, "chrome": ANY,
         "checks": dict.fromkeys(("copyMinNodes", "copyMinChars", "checkAllCap", "strict")),
         "interfaces": ANY, "answers": ANY},
-    "interfaces.json": {"v": ANY, "interfaces": [{"id": ANY, "name": ANY, "names": ANY, "tech": ANY, "devices": ANY,
+    "interfaces.json": {"v": ANY, "interfaces": [{"id": ANY, "name": ANY, "names": ANY, "tech": ANY, "devices": ANY, "runs": ANY, "behind": ANY,
                                                   "roles": [_LABEL]}]},
     "boards.json": {"v": ANY, "boards": [dict.fromkeys(("id", "interface", "kind", "title", "titles", "purpose", "purposes", "needs", "status",
                                                         "version", "twin"))]},
@@ -1251,6 +1251,8 @@ def c12(ctx):
         if page not in ctx.page_users:
             report("Page \"%s\" is not used by any board." % page, path="pages/%s/page.json" % page)
     for interface in ctx.interfaces:
+        if interface.get("runs") not in (None, "browser", "installed", "native"):
+            report("Interface \"%s\": \"runs\" is \"browser\", \"installed\" or \"native\"." % interface.get("id"), "runs", path="interfaces.json")
         for device in words(interface.get("devices")):
             if device not in devices:
                 report("Interface \"%s\" names the device \"%s\", which does not exist." % (interface.get("id"), device),
@@ -1635,7 +1637,8 @@ def run_all(project, boards=None, only=None, strict=False, proposed=()):
     if only is None or "R" in only:
         found += rules_report(ctx)
     if boards is not None:
-        found = [f for f in found if not f.board or f.board in boards]
+        mine = [b for b in ctx.boards if b["id"] in boards]
+        found = [f for f in found if any(uixlib.concerns(f, b) for b in mine) or not mine and not f.board]
     if strict or table(ctx.config.get("checks")).get("strict") is True:
         found = [f if f in ctx.waived else f._replace(level="error") for f in found]
     return found, ctx.not_checked
