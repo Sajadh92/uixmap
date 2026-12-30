@@ -1,13 +1,13 @@
 {
  "version": "2026-12-28",
  "source_date": "2026-12-28",
- "hash": "c95ec5824ec9d4b6f065b2c7609d78bdfb5a72988028512f75f06abb6f6bedac",
+ "hash": "7fd6f0566109658531eb34966a981ef64cf3b1a505b16b3ac4f9453053901847",
  "counts": {
-  "rules": 664,
+  "rules": 672,
   "groups": 21,
-  "core": 29,
+  "core": 31,
   "guard": 18,
-  "always": 41,
+  "always": 43,
   "with_when": 115
  },
  "facets": [
@@ -43,8 +43,8 @@
    "en": "Board structure and review",
    "ar": "بنية اللوحة والمراجعة",
    "file": "BD.json",
-   "rules": 36,
-   "bytes": 28417
+   "rules": 44,
+   "bytes": 36903
   },
   {
    "id": "LY",
@@ -209,7 +209,7 @@
  ],
  "rules": [
   {"id":"BD1","g":"BD","level":"core","guard":false,"x":"core","about":{"part":["board"]},"when":{},"suits":{},"h":"23a0bc23499e"},
-  {"id":"BD2","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"df80e80da17a"},
+  {"id":"BD2","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"3014c37b2ea1"},
   {"id":"BD3","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"47ef67f0c302"},
   {"id":"BD5","g":"BD","level":"core","guard":false,"x":"core","about":{"part":["board"]},"when":{},"suits":{},"h":"628fec327766"},
   {"id":"BD6","g":"BD","level":"core","guard":false,"x":"core","about":{"part":["board"]},"when":{},"suits":{},"h":"cf47ca99a59b"},
@@ -244,6 +244,14 @@
   {"id":"BD34","g":"BD","level":"recommended","guard":false,"about":{"part":["board","filter"]},"when":{},"suits":{"volume":["huge"],"job":["find"],"shape":["records"],"pull":["duty"]},"h":"f0bf6f963dbb"},
   {"id":"BD35","g":"BD","level":"recommended","guard":false,"about":{"part":["board","filter"]},"when":{},"suits":{"volume":["huge"],"shape":["amount"],"job":["find"],"people":["tenants"]},"h":"485909adc7ce"},
   {"id":"BD36","g":"BD","level":"core","guard":false,"x":"core","about":{"part":["board"]},"when":{},"suits":{},"h":"164ea66c4e1c"},
+  {"id":"BD37","g":"BD","level":"core","guard":false,"x":"core","about":{"part":["board"]},"when":{},"suits":{},"h":"b8e42515ee37"},
+  {"id":"BD38","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"5184361fbf45"},
+  {"id":"BD39","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"5630a9e7b000"},
+  {"id":"BD40","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"1628eee21859"},
+  {"id":"BD41","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"ff0295ebae94"},
+  {"id":"BD42","g":"BD","level":"core","guard":false,"x":"core","about":{"part":["board"]},"when":{},"suits":{},"h":"a8f1cdbd5f2b"},
+  {"id":"BD43","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"96ede81b8d89"},
+  {"id":"BD44","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"641be25c765c"},
   {"id":"LY1","g":"LY","level":"core","guard":false,"x":"core","about":{"part":["layout"]},"when":{},"suits":{"screen":["tablet","desktop","far"],"host":["web"]},"h":"0e87eac4e5ab"},
   {"id":"LY3","g":"LY","level":"recommended","guard":false,"about":{"part":["layout"]},"when":{},"suits":{"screen":["desktop","far"],"shape":["prose"],"job":["read"]},"h":"b90f4c345d5d"},
   {"id":"LY4","g":"LY","level":"recommended","guard":false,"about":{"part":["layout"]},"when":{},"suits":{"pull":["errand"],"job":["track"],"habit":["rare"]},"h":"f810c39989b5"},

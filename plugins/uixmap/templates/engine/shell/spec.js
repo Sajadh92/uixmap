@@ -19,9 +19,9 @@
       id: 'Id', rule: 'Rule', why: 'Why', source: 'Source', status: 'Status', tryIt: 'Try', reason: 'Reason', name: 'Name', states: 'States',
       variants: 'Variants', what: 'What moves', trigger: 'Starts when', duration: 'Time', easing: 'Curve', reduced: 'With less motion', key: 'Key',
       version: 'Version', date: 'Date', change: 'Change', device: 'Device', size: 'Size', touch: 'Smallest control', advice: 'Advised instead', words: 'Words of the user', onRecord: 'Approved by the owner',
-      applied: 'applied', skipped: 'left out', ask: 'open question', approved: 'approved', proposed: 'waits for approval', inherited: 'comes from a base board',
+      applied: 'applied', skipped: 'left out', na: 'does not apply here', ask: 'open question', approved: 'approved', proposed: 'waits for approval', inherited: 'comes from a base board',
       design: 'design decision', screens: 'Screens', langs: 'Languages', themes: 'Themes', devices: 'Devices', roles: 'Roles', data: 'Data sets',
-      covered: '{n} of {m} matching rules are applied. Not decided yet: {k}.', report: 'Last build', api: 'Backend check', apiLead: 'What the server must give each element, and whether it does today.', noApi: 'No element is linked to the backend yet.',
+      covered: 'Rules that match this board: {m}. Applied: {n}. From a base board: {b}. Left out with a reason: {s}. Do not apply here: {a}. Not decided yet: {k}.', report: 'Last build', api: 'Backend check', apiLead: 'What the server must give each element, and whether it does today.', noApi: 'No element is linked to the backend yet.',
       screen: 'Screen', element: 'Element', endpoint: 'Endpoint', field: 'Field', needsBoards: 'Boards this one builds on', notApplicable: 'States that do not apply', file: 'Source folder', rulesOf: 'Rules',
       be_yes: 'ready', be_partial: 'partly there', be_missing: 'missing', be_later: 'later', be_changed: 'design changed', be_done: 'done now',
       gaps: 'What the backend lacks', gapsLead: 'Each gap has a number that never changes. The developers use the same number.', noGaps: 'Nothing is missing for this board.',
@@ -43,9 +43,9 @@
       id: 'الرقم', rule: 'القاعدة', why: 'السبب', source: 'المصدر', status: 'الحالة', tryIt: 'جرّب', reason: 'السبب', name: 'الاسم', states: 'الحالات',
       variants: 'الأشكال', what: 'ما الذي يتحرك', trigger: 'متى يبدأ', duration: 'المدة', easing: 'المنحنى', reduced: 'مع تقليل الحركة', key: 'المفتاح',
       version: 'النسخة', date: 'التاريخ', change: 'التغيير', device: 'الجهاز', size: 'القياس', touch: 'أصغر عنصر تحكم', advice: 'النصيحة البديلة', words: 'كلام المستخدم', onRecord: 'وافق عليها المالك',
-      applied: 'مطبقة', skipped: 'متروكة', ask: 'سؤال مفتوح', approved: 'معتمدة', proposed: 'تنتظر الاعتماد', inherited: 'من لوحة أساسية',
+      applied: 'مطبقة', skipped: 'متروكة', na: 'لا تنطبق هنا', ask: 'سؤال مفتوح', approved: 'معتمدة', proposed: 'تنتظر الاعتماد', inherited: 'من لوحة أساسية',
       design: 'قرار تصميم', screens: 'الشاشات', langs: 'اللغات', themes: 'المظاهر', devices: 'الأجهزة', roles: 'الأدوار', data: 'مجموعات البيانات',
-      covered: 'القواعد المطبقة: {n} من {m}. لم تُحسم بعد: {k}.', report: 'آخر بناء', api: 'فحص الخادم', apiLead: 'ما الذي يجب أن يعطيه الخادم لكل عنصر، وهل يعطيه اليوم.', noApi: 'لا يوجد عنصر مربوط بالخادم بعد.',
+      covered: 'القواعد المطابقة لهذه اللوحة: {m}. المطبقة: {n}. من لوحة أساسية: {b}. المتروكة بسبب: {s}. لا تنطبق هنا: {a}. لم تُحسم بعد: {k}.', report: 'آخر بناء', api: 'فحص الخادم', apiLead: 'ما الذي يجب أن يعطيه الخادم لكل عنصر، وهل يعطيه اليوم.', noApi: 'لا يوجد عنصر مربوط بالخادم بعد.',
       screen: 'الشاشة', element: 'العنصر', endpoint: 'نقطة الاتصال', field: 'الحقل', needsBoards: 'اللوحات التي تعتمد عليها', notApplicable: 'حالات لا تنطبق', file: 'مجلد المصدر', rulesOf: 'القواعد',
       be_yes: 'موجود', be_partial: 'موجود جزئيا', be_missing: 'ناقص', be_later: 'لاحقا', be_changed: 'تغير التصميم', be_done: 'اكتمل',
       gaps: 'ما ينقص الخادم', gapsLead: 'لكل نقص رقم لا يتغير أبدا، والمطورون يستخدمون الرقم نفسه.', noGaps: 'لا شيء ناقص لهذه اللوحة.',
@@ -169,7 +169,8 @@
     if (!rules) return [el('p', { text: w('noMethod') })];
     var out = [], sum = rules.coverage, rows = rules.method_rules || [];
     if (sum) {
-      out.push(el('p', { text: w('covered').replace('{n}', sum.applied).replace('{m}', sum.matched).replace('{k}', sum.undecided) }));
+      out.push(el('p', { text: w('covered').replace('{n}', sum.applied).replace('{m}', sum.matched).replace('{k}', sum.undecided)
+        .replace('{b}', sum.inherited || 0).replace('{s}', sum.skipped || 0).replace('{a}', sum.na || 0) }));
     }
     if (!rows.length) return out.length ? out : [el('p', { text: w('noMethod') })];
     out.push(table(w('method'), [w('id'), w('rule'), w('status'), w('reason'), w('source')], rows.map(function (rule) {

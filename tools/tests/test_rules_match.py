@@ -424,10 +424,63 @@ class ProjectMode(Base):
 
     def test_board_and_screen_equal_a_flat_profile(self):
         self.design()
-        flat = u.ids(self.flat(**TABLE_BOARD)["in"])
+        flat, general = u.ids(self.flat(**TABLE_BOARD)["in"]), set(self.index["general_parts"])
+        about = {r["id"]: set(r["about"]["part"]) for r in self.index["rules"]}
         for option in (("--board", "m/20-orders"), ("--screen", "orders")):
-            out = self.ok("match", "--interface", "m", *option)
-            self.assertEqual(u.ids(out["in"]), flat, option)
+            here = u.ids(self.ok("match", "--interface", "m", *option)["in"])
+            self.assertEqual([i for i in flat if i in here], here, option)
+            for gone in set(flat) - set(here):      # only what speaks of a part that this screen does not have
+                own = about[gone] - general
+                self.assertTrue(own, gone)
+                self.assertFalse(own & set(TABLE_BOARD["part"]), gone)
+
+    def test_a_small_board_gets_a_short_list(self):
+        self.design(profile={"part": ["board", "colour"]})
+        u_boards = os.path.join(self.tmp.name, "design", "boards.json")
+        before = u.ids(self.ok("match", "--board", "m/20-orders")["in"])
+        data = u.load(u_boards)
+        for kind, parts in (("brand", ["board", "colour"]), ("texts", ["copy"]), ("flows", ["nav", "board"])):
+            data["boards"][-1]["kind"] = kind
+            u.save(u_boards, data)
+            out = self.ok("match", "--board", "m/20-orders", "--set", "part=" + ",".join(parts), "--set", "job=")
+            x = [r["id"] for r in out["in"] if r["x"]]
+            self.assertLess(len(x), 18, (kind, x))
+            for gone in ("FM69", "AX4", "AX14", "AU19", "DT19", "BD12"):
+                self.assertNotIn(gone, u.ids(out["in"]), kind)
+        self.assertIn("CL4", before)
+
+    def test_a_part_that_the_source_draws_brings_its_safety_rules(self):
+        self.design(profile={"part": ["card"]})
+        self.assertNotIn("AX4", u.ids(self.ok("match", "--board", "m/20-orders")["in"]))
+        path = os.path.join(self.tmp.name, "design", "boards", "m", "20-orders", "extra.html")
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write('<div role="dialog"><input type="date"></div>')
+        out = self.ok("match", "--board", "m/20-orders")
+        self.assertIn("AX4", u.ids(out["in"]))
+        self.assertIn("FM69", u.ids(out["in"]))
+        self.assertEqual([w["parts"] for w in out["warnings"] if w["code"] == "W_PART_SEEN"], [["field", "picker", "overlay"]])
+
+    def test_totals_of_the_project(self):
+        self.design()
+        for rule, more in (("CL4", ["--status", "applied"]), ("AX1", ["--status", "applied"]),
+                           ("MO8", ["--status", "na", "--reason", "Nothing moves"])):
+            self.ok("decide", "--board", "m/20-orders", "--rule", rule, *more)
+        out = self.ok("totals")
+        self.assertEqual((out["library"], out["used"], out["na"], out["skipped"]), (len(self.index["rules"]), 2, 1, 0))
+        self.assertEqual(out["used_ids"], sorted(["CL4", "AX1"], key=u.ids(self.index["rules"]).index))
+        self.assertEqual(out["total"], out["library"] + out["project"])
+        board = next(b for b in out["boards"] if b["board"] == "m/20-orders")
+        self.assertEqual((board["applied"], board["na"]), (2, 1))
+
+    def test_not_applicable_needs_a_reason_and_no_exception(self):
+        self.design(profile={"part": ["card", "message"]})
+        place = ("decide", "--board", "m/20-orders")
+        self.assertEqual(u.error_code(u.run(*place, "--rule", "AX37", "--status", "na", cwd=self.tmp.name)[2]), "E_REASON")
+        self.ok(*place, "--rule", "AX37", "--status", "na", "--reason", "Nothing here has a time limit")
+        cover = self.ok("spec", "--board", "m/20-orders")["coverage"]
+        self.assertEqual((cover["na"], "AX37" in cover["undecided_x"]), (1, False))
+        code, _, err = u.run(*place, "--rule", "CL4", "--status", "na", "--reason", "x", cwd=self.tmp.name)
+        self.assertEqual((code, u.error_code(err)), (3, "E_GUARD"))
 
     def test_interface_run_adds_general_parts(self):
         self.design()

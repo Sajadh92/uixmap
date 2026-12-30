@@ -45,13 +45,18 @@ A tag match is a hint, not a decision. **The designer decides**, rule by rule, w
 - **Needed but in `out`:** pull it back with a reason. It is shown on the board.
   `rules.py decide --board merchant/20-orders --rule DT32 --status applied --pulled --reason "Counting takes four seconds here"`
 
-A rule with an `x` field cannot be skipped this way. See section 6.
+- **It speaks of something that is not on this board** (a time limit where nothing has one): say so. It needs a reason, no exception, and is never counted as applied.
+  `rules.py decide --board merchant/20-orders --rule AX37 --status na --reason "Nothing here has a time limit"`
+
+A rule with an `x` field cannot be skipped this way. See section 6. `na` is refused for a safety rule whose part is drawn on the board.
+
+A rule is matched by its parts: one about tables comes only where there is a table, and the logo, texts and flows boards get a short list. So `part` in the profile must say what is really on the board. `W_PART_SEEN` names what the source draws and the profile does not say: add it.
 
 ### How many, and which first
 
 Every rule under `in` needs a decision: about 80 on a page board, more on a form. The user hears this number at stop 2 (`tree.md`). A rule with no decision was not looked at, and the board shows it as open. Go in this order:
 
-1. **With `x`** (`core`, `guard`, `wcag`): about 40 on every board. These are safety and the base of the method. All of them are decided before the board is `proposed`.
+1. **With `x`** (`core`, `guard`, `wcag`): about 30 to 40 on a page, fewer than 20 on the logo, texts and flows boards. These are safety and the base of the method. All of them are decided before the board is `proposed`.
 2. **`project`**: the rules of this product.
 3. **`level` `recommended`**, then **`optional`**.
 
@@ -70,7 +75,7 @@ The designer writes `decisions.json` in the board folder. It is a list:
  {"rule": "DT32", "status": "applied", "pulled": true, "reason": "Counting takes four seconds here"}]
 ```
 
-`rules.py decide --board merchant/20-orders --from design/boards/merchant/20-orders/decisions.json` stores them in `rules/lock.json`. The board reads that file, never `decisions.json`. `skipped`, `ask` and `pulled` need a reason. If one entry is wrong, nothing is stored, and the error lists every wrong entry. Correct them and run it again. Then build.
+`rules.py decide --board merchant/20-orders --from design/boards/merchant/20-orders/decisions.json` stores them in `rules/lock.json`. The board reads that file, never `decisions.json`. `skipped`, `na`, `ask` and `pulled` need a reason. If one entry is wrong, nothing is stored, and the error lists every wrong entry. Correct them and run it again. Then build.
 
 Every number in a rule `example` or a recipe `numbers` is an example. Choose the number that fits this product and write your reason. Only limits from a standard, such as contrast, are fixed.
 
@@ -167,9 +172,7 @@ An exception to one finding of `check.py`, such as one colour pair of C05: pin `
 
 Keep the scope as small as the user's decision. A waiver for one board opens nothing on another board.
 
-When the user insists on something that breaks no `x` rule, such as a weak logo, use `--kind against-advice`. It opens nothing. It only keeps the decision visible.
-
-When it is no longer needed: `rules.py waiver close --id W-2 --reason "..."`. Then apply the rule again on its boards.
+When the user insists on something that breaks no `x` rule, such as a weak logo, use `--kind against-advice`. It opens nothing. It only keeps the decision visible. When it is no longer needed: `rules.py waiver close --id W-2 --reason "..."`. Then apply the rule again on its boards.
 
 Exit code 3 means the safety gate refused. Do not look for a way around it, and do not edit `lock.json` or `waivers.json` by hand: `check` finds it. Go back to step 1.
 
@@ -186,18 +189,11 @@ Exit code 3 means the safety gate refused. Do not look for a way around it, and 
 | Need | Command |
 |---|---|
 | Rules of a board | `rules.py match --interface merchant --board merchant/20-orders` |
-| Rules of a whole interface | `rules.py match --interface merchant` |
 | Try another answer | `rules.py match --interface merchant --board merchant/20-orders --set volume=huge` |
 | Full detail | `rules.py show DT8 P-INV-12` |
 | The reasons of all rules of a board | `rules.py show --board merchant/20-orders --brief --out <design>/reviews/merchant--20-orders/rules.json` |
 | Where products disagree | `rules.py conflicts --interface merchant --board merchant/20-orders` |
-| Record a decision | `rules.py decide --board merchant/20-orders --rule DT9 --status applied` |
-| Record many | `rules.py decide --board merchant/20-orders --from decisions.json` |
 | Next free id | `rules.py rule next-id --topic INV` |
-| Add a rule | `rules.py rule add --file rule.json` |
-| Approve or retire a rule | `rules.py rule set-status --id P-INV-12 --status approved` |
-| Save a note | `rules.py note add --words "..." --date 2026-12-24 --board merchant/20-orders` |
 | Save a note about uixmap itself | `rules.py note add --about uixmap --words "..."` |
 | Exceptions of a board | `rules.py waiver list --board merchant/20-orders` |
-| Data for the board | `rules.py spec --board merchant/20-orders` |
-| Where a rule is used | `rules.py trace --rule DT8` |
+| What the rules gave the project | `rules.py totals` |

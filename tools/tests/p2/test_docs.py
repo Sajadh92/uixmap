@@ -41,7 +41,8 @@ COMMANDS = {
     "questions.py": {"new", "add", "drop", "validate", "build", "text", "parse"},
     "boardconfig.py": {"apply", "set", "effect", "import", "show"},
     "understanding.py": {"check-reading", "snapshot", "changed", "draft", "check", "facet", "status"},
-    "build.py": {"build", "status", "approve"},
+    "build.py": {"build", "status", "approve", "undo"},
+    "owner.py": {"show", "said", "clear"},
     "scaffold.py": {"init", "engine", "board", "boards", "profile", "texts", "icon"},
     "tokens.py": {"derive", "build", "export", "verify"},
     "check.py": set(),
@@ -170,9 +171,15 @@ class Gates(unittest.TestCase):
         self.assertTrue(boards)
         self.assertLess(stop[0], min(boards))
 
-    def test_approval_is_saved_with_the_users_unchanged_sentence(self):
+    def test_a_plain_yes_covers_the_list_that_was_shown(self):
         for text in (self.router, self.board, read(REFS / "understanding.md")):
-            self.assertRegex(text, r"build\.py approve --id \S+ --words \"[^\"]*unchanged")
+            self.assertIn("owner.py show --ids", text)
+            self.assertLess(text.index("owner.py show --ids"), text.index("build.py approve --shown"))
+            self.assertRegex(words(text), r"(?i)any (plain yes|wording)")
+
+    def test_without_a_record_the_words_are_saved_unchanged(self):
+        self.assertRegex(self.router, r"build\.py approve --id \S+ --words \"[^\"]*unchanged")
+        self.assertRegex(words(self.router), r"Only when the script says that no hook ran")
 
     def test_continue_is_not_an_approval(self):
         for text in (self.router, self.board, read(REFS / "understanding.md")):
@@ -180,10 +187,9 @@ class Gates(unittest.TestCase):
             self.assertTrue(
                 any('"continue"' in s.lower() and re.search(r"\b(not|never|neither)\b", s.lower()) for s in sentences))
 
-    def test_interface_may_be_named_by_id_or_display_name(self):
-        for text in (self.router, read(REFS / "understanding.md"), read(REFS / "pipeline.md")):
-            self.assertRegex(words(text), r"by its id or by its display name|by id or by display name"
-                                          r"|by its id or by its display name in any language")
+    def test_no_file_asks_for_a_set_sentence_or_a_name(self):
+        self.assertRegex(words(self.router), r"Never ask for a set sentence, a name or a number")
+        self.assertRegex(words(self.board), r"ask for no name and no set sentence")
 
     def test_board_skill_checks_the_gate_before_it_designs(self):
         gate = self.board.index("understanding.py status")

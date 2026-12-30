@@ -26,7 +26,7 @@ How the sources are written is in SOURCE: `page-source.md` for a board of screen
 
 ## What to check
 
-1. **Rules.** The designer decided them; you challenge. Each rule marked as applied can be seen on a frame. Each rule left out has a reason that is true for this product: read the `why` of the rule against it. Project rules have a reason and a source and are not filler.
+1. **Rules.** The designer decided them; you challenge. Each rule marked as applied can be seen on a frame. Each rule left out has a reason that is true for this product: read the `why` of the rule against it. Each rule marked `na` speaks of something that is really not on the board: look for it on the frames. Project rules have a reason and a source and are not filler.
 2. **Agreement.** Nothing clashes with an approved board or with a project rule.
 3. **Coverage.** Every state, language, theme, screen size and role is drawn. Long text, one item and very many items do not break it.
 4. **Defaults.** Nothing is left at the browser default: scroll bar, cursor, focus, selection, menus, date and file fields, motion.

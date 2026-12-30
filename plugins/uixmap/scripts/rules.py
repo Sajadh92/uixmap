@@ -25,7 +25,14 @@ ABOUT_FACETS = ("part", "job")
 SCOPES = ("project", "interface", "kind", "board")
 KINDS = ("index", "system", "brand", "texts", "flows", "backend", "screens")
 SOURCE_TYPES = ("file", "page", "user")
-STATUSES = ("applied", "skipped", "ask")
+STATUSES = ("applied", "skipped", "na", "ask")
+DECIDED = ("applied", "skipped", "na")      # "na": the rule speaks of something that is not on the board
+SMALL = ("index", "brand", "texts", "flows", "backend")     # kinds that show no controls of the product
+OF_PAGES = ("BD12",)     # says "every board with screens" in its own text
+SEEN = (("button", r"<button|role=.button|\bc\('button"), ("form", r"<form\b"), ("field", r"<(?:input|textarea|select)\b"),
+        ("picker", r"<select\b|type=.(?:date|time|file|checkbox|radio)|role=.(?:listbox|combobox)"), ("table", r"<table\b|role=.grid"),
+        ("overlay", r"<dialog\b|role=.(?:alert)?dialog|\bpopover\b"), ("menu", r"role=.menu"), ("nav", r"<nav\b|role=.(?:navigation|tablist)"),
+        ("message", r"role=.(?:alert|status)\b"), ("list", r"<[uo]l\b|role=.list\b"), ("media", r"<(?:video|audio|iframe|picture)\b"))
 PLACES = ("token", "component", "board")
 MADE = "index"      # the engine makes this kind from the other boards: nobody decides rules on it
 SHOWN = ("proposed", "approved")     # the user has seen the board: safety rules must be decided
@@ -751,6 +758,7 @@ class Profile:
     def __init__(self, vocabulary):
         self.vocabulary = vocabulary
         self.values, self.missing, self.warnings = {}, {}, []
+        self.one_screen = False
 
     def put(self, facet, value, where):
         """Store one answer. None means that the answer is missing."""
@@ -892,6 +900,7 @@ def build_profile(context, interface=None, board=None, screen=None, sets=(), arg
                     profile.put(facet, own.get(facet), where)
         else:
             screen_answers(context, interface, screen, profile)
+            profile.one_screen = bool(screen)
     for text in sets or []:
         facet, sign, value = text.partition("=")
         if not sign:
@@ -903,13 +912,67 @@ def build_profile(context, interface=None, board=None, screen=None, sets=(), arg
 
 # ---------------------------------------------------------------- matching
 
-def evaluate(item, values, order):
-    """One item against one profile. Returns state, via, failed, unknown, score."""
+class Place:
+    """What a board is, for the match: its kind, and the parts that its source really holds."""
+
+    def __init__(self, library, kind, seen=()):
+        self.kind, self.general = kind, set(library.index.get("general_parts") or [])
+        self.seen = set(seen) | ({"button"} if kind == "screens" else set())    # a page is there to be pressed
+
+    def lacks(self, item, has):
+        """The parts that a rule speaks of when none of them is here, or []. A rule for tables needs a table.
+
+        The design system holds the shared parts of every page, so there one common tag is enough.
+        """
+        named = (item.get("about") or {}).get("part") or []
+        if self.kind == "system" or has == "unknown" or not named:
+            return []
+        own = [p for p in named if p not in self.general]
+        safety = item.get("level") == "core" or item.get("guard")
+        if item.get("id") in OF_PAGES and self.kind in SMALL:
+            return ["screens"]
+        if own:
+            return [] if set(own) & (set(has) | (self.seen if safety else set())) else own
+        return named if safety and self.kind in SMALL and not set(named) & set(has) else []
+
+
+def seen_parts(project, board):
+    """Parts that the source of a board draws: its screens and the shared parts it names. A hint, never a proof."""
+    data = project.board_file(board)
+    rows = [r for r in data.get("screens") or [] if isinstance(r, dict)]
+    folders = ["boards/" + board] + ["pages/%s" % r["page"] for r in rows if filled(r.get("page"))]
+    folders += ["components/%s" % c for c in data.get("components") or [] if filled(c)]
+    text = []
+    for folder in folders:
+        for here, dirs, files in os.walk(project.path(folder)):
+            dirs[:] = [d for d in dirs if not d.startswith(".")]
+            for name in files:
+                if name.endswith((".html", ".js")):
+                    try:
+                        with open(os.path.join(here, name), encoding="utf-8", errors="replace") as fh:
+                            text.append(fh.read(400000))
+                    except OSError:
+                        pass
+    text = "\n".join(text)
+    return [part for part, mark in SEEN if re.search(mark, text, re.I)]
+
+
+def evaluate(item, values, order, place=None):
+    """One item against one profile. Returns state, via, failed, unknown, score. place: the board, when there is one."""
     suits = item.get("suits") or {}
     score = sum(1 for f, tags in suits.items() for t in tags if values[f] != "unknown" and t in values[f])
     result = {"state": "IN", "via": [], "failed": [], "unknown": [], "score": score}
     if item.get("level") == "core" or item.get("guard"):
         result["via"] = (["core"] if item.get("level") == "core" else []) + (["guard"] if item.get("guard") else [])
+        about = item.get("about") or {}
+        if place:
+            lacks, job = place.lacks(item, values["part"]), about.get("job") or []
+            if lacks:
+                result["failed"].append({"facet": "part", "needs": lacks, "has": values["part"]})
+            if job and values["job"] != "unknown" and not set(job) & set(values["job"]) and place.kind != "system":
+                result["failed"].append({"facet": "job", "needs": job, "has": values["job"]})
+            if result["failed"]:
+                result["state"] = "OUT"
         return result
     named = {}
     for side in ("about", "when"):
@@ -922,7 +985,10 @@ def evaluate(item, values, order):
             result["unknown"].append(facet)
             continue
         shared = [t for t in named[facet] if t in has]
-        if shared:
+        lacks = place.lacks(item, has) if place and facet == "part" else []
+        if lacks:
+            result["failed"].append({"facet": facet, "needs": lacks, "has": has})
+        elif shared:
             result["via"] += ["%s:%s" % (facet, t) for t in shared]
         else:
             result["failed"].append({"facet": facet, "needs": named[facet], "has": has})
@@ -941,11 +1007,11 @@ def tier(item):
     return 3 if item.get("level") == "optional" else 2
 
 
-def split(items, values, order):
+def split(items, values, order, place=None):
     """(in, ask, out), each a sorted list of (item, result). `items` are in library order."""
     groups = {"IN": [], "ASK": [], "OUT": []}
     for item in items:
-        result = evaluate(item, values, order)
+        result = evaluate(item, values, order, place)
         groups[result["state"]].append((item, result))
     for state in ("IN", "ASK"):
         groups[state].sort(key=lambda pair: (tier(pair[0]), -pair[1]["score"]))
@@ -992,9 +1058,16 @@ def select_project_rules(context, values, board, interface):
 def match_rules(context, profile, board=None, interface=None, with_project=True, inherit=True):
     """The one place that decides what is in, asked, inherited, overridden and out."""
     library, project, values = context.library, context.project, profile.values
-    found, ask, out = split(library.index["rules"], values, context.vocabulary.order)
+    place = Place(library, project.board_kind(board), seen_parts(project, board)) if board and project \
+        else Place(library, "screens") if profile.one_screen else None
+    found, ask, out = split(library.index["rules"], values, context.vocabulary.order, place)
     result = {"before": [i["id"] for i, _ in found + ask], "in": found, "ask": ask, "out": out,
               "inherited": [], "project": [], "overridden": [], "warnings": list(profile.warnings)}
+    if place and place.kind == "screens" and values["part"] != "unknown":
+        more = [p for p, _ in SEEN if p in place.seen and p not in values["part"] and p != "button"]
+        if more:
+            result["warnings"].append({"code": "W_PART_SEEN", "parts": more, "message": "The board draws %s, and \"part\" in "
+                                       "its profile does not say so. Add what is really there, so that its rules are found." % ", ".join(more)})
     if interface is None:
         return result
     if with_project:
@@ -1271,6 +1344,14 @@ def check_decision(context, decision):
         raise Fail("E_GUARD", "Rule %s (%s) cannot be skipped on %s: %s." % (rule_id, x, board, missing),
                    "Ask the user. Then run `waiver add --kind break --rules %s` with the user's words, "
                    "and pass --waiver W-n." % rule_id, [rule_id], status=3)
+    if status == "na":
+        item = library.rules.get(rule_id, {})
+        named = (item.get("about") or {}).get("part") or []
+        own = [p for p in named if p not in library.index.get("general_parts", [])]
+        here = [p for p in own if p in seen_parts(project, board)]
+        if (item.get("level") == "core" or item.get("guard")) and (own and len(here) == len(own) or set(named) <= {"colour"}):
+            raise Fail("E_GUARD", "Rule %s (%s) speaks of %s, and that is on %s. It cannot be marked as not applicable."
+                       % (rule_id, x, ", ".join(here or named), board), "Apply it, or ask the user for an exception.", [rule_id], status=3)
     if (status != "applied" or pulled) and not filled(reason):
         raise Fail("E_REASON", "Rule %s needs a reason." % rule_id, "Pass --reason \"<why>\".", [rule_id])
     if pulled and status != "applied":
@@ -1773,10 +1854,10 @@ def coverage(context, board, found):
     count = {s: sum(1 for e in entries.values() if e.get("status") == s) for s in STATUSES}
     inherited, overridden = [{r["id"] for r in found[k]} - set(entries) if found else set()
                              for k in ("inherited", "overridden")]
-    decided = {r for r, e in entries.items() if e.get("status") in ("applied", "skipped")}
+    decided = {r for r, e in entries.items() if e.get("status") in DECIDED}
     handled = matched & (decided | inherited | overridden)
     return {"board": board, "matched": len(matched), "applied": count["applied"], "skipped": count["skipped"],
-            "ask": count["ask"], "inherited": len(inherited), "overridden": len(overridden),
+            "na": count["na"], "ask": count["ask"], "inherited": len(inherited), "overridden": len(overridden),
             "undecided": len(matched - set(entries) - inherited - overridden),
             "undecided_x": open_rules(context, board, found)[0] if found else [],
             "percent": 100 * len(handled) // len(matched) if matched else 0}
@@ -1788,7 +1869,7 @@ def open_rules(context, board, found):
         return [], []
     entries = context.project.board_entries(board)
     # "ask" is a question that waits, not a decision.
-    rows = [item for item, _ in found["in"] if entries.get(item["id"], {}).get("status") not in ("applied", "skipped")]
+    rows = [item for item, _ in found["in"] if entries.get(item["id"], {}).get("status") not in DECIDED]
     return [i["id"] for i in rows if is_x(i)], [i["id"] for i in rows if not is_x(i)]
 
 
@@ -1857,6 +1938,36 @@ def cmd_spec(args):
     del covered["board"]
     return {"board": board, "owner_rules": owner, "method_rules": method,
             "exceptions": exceptions(project, board), "coverage": covered, "warnings": warnings}
+
+
+def cmd_totals(args):
+    """What the rules gave this project, for the index: of the library, of the project itself, and of each board."""
+    context = Context.of(args)
+    project, library = context.project, context.library
+    live = [b for b, row in project.boards().items() if row.get("status") != "retired" and row.get("kind") != MADE]
+    sets, boards = {s: set() for s in DECIDED}, []
+    for board in live:
+        try:
+            found, problem = board_match(context, board), None
+        except Fail as err:
+            found, problem = None, err.message
+        for rule_id, entry in project.board_entries(board).items():
+            if entry.get("status") in sets:
+                sets[entry["status"]].add(rule_id)
+        for row in found["inherited"] if found else []:
+            sets["applied"].add(row["id"])
+        row = coverage(context, board, found)
+        row["undecided_x"] = len(row["undecided_x"])
+        row["project"] = len(found["project"]) if found else 0
+        boards.append(dict(row, problem=problem) if problem else row)
+    own = [dict({k: r.get(k) for k in ("id", "name", "text", "why", "status", "scope", "where", "first_board")},
+                source=objects(r.get("source")).get("type")) for r in project.rule_map().values() if r.get("status") != "retired"]
+    used = {r for r in sets["applied"] if r in library.rules}
+    return {"library": len(library.rules), "used": len(used), "used_ids": sorted(used, key=library.position.get),
+            "skipped": len([r for r in sets["skipped"] - used if r in library.rules]),
+            "na": len([r for r in sets["na"] - used - sets["skipped"] if r in library.rules]),
+            "project": len(own), "project_rules": own, "total": len(library.rules) + len(own),
+            "in_use": len(used) + len([r for r in own if r.get("status") != "proposed"]), "boards": boards}
 
 
 def component_rules(project):
@@ -2144,7 +2255,7 @@ def check_lock(context, known, report):
                 continue
             if status not in STATUSES or state.get("as", "board") not in PLACES:
                 report.error("E_SCHEMA", place, "Wrong \"status\" or \"as\".")
-            if (status in ("skipped", "ask") or state.get("pulled")) and not filled(state.get("reason")):
+            if (status in ("skipped", "na", "ask") or state.get("pulled")) and not filled(state.get("reason")):
                 report.error("E_SCHEMA", place, "The decision has no reason.")
             if waiver and waiver not in waivers:
                 report.error("E_MISSING_REF", place, "Exception %s does not exist." % waiver)
@@ -2324,6 +2435,8 @@ def build_parser():
 
     one = add(commands, "spec", cmd_spec, "Data for the spec inside one board.")
     one.add_argument("--board", required=True, metavar="BOARD_ID")
+
+    add(commands, "totals", cmd_totals, "How many rules the project uses: of the library, its own, and on each board.")
 
     one = add(commands, "trace", cmd_trace, "Show which boards and components use a rule.")
     one.add_argument("--rule", metavar="ID")

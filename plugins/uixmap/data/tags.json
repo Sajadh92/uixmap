@@ -915,7 +915,7 @@
    "note": "A board inherits the interface values and may override them. Each value is a set, or 'unknown'. Each value carries its evidence (file and line, or the user's words)."
   },
   "steps": [
-   "1. Always in: level=core or guard=true. They are never compared with the profile.",
+   "1. level=core or guard=true: in for a whole product. On one board, in when a part or a job they speak of is there; never put out because of any other facet, and never by an unknown answer.",
    "2. For every facet the rule names: pass if the rule's tags and the board profile share one tag (OR inside a facet). The rule is IN only if every named facet passes (AND across facets).",
    "3. A facet the rule does not name = the rule does not depend on it. A rule with no when tags is general.",
    "4. A facet the profile marks unknown never fails a rule: the rule is ASK (kept, with the question that would settle it).",
