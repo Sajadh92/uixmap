@@ -328,7 +328,8 @@
     };
     var boards = (host.nav || {}).boards || [], shared = boards.some(function (row) { return !row.current && /\/\d+-components$/.test(row.id); });
     /* The components have a board of their own. Without one, or when this board asks for them, they are drawn here. */
-    var order = ((data.sections || []).length ? data.sections : Object.keys(draw).filter(function (id) { return id !== 'DS-10' || !shared; })).filter(function (id) { return draw[id]; });
+    var gallery = /\/\d+-components$/.test((host.board || {}).id || '');
+    var order = ((data.sections || []).length ? data.sections : gallery ? ['DS-10'] : Object.keys(draw).filter(function (id) { return id !== 'DS-10' || !shared; })).filter(function (id) { return draw[id]; });
     var rules = function (n) { return html`<ul class="t-system-rules" aria-label="${w('rules')}">${w('r' + n).map(function (rule) { return html`<li>${rule}</li>`; })}</ul>`; };
     var sizeOf = { 'DS-10': (data.components || []).length, 'DS-11': (data.icons || []).length };
     var list = data.components || [];

@@ -2,27 +2,22 @@
 
 What every board has, in which order, and which file each part comes from. Read it before you brief the designer.
 
-## The review bar
+## The page around the design
 
-The bar at the top is not part of the design. It stays dark in every theme, so nobody mistakes it for the product. Its rows, in order:
+The page is not part of the design. It has its own colours, the same on every project, so nobody mistakes it for the product. The logo and the name of the project stand in it. It reads in Arabic or English, light or dark, as the reader chooses, and keeps that choice on every board. From the top:
 
-1. The title: step, name, screens, version, approval, last change. Then Language, Theme and Device.
-2. Screen, when the board has more than one.
-3. State: the states of the chosen screen.
-4. Role, data and the board's own axes, from general to special.
-5. Rules that can be shown live on the frames.
-6. Boards: links to the other boards, the index, and the twin.
+1. **The top line**, which stays in view: back to the map of all boards, the menu of all boards, number, name, status and time of this board, and the language and look of the page.
+2. **The head:** title, one line, the figures of the board, and the board that comes next.
+3. **The choices for the design**, all visible, none in a list: language, theme, device, size, screen, state, role, data, the board's own axes, and the rules that can be shown on the frames. A group with one choice is hidden. They stay in view while the page scrolls.
+4. **The project note:** what follows the brand and what is fixed.
+5. **The stage:** live frames at real size, scaled to fit. The model of each device is chosen above it.
+6. **The full text**, from `text.<lang>.md`, with filters for its sections. "See it on the screen" chooses the screen, state, role and data, goes there, and draws a border around exactly that part.
+7. **The records:** the parts of the next table.
+8. **The foot:** "Powered by UIX-Map" with links to the site and the library. It says which plugin made the board.
 
-A group with one choice is hidden. Index, Logo, Texts and Flows show only the title, Language and Theme, because they are not drawn on devices.
+The tools of the reviewer are there only with `?review=1` in the address: `gates.md`, section 2. The index has no design and no approval of its own. It shows every board on a map, by its part: start, identity, shared parts, pages.
 
-## The body
-
-1. The project note: what follows the brand and what is fixed.
-2. The stage: live frames at real size, scaled to fit.
-3. The spec, below the stage.
-4. The summary for the owner.
-
-## The 14 parts of the spec
+## The records under the full text
 
 | # | Part | Comes from |
 |---|---|---|
@@ -41,7 +36,11 @@ A group with one choice is hidden. Index, Logo, Texts and Flows show only the ti
 | 13 | Exceptions | `rules/waivers.json` |
 | 14 | Change log | `log` in `board.json` |
 
-An empty part says that it is empty. It is never filled with general advice.
+An empty part is not drawn: one line at the end names what nobody wrote. It is never filled with general advice.
+
+## The full text
+
+`text.<lang>.md` in the board folder. Its form, how deep it goes and its test: `full-text.md`.
 
 ## How a rule is written
 

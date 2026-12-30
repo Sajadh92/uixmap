@@ -64,7 +64,7 @@ PROFILE: <design>/understanding/<interface>.profile.json
 CONFIG: <design>/board.config.json
 RULES: <design>/reviews/<board stem>/rules.json, and the file with the output of match
 RECIPES: <the recipe keys in that file, or none>
-SOURCE: <full path of ../uixmap/references/board-source.md. For a board of screens, page-source.md before it>
+SOURCE: <full paths of ../uixmap/references/board-source.md and full-text.md. For a board of screens, page-source.md before them>
 OPPORTUNITIES: <design>/backend/opportunities.md, or none
 LANG: <user language>
 ```
@@ -93,7 +93,7 @@ Compare `decisions.json` with RULES. A rule with a mark `x` (core, safety, WCAG)
 
 1. `build.py build --board <board>`
 2. `check.py --board <board>`
-3. `baseboards.py` with `check --board <board>`: open items of the cover file, starters that were not redesigned, missing accessibility. B01 and B10 are warnings on a draft and errors once the board is `proposed`.
+3. `baseboards.py` with `check --board <board>`: open items of the cover file, starters that were not redesigned, missing accessibility. B01, B10 and B16 (the full text) are warnings on a draft and errors once the board is `proposed`.
 4. Tokens, rules and backend. Then save the exit codes of the six gates. Write the real codes, and leave out what you did not run:
 
 ```

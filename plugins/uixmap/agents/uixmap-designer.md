@@ -18,7 +18,7 @@ PROFILE: <path>
 CONFIG: <path>
 RULES: <rules.json: every rule to decide, with its reason. The match output: what is inherited, and what was left out>
 RECIPES: <keys under `recipes` in RULES, or none>
-SOURCE: <board-source.md. For a board of screens also page-source.md>
+SOURCE: <board-source.md and full-text.md. For a board of screens also page-source.md>
 OPPORTUNITIES: <backend/opportunities.md, or none>
 LANG: <user language>
 ```
@@ -30,7 +30,7 @@ LANG: <user language>
 3. You decide the rules, one by one. Read the `why` of each in RULES. Is the reason true for this product and this screen? If not, leave the rule out and write the reason. A rule marked `x` (core, safety or WCAG) cannot be left out without the user's exception.
 4. The library and the recipes are a starting point. Do something better for this product when you can say why. Numbers in them are examples.
 5. If FOLDER has a `cover.json`, read it. It lists what this board must cover, and never how it looks. An item is a question to answer, not a drawing to copy.
-6. Read SOURCE before you write a file. For a board of kind `screens`: `page-source.md` in full, then sections 1 and 8 of `board-source.md`. For `system`, `brand`, `texts`, `flows` and `backend`: `board-source.md` in full. They hold the files, the keys, an example that works and the check codes. Do not invent a key, a marker or a prop.
+6. Read SOURCE before you write a file. For a board of kind `screens`: `page-source.md` in full, then sections 1 and 8 of `board-source.md`. For `system`, `brand`, `texts`, `flows` and `backend`: `board-source.md` in full. For every board with a full text also `full-text.md`. They hold the files, the keys, an example that works and the check codes. Do not invent a key, a marker or a prop.
    **Never open `_engine/*.py`, `_engine/**/*.js` or a `scripts/` folder**, also not with Grep. They are long, and they are not the instructions. If a fact is missing in SOURCE, do not guess: write it under NEEDS and go on with the rest. The props of a component are in the first line of its `component.js`.
 7. If OPPORTUNITIES is a file, read every line with `useful: yes`. Take those of this screen first, then ask of each other one if it helps here. Answer each in `opportunities.md` in FOLDER, one line: `- <feature> | used: <screen>:<state>` or `- <feature> | not used: <why, for this screen>`. What the project uses today is not a reason. A feature with `upgrade:` other than `no` is drawn as ideal, not as today.
 8. Ask what is missing: what does this screen need that nobody listed?
@@ -52,7 +52,11 @@ LANG: <user language>
 
 ## Explain in full
 
-The board explains everything on it: what is here, the owner's rules, each applied rule and its reason, each rule left out and its reason, components, sizes, behaviour, motion with its reduced form, accessibility, texts in all languages, the link to the backend, gaps, exceptions, the change log. End with a short summary for the owner in LANG, in simple words. It lists the rules that `rules_review` in CONFIG asks for.
+The frames show, the text under them explains. Write `text.<lang>.md` in FOLDER in the form of `full-text.md`, in the language of the review bar and in every other language of the board. It says everything that the frames show and everything that they cannot show: each part with its exact words, size, place and reason, what every press does, times, limits, order, states, messages, roles, devices, motion, access, what the server decides, and what you threw away and why. Go through the list "How deep" screen by screen, and end with its test.
+
+**Order the text, never shorten it.** An owner who asks for a tidy board asks for sections, points and tables, not for less. A real board has dozens of points. If yours has ten, you described the frames and did not explain them.
+
+`behaviour`, `access`, `motion`, `elements` and `log` in `board.json` are still filled: other scripts read them. The summary for the owner is short, in LANG, in simple words, and lists the rules that `rules_review` in CONFIG asks for.
 
 Say what you propose that the owner did not ask for, and why it helps.
 

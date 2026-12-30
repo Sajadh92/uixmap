@@ -46,13 +46,14 @@ backend.py check
 - **Result:** for each element on each screen: which endpoint and field serves it, or what is missing. And the opportunity map: every feature of the query package, useful or not, where and why.
 - **Saved:** `backend/`.
 - **No API code but an openapi file:** agents read the file in full and link it to the screens. **Nothing at all:** design from the understanding and mark every link to the backend as a proposal. The script then writes a contract of the proposed endpoints.
+- **Then the parts.** The analyst with `MODE: parts` writes `parts.json`: everything that the screens need, what the library has and what is new. Steps: `parts.md`. Check it with `baseboards.py parts`.
 - No stop. The results are shown at stop 2.
 
 ## Stage 5. Summary
 
 - **Who:** you. The user decides.
 - **Steps:** `tree.md`.
-- **Show, in this order:** the settings in a few lines, interfaces and roles, screens with one line each, the board tree with what needs what, **boards the user did not think of** with the reason for each, the opportunity map, gaps in the backend, the work and its cost.
+- **Show, in this order:** the settings in a few lines, interfaces and roles, screens with one line each, the board tree with what needs what, **boards the user did not think of** with the reason for each, the opportunity map, gaps in the backend, **the parts** in numbers with each new one and its reason, the work and its cost.
 - Build the tree from the screens and tasks of this product. Do not force list and form boards on a product that has no records.
 - **Base boards of an interface:** index, logo, design system, header, menu, messages and states, components. The logo board is built even when a logo exists: it explains the logo as it is, shows it in every place the product needs it, and says for each place: ready, needs a version, or does not fit.
 - **Saved:** `boards.json`.

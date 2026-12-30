@@ -207,7 +207,7 @@
     "Colour as the only difference between two messages."]},
   {"base": "components",
    "slug": "06-components",
-   "kind": "screens",
+   "kind": "system",
    "scope": "interface",
    "needs": ["design-system", "feedback"],
    "always": true,

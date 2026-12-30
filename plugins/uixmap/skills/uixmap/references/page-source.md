@@ -91,7 +91,7 @@ On `<uix-c>`:
 - **Devices** are in `data/viewports.json`. The interface names its own in `devices`. A frame has the real width, so `@media (min-width:640px)` works in it.
 - **Meant to be so:** `data-truncate="ok"` on a text that is cut on purpose, `data-scroll-x="ok"` on a box that scrolls sideways.
 
-**What the self-check measures in each frame:** the area of a control (`touchMin` of the device, 24 with a pointer; a link inside a sentence is free), text that is cut or leaves the page, contrast (4.5, or 3 for large text), sideways scroll, and a control with no name. It cannot measure text on a picture or a gradient, or a control that is out of view: the report counts these as not measured.
+**What the self-check measures in each frame:** the area of a control (`touchMin` of the device, 24 with a pointer; a link inside a sentence is free), text that is cut or leaves the page, contrast (4.5, or 3 for large text), sideways scroll, and a control with no name. The boards that the engine draws are measured for more: `gates.md`, section 2. It cannot measure text on a picture or a gradient, or a control that is out of view: the report counts these as not measured.
 
 **A gallery of parts** is one page with several screens, for example `actions`, `fields`, `messages`. Several pages with the same rows are reported as copies by check C03.
 

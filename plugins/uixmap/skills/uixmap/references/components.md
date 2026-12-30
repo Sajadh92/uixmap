@@ -2,8 +2,11 @@
 
 How to start a shared component, redesign it, and keep it honest. Used with boards 05 and 06, and whenever a page needs a new part.
 
+Every part of the product is on the list `parts.json` first: `parts.md`. A part that is not on it is added there before it is drawn.
+
 ## First look, then start
 
+Its family on the list is drawn together with it, by `uixmap-stylist`, so that they look like one.
 1. Does the front end of this project have the part already? Then the board shows that one, with its real states.
 2. Is a well-known library in use that has it? Name the library. Adding a new library is the user's decision.
 3. Only then start from a starter, or from nothing.

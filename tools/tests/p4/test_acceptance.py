@@ -95,11 +95,13 @@ class Dashboard(unittest.TestCase):
         def propose(data):
             next(b for b in data["boards"] if b["id"] == "panel/06-components")["status"] = "proposed"
         h.edit_json(project.path("boards.json"), propose)
-        self.assertEqual(self.gate(folder)[0], 0, "the redesigned parts may be proposed")
+        written = lambda found: {f["check"] for f in found if f["level"] == "error"}
+        self.assertEqual(written(self.gate(folder)[1]), {"B16", "B17"}, "the redesigned parts wait only for the text and the list of parts")
         p.ship_again(project, "button")
         code, found = self.gate(folder)
         self.assertEqual(code, 1)
-        self.assertEqual({(f["check"], f["path"].split("/")[-2]) for f in found if f["level"] == "error"}, {("B10", "button")})
+        self.assertEqual({(f["check"], f["path"].split("/")[-2]) for f in found if f["level"] == "error" and f["check"] not in ("B16", "B17")},
+                         {("B10", "button")})
 
     def test_a_shipped_starter_warns_while_boards_are_in_work(self):
         project, folder = self.copy()

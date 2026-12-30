@@ -1,6 +1,7 @@
 """The uixmap.com library: components in many styles, as a start for the look of a product.
 
-The library is not in the plugin. This script asks the site for the list, and downloads only the parts that were named.
+The plugin holds the names of every component and style (data/library.json), so `list` never uses the network.
+The drawings are on the site: `get` downloads only the parts that were named.
 It sends nothing but the name of the file. What it brings is material to read and redesign: it is never run and never
 goes into a board as it is.
 """
@@ -85,6 +86,11 @@ def index():
         raise Away("The list of the library cannot be read. A newer plugin may be needed.")
 
 
+def names():
+    """The list that came with the plugin. With UIXMAP_LIBRARY it is the list of that copy."""
+    return index() if source() != SITE else uixlib.read_json(os.path.join(uixlib.data_dir(), "library.json"))
+
+
 def checked(data, name):
     """One file of the library, as text, when it is the file that the list promises."""
     body = fetch(name)
@@ -161,7 +167,7 @@ def main(argv=None):
             stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     try:
         if args.command == "list":
-            print("\n".join(show(index(), args.group, args.find)))
+            print("\n".join(show(names(), args.group, args.find)))
         else:
             project = uixlib.find_project(args.project)
             print("\n".join(get(project, index(), [p for p in args.parts.split(",") if p.strip()])))

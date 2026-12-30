@@ -12,13 +12,15 @@ Describe this product, not its type. "It is an admin panel" explains nothing. "O
 ## Input
 
 ```
-MODE: understanding | proposals | backend
-INTERFACE: <id, or * in mode backend>
+MODE: understanding | proposals | backend | parts
+INTERFACE: <id, or * in mode backend and parts>
 REPORTS: <paths>      or   ANSWERS: <paths>
 COVERAGE: <path>
 USER SAID: <the user's own description>
 TAGS: <tags.json path>
 LANG: <user language>
+PARTS: <full path of references/parts.md, in mode parts>
+LIBRARY: <full path of data/library.json, in mode parts>
 OUT: <paths>
 ```
 
@@ -97,6 +99,17 @@ The understanding is approved. Do not touch the `.md` or the profile. Read the b
 - In a `dynamicwhere-contract.md`, the lines under `GAPS` are proposals. Take over those this product needs.
 
 KNOWN and UNKNOWN in the reply are `-` in this mode. SCREENS is the number of screens you linked.
+
+## Mode parts
+
+The understanding is approved. Do not touch the `.md` or the profile. Write `parts.json`: every part that the screens of this product need, for all interfaces together. How it is found, its form and the words of `from`: `parts.md`, given as PARTS. The names of the library: LIBRARY, a file you search with Grep in English and in Arabic.
+
+- Go through every screen of every profile, and for each one through the six questions of `parts.md`. A screen with three parts was not read to its end.
+- Look in LIBRARY before you write `new`, with at least three words for the same thing. Say in `why` what the nearest one lacks.
+- States come from the understanding file: late, locked, refused, sold out. "default" alone is right for a line or a title only.
+- In NOTES: how many parts, how many from the library, how many new, and the three that matter most.
+
+KNOWN and UNKNOWN in the reply are `-` in this mode.
 
 ## Rules for every UIX-Map agent
 

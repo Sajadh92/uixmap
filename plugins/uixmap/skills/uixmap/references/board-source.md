@@ -2,18 +2,18 @@
 
 How the source of a board is written when it is not a page: `system`, `brand`, `texts`, `flows`, `backend`. Sections 1, 7 and 8 are for every board. A board of kind `screens` also needs `page-source.md`. All paths are inside `<design>`.
 
-This file is enough to write a board. Do not open the engine or the scripts. A fact that is missing here goes in your reply, under NEEDS.
+This file and `full-text.md` are enough to write a board. Do not open the engine or the scripts. A fact that is missing here goes in your reply, under NEEDS.
 
 | Kind | You write | The engine draws |
 |---|---|---|
-| `index` | nothing but `summary` | The list of all boards |
+| `index` | nothing but `summary` | The map of all boards |
 | `system` | the token files, `shell/base.css`, the icons, `board.json` | Every token, pair, icon and component |
 | `brand` | `brand.json`, `brand/logo/`, `board.json` | The story, versions, sizes and places |
 | `texts` | `texts` in `board.json` | Every text of `data/strings.<lang>.json` |
 | `flows` | `flows.json` | The journeys, with links into the boards |
 | `backend` | `summary` only | The files that `backend.py` makes |
 
-These boards have `"screens": []`. The engine writes their headings, in English and Arabic. In another language the headings are English, and your own texts are in the language of the frame.
+These boards have `"screens": []`. The engine writes their headings in the language of the review bar, English or Arabic. Your own texts are in the language of the frame.
 
 ## 1. board.json, for every kind
 
@@ -28,7 +28,7 @@ These boards have `"screens": []`. The engine writes their headings, in English 
 | `log` | `[{"version":1,"date":"2026-12-24","text":""}]` |
 | `seen` | `null`, or the look in a browser. The main session writes it |
 
-Do not change `v`, `id`, `step` and `profile`. An unknown key is an error, unless it starts with `x-`. These texts are for the reviewer, in one language. In `brand.json`, `flows.json` and `texts`, a value `"@logo.story"` is a text of the string files, so it follows the language.
+Do not change `v`, `id`, `step` and `profile`. An unknown key is an error, unless it starts with `x-`. These texts are for the reviewer, in one language. What the owner and the developer read under the frames is `text.<lang>.md`: `full-text.md`. In `brand.json`, `flows.json` and `texts`, a value `"@logo.story"` is a text of the string files, so it follows the language.
 
 ## 2. The system board
 
@@ -45,7 +45,7 @@ It draws the token files, so most of the work is there. A designer sends each ch
 - **Name.** Each value is `{"$value": ...}`, and may have a `"$why"`. The path is the name of the variable, with `-` for the dot: `bg.raised` is `--bg-raised`, `space.4` is `--space-4`, `type.size.md` is `--type-size-md`. Only small letters, digits and `-`.
 - **Pairs.** `pairs` in `semantic.json` says which two colours meet: `min` 4.5 for text, 3 for large text, borders, fills and the focus ring. Only a pair is measured. The check asks for a pair for each `text`, `action`, `link` and status text. For any new surface, such as a hover or a raised one, **you** add a pair for every text, link, border and ring that can stand on it. Nothing reports a forgotten one.
 - **Less motion** and text at 200% are made by the build. You write no token for them.
-- **`sections`** picks the parts of the board, in order. Empty means all: `DS-01` ramps, `DS-02` colours by job, `DS-03` type, `DS-04` space, `DS-05` corners and borders, `DS-06` shadows, `DS-07` motion, `DS-08` base layer, `DS-09` touch size, `DS-10` components, `DS-11` icons.
+- **`sections`** picks the parts of the board, in order. Empty means all, but `DS-10` only when the project has no components board, because the components have their own: `DS-01` ramps, `DS-02` colours by job, `DS-03` type, `DS-04` space, `DS-05` corners and borders, `DS-06` shadows, `DS-07` motion, `DS-08` base layer, `DS-09` touch size, `DS-10` components, `DS-11` icons.
 - **Components** are drawn with each variant and each state of `meta.json`. `sample` in `meta.json` gives the props for this drawing.
 - **`shell/base.css`** styles the bare elements, with tokens only. Its own classes start with `b-`. What must be in it: C10 in section 8.
 

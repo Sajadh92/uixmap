@@ -36,6 +36,9 @@ A warning is not a failure, but each one is read. Either fix it or tell the user
 | B13 | A place of the logo is not ready and has no reason or fix, or the story has no basis | Write it |
 | B14 | An icon is not in the sprite, or a font has no licence | Add the icon, or read the licence at its source |
 | B15 | The design system has no look that the owner chose, or it changed after the choice | `look.md` |
+| B16 | The full text is missing, or a screen, a part or a reason is missing in it | `full-text.md` |
+| B17 | The list of the parts that this product needs is missing or wrong, or a part of it is not on the components board | `parts.md` |
+| B18 | A page uses a part that the components board does not show | Draw it on the components board with every state, then use it |
 
 The findings K01 to K09 of `backend.py` are explained in `backend.md`.
 
@@ -45,7 +48,9 @@ The same holds for a matched rule with `x` and no decision (`W_UNDECIDED`, then 
 
 ## 2. The self-check inside the board
 
-Each frame measures itself in a browser: touch size, cut text, contrast, sideways scroll, controls with no name. The badge in the bar shows the result, and one button copies the report.
+Each frame measures itself in a browser: touch size, cut text, contrast, sideways scroll, controls with no name. The page around the frames, the map and the boards that the engine draws are measured too, also for small text, order of headings, text over other text and an empty side.
+
+The badge, the text size, the views for colour blindness and the buttons "Copy result", "Check all" and "Print" are there only when the address ends with **`?review=1`**. The owner never sees them, so never send the owner this address. The badge counts measures. It is not a review, and "0 issues" never means that a person looked.
 
 The reviewer has no browser. **You**, the main session, open the built board and save what you saw. The reviewer reads the files. No picture means not seen.
 
@@ -59,9 +64,9 @@ The reviewer has no browser. **You**, the main session, open the built board and
 Do this after the last build, and before you send the reviewer:
 
 1. Run `gates.py collect --board <board>`, take `<id>`, and make the folder: `mkdir -p "<design>/reviews/<board stem>/seen"`.
-2. Open `<design>/dist/<board stem>.html` (the index is `index.html`) with the browser tool of this session. If the tool refuses a `file:` address, run `python3 -m http.server 8765 --bind 127.0.0.1 --directory "<design>/dist"` in the background, open `http://127.0.0.1:8765/<board stem>.html`, and stop that process when you are done.
+2. Open `<design>/dist/<board stem>.html?review=1` (the index is `index.html`) with the browser tool of this session. If the tool refuses a `file:` address, run `python3 -m http.server 8765 --bind 127.0.0.1 --directory "<design>/dist"` in the background, open `http://127.0.0.1:8765/<board stem>.html?review=1`, and stop that process when you are done.
 3. Wait until the badge shows a result. Press "Check all" and wait for its end. Press "Copy result" and save the text at once: `pbpaste > "<folder>/<id>.txt"` on a Mac, `Get-Clipboard | Set-Content -Encoding utf8 "<folder>/<id>.txt"` in PowerShell. With no clipboard the board shows the text in a box: write it to the file, unchanged.
-4. Take the pictures: every screen in every state once, and each language, theme and device at least once. The address `<board stem>.html#s=<screen>&st=<state>` opens one state. Save each picture as a file under its name.
+4. Take the pictures: every screen in every state once, and each language, theme and device at least once. One more of the whole page, for the text under the frames. The address `<board stem>.html#s=<screen>&st=<state>` opens one state. Save each picture as a file under its name.
    If the tool cannot save a file, an installed Chrome, Chromium or Edge can, in the first language and all devices: `"<browser>" --headless=new --hide-scrollbars --user-data-dir="<empty folder>" --virtual-time-budget=5000 --window-size=1470,2400 --screenshot="<folder>/<id>.<name>.png" "file://<design>/dist/<board stem>.html#s=<screen>&st=<state>"`. Stop it by its process id if it stays open after the file is there.
 5. Look at the pictures yourself. Then run `gates.py collect --board <board>` again. The line `browser:` says how many pictures count, or what is missing.
 
