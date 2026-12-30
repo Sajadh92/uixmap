@@ -40,7 +40,7 @@ Scripts are in `${CLAUDE_PLUGIN_ROOT}/scripts`. A short name such as `questions.
    - **Missing:** a new project. Run `scaffold.py init --project . --id <id> --name "<name>"`. If it says the folder name is taken, ask the user for another name and use `--root <name>`. Never pass `--demo`: a demo skips the approval gate. Read the notes it prints about colours: `pipeline.md`, stage 7.
    - **Present:** find where to resume (next section).
 3. Two lists in `<design>` are empty at first, and **you** write them. No script does it for you, except as said here:
-   - `interfaces.json` in stage 2, from the map: `id`, `name`, `names`, `tech`, `devices`, `roles`. The form is in `understanding.md`. With no code, from the user's own words, **before** the questions board.
+   - `interfaces.json` in stage 2, from the map: `id`, `name`, `names`, `tech`, `devices`, `runs`, `behind`, `roles`. The form is in `understanding.md`. With no code, from the user's own words, **before** the questions board.
    - `boards.json` in stage 5. `scaffold.py board ... --add` writes the `board.json` of one board and its entry in `boards.json`. Without `--add` it only prints the entry, and the board does not exist for any script.
 4. Only when the user wants to try the plugin without approvals: `pipeline.md`, section "Only trying it out".
 5. Note which helpers this session has: abofles, Better Design, a browser tool. You need this in stages 3 and 9.
