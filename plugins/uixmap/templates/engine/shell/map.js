@@ -48,11 +48,11 @@
     if (totals.project) rows.push([totals.project, w('own'), 'start--rules.html']);
     return el('ul', { class: 'uix-sums' }, rows.map(function (row) { var both = [el('b', { text: row[0] }), el('span', { text: row[1] })]; return el('li', {}, row[2] ? [el('a', { href: row[2] }, both)] : both); }));
   }
-  function fold(part, groups) {
+  function fold(part, groups, from) {
     var mine = groups.filter(function (one) { return one.part === part; }), all = [].concat.apply([], mine.map(function (one) { return one.boards; }));
     if (!all.length) return null;
     var many = part === 'pages' && mine.length > 1, seen = counted(all);
-    return el('section', { class: 'uix-part', 'data-part': part, 'data-wide': part === 'pages' }, [look.wave(), el('h2', { text: panel.word(part) }), el('p', { text: w(part + 'T') }), many || !seen.length ? null : pills(seen),
+    return el('section', { class: 'uix-part', 'data-part': part, 'data-wide': part === 'pages' }, [look.wave(from, part === 'pages' ? 600 : 300), el('h2', { text: panel.word(part) }), el('p', { text: w(part + 'T') }), many || !seen.length ? null : pills(seen),
       seen.length ? el('p', { class: 'uix-num', text: w('approved', { n: done(seen), m: seen.length }) }) : null,
       many ? el('div', { class: 'uix-sides' }, mine.map(function (one) {
         return el('a', { href: '#at-' + one.id }, [el('b', { dir: 'auto', text: one.title }), pills(one.boards), el('small', { class: 'uix-num', text: w('approved', { n: done(one.boards), m: one.boards.length }) })]);
@@ -125,12 +125,12 @@
 
   function show(given) {
     host = given;
-    var data = host.data, boards = (data.nav || {}).boards || [], every = ((data.nav || {}).first || []).concat(boards), groups = panel.groups(every), list = el('div', { id: 'uix-groups' });
+    var data = host.data, boards = (data.nav || {}).boards || [], every = ((data.nav || {}).first || []).concat(boards), groups = panel.groups(every), at = 0, list = el('div', { id: 'uix-groups' });
     document.getElementById('stage').hidden = true;
     document.getElementById('uix-skip').setAttribute('href', '#spec');
     document.getElementById('uix-head').replaceChildren(
       el('header', { class: 'uix-intro' }, [el('div', {}, [el('h1', { dir: 'auto', text: data.project.name }), el('p', { dir: 'auto', text: (data.summary || [])[0] || w('lead') }), data.project.demo ? el('p', { text: w('demoNote') }) : null]), figures(boards)]),
-      el('div', { class: 'uix-map' }, PARTS.map(function (part) { return fold(part, groups); })));
+      el('div', { class: 'uix-map' }, PARTS.map(function (part) { var one = fold(part, groups, at); if (one) at += 300; return one; })));
     var spec = document.getElementById('spec');
     spec.replaceChildren(panel.finder(state, function (left) { drawGroups(list, left); }, every), list,
       el('section', { class: 'uix-sec uix-help' }, [el('div', {}, [el('h2', { text: w('legend') }), el('dl', {}, STATUSES.map(function (id) {

@@ -29,8 +29,10 @@
     return holder.content.firstChild;
   }
   function icon(name) { var svg = drawing('uix-ic', '0 0 24 24', ICONS[name]); svg.setAttribute('data-ic', name); return svg; }
-  function wave() {
-    var svg = drawing('uix-wave', '0 0 900 120', 'M-10 30Q180-20 400 34T910 10M-10 76Q180 20 400 80T910 56M-10 122Q180 66 400 126T910 102');
+  /* One long wave, 1500 wide. The folds of the map each show their own piece of it, so its lines run on from fold to fold. */
+  var WAVE = 'M-110 34C-18 34 3 12 95 12C181 12 199 46 285 46C368 46 387 16 470 16C558 16 577 42 665 42C748 42 767 10 850 10C936 10 954 44 1040 44C1128 44 1147 18 1235 18C1318 18 1337 40 1420 40C1506 40 1524 14 1610 14M-110 76C-18 76 3 56 95 56C181 56 199 86 285 86C368 86 387 60 470 60C558 60 577 86 665 86C748 86 767 54 850 54C936 54 954 84 1040 84C1128 84 1147 58 1235 58C1318 58 1337 84 1420 84C1506 84 1524 54 1610 54M-110 120C-18 120 3 96 95 96C181 96 199 130 285 130C368 130 387 98 470 98C558 98 577 126 665 126C748 126 767 96 850 96C936 96 954 130 1040 130C1128 130 1147 102 1235 102C1318 102 1337 124 1420 124C1506 124 1524 98 1610 98';
+  function wave(from, wide) {
+    var svg = drawing('uix-wave', (from || 0) + ' 0 ' + (wide || 900) + ' 130', WAVE);
     svg.setAttribute('preserveAspectRatio', 'none');
     return svg;
   }

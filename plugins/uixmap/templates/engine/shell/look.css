@@ -43,6 +43,7 @@
 .uix-head-t:dir(rtl){background:linear-gradient(270deg,var(--_a),var(--_b))}
 .uix-head-t > :not(svg){position:relative}
 .uix-wave{position:absolute;inset:0;inline-size:100%;block-size:100%;fill:none;stroke:#ffffff;stroke-width:7;opacity:.12}
+[dir="rtl"] .uix-wave{transform:scaleX(-1)}
 .uix-head-n{display:flex;list-style:none}
 .uix-head-n li{display:flex;flex-direction:column;justify-content:center;inline-size:128px;padding-block:22px;padding-inline:18px 10px;background:var(--_b)}
 .uix-head-n li:nth-child(odd){background:color-mix(in srgb,var(--_b),#000000 16%)}
