@@ -154,7 +154,7 @@ class Forecast(unittest.TestCase):
     def test_screens_of_one_interface(self):
         added = self.same("app", "screens", "phone,tablet")
         self.assertNotIn("shop/10-home", added["review"])
-        self.assertIn("shop/11-bag", added["review"], "it needs a shared board that changed")
+        self.assertNotIn("shop/11-bag", added["review"], "a change of the components board alone asks for no page again")
         self.assertEqual(self.same("app", "screens", "phone")["review"], added["review"])
 
     def test_preview_tells_the_same(self):

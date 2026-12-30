@@ -63,7 +63,7 @@ Then run the actions the script listed, in its order. Say that you will rebuild 
 
 ## Never
 
-- Never approve a board or an understanding file here. A board that needs review goes back to the `uixmap-board` skill and waits for the user's sentence.
+- Never approve a board or an understanding file here. A board that needs review goes back to the `uixmap-board` skill and waits for the user's yes.
 - Never edit `board.config.json`, `boards.json` or `approvals.json` by hand for a setting.
 - Never set `demo` to true.
 - Never change the approved understanding file from here. If the new answer shows that it is wrong, say so and send the user to stage 2 of the `uixmap` skill.

@@ -659,6 +659,10 @@ def issues_hash(data):
     return uixlib.sha256_bytes((json.dumps(rest, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
 
 
+def read_issues(project):
+    return Backend(project)._json("backend/issues.json") or {}
+
+
 def _load_issues(back, need=True):
     data = back._json("backend/issues.json")
     if not data and need:
@@ -773,6 +777,19 @@ def issues_approve(project, sentence):
         raise UserError("the text of %s changed after the draft; run backend.py issues draft and show the list again" % ", ".join(changed))
     if _gone(back, data):
         raise UserError(_gone(back, data))
+    import owner
+    found = owner.verdict(project, {"issues:%s" % data["list"]: issues_hash(data)})
+    if found.state == owner.YES:
+        data["approved"] = {"sha256": issues_hash(data), "said": found.proof(), "at": uixlib.now_iso(), "date": uixlib.today(), "list": data["list"]}
+        back.write("issues.json", data)
+        return data
+    if found.state != owner.OFF:
+        state, row = owner.spoke(project, sentence)
+        if state != owner.YES:
+            raise UserError("these are not the words of a reply of the user. Nothing was stored")
+        sentence = row["text"]
+    if not sentence:
+        raise UserError("--words needs the user's own sentence: %s" % found.why)
     problem = consent.problem(sentence)
     if problem:
         raise UserError("this is not a yes: %s. Nothing was stored; ask the user again" % problem)
@@ -783,7 +800,8 @@ def issues_approve(project, sentence):
     if others:      # "approve list 3, not list 2"
         raise UserError("the sentence also holds the number %d. Ask for a sentence with only the number of this list, %d"
                         % (min(others), data["list"]))
-    data["approved"] = {"sha256": issues_hash(data), "words": sentence, "date": uixlib.today(), "list": data["list"]}
+    proof = {"words": sentence} if found.state == owner.OFF else {"said": owner.Verdict(owner.YES, "", row).proof()}
+    data["approved"] = dict(proof, sha256=issues_hash(data), at=uixlib.now_iso(), date=uixlib.today(), list=data["list"])
     back.write("issues.json", data)
     return data
 
@@ -955,7 +973,7 @@ def _main(argv):
                                 ("approve", "store the user's yes", ("words",)), ("record", "remember an opened issue", ("id", "url"))):
         sub = add(issues, name, _cmd_issues, text)
         for option in options:
-            sub.add_argument("--" + option, required=True)
+            sub.add_argument("--" + option, required=option != "words")
     add(issues, "commands", _cmd_issues, "print the gh commands of an approved list")
     add(issues, "status", _cmd_issues, "show the list and its approval")
     args = parser.parse_args(argv)

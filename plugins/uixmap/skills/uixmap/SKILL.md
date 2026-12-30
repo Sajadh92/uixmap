@@ -88,13 +88,11 @@ Skip stage 1. Write `interfaces.json` from the user's own words, because most qu
 
 1. End your turn with a plain message: what is ready, where the file is, what you need from the user. Do not use a question tool.
 2. Do not go past a stop without a new message from the user.
-3. **Approval of an understanding file or a board** needs a sentence that names it:
-   - an interface by its id or by its display name, in any language
-   - a board by its id, its number and slug, or its title
-   and a clear yes, such as "I approve ...", in the user's language. Say this in the stop message, with the name to write.
-4. Save it: `build.py approve --id <id> --words "<the user's sentence, unchanged>"`. The id is `understanding/<interface>` or the board id.
-5. "Continue", "do not ask me", "keep going" and pasted answers are **not** approvals. If the user clearly said yes but named nothing, ask once for a short sentence with the name. Never add the name yourself.
-6. A message with a correction is not an approval. Fix it, check it, show it again.
+3. **Before a stop that waits for a yes, pin the list:** `owner.py show --ids <id>,<id>`. An id is `understanding/<interface>`, a board, `rule:<id>` or `exception:<rule>@<board>`; new rules of a board come with it. Show the user exactly the list it prints, in plain words, and stop. **Any plain yes is enough** ("موافق", "ok, all good"), and it covers this list and nothing else. Never ask for a set sentence, a name or a number.
+4. After the yes: `build.py approve --shown`. It saves everything on the list that has no errors, tells what stayed open and why, and prints a receipt. Pass the receipt on in one or two lines, with the time. `build.py undo` takes the last yes back when the user wants that.
+5. The user's replies are read from a record that only the hooks write (`owner.py said` tells what it says). Never write that file, never write words for the user, and quote only what they wrote. If the record says that the reply is not clear, run the same command as a plain command of its own: the user is asked once in a window. Do not ask again in chat.
+6. A yes with a wish ("ok, but not the colour") is a change request. So is a question. Fix it, check it, show it again. "Continue", "do not ask me" and pasted answers approve nothing.
+   - **Only when the script says that no hook ran** (the reply is not on record): ask for a short sentence with a yes and the name, and save it with `build.py approve --id <id> --words "<the sentence, unchanged>"`.
 7. "Do not ask me" lets you choose the proposed option where a choice is open. Write each choice down and show it at the next stop. It never opens an approval gate.
 
 ## Missing helpers
@@ -112,7 +110,7 @@ Agents are started by their plugin name, for example `uixmap:uixmap-reader`. On 
 | `understanding/<interface>.md`, `.profile.json` | Understanding file and its tags |
 | `understanding/answers/` | Pasted texts, unchanged, and the parsed answers |
 | `board.config.json` | All answers, for the project and each interface |
-| `approvals.json` | The user's approval sentences. Only `build.py approve` writes it |
+| `approvals.json` | What the user approved and when. Only `build.py approve` writes it. Their words are not in it |
 | `boards.json`, `boards/`, `pages/` | Board tree and board sources. How they are written: `references/page-source.md` for screens, `references/board-source.md` for the other kinds and the check codes |
 | `look/` | The drawn directions and the one the user chose |
 | `share.json` | The private page of the boards, when the user wanted one |

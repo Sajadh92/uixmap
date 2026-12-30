@@ -135,7 +135,7 @@ The steps, the file and the result have the same form. Only the names in it diff
 | Every state | the QA agent of abofles | `uixmap-reviewer` |
 | Better Design | you call its review tools on the built board | a line in `not checked` |
 | Backend | `backend.py check`, and `uixmap-analyst` for the lines | the same |
-| Owner | the user's sentence | the same |
+| Owner | the user's yes | the same |
 
 - A helper is there when this session shows its agent or its connector. If you do not see it, it is not checked. Never guess its name.
 - A missing helper fails nothing and passes nothing.
@@ -178,8 +178,8 @@ If a check fails at this point, set the status back to `wip` first. A board with
 
 ## 9. Before `approved`
 
-- [ ] The user wrote a sentence with a clear yes that names this board. "Continue" is not such a sentence, and the name alone is not a yes.
-- [ ] The sentence is saved, unchanged, with `build.py approve --id <board> --words "<sentence>"`.
+- [ ] The board was on the list of `owner.py show`, and the user answered it with a yes in their own words. "Continue" is no yes.
+- [ ] It is saved with `build.py approve --shown`, and the user got the receipt.
 - [ ] The board did not change after the user saw it.
 - [ ] `build.py status` says `approved` after the last build.
 

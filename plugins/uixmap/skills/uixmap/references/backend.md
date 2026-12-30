@@ -123,8 +123,8 @@ An issue is seen by other people and cannot be taken back quietly. An answer on 
 1. `backend.py issues draft` writes one draft for each open gap that has no issue.
 2. Ask the user which repository. It may be another one than this project. Save it: `backend.py issues repo --name <owner>/<name> --said "<the user's words>"`.
 3. Look for similar issues, reading only: `gh issue list --repo <owner>/<name> --search "<words>"`. Save each hit: `backend.py issues similar --id G3 --url <url>`.
-4. Show the full list with `backend.py issues status`: every title, the similar issues, the repository, how many, and "list <n>". Say that the user's sentence must hold the number of the list. **Stop.**
-5. The user's sentence comes: `backend.py issues approve --words "<the sentence, unchanged>"`. "Continue", "do not ask me" and a yes for an older list are refused. Do not look for a way around it, and never add the number yourself.
+4. Show the full list with `backend.py issues status`: every title, the similar issues, the repository, how many, and "list <n>". Pin it with `owner.py show --ids issues`. It is asked alone, with nothing else in the message. **Stop.**
+5. After a plain yes: `backend.py issues approve`. "Continue", "do not ask me" and a yes for an older list are refused. Do not look for a way around it. Only where no hook ran it needs `--words` with a sentence of the user that holds the number of the list.
 6. `backend.py issues commands` prints one command for each draft. Exit code 3 means that the yes does not hold any more: show the list again.
 7. Run them one by one. After each one: `backend.py issues record --id G3 --url <url>`. The address then stands in `GAPS.md` and on the boards.
 

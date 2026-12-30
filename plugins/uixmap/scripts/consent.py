@@ -192,6 +192,31 @@ def problem(words, names=(), need_yes=True):
     return ""
 
 
+# Praise and "go on" right after the thing was shown. On their own they name nothing, so only reply_problem takes them.
+PRAISE = re.compile("(?:\\W|(?<!\\w)(?:ممتاز[ةه]?|حلو[ةه]?|كلش|جد[اً]*|خوش|عاشت (?:[اأإ]يدك|الايادي)|رائع[ةه]?|روع[ةه]|مضبوط[ةه]?|كمل|[اأ]ستمر|يلا|يله|"
+                    r"امشي|اعتمدها?|اعتمده|وافقت|زين[ةه]?|كلش زين|عجبني|عجبتني|هيج|شكرا|"
+                    r"perfect|great|good|nice|love it|excellent|awesome|beautiful|done|continue|go on|next|ship it|proceed|very|thanks?|thank you|"
+                    r"زۆر|باش[ە]?|جوان[ە]?|بەردەوام بە|دەستخۆش|سوپاس|parfait|génial|perfecto|genial|super|mükemmel|harika)(?!\\w))+", re.I)
+THUMB = re.compile("[\U0001f44d\u2705\U0001f44c\u2714\U0001f4af]")
+
+
+# A reply that only asks for something else: there is no doubt left to ask about.
+WISH = re.compile(r"(?<!\w)(?:غي[ّ]?ر\w*|بد[ّ]?ل\w*|صل[ّ]?ح\w*|عد[ّ]?ل\w*|شيل\w*|ضيف\w*|زيد\w*|كب[ّ]?ر\w*|صغ[ّ]?ر\w*|خل[ّ]?ي\w*|سو[ّ]?ي\w*|حط\w*|رج[ّ]?ع\w*|"
+                  r"change|make|add|remove|fix|move|replace|use|try|بگۆڕ\w*|بیگۆڕ\w*)(?!\w)", re.I)
+
+
+def reply_problem(words, names=()):
+    """Why a reply is no yes to the list that stood right before it, or "". The list says what it is about, the reply need not."""
+    text = _clean(words).strip()
+    why = problem(words, names)
+    if not why.startswith(UNCLEAR):
+        return why
+    bare = THUMB.sub(" ", text)
+    if (THUMB.search(text) or bare.strip()) and PRAISE.fullmatch(bare or " ") and not EMOJI_NO.search(text):
+        return ""
+    return "The reply asks for a change" if WISH.search(text) else why
+
+
 # ---------------------------------------------------------------- an exception to a rule
 
 # The other way round from above: here nothing passes because no bad word was found. Each word gets one letter, and the

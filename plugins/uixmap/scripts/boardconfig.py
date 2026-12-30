@@ -329,8 +329,9 @@ def _review(boards, which, interface):
     kinds = [word for word in words if word not in ("all", "interface")]
     changed = {row["id"] for row in boards if ("interface" not in words or row.get("interface") in (interface, "shared"))
                and (not kinds or row.get("kind") in kinds)}
+    bases = {row["id"] for row in boards if row.get("kind") != "system"} & changed     # as build.py _base_boards has it
     return [row["id"] for row in boards if row.get("status") == "approved"
-            and (row["id"] in changed or changed & set(row.get("needs") or []))]
+            and (row["id"] in changed or bases & set(row.get("needs") or []))]
 
 
 def effect(key, interface, old, new, boards, facets_changed=False, detail_changed=False):

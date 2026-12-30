@@ -120,15 +120,17 @@ No tag fits? Look for the nearest one again. If it really is missing, declare a 
 
 ### Approval
 
-Show the new rule with its board, in the words you saved. It is not approved until the user says so. Then store the user's own sentence and its date:
+Show the new rule with its board, in the words you saved. `owner.py show --ids <board>` puts it on the list by itself, and one yes with `build.py approve --shown` approves the board and its rules together, so that a rule never sends its own board back to review.
 
-`rules.py rule set-status --id P-INV-12 --status approved --words "yes, lock them" --date 2026-12-24`
+A rule without a board: `owner.py show --ids rule:P-INV-12`, then the same command, or `rules.py rule set-status --id P-INV-12 --status approved`.
 
-Never write, shorten, translate or guess these words. Silence, or a yes to something else, is not an approval.
+Never write words for the user. Silence, or a yes to something else, is not an approval.
 
 When a rule stops being true: `rules.py rule set-status --id P-INV-12 --status retired --reason "..."`. Never delete it from the file.
 
 ## 5. Turn a user note into a result
+
+First: is it about their design, or about uixmap itself (its bar, its questions, its pages, its speed)? A note about uixmap is saved at once with `rules.py note add --about uixmap --words "<the user's words>"`. It goes to `uixmap-notes.json`, never into the rules of their design. Tell the user its number. When they ask for the notes, `rules.py note list --about uixmap` gives all of them.
 
 Save the exact words first, before you judge them:
 
@@ -155,11 +157,13 @@ A user is often right about their own work. Check the note against the product, 
 Some library rules carry `x`: `core`, `guard` (safety), or `wcag` (level A or AA). A project rule, a deadline or your own taste cannot switch them off. Only the user can, and the board always shows it.
 
 1. Tell the user what breaks, who is hurt, and what you advise instead.
-2. If the user still wants it, ask for one sentence that plainly accepts it: "I accept the exception to CL4", "أوافق على استثناء CL4", or "Break CL4 here". With several rules it names each one, or says "both exceptions" or "all exceptions". Refused: a yes alone, a yes to the rule ("I approve CL4" approves the rule itself), an exception to something that is not this rule, words that somebody else asked for, and any no, condition or doubt. The refusal shows a sentence that works. Show it to the user, and never write it for them. Then record it with the date:
-   `rules.py waiver add --kind break --rules CL4 --scope board --where merchant/20-orders --reason "..." --advice "..." --words "<the user's words>" --date 2026-12-24 --note N-3`
+2. If the user still wants it, pin it: `owner.py show --ids exception:CL4@merchant/20-orders`. Several rules at once: `exception:CL4+CL6@merchant/20-orders`; for the whole project `@project`. Show in plain words what is given up, and stop. A plain yes to that is enough, and so is a reply that accepts the exception in its own words. A no, a condition or a doubt is not. Then record it:
+   `rules.py waiver add --kind break --rules CL4 --scope board --where merchant/20-orders --reason "..." --advice "..." --note N-3`
 3. Use the id it returns:
    `rules.py decide --board merchant/20-orders --rule CL4 --status skipped --reason "..." --waiver W-2`
    A project rule that overrides such a rule needs the same id in its `waiver` field.
+
+An exception to one finding of `check.py`, such as one colour pair of C05: pin `exception:C05:<target>@project`, then `rules.py waiver add --check C05 --target "<what the finding names>" --reason "..."`. It opens that check for that target only.
 
 Keep the scope as small as the user's decision. A waiver for one board opens nothing on another board.
 
@@ -191,8 +195,9 @@ Exit code 3 means the safety gate refused. Do not look for a way around it, and 
 | Record many | `rules.py decide --board merchant/20-orders --from decisions.json` |
 | Next free id | `rules.py rule next-id --topic INV` |
 | Add a rule | `rules.py rule add --file rule.json` |
-| Approve or retire a rule | `rules.py rule set-status --id P-INV-12 --status approved --words "..." --date 2026-12-24` |
+| Approve or retire a rule | `rules.py rule set-status --id P-INV-12 --status approved` |
 | Save a note | `rules.py note add --words "..." --date 2026-12-24 --board merchant/20-orders` |
+| Save a note about uixmap itself | `rules.py note add --about uixmap --words "..."` |
 | Exceptions of a board | `rules.py waiver list --board merchant/20-orders` |
 | Data for the board | `rules.py spec --board merchant/20-orders` |
 | Where a rule is used | `rules.py trace --rule DT8` |

@@ -81,7 +81,8 @@ _RULE = dict.fromkeys(("id", "name", "text", "why", "scope", "try", "demo", "ref
 _RULE["source"] = {"type": ANY, "ref": ANY}
 _WAIVER = dict.fromkeys(("id", "check", "target", "reason", "kind", "rules", "scope", "where", "advice", "note",
                          "status", "created", "closed"))
-_WAIVER["approved"] = {"words": ANY, "date": ANY}
+_SAID = {"sha256": ANY, "at": ANY, "by": ANY}
+_WAIVER["approved"] = {"words": ANY, "date": ANY, "at": ANY, "said": _SAID}
 SCHEMAS = {
     "board.config.json": {
         "v": ANY, "demo": ANY, "project": dict.fromkeys(("id", "name", "barLang", "lang")),
@@ -93,8 +94,8 @@ SCHEMAS = {
                                                   "roles": [_LABEL]}]},
     "boards.json": {"v": ANY, "boards": [dict.fromkeys(("id", "interface", "kind", "title", "titles", "needs", "status",
                                                         "version", "twin"))]},
-    "approvals.json": {"v": ANY, "approvals": [dict.fromkeys(("id", "kind", "sha256", "groups", "needs", "words",
-                                                              "date"))]},
+    "approvals.json": {"v": ANY, "approvals": [dict(dict.fromkeys(("id", "kind", "v", "sha256", "groups", "needs", "words",
+                                                                   "at", "date")), said=_SAID)]},
     "data/viewports.json": {"v": ANY, "devices": [dict.fromkeys(("id", "label", "w", "h", "touch", "touchMin",
                                                                  "group"))]},
     "rules/waivers.json": {"v": ANY, "waivers": [_WAIVER]},
@@ -444,7 +445,7 @@ class Ctx:
         for waiver in rows(self.json("rules/waivers.json").get("waivers")):
             approved = table(waiver.get("approved"))
             if waiver.get("check") == finding.check and waiver.get("target") == target \
-                    and filled(approved.get("words")) and filled(approved.get("date")):
+                    and uixlib.consented(approved):
                 finding = finding._replace(level="warning",
                                            message="%s waived (%s)" % (finding.message, waiver.get("id")))
                 self.waived.add(finding)

@@ -107,7 +107,7 @@ What the action names mean:
 | `backend` | Work out the backend map again |
 | `build` | `build.py build` |
 
-The effect is a forecast. After the build, `build.py status` shows what really needs review. Only the user's new sentence clears it.
+The effect is a forecast. After the build, `build.py status` shows what really needs review. Only a new yes of the user clears it.
 
 ## Import
 

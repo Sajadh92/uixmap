@@ -422,7 +422,7 @@ class HooksFile(Case):
 
     def test_every_command(self):
         words = {"PreToolUse": "pre", "PostToolUse": "post", "Stop": "stop", "SubagentStop": "stop",
-                 "SessionStart": "session"}
+                 "SessionStart": "session", "UserPromptSubmit": "prompt"}
         self.assertEqual(set(self.hooks), set(words))
         for event, hooks in self.commands().items():
             for number, hook in enumerate(hooks):

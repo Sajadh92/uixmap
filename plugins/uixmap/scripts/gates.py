@@ -299,8 +299,8 @@ def exception_problem(project, board, finding, wanted):
     if entry is None:
         return "exception %s is not in rules/waivers.json" % wanted
     approved = _table(entry.get("approved"))
-    if entry.get("status") != "active" or not _filled(approved.get("words")) or not approved.get("date"):
-        return "exception %s is not active, or does not hold the user's words and the date" % wanted
+    if entry.get("status") != "active" or not uixlib.consented(approved):
+        return "exception %s is not active, or holds no approval of the user" % wanted
     places = {"interface": boards_of(project).get(board, {}).get("interface"), "board": board}
     here = places.get(entry.get("scope"))
     if entry.get("scope") != "project" and (not here or entry.get("where") != here):

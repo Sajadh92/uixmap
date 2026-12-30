@@ -30,6 +30,7 @@ PLACES = ("token", "component", "board")
 MADE = "index"      # the engine makes this kind from the other boards: nobody decides rules on it
 SHOWN = ("proposed", "approved")     # the user has seen the board: safety rules must be decided
 OUTCOMES = ("rule", "once", "against-advice")
+TOOL_NOTES = "uixmap-notes.json"
 RULE_KEYS = ("id", "name", "text", "why", "example", "try", "source", "scope", "where", "about", "when",
              "tag_why", "suits", "overrides", "waiver", "status", "approved", "first_board", "created", "retired")
 DECISION_KEYS = ("rule", "board", "status", "reason", "as", "component", "waiver", "pulled")
@@ -93,7 +94,9 @@ def is_date(value):
 
 def is_approved(entry):
     approved = entry.get("approved")
-    return isinstance(approved, dict) and filled(approved.get("words")) and filled(approved.get("date"))
+    said = approved.get("said") if isinstance(approved, dict) else None
+    known = isinstance(said, dict) and filled(said.get("sha256")) and filled(said.get("at"))
+    return isinstance(approved, dict) and (known or filled(approved.get("words"))) and filled(approved.get("date"))
 
 
 def need_date(value):
@@ -115,8 +118,48 @@ def not_a_yes(words, need_yes, broken=None):
     return consent.problem(words, need_yes=need_yes) if broken is None else consent.exception_problem(words, broken)
 
 
-def approval(args, what, need_yes, broken=None):
+def now_iso():
+    return os.environ.get("UIXMAP_NOW") or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def reply_on_record(args, what, item, need_yes, broken=None):
+    """The mark of the owner's reply that allows this, or None where no hook keeps the replies.
+
+    item: (id on the list, what the thing is now). A plain yes to that list is enough; without the list the reply must say it.
+    """
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    try:
+        import owner
+        import uixlib
+    except ImportError:
+        return None
+    folder = Project.of(args).folder
+    project = uixlib.Project(os.path.dirname(folder), folder)
+    found = owner.verdict(project, {item[0]: item[1]})
+    if found.state == owner.OFF:
+        return None
+    if found.state != owner.YES:
+        state, row = owner.spoke(project, args.words)
+        text = (row or {}).get("text") or ""
+        why = "these are not the words of a reply of the owner" if state != owner.YES else not_a_yes(text, need_yes, broken)
+        if not why and item[0].startswith("rule:") and not re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(item[0][5:]), text, re.I):
+            why = "the reply does not name %s" % item[0][5:]
+        if not why and args.words is None and broken is None and not need_yes:
+            why = found.why         # a wish against advice: the reply must be quoted, or stand behind a list
+        if why:
+            raise Fail("E_APPROVAL_REQUIRED", "%s is not approved: %s." % (what, why),
+                       "Nothing was stored. Pin it with owner.py show --ids \"%s\", ask the owner, and run this again after the reply." % item[0])
+        found = owner.Verdict(owner.YES, "", row)
+    return {"said": found.proof(), "at": now_iso(), "date": today()}
+
+
+def approval(args, what, need_yes, broken=None, item=None):
     """The user's own words and date. The script never fills them, and never takes a no or a question for a yes."""
+    known = reply_on_record(args, what, item, need_yes, broken) if item else None
+    if known:
+        return known
     if not filled(args.words) or not filled(args.date):
         raise Fail("E_APPROVAL_REQUIRED", "%s needs the user's own words and a date." % what,
                    "Ask the user, then pass --words \"<exact words>\" and --date YYYY-MM-DD.")
@@ -623,6 +666,10 @@ class Project:
 
     def notes(self):
         return self.rows("rules/notes.json", "notes")
+
+    def tool_notes(self):
+        """What the owner says about uixmap itself. Never part of the design, so it stands outside rules/."""
+        return self.rows(TOOL_NOTES, "notes")
 
     def lock(self):
         data = self.read("rules/lock.json", {"v": 1, "rules": {}})
@@ -1480,6 +1527,49 @@ def cmd_rule_add(args):
     return rule
 
 
+def _open(folder):
+    return Project(os.path.abspath(folder))
+
+
+def project_rule(folder, wanted):
+    """One project rule from its topic file, or None."""
+    return next((r for _, r in _open(folder).topic_rules() if r.get("id") == wanted), None)
+
+
+def rule_sha(rule):
+    """What the owner reads of a rule. Its status and dates do not count."""
+    import hashlib
+    shown = {k: rule.get(k) for k in ("id", "name", "text", "why", "scope", "where", "overrides")}
+    return hashlib.sha256(json.dumps(shown, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def proposed_rules(folder, board):
+    """New rules that came up on this board and that nobody approved yet. They are shown and approved with it."""
+    return [r for _, r in _open(folder).topic_rules() if r.get("status", "proposed") == "proposed"
+            and board == (r.get("where") if r.get("scope") == "board" else r.get("first_board"))]
+
+
+def approved_rules(folder):
+    return [r for _, r in _open(folder).topic_rules() if r.get("status") == "approved" and isinstance(r.get("approved"), dict)]
+
+
+def _set_rule(folder, wanted, **values):
+    project = _open(folder)
+    name, rule = next((n, r) for n, r in project.topic_rules() if r.get("id") == wanted)
+    rule.update(values)
+    project.save(name)
+
+
+def approve_rule(folder, wanted, said, at):
+    with WriteLock(os.path.abspath(folder)):
+        _set_rule(folder, wanted, status="approved", approved={"said": said, "at": at, "date": at[:10]})
+
+
+def reopen_rule(folder, wanted):
+    with WriteLock(os.path.abspath(folder)):
+        _set_rule(folder, wanted, status="proposed", approved=None)
+
+
 def cmd_rule_set_status(args):
     context = Context.of(args)
     project = context.project
@@ -1493,7 +1583,7 @@ def cmd_rule_set_status(args):
     if rule.get("status") == "retired":
         raise Fail("E_RETIRED", "Rule %s is already retired." % args.id, "Add a new rule instead.", [args.id])
     if args.status == "approved":
-        approved = approval(args, "Approving a rule", need_yes=True)
+        approved = approval(args, "Approving a rule", need_yes=True, item=("rule:" + args.id, rule_sha(rule)))
         check_overrides(context, rule)
         rule.update({"status": "approved", "approved": approved})
         project.save(name)
@@ -1528,6 +1618,12 @@ def cmd_note_add(args):
         project.need_board(args.board)
     if args.interface:
         project.need_interface(args.interface)
+    if args.about == "uixmap":
+        notes = project.tool_notes()
+        note = {"id": next_id("U", notes), "words": args.words, "date": args.date, "at": now_iso(), "board": args.board}
+        notes.append(note)
+        project.save(TOOL_NOTES)
+        return dict(note, tell="Your note about uixmap is saved as %s in %s, %d in all." % (note["id"], TOOL_NOTES, len(notes)))
     notes = project.notes()
     note = {"id": next_id("N", notes), "words": args.words, "date": args.date, "board": args.board,
             "interface": args.interface or (project.board_interface(args.board) if args.board else None),
@@ -1564,12 +1660,18 @@ def cmd_note_resolve(args):
 
 
 def cmd_note_list(args):
-    return {"notes": [n for n in Project.of(args).notes() if not (args.open and n.get("outcome"))]}
+    project = Project.of(args)
+    notes = project.tool_notes() if args.about == "uixmap" else project.notes()
+    return {"notes": [n for n in notes if not (args.open and n.get("outcome"))]}
 
 
 def cmd_waiver_add(args):
     context = Context.of(args)
     project = context.project
+    if args.check:
+        return check_waiver_add(args, project)
+    if not args.kind:
+        raise Fail("E_ARGS", "An exception needs --kind, or --check and --target.", "Example: --kind break --rules CL4.")
     for name in ("reason", "advice"):
         if not filled(getattr(args, name)):
             raise Fail("E_REASON", "An exception needs --%s." % name,
@@ -1577,8 +1679,9 @@ def cmd_waiver_add(args):
     rules = list(dict.fromkeys(r.strip() for r in (args.rules or "").split(",") if r.strip()))
     if args.kind == "break" and not rules:
         raise Fail("E_ARGS", "Kind \"break\" must name at least one rule.", "Example: --rules CL4.")
-    approved = approval(args, "An exception", need_yes=False, broken=rules if args.kind == "break" else None)
     context.need_rules(rules)
+    approved = approval(args, "An exception", need_yes=False, broken=rules if args.kind == "break" else None,
+                        item=(exception_id(rules, args.where), "exception"))
     check_scope(project, args.scope, args.where, ("project", "interface", "board"))
     if args.note:
         find_entry(project.notes(), args.note, "Note", "note list")
@@ -1588,6 +1691,29 @@ def cmd_waiver_add(args):
         entry["where"] = args.where
     entry.update({"reason": args.reason, "advice": args.advice, "approved": approved, "note": args.note,
                   "status": "active", "created": today(), "closed": None})
+    waivers.append(entry)
+    project.save("rules/waivers.json")
+    return entry
+
+
+def exception_id(rules, where):
+    """The name of an exception on the list the owner sees: exception:BD8,CL4@merchant/20-orders."""
+    return "exception:%s@%s" % (",".join(sorted(rules)) or "advice", where or "project")
+
+
+def check_waiver_add(args, project):
+    """An exception to one finding of check.py: its check and its target, as the message names them."""
+    if args.kind or args.rules:
+        raise Fail("E_ARGS", "--check goes with --target and --reason, not with --kind or --rules.", "Record two exceptions.")
+    if not re.match("^C[0-9]{2}$", args.check) or not filled(args.target) or not filled(args.reason):
+        raise Fail("E_ARGS", "An exception to a check needs --check C05, --target and --reason.",
+                   "The target is what the finding names, for example a colour pair.")
+    approved = approval(args, "An exception", need_yes=False, broken=[args.check],
+                        item=("exception:%s:%s@project" % (args.check, args.target), "exception"))
+    waivers = project.waivers()
+    if any(w.get("check") == args.check and w.get("target") == args.target for w in waivers):
+        raise Fail("E_DUPLICATE", "There is an exception for this check and target already.", "Nothing to do.")
+    entry = {"id": next_id("W", waivers), "check": args.check, "target": args.target, "reason": args.reason, "approved": approved}
     waivers.append(entry)
     project.save("rules/waivers.json")
     return entry
@@ -1960,7 +2086,7 @@ def check_waivers(context, known, report):
         if entry.get("kind") not in ("break", "against-advice") or entry.get("status") not in ("active", "closed"):
             report.error("E_SCHEMA", where, "Wrong \"kind\" or \"status\".")
         if not is_approved(entry):
-            report.error("E_APPROVAL_REQUIRED", where, "The exception has no user's words or no date.")
+            report.error("E_APPROVAL_REQUIRED", where, "The exception has no approval of the user, or no date.")
         rules = entry.get("rules")
         if not isinstance(rules, list) or (entry.get("kind") == "break" and not rules):
             report.error("E_SCHEMA", where, "\"rules\" must be a list, and a break names at least one rule.")
@@ -2172,17 +2298,21 @@ def build_parser():
     one.add_argument("--date")
     one.add_argument("--board", metavar="BOARD_ID")
     one.add_argument("--interface", metavar="ID")
+    one.add_argument("--about", choices=("design", "uixmap"), default="design", help="uixmap: a note about this plugin, kept in its own file")
     one = add(note, "resolve", cmd_note_resolve, "Say what came out of a note.", writes=True)
     one.add_argument("--id", required=True)
     one.add_argument("--outcome", required=True, choices=OUTCOMES)
     one.add_argument("--explain")
     one.add_argument("--ref")
     one = add(note, "list", cmd_note_list, "List the notes.")
+    one.add_argument("--about", choices=("design", "uixmap"), default="design")
     one.add_argument("--open", action="store_true")
 
     waiver = group("waiver", "The exceptions log.")
     one = add(waiver, "add", cmd_waiver_add, "Record an exception that the user approved.", writes=True)
-    one.add_argument("--kind", required=True, choices=("break", "against-advice"))
+    one.add_argument("--kind", choices=("break", "against-advice"))
+    one.add_argument("--check", metavar="C05", help="instead of --kind: a check of check.py")
+    one.add_argument("--target", help="what the finding of that check names")
     one.add_argument("--rules", metavar="ID,ID")
     for name in ("--scope", "--where", "--reason", "--advice", "--words", "--date", "--note"):
         one.add_argument(name)

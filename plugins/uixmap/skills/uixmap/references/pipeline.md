@@ -23,7 +23,7 @@ One project can have several interfaces, for example a customer app and an admin
 - **Who:** `uixmap-analyst`, once for each interface.
 - **Steps:** `understanding.md`.
 - **Saved:** `interfaces.json`, `understanding/<interface>.md` in the user's language, `understanding/<interface>.profile.json`.
-- **Stop 1:** the user reads the file and approves it with a sentence that has a clear yes and names the interface, by id or by display name. `build.py approve` saves the sentence. Without it no board of that interface can be built.
+- **Stop 1:** the user reads the file and says yes, in any wording, to the list of `owner.py show`. `build.py approve --shown` saves it. Without it no board of that interface can be built.
 
 ## Stage 3. Questions
 
@@ -121,19 +121,19 @@ gates.py cost report
 | Stop | After | What opens it |
 |---|---|---|
 | 0 | The map | The user says go |
-| 1 | The understanding file | A sentence with a clear yes, naming each interface, saved with `build.py approve` |
+| 1 | The understanding file | A plain yes to the list of `owner.py show`, saved with `build.py approve --shown` |
 | Paste | The questions board | The pasted text |
 | 2 | The summary | The user accepts or changes the tree |
 | 3 | Matched rules | The user settles the conflicts |
-| Look | The drawn directions | A sentence that names a direction, saved with `look.py choose` |
-| Board | Each base board, each batch of pages | A sentence with a clear yes, naming each board, saved with `build.py approve` |
-| Issues | The list of gaps | A clear yes that holds the number of this list |
+| Look | The drawn directions | A reply that names a direction, saved with `look.py choose` |
+| Board | Each base board, each batch of pages | The same, for the boards and new rules on the list |
+| Issues | The list of gaps | A plain yes to this list, asked alone |
 
 If the user said "do not ask me", choose the proposed option at stops 0, 2 and 3, write the choice down and go on. At the look, go on with the strongest direction and say why, without `look.py choose`. Stop 1, the board approvals and the issues still wait for the user's own words. If work must go on while an approval is open, do other work that does not need it: read another interface, prepare its questions, or check finished boards.
 
 ## User notes, at any time
 
-A correction, a taste, a fact about the business: save the exact words with `rules.py note add` before you judge them. If the note is right, fits this product and holds in more than one place, it becomes a project rule and the user sees its wording. The steps are in `project-rules.md`.
+A correction, a taste, a fact about the business: save the exact words with `rules.py note add` before you judge them. A note about uixmap itself goes to `rules.py note add --about uixmap`. If the note is right, fits this product and holds in more than one place, it becomes a project rule and the user sees its wording. The steps are in `project-rules.md`.
 
 ## Only trying it out
 

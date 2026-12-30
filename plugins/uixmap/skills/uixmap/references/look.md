@@ -11,10 +11,10 @@ The plugin has **no look of its own**. It has rules for a good one (group `LK`),
 3. **Look at the page yourself**, in light and dark, in each language, and on a phone width. Ask the five questions below. A weak direction goes back; do not show it only to have three.
 4. **Build.** `look.py build` writes `dist/look.html`. Give the path. When `project.publish` allows it, also as a private page (`share.md`).
 5. **Stop.** The user takes one direction, or mixes: "number 2, with the buttons of number 1". A note such as "none of them, warmer" goes back to step 1 with their exact words.
-6. **Save the choice.** `look.py choose --direction <id> --words "<sentence, unchanged>"`, and `--mix button=<id>` for each part they took from another one. The sentence must name the direction by its name or number. If it names another one too, that one needs its `--mix`. A later change to the page or to one of these directions ends the choice: show it again.
+6. **Save the choice.** `look.py choose --direction <id>`, and `--mix button=<id>` for each part they took from another one. The user's reply must say which direction, by its name or number; the script reads it from the record (`--words` only where no hook ran). If it names another one too, that one needs its `--mix`. A later change to the page or to one of these directions ends the choice: show it again.
 7. **Then the design system.** The designer turns the chosen direction into tokens and components. `baseboards.py check` reports B15 on a design system with no chosen look.
 
-"Do not ask me": choose the strongest direction for this product, say which and why, and go on. Do not run `look.py choose` with words the user did not say. B15 then stays a warning, and the look is shown again with the design system board.
+"Do not ask me": choose the strongest direction for this product, say which and why, and go on. Do not run `look.py choose` for them. B15 then stays a warning, and the look is shown again with the design system board.
 
 ## Where a look comes from
 

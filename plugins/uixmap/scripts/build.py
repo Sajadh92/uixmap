@@ -16,6 +16,7 @@ sys.dont_write_bytecode = True
 import argparse
 import base64
 import contextlib
+import datetime
 import html
 import importlib.util
 import io
@@ -850,6 +851,7 @@ class Content:
         mapping = {rel: sha for rel, sha in self.reader.inputs.items()
                    if rel not in parts and rel not in self.around
                    and not rel.startswith(("rules/", "understanding/", "shell/bar.", "_engine/assets/shell/bar."))}
+        mapping = {rel: sha for rel, sha in mapping.items() if not is_chrome(rel)}
         mapping.update({rel: digest(part) for rel, part in parts.items()})
         groups = {name: {} for name in GROUPS}
         for rel, sha in mapping.items():
@@ -1061,6 +1063,14 @@ def group_of(rel, board_id, pages):
     return "shared"
 
 
+def is_chrome(rel):
+    """A file of uixmap's own pages: the bar, the spec, the index and the other pages it draws. It is no part of the design."""
+    if not rel.startswith("_engine/assets/"):
+        return False
+    name = rel[len("_engine/assets/"):]
+    return name.startswith("templates/") or name.startswith("shell/") and name not in ("shell/frame.html", "shell/frame.js")
+
+
 class Recheck:
     """Compares recorded inputs with the files as they are now. Each file is hashed once."""
 
@@ -1214,15 +1224,27 @@ def effective_status(board, manifest_entry, approvals):
     entry = approvals.get(board["id"])
     if not entry:
         return "proposed", None         # C17 reports it; a missing approval is never shown as one
-    if entry["sha256"] != manifest_entry.get("hash"):
-        then, now = entry.get("groups") or {}, manifest_entry.get("groups") or {}
-        reason = next((g for g in GROUPS if then.get(g) != now.get(g)), "own")
+    reason = uixlib.changed_group(entry, manifest_entry.get("hash"), manifest_entry.get("groups"))
+    if reason:
         return "stale", {"reason": reason}
     then = entry.get("needs") or {}
     for name, sha in (manifest_entry.get("needs") or {}).items():
-        if then.get(name) != sha:
+        base = approvals.get(name) or {}
+        same = base and then.get(name) == base.get("sha256") and (manifest_entry.get("steady") or {}).get(name)
+        if then.get(name) != sha and not same:
             return "stale", {"reason": "base", "from": name}
     return "approved", None
+
+
+def _base_boards(source, board, entries, approvals):
+    """({base board: its hash now}, {base board: whether it is still as it was approved}).
+
+    A components board is left out. A page holds the colours, the fonts and the files of the parts it uses in its own
+    hash, so a part that is added there, or changed and not used here, is no reason to look at this page again.
+    """
+    bases = [n for n in source.needs(board) if n in entries and source.by_id[n]["kind"] != "system"]
+    return ({n: entries[n]["hash"] for n in bases},
+            {n: bool(approvals.get(n)) and not uixlib.changed_group(approvals[n], entries[n]["hash"], entries[n].get("groups")) for n in bases})
 
 
 def read_manifest(project):
@@ -1291,7 +1313,7 @@ def status(project):
     rows = []
     for board in source.boards:
         now = entries[board["id"]]
-        now["needs"] = {n: entries[n]["hash"] for n in source.needs(board)}
+        now["needs"], now["steady"] = _base_boards(source, board, entries, approvals)
         effective, stale = with_rules(board, now, approvals, old_rules)
         rows.append({"id": board["id"], "title": board.get("title") or board["id"], "kind": board["kind"],
                      "file": uixlib.board_file(board), "status": board.get("status"), "effective": effective,
@@ -1328,66 +1350,195 @@ def understanding_faults(project, interface):
     return (text or "understanding.py ended with exit code %d" % done.returncode) if done.returncode else ""
 
 
-def approve(project, id, words):
-    """Append one approval in the user's own words to approvals.json and return the entry."""
-    if Source(project).demo:
+def _entry(project, source, id):
+    """(what an approval of this id binds, the findings of reading it). BuildError when there is nothing to approve."""
+    if id.startswith("understanding/"):
+        name = id.split("/", 1)[1]
+        if name not in [i["id"] for i in source.interfaces]:
+            raise BuildError('interfaces.json has no interface "%s"' % name)
+        sha = uixlib.understanding_hash(project, name)
+        if sha is None:
+            raise BuildError("understanding/%s.md or understanding/%s.profile.json is missing" % (name, name))
+        return {"id": id, "kind": "understanding", "sha256": sha}, []
+    if id not in source.by_id:
+        raise BuildError('boards.json has no board "%s"' % id)
+    _refresh_tokens(project, {}, force=False)
+    findings, board = [], source.by_id[id]
+    if board.get("status") == "retired":
+        raise BuildError('"%s" is retired, so there is nothing to approve' % id)
+    content = Content(project, source, board, uixlib.Reader(project), findings)
+    needs = {n: Content(project, source, source.by_id[n], uixlib.Reader(project), []).hash for n in source.needs(board)}
+    return {"id": id, "kind": "board", "v": 2, "sha256": content.hash, "groups": content.groups, "needs": needs}, findings + [content]
+
+
+def item_of(project, id):
+    """What stands on the list for the owner: the id, what it is now, and its name."""
+    source = Source(project)
+    if source.demo:
         raise BuildError("A demo project has nothing to approve")
-    if not isinstance(words, str) or len(words.strip()) < 3:
-        raise BuildError("--words needs the user's own sentence, 3 characters or more")
+    with uixlib.BuildLock(project):
+        entry, _ = _entry(project, source, id)
+    names = uixlib.names_for(project, id)
+    names = names[1:] or names or [id]
+    return {"id": id, "sha": entry["sha256"], "name": names[-1] if id.startswith("understanding/") else names[:2][-1]}
+
+
+def _faults(project, source, entry, findings):
+    """BuildError when the thing itself is not ready, whatever the owner said."""
+    id = entry["id"]
+    if entry["kind"] == "understanding":
+        name = id.split("/", 1)[1]
+        faults = understanding_faults(project, name)
+        if faults:
+            raise BuildError('%s\nThe understanding of "%s" has problems and cannot be approved' % (faults, name), 1)
+        return
+    import check
+    content, board = findings[-1], source.by_id[id]
+    findings = findings[:-1]
+    as_shown = () if board["kind"] == "index" else (id,)
+    findings += [f for f in check.run(project, boards=[id], proposed=as_shown) if f.check != "C16"]
+    if as_shown and board.get("status") not in ("proposed", "approved"):    # else rules.py has said it already
+        findings += _open_rules(content)
+    errors = [uixlib.format_finding(f) for f in findings
+              if f.level == "error" and f.board in ("", id) and not _only_missing_approval(f, id)]
+    if errors:
+        raise BuildError("\n".join(errors + ['"%s" has %d errors and cannot be approved' % (id, len(errors))]), 1)
+
+
+def _consent_of(project, id, sha, words):
+    """What the entry keeps of the owner's yes. BuildError when there is none for this content."""
     try:
         import consent
+        import owner
     except ImportError:         # the engine copy in a project builds, but approves nothing
         raise BuildError("consent.py is not next to this build.py. Use the build.py of the plugin for an approval") from None
+    found = owner.verdict(project, {id: sha})
+    if found.state != owner.OFF:
+        if words is not None and owner.spoke(project, words)[0] != owner.YES:
+            raise BuildError("These are not the words of a reply of the owner. Leave --words out: the reply is on record")
+        if found.state == owner.YES:
+            return {"said": found.proof()}
+        if found.state == owner.DOUBT:
+            raise BuildError("The reply is no clear yes (%s). Nothing is recorded. Run the same command as a plain command of its "
+                             "own, so that the owner is asked once in a window" % found.why)
+        raise BuildError("Nothing is recorded: %s" % found.why)
+    if not isinstance(words, str) or len(words.strip()) < 3:
+        raise BuildError("--words needs the user's own sentence, 3 characters or more: %s" % found.why)
+    entry = {"id": id, "sha256": sha, "words": words.strip()}
+    if not uixlib.approval(project, [entry], id, sha):
+        raise BuildError('The sentence must name "%s" or its display name, because %s'
+                         % (id.replace("understanding/", ""), found.why))
+    doubt = consent.problem(words, names=uixlib.names_for(project, id))
+    if doubt:
+        raise BuildError("%s. Nothing is recorded. Ask the user for a plain yes that names it" % (doubt[:1].upper() + doubt[1:]))
+    return {"words": words.strip()}
+
+
+def _save_entries(project, entries):
+    path = project.path("approvals.json")
+    data = uixlib.read_json(path) if os.path.exists(path) else {"v": 1, "approvals": []}
+    if not isinstance(data, dict) or not isinstance(data.setdefault("approvals", []), list):
+        raise BuildError('approvals.json: "approvals" must be a list inside one JSON object')
+    data["approvals"] += entries
+    uixlib.write_json(path, data)
+    for entry in entries:
+        if entry["kind"] == "board":
+            _mark_approved(project, entry["id"])
+
+
+def approve(project, id, words=None):
+    """Append one approval to approvals.json and return the entry."""
+    if Source(project).demo:
+        raise BuildError("A demo project has nothing to approve")
     with uixlib.BuildLock(project):     # one approval or build at a time, from the read to the save
         source = Source(project)
-        if id.startswith("understanding/"):
-            name = id.split("/", 1)[1]
-            if name not in [i["id"] for i in source.interfaces]:
-                raise BuildError('interfaces.json has no interface "%s"' % name)
-            sha = uixlib.understanding_hash(project, name)
-            if sha is None:
-                raise BuildError("understanding/%s.md or understanding/%s.profile.json is missing" % (name, name))
-            faults = understanding_faults(project, name)
-            if faults:
-                raise BuildError('%s\nThe understanding of "%s" has problems and cannot be approved' % (faults, name), 1)
-            entry = {"id": id, "kind": "understanding", "sha256": sha}
-        else:
-            if id not in source.by_id:
-                raise BuildError('boards.json has no board "%s"' % id)
-            _refresh_tokens(project, {}, force=False)
-            findings = []
-            board = source.by_id[id]
-            if board.get("status") == "retired":
-                raise BuildError('"%s" is retired, so there is nothing to approve' % id)
-            content = Content(project, source, board, uixlib.Reader(project), findings)
-            needs = {n: Content(project, source, source.by_id[n], uixlib.Reader(project), []).hash
-                     for n in source.needs(board)}
-            entry = {"id": id, "kind": "board", "sha256": content.hash, "groups": content.groups, "needs": needs}
-        entry.update(words=words.strip(), date=uixlib.today())
-        if not uixlib.approval(project, [entry], id, entry["sha256"]):
-            raise BuildError('The sentence must name "%s" or its display name' % id.replace("understanding/", ""))
-        doubt = consent.problem(words, names=uixlib.names_for(project, id))
-        if doubt:
-            raise BuildError("%s. Nothing is recorded. Ask the user for a plain yes that names it" % (doubt[:1].upper() + doubt[1:]))
+        entry, findings = _entry(project, source, id)
+        if entry["kind"] == "understanding":
+            _faults(project, source, entry, findings)
+        entry.update(_consent_of(project, id, entry["sha256"], words), at=uixlib.now_iso(), date=uixlib.today())
         if entry["kind"] == "board":
-            import check
-            as_shown = () if board["kind"] == "index" else (id,)
-            findings += [f for f in check.run(project, boards=[id], proposed=as_shown) if f.check != "C16"]
-            if as_shown and board.get("status") not in ("proposed", "approved"):    # else rules.py has said it already
-                findings += _open_rules(content)
-            errors = [uixlib.format_finding(f) for f in findings
-                      if f.level == "error" and f.board in ("", id) and not _only_missing_approval(f, id)]
-            if errors:
-                raise BuildError("\n".join(errors + ['"%s" has %d errors and cannot be approved' % (id, len(errors))]), 1)
-        path = project.path("approvals.json")
-        data = uixlib.read_json(path) if os.path.exists(path) else {"v": 1, "approvals": []}
-        if not isinstance(data, dict) or not isinstance(data.setdefault("approvals", []), list):
-            raise BuildError('approvals.json: "approvals" must be a list inside one JSON object')
-        data["approvals"].append(entry)
-        uixlib.write_json(path, data)
-        if entry["kind"] == "board":
-            _mark_approved(project, id)
+            _faults(project, source, entry, findings)
+        _save_entries(project, [entry])
     return entry
+
+
+def approve_shown(project):
+    """The whole list the owner saw, on their one reply. ([entries], [what was held back and why]).
+
+    A board with errors stays open and the others are saved: an error in one is no reason to ask for the rest again.
+    """
+    import owner
+    import rules
+    if Source(project).demo:
+        raise BuildError("A demo project has nothing to approve")
+    found, items = owner.standing(project)
+    if found.state != owner.YES:
+        raise BuildError("Nothing is recorded: %s" % (found.why or "the reply is no clear yes"))
+    other = [i["id"] for i in items if i["id"].startswith("issues:") or i["id"] == "publish" or i["id"].startswith("exception:")]
+    if other:
+        raise BuildError("%s has a command of its own, see backend.md, share.md and project-rules.md" % ", ".join(other))
+    saved, held = [], []
+    with uixlib.BuildLock(project):
+        source, ready = Source(project), []
+        for item in [i for i in items if not i["id"].startswith("rule:")]:
+            try:
+                entry, findings = _entry(project, source, item["id"])
+                if entry["sha256"] != item.get("sha"):
+                    raise BuildError("It changed after the owner saw it. Show it again")
+                _faults(project, source, entry, findings)
+                ready.append(item["id"])
+            except BuildError as err:
+                held.append({"id": item["id"], "why": str(err)})
+        left = {h["id"] for h in held}
+        for item in [i for i in items if i["id"].startswith("rule:")]:
+            rule = rules.project_rule(project.design, item["id"][5:])
+            if item.get("board") in left:
+                held.append({"id": item["id"], "why": "It waits with its board %s" % item["board"]})
+            elif not rule or rules.rule_sha(rule) != item.get("sha"):
+                held.append({"id": item["id"], "why": "The rule changed after the owner saw it. Show it again"})
+            else:
+                rules.approve_rule(project.design, rule["id"], found.proof(), uixlib.now_iso())
+                saved.append({"id": item["id"], "kind": "rule", "said": found.proof(), "at": uixlib.now_iso()})
+        source, entries = Source(project), []       # the approved rules stand on the boards, so they are read again
+        for id in ready:
+            entry, _ = _entry(project, source, id)
+            entry.update(said=found.proof(), at=uixlib.now_iso(), date=uixlib.today())
+            entries.append(entry)
+        _save_entries(project, entries)
+    return entries + saved, held
+
+
+def undo(project):
+    """Take back what the last reply approved. The boards go back to waiting for a yes."""
+    import owner
+    import rules
+    with uixlib.BuildLock(project):
+        path = project.path("approvals.json")
+        data = uixlib.read_json(path) if os.path.exists(path) else {}
+        rows = data.get("approvals") if isinstance(data, dict) else None
+        dated = [(str(r.get("at") or r.get("date") or ""), r) for r in rows or [] if isinstance(r, dict)]
+        rule_rows = [r for r in rules.approved_rules(project.design) if isinstance(r["approved"].get("said"), dict)]
+        dated += [(str(r["approved"].get("at") or ""), r["approved"]) for r in rule_rows]
+        if not dated:
+            raise BuildError("There is no approval to take back")
+        newest = max(dated, key=lambda pair: pair[0])[1]
+        said = newest.get("said")
+        same = (lambda r: r.get("said") == said) if said else (lambda r: r is newest)
+        gone = [r["id"] for r in rows or [] if isinstance(r, dict) and same(r)]
+        if gone:
+            data["approvals"] = [r for r in rows if not (isinstance(r, dict) and same(r))]
+            uixlib.write_json(path, data)
+            tree, left = uixlib.read_json(project.path("boards.json")), {r.get("id") for r in data["approvals"] if isinstance(r, dict)}
+            for board in tree["boards"]:
+                if board.get("id") in gone and board.get("status") == "approved" and board["id"] not in left:
+                    board["status"] = "proposed"
+            uixlib.write_json(project.path("boards.json"), tree)
+        for rule in rule_rows if said else []:
+            if same(rule["approved"]):
+                rules.reopen_rule(project.design, rule["id"])
+                gone.append("rule:" + rule["id"])
+        owner.add(project, "undo", os.environ.get("CLAUDE_CODE_SESSION_ID") or owner.session_of(owner.read(project)), ids=gone)
+    return gone
 
 
 def _mark_approved(project, board_id):
@@ -1698,7 +1849,7 @@ def _run(project, only, every, dirty_only, discard_edits):
     old_rules = stale_by_rule(project) if any(b.get("status") == "approved" for b in source.boards) else set()
     for name, entry in entries.items():
         board = source.by_id[name]
-        entry["needs"] = {n: entries[n]["hash"] for n in source.needs(board) if n in entries}
+        entry["needs"], entry["steady"] = _base_boards(source, board, entries, approvals)
         entry["status"] = board.get("status")
         entry["effective"], entry["stale"] = with_rules(board, entry, approvals, old_rules)
         if name in scope and board.get("status") == "approved" and name not in approvals:
@@ -1886,6 +2037,28 @@ def _summary(project, result):
     return out
 
 
+def local_time(text):
+    """A stored UTC time in the time of this computer, as people read it."""
+    try:
+        when = datetime.datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+    except (TypeError, ValueError):
+        return str(text or "")
+    return when.astimezone().strftime("%Y-%m-%d %H:%M")
+
+
+def receipt(project, saved, held):
+    """What to tell the owner after a yes: what it covered, what it did not, and the way back."""
+    lines = []
+    for entry in saved:
+        id = entry["id"]
+        name = id if entry["kind"] == "rule" else (uixlib.names_for(project, id)[1:] or [id])[-1]
+        lines.append("approved: %s%s, %s" % (id, "" if name == id else " (%s)" % name, local_time(entry["at"])))
+    for row in held:
+        lines.append("not approved: %s. %s" % (row["id"], row["why"]))
+    lines.append("Tell the owner in one or two lines what was approved. build.py undo takes it back.")
+    return lines
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0].startswith("-") and argv[0] not in ("-h", "--help"):
@@ -1900,14 +2073,28 @@ def main(argv=None):
     one.add_argument("--quiet", action="store_true")
     two = commands.add_parser("status", help="show the status of every board")
     three = commands.add_parser("approve", help="record the user's approval")
-    three.add_argument("--id", required=True, help="understanding/<interface> or a board id")
-    three.add_argument("--words", required=True, help="the user's own sentence, unchanged")
-    for command in (one, two, three):
+    what = three.add_mutually_exclusive_group(required=True)
+    what.add_argument("--shown", action="store_true", help="everything on the list the owner just saw (owner.py show)")
+    what.add_argument("--id", help="understanding/<interface> or a board id")
+    three.add_argument("--words", help="the user's own sentence, unchanged; only needed where the hooks do not run")
+    four = commands.add_parser("undo", help="take back what the last reply approved")
+    for command in (one, two, three, four):
         command.add_argument("--project", metavar="DIR")
         command.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:
         project = uixlib.find_project(args.project)
+        if args.command == "approve" and args.shown:
+            saved, held = approve_shown(project)
+            if args.json:
+                _say(json.dumps({"approved": saved, "held": held}, ensure_ascii=False))
+            else:
+                _say("\n".join(receipt(project, saved, held)))
+            return 1 if held else 0
+        if args.command == "undo":
+            gone = undo(project)
+            _say(json.dumps({"undone": gone}) if args.json else "taken back: %s" % ", ".join(gone))
+            return 0
         if args.command == "approve":
             # asked before the approval: the new status makes the last build old
             reviewed = args.json or args.id.startswith("understanding/") or _reviewed(project, args.id)

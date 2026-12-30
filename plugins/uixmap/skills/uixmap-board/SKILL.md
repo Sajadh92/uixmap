@@ -131,12 +131,13 @@ gates.py check --board <board>
 1. Only when the check of step 7 exits 0: set the board to `proposed` in `boards.json`, repeat step 6 with its exit codes, and ask for the result again. If it does not pass now, set it back to `wip` and fix it first.
 2. Tell the user, in short lines: the path of the board, what it holds, new project rules with their exact words, exceptions, gaps of the backend, what you proposed that they did not ask for, how many matched rules are still `undecided` (`coverage` in `rules.py spec --board <board>`), and every line `not checked` of the result.
 3. Follow `../uixmap/references/share.md`: propose the private page once, or update it when the user said yes before.
-4. Say that the approval sentence needs a clear yes, such as "I approve ...", and the name of the board: its id, its number and slug, or its title. **Stop.**
+4. `owner.py show --ids <board>` pins what they are about to approve, with the new rules of the board. Show that list. Any plain yes covers it: ask for no name and no set sentence. **Stop.**
 
 After their message:
 
-- **It approves and names the board:** `build.py approve --id <board> --words "<sentence, unchanged>"`. It sets the status in `boards.json` too. Build again, and tell the user if it notes a base board that is not approved yet. Approve new rules only if the message covers them.
-- **It approves but names nothing, or names the board with no clear yes:** ask once for a short sentence with both. "Continue" and "do not ask me" are not approvals.
+- **It is a yes, in any wording:** `build.py approve --shown`. It saves the board and its new rules together and sets the status in `boards.json` too. Build again, tell the user in one line what was approved and when, and tell them if it notes a base board that is not approved yet.
+- **It is not clear:** run the same command as a plain command of its own. The user is asked once in a window. "Continue" and "do not ask me" approve nothing.
+- **It is about uixmap itself** (its bar, its questions, its own pages), not about their design: `rules.py note add --about uixmap --words "<exact words>"`, and tell them the number it gives. It makes no project rule.
 - **It has notes:** save the exact words with `rules.py note add`, then follow the user note section of `project-rules.md`. A note that is right and holds in more places becomes a project rule. Then go back to step 4.
 
 ## Changing an approved board

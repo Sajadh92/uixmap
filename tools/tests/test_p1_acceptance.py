@@ -245,11 +245,12 @@ class AcceptanceTest(Demo):
         self.assertEqual([b["effective"] for b in self.build()["boards"].values() if b["status"] == "approved"], ["approved"] * 2)
         h.edit_json(self.path("boards/shared/02-design-system/board.json"), lambda b: b["summary"].append("One more line."))
         boards = self.build()["boards"]
-        self.assertEqual(boards["app/10-sample"]["stale"], {"reason": "base", "from": "shared/02-design-system"})
+        self.assertIsNone(boards["app/10-sample"]["stale"])        # a line on the components board changes no page
         self.assertEqual(boards["shared/02-design-system"]["stale"], {"reason": "own"})
-        self.assertEqual({b["effective"] for n, b in boards.items() if n != "shared/00-index"}, {"stale"})
         report = uixlib.read_json(self.path("dist/changes.json"))
-        self.assertEqual({s["id"] for s in report["stale"]}, {"shared/02-design-system", "app/10-sample"})
+        self.assertEqual({s["id"] for s in report["stale"]}, {"shared/02-design-system"})
+        h.edit_json(self.path("tokens/primitives.json"), lambda t: t["color"]["neutral"]["50"].update({"$value": "#f4f6f8"}))
+        self.assertEqual(self.build()["boards"]["app/10-sample"]["stale"], {"reason": "tokens"})    # but its colours do
 
     def test_draft_with_errors_builds_with_banner(self):                # A9
         h.edit_json(self.path("data/strings.ar.json"), lambda s: s.pop("list.title") and None)

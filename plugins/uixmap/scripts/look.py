@@ -303,6 +303,14 @@ def forms_of(names, number):
     return forms
 
 def choose(project, wanted, words, mix):
+    import owner
+    state, row = owner.spoke(project, words)
+    if state == owner.NO:
+        raise Refused("These are not the words of a reply of the owner. Leave --words out: the reply is on record.")
+    if state == owner.YES:
+        words = row.get("text") or ""
+    elif words is None:
+        raise UsageError("--words needs the owner's sentence, because no reply is on record here: the hooks of uixmap did not run.")
     data = data_of(project)
     all_of = directions(data)
     one = next((d for d in all_of if d["id"] == wanted), None)
@@ -379,7 +387,8 @@ def choose(project, wanted, words, mix):
     if more:
         raise Refused("The sentence also names \"%s\". Give --mix for each part that is taken from it, or ask the owner which one "
                       "they mean." % "\", \"".join(more))
-    data["choice"] = {"direction": wanted, "mix": parts, "words": words, "date": uixlib.today(), "sha": seal(data, wanted, parts, text(project, PAGE))}
+    data["choice"] = {"direction": wanted, "mix": parts, **({"said": owner.Verdict(owner.YES, "", row).proof()} if row else {"words": words}),
+                      "at": uixlib.now_iso(), "date": uixlib.today(), "sha": seal(data, wanted, parts, text(project, PAGE))}
     uixlib.write_json(project.path(*JSON.split("/")), data)
     return data["choice"]
 
@@ -401,7 +410,7 @@ def main(argv=None):
     commands.add_parser("build", parents=[common], help="check, then write dist/look.html")
     one = commands.add_parser("choose", parents=[common], help="save the direction the owner chose")
     one.add_argument("--direction", required=True, metavar="ID")
-    one.add_argument("--words", required=True, help="the owner's sentence, unchanged")
+    one.add_argument("--words", help="the owner's sentence, unchanged; only needed where the hooks do not run")
     one.add_argument("--mix", action="append", default=[], metavar="PART=ID", help="a part taken from another direction")
     commands.add_parser("signs", parents=[common], help="measured signs of a dated look in tokens and components")
     args = parser.parse_args(argv)

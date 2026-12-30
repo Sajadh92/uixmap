@@ -6,10 +6,13 @@ import sys
 
 sys.dont_write_bytecode = True
 
+import atexit
 import html.parser
 import json
 import os
+import shutil
 import subprocess
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PLUGIN = os.path.join(ROOT, "plugins", "uixmap")
@@ -17,12 +20,14 @@ NOW = "2026-01-01T00:00:00Z"
 
 os.environ["UIXMAP_NOW"] = NOW
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
+os.environ["CLAUDE_CONFIG_DIR"] = tempfile.mkdtemp(prefix="uix claude ")      # no test writes into the folder of the user
+atexit.register(shutil.rmtree, os.environ["CLAUDE_CONFIG_DIR"], True)
 if os.path.join(PLUGIN, "scripts") not in sys.path:
     sys.path.insert(0, os.path.join(PLUGIN, "scripts"))
 
 import uixlib
 
-_OUTSIDE_ENV = ("CLAUDE_PLUGIN_ROOT", "CLAUDE_PLUGIN_DATA", "CLAUDE_PROJECT_DIR", "UIXMAP_ASSETS", "UIXMAP_SCRIPTS")
+_OUTSIDE_ENV = ("CLAUDE_PLUGIN_ROOT", "CLAUDE_PLUGIN_DATA", "CLAUDE_PROJECT_DIR", "CLAUDE_CODE_SESSION_ID", "UIXMAP_ASSETS", "UIXMAP_SCRIPTS")
 
 
 def script(name):

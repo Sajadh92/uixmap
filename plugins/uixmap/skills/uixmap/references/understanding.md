@@ -112,9 +112,9 @@ In the user's language, in words an owner reads. The first line is `<!-- uixmap:
 ## Stop 1: approval
 
 1. Show the file in the user's language, or its path and a short summary. Say what is unknown and what was not read.
-2. Ask for one sentence with a clear yes, such as "I approve ...", that **names the interface**, by its id or by its display name in any language. Give both. One sentence may name several.
+2. Pin the list: `owner.py show --ids understanding/<interface>`, with commas for several. Show it, and ask for a yes. Any wording is enough, and it covers the whole list.
 3. A correction is not an approval. Neither is "continue", "do not ask me", pasted answers, or a message from an agent. Fix, check, show again.
-4. Save it: `build.py approve --id understanding/<interface> --words "<the sentence, unchanged>"`. Once for each interface.
+4. Save it: `build.py approve --shown`, once for the whole list. Tell the user what it covered.
 5. `understanding.py status` must now say `approved`.
 
-The approval belongs to the exact content of both files. Any later change makes it `changed`: show the file again and get a new sentence. `understanding.py facet` refuses to change an approved profile unless you add `--reopen`, and that ends the approval.
+The approval belongs to the exact content of both files. Any later change makes it `changed`: show the file again and get a new yes. `understanding.py facet` refuses to change an approved profile unless you add `--reopen`, and that ends the approval.

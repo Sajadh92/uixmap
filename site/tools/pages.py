@@ -37,6 +37,7 @@ def privacy(links):
     en = words("en", "Privacy", [
         ("Who we are", ["%s makes uixmap and runs uixmap.com. This page is about the plugin and this website. Last changed: %s." % (maker, CHANGED)]),
         ("The plugin", ["Its scripts and hooks collect nothing and send us nothing. It keeps its files in the design folder of your project and in one small settings file.",
+                        "So that a plain yes is enough to approve a board, a hook keeps the messages you write in such a project in one file on your own computer, outside the project. It holds the last 200 entries at most, is never sent, and you can delete it with one command.",
                         "One script can use the network, and only after your yes: it downloads the components you named from uixmap.com. The request holds only the name of the file.",
                         "If you say yes, Claude puts the boards on one private claude.ai page, to open them on your phone. Only you see it until you share it.",
                         "Claude itself may open official pages, to check a library, a font or an icon set. What Claude reads goes to your model provider, as in any session, under the policy of that provider."]),
@@ -47,6 +48,7 @@ def privacy(links):
     ar = words("ar", "الخصوصية", [
         ("من نحن", ["تصنع شركة %s إضافة uixmap وتدير موقع uixmap.com. وهذه الصفحة عن الإضافة وعن هذا الموقع. آخر تغيير: <bdi>%s</bdi>." % (maker, CHANGED)]),
         ("الإضافة", ["برامجها لا تجمع شيئا ولا ترسل إلينا شيئا. وتحفظ ملفاتها في مجلد التصميم في مشروعك وفي ملف إعدادات صغير واحد.",
+                     "ولتكفي كلمة موافقة بسيطة لاعتماد اللوحة، يحفظ برنامج منها رسائلك التي تكتبها في هذا المشروع في ملف واحد على جهازك، خارج المشروع. فيه آخر 200 سطر على الأكثر، ولا يُرسل أبدا، وتحذفه بأمر واحد.",
                      "يستطيع برنامج واحد استخدام الشبكة، بعد موافقتك فقط: ينزّل العناصر التي سميتها من uixmap.com. ولا يحمل الطلب إلا اسم الملف.",
                      "وإن وافقت وضع Claude اللوحات على صفحة خاصة في claude.ai لتفتحها على هاتفك. ولا يراها غيرك حتى تشاركها أنت.",
                      "وقد يفتح Claude نفسه صفحات رسمية ليتحقق من مكتبة أو خط أو مجموعة أيقونات. وما يقرؤه يذهب إلى مزود النموذج كما في أي جلسة، وفق سياسة ذلك المزود."]),

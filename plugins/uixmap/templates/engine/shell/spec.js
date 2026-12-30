@@ -18,7 +18,7 @@
       a11yParts: 'What each component promises', role: 'Role and name', keys: 'Keyboard', focus: 'Focus', announces: 'What is read out', native: 'Native name', noNative: 'no name yet',
       id: 'Id', rule: 'Rule', why: 'Why', source: 'Source', status: 'Status', tryIt: 'Try', reason: 'Reason', name: 'Name', states: 'States',
       variants: 'Variants', what: 'What moves', trigger: 'Starts when', duration: 'Time', easing: 'Curve', reduced: 'With less motion', key: 'Key',
-      version: 'Version', date: 'Date', change: 'Change', device: 'Device', size: 'Size', touch: 'Smallest control', advice: 'Advised instead', words: 'Words of the user',
+      version: 'Version', date: 'Date', change: 'Change', device: 'Device', size: 'Size', touch: 'Smallest control', advice: 'Advised instead', words: 'Words of the user', onRecord: 'Approved by the owner',
       applied: 'applied', skipped: 'left out', ask: 'open question', approved: 'approved', proposed: 'waits for approval', inherited: 'comes from a base board',
       design: 'design decision', screens: 'Screens', langs: 'Languages', themes: 'Themes', devices: 'Devices', roles: 'Roles', data: 'Data sets',
       covered: '{n} of {m} matching rules are applied. Not decided yet: {k}.', report: 'Last build', api: 'Backend check', apiLead: 'What the server must give each element, and whether it does today.', noApi: 'No element is linked to the backend yet.',
@@ -42,7 +42,7 @@
       a11yParts: 'ما الذي يضمنه كل مكون', role: 'الدور والاسم', keys: 'لوحة المفاتيح', focus: 'التركيز', announces: 'ما يُقرأ بصوت', native: 'الاسم في المنصة', noNative: 'لا يوجد اسم بعد',
       id: 'الرقم', rule: 'القاعدة', why: 'السبب', source: 'المصدر', status: 'الحالة', tryIt: 'جرّب', reason: 'السبب', name: 'الاسم', states: 'الحالات',
       variants: 'الأشكال', what: 'ما الذي يتحرك', trigger: 'متى يبدأ', duration: 'المدة', easing: 'المنحنى', reduced: 'مع تقليل الحركة', key: 'المفتاح',
-      version: 'النسخة', date: 'التاريخ', change: 'التغيير', device: 'الجهاز', size: 'القياس', touch: 'أصغر عنصر تحكم', advice: 'النصيحة البديلة', words: 'كلام المستخدم',
+      version: 'النسخة', date: 'التاريخ', change: 'التغيير', device: 'الجهاز', size: 'القياس', touch: 'أصغر عنصر تحكم', advice: 'النصيحة البديلة', words: 'كلام المستخدم', onRecord: 'وافق عليها المالك',
       applied: 'مطبقة', skipped: 'متروكة', ask: 'سؤال مفتوح', approved: 'معتمدة', proposed: 'تنتظر الاعتماد', inherited: 'من لوحة أساسية',
       design: 'قرار تصميم', screens: 'الشاشات', langs: 'اللغات', themes: 'المظاهر', devices: 'الأجهزة', roles: 'الأدوار', data: 'مجموعات البيانات',
       covered: 'القواعد المطبقة: {n} من {m}. لم تُحسم بعد: {k}.', report: 'آخر بناء', api: 'فحص الخادم', apiLead: 'ما الذي يجب أن يعطيه الخادم لكل عنصر، وهل يعطيه اليوم.', noApi: 'لا يوجد عنصر مربوط بالخادم بعد.',
@@ -54,6 +54,14 @@
   };
   var words = WORDS.en, say = function (key) { return key; };     /* say: the words of the bar file, given by the host */
   function w(key) { return words[key] || WORDS.en[key] || key; }
+
+  /* the time of a yes: kept in UTC, read in the time of this device */
+  function when(said) {
+    var at = said.at && new Date(said.at);
+    if (!at || isNaN(at)) return said.date;
+    var two = function (n) { return ('0' + n).slice(-2); };
+    return at.getFullYear() + '-' + two(at.getMonth() + 1) + '-' + two(at.getDate()) + ' ' + two(at.getHours()) + ':' + two(at.getMinutes());
+  }
 
   function el(tag, props, children) {
     var node = document.createElement(tag);
@@ -234,7 +242,7 @@
     if (!rows.length) return [el('p', { text: w(rules ? 'noExceptions' : 'noMethod') })];
     return [table(w('exceptions'), [w('id'), w('rule'), w('reason'), w('advice'), w('words'), w('date')], rows.map(function (one) {
       var said = one.approved || {};
-      return [code(one.id || one.kind), code(plain(one.rules) || [one.check, one.target].filter(Boolean).join(' ')), one.reason, one.advice, said.words, code(said.date)];
+      return [code(one.id || one.kind), code(plain(one.rules) || [one.check, one.target].filter(Boolean).join(' ')), one.reason, one.advice, said.words || w('onRecord'), code(when(said))];
     }))];
   }
   function log(data) {

@@ -870,17 +870,43 @@ def names_for(project, id):
     return list(dict.fromkeys(names))
 
 
-def approval(project, approvals, id, current_sha):
+def consented(approved):
+    """True when a record holds what a yes leaves behind: the owner's words (before 0.2), or the mark of their reply."""
+    if not isinstance(approved, dict):
+        return False
+    words, said = approved.get("words"), approved.get("said")
+    known = isinstance(said, dict) and re.fullmatch(r"[0-9a-f]{64}", str(said.get("sha256") or "")) and said.get("at")
+    return bool(approved.get("date") and (known or isinstance(words, str) and words.strip()))
+
+
+def changed_group(entry, sha, groups):
+    """The first group of files that is not what was approved, or None. The tool around the design does not count.
+
+    An entry from before 0.2 has the whole engine in "engine", with the bar and the pages of uixmap itself, so there that
+    group cannot tell whether the design changed. A new version of uixmap is no reason to ask for every approval again.
+    """
+    if entry.get("sha256") == sha:
+        return None
+    then, now = entry.get("groups"), groups
+    if not isinstance(then, dict) or not isinstance(now, dict):
+        return "own"
+    names = ("engine", "tokens", "shared", "own") if entry.get("v") == 2 else ("tokens", "shared", "own")
+    return next((name for name in names if then.get(name) != now.get(name)), None)
+
+
+def approval(project, approvals, id, current_sha, groups=None):
     """The valid approval of this id, or None.
 
     approvals: the content of approvals.json, or its list. Only the newest (last) entry of the id
-    counts. It is valid when its sha256 is the current one and its words name the id.
+    counts. It is valid when it is for the current content, and holds a yes that was about this id.
     """
     rows = approvals.get("approvals") if isinstance(approvals, dict) else approvals
     mine = [r for r in rows or [] if isinstance(r, dict) and r.get("id") == id]
-    if not mine or not current_sha or mine[-1].get("sha256") != current_sha:
+    if not mine or not current_sha or changed_group(mine[-1], current_sha, groups):
         return None
     words = mine[-1].get("words")
+    if isinstance(mine[-1].get("said"), dict):
+        return mine[-1] if consented(mine[-1]) else None
     if not isinstance(words, str):
         return None
     sentence = _plain(words)
