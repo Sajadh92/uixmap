@@ -12,6 +12,8 @@
       s2: 'Colours by job', p2: 'Each colour is named after what it does. Every pair that is used together shows its measured contrast.',
       r2: ['Text needs 4.5:1 on its background. Large text, borders and the focus ring need 3:1.', 'Colour never carries a meaning alone. Add a word or an icon.'],
       pairs: 'Pairs in use, theme: {n}', all: 'All colours, theme: {n}', noPairs: 'No pairs are declared for this theme.',
+      ways: 'The main button, two ways', waysT: 'The brand colour is too light to stand out from a light page by itself. Both ways below can be read. Say which one you want.',
+      way_brand: 'The brand colour as it is, with a dark label and a darker edge', way_deep: 'A darker shade of the brand colour', chosen: 'In use now', wayFill: 'Fill', wayText: 'Label', wayEdge: 'Edge',
       alike: 'Colours that look alike', alikeT: 'Do not tell these apart by colour alone: {n}. Use an icon and a word.', noAlike: 'No two colour families are too close to tell apart.',
       s3: 'Type', p3: 'Sizes, weights, and the font and line height of each language.',
       r3: ['Use these sizes only. A new size is a decision for the whole product.', 'Each language keeps its own line height, because letters differ in height.'],
@@ -50,6 +52,8 @@
       s2: 'الألوان حسب الوظيفة', p2: 'كل لون اسمه حسب عمله. وكل زوج يُستخدم معا يظهر معه تباينه المقاس.',
       r2: ['النص يحتاج 4.5:1 فوق خلفيته. النص الكبير والحدود وحلقة التركيز تحتاج 3:1.', 'اللون لا يحمل المعنى وحده. أضف كلمة أو أيقونة.'],
       pairs: 'الأزواج المستخدمة، المظهر: {n}', all: 'كل الألوان، المظهر: {n}', noPairs: 'لا توجد أزواج معلنة لهذا المظهر.',
+      ways: 'الزر الرئيسي بطريقتين', waysT: 'لون الهوية فاتح، فلا يبرز وحده فوق صفحة فاتحة. الطريقتان أدناه مقروءتان. قل أيهما تريد.',
+      way_brand: 'لون الهوية كما هو، مع نص داكن وحد أغمق', way_deep: 'درجة أغمق من لون الهوية', chosen: 'المستخدمة الآن', wayFill: 'التعبئة', wayText: 'النص', wayEdge: 'الحد',
       alike: 'ألوان متشابهة', alikeT: 'لا تفرق بين هذه باللون وحده: {n}. استخدم أيقونة وكلمة.', noAlike: 'لا توجد عائلتان متقاربتان لدرجة يصعب معها التفريق.',
       s3: 'النص', p3: 'الأحجام والأوزان، وخط كل لغة وارتفاع سطرها.',
       r3: ['استخدم هذه الأحجام فقط. أي حجم جديد قرار للمنتج كله.', 'لكل لغة ارتفاع سطر خاص، لأن ارتفاع الحروف يختلف.'],
@@ -192,6 +196,20 @@
         return html`<div class="t-system-step"><i class="t-system-fill" style="background:${css(own[name])}" aria-hidden="true"></i>${code(name)}${code(hex(own[name]))}</div>`;
       })}</div>`;
     };
+    /* A light brand colour gives the owner a choice. Both answers are drawn on the page colour of the theme. */
+    var ways = function () {
+      var list = tokens.buttons || [];
+      if (!list.length) return '';
+      return html`<h3>${w('ways')}</h3><p class="t-system-quiet t-system-ask">${w('waysT')}</p>${list.map(function (row) {
+        var theme = themes.filter(function (one) { return one.id === row.theme; })[0];
+        return theme ? html`<div class="t-system-ways">${['brand', 'deep'].map(function (way) {
+          var one = row[way];
+          return html`<div class="uix-box t-system-cell"><span class="t-system-row"><b>${w('way_' + way)}</b>${tokens.button === way ? html` <span class="t-system-tag">${w('chosen')}</span>` : ''}${themes.length > 1 ? quiet(theme.label) : ''}</span>
+            <div ${window.UIXPAGE.paper({ lang: say.lang, dir: say.dir, theme: theme.id })}><button type="button" class="t-system-button" style="--_bg:${one.bg};--_text:${one.text};--_edge:${one.edge}">${w('button')}</button></div>
+            <span class="t-system-row">${[['wayFill', 'bg'], ['wayText', 'text'], ['wayEdge', 'edge']].map(function (part) { return html`<span>${quiet(w(part[0]))} ${code(one[part[1]])}</span>`; })}</span></div>`;
+        })}</div>` : '';
+      })}`;
+    };
     var alike = function () {
       var list = (tokens.collisions || []).map(function (one) {
         if (typeof one === 'string') return one;
@@ -333,7 +351,7 @@
       'DS-00': style,
       'DS-01': ramps,
       'DS-02': function () {
-        return html`${themes.map(function (theme) {
+        return html`${ways()}${themes.map(function (theme) {
           return html`<h3>${w('pairs', theme.label)}</h3>${pairs(theme)}<h3>${w('all', theme.label)}</h3>${semantic(theme)}`;
         })}<h3>${w('alike')}</h3>${alike()}`;
       },

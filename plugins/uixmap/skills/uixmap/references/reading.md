@@ -14,6 +14,10 @@ Scripts do not read the project for meaning. A script finds only what it was wri
 6. **Close the gaps.** When the verdict is `gaps`, send readers only for the gaps, then coverage again. Example limit: two rounds. What is still open goes under "Not read" in the understanding file.
 7. **Snapshot.** Run `understanding.py snapshot`. It saves a hash of every file that was read.
 
+## Files outside the project
+
+The backend, or another product to learn from, may live in its own folder. Ask the user which folder may be read, then run `scaffold.py source ../backend` once: it stands under `sources` in `.uixmap.json`. A reader gets it as `ROOT: ../backend`, and evidence is `../backend/src/Orders.cs:41`. Copy nothing. If a copy is needed all the same, it goes in `<design>/sources/`: no check reads that folder, and nothing in it counts as part of the design.
+
 ## Parts
 
 | Part | What the reader looks for |

@@ -429,7 +429,9 @@ class ProjectMode(Base):
         for option in (("--board", "m/20-orders"), ("--screen", "orders")):
             here = u.ids(self.ok("match", "--interface", "m", *option)["in"])
             self.assertEqual([i for i in flat if i in here], here, option)
-            for gone in set(flat) - set(here):      # only what speaks of a part that this screen does not have
+            kept = set(self.ok("match", "--interface", "m", *option)["kept"])
+            self.assertEqual("--board" in option, "BD1" in kept)
+            for gone in set(flat) - set(here) - kept:      # only what speaks of a part that this screen does not have
                 own = about[gone] - general
                 self.assertTrue(own, gone)
                 self.assertFalse(own & set(TABLE_BOARD["part"]), gone)
@@ -466,8 +468,12 @@ class ProjectMode(Base):
                            ("MO8", ["--status", "na", "--reason", "Nothing moves"])):
             self.ok("decide", "--board", "m/20-orders", "--rule", rule, *more)
         out = self.ok("totals")
-        self.assertEqual((out["library"], out["used"], out["na"], out["skipped"]), (len(self.index["rules"]), 2, 1, 0))
-        self.assertEqual(out["used_ids"], sorted(["CL4", "AX1"], key=u.ids(self.index["rules"]).index))
+        kept = self.ok("match", "--board", "m/20-orders")["kept"]
+        self.assertEqual((out["library"], out["used"], out["na"], out["skipped"]), (len(self.index["rules"]), 2 + len(kept), 1, 0))
+        self.assertEqual(out["used_ids"], sorted(["CL4", "AX1"] + kept, key=u.ids(self.index["rules"]).index))
+        row = next(r for r in out["used_rules"] if r["id"] == "CL4")
+        self.assertEqual(row["boards"], ["m/20-orders"])
+        self.assertTrue(row["en"] and row["ar"])
         self.assertEqual(out["total"], out["library"] + out["project"])
         board = next(b for b in out["boards"] if b["board"] == "m/20-orders")
         self.assertEqual((board["applied"], board["na"]), (2, 1))

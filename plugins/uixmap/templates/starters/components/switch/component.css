@@ -6,7 +6,7 @@
 .c-switch-box:checked~.c-switch-on{display:inline}
 .c-switch-box{position:relative;flex:none;order:1;inline-size:calc(var(--space-6) * 2);block-size:calc(var(--space-6) + var(--space-1));padding:0;border:var(--border-thick) solid var(--border-main);border-radius:var(--radius-full);background-color:var(--bg-surface);cursor:pointer}
 .c-switch-box::before{position:absolute;inset-block-start:calc(50% - var(--space-2));inset-inline-start:var(--space-1);inline-size:var(--space-4);block-size:var(--space-4);border-radius:var(--radius-full);background-color:var(--text-muted);content:""}
-.c-switch-box:checked{border-color:var(--action-bg);background-color:var(--action-bg)}
+.c-switch-box:checked{border-color:var(--action-edge,var(--action-bg));background-color:var(--action-bg)}
 .c-switch-box:checked::before{inset-inline-start:calc(100% - var(--space-4) - var(--space-1));background-color:var(--action-text)}
 .c-switch-row:hover .c-switch-box,.c-switch-row.is-hover .c-switch-box{border-color:var(--text-main)}
 .c-switch-row:active .c-switch-box,.c-switch-row.is-pressed .c-switch-box{border-color:var(--text-main);outline:var(--border-thin) solid var(--text-main)}

@@ -14,7 +14,7 @@ Do this before you design a board, in this order.
 
 1. **Match.** `rules.py match --interface merchant --board merchant/20-orders`
    One line per rule: id, level, text, and `via`, the tags that brought it in.
-2. **Inherited ids.** Rules under `inherited` already live in a base board as a token or a component. Use that token or component. Do not apply the rule again and do not load its text.
+2. **Inherited ids.** Rules under `inherited` already live in a base board as a token or a component. Use that token or component. Do not apply the rule again and do not load its text. The ids under `kept` are the work of the plugin itself on every board: nobody decides them.
 3. **Reasons.** `rules.py show --board merchant/20-orders --brief --out <design>/reviews/merchant--20-orders/rules.json`
    One file for the designer: each rule under `in` and `project` with its level, `x`, text, reason, and example when it has one. 80 rules are about 40 KB. Add recipe keys to the same command. `--out` takes only a `.json` file in that folder.
 4. **Show.** `rules.py show DT8 FM54`

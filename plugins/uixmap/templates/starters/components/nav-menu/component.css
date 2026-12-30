@@ -9,7 +9,7 @@
 [dir="rtl"] .c-nav-menu-arrow{transform:scaleX(-1)}
 [aria-expanded="true"]>.c-nav-menu-arrow{rotate:90deg}
 [dir="rtl"] [aria-expanded="true"]>.c-nav-menu-arrow{rotate:-90deg}
-.c-nav-menu-item[aria-current="page"]{border-color:var(--action-bg);font-weight:var(--type-weight-bold)}
+.c-nav-menu-item[aria-current="page"]{border-color:var(--action-edge,var(--action-bg));font-weight:var(--type-weight-bold)}
 .c-nav-menu-item:hover,.c-nav-menu-item.is-hover{background-color:var(--bg-page);text-decoration:underline;text-underline-offset:var(--space-1)}
 .c-nav-menu-item:active,.c-nav-menu-item.is-pressed{border-color:currentcolor}
 .c-nav-menu-item:focus-visible,.c-nav-menu-item.is-focus{outline:var(--border-thick) solid var(--focus-ring);outline-offset:calc(var(--border-thick) * -1)}

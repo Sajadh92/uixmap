@@ -975,6 +975,8 @@ def c07(ctx):
             found.append(ctx.error("C07", rel, ctx.line(rel, "pairs", pair.get("fg")), "The pair %s on %s needs \"min\" "
                                    "4.5 or 3." % (pair.get("fg"), pair.get("bg"))))
     paired = {pair.get("fg") for pair in pairs}
+    if "action.edge" in paired:         # the edge draws the shape of the button, so its fill may be light
+        paired.add("action.bg")
     for key in every if pairs else []:
         if re.match(r"^(?:text|action|link)\.|^status\.[^.]+\.(?:text|on)$", key) and key not in paired:
             found.append(ctx.error("C07", rel, 0, "Token \"%s\" is in no pair, so its contrast is not known." % key))

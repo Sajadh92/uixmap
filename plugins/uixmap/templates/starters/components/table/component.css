@@ -17,7 +17,7 @@
 .c-table-scroll .c-table-actions{position:sticky;inset-inline-end:0;background-color:inherit;white-space:nowrap}
 .c-table-row{border-block-start:var(--border-thin) solid var(--border-main)}
 .c-table-row:hover,.c-table-row.is-hover{outline:var(--border-thin) solid var(--border-main);outline-offset:calc(var(--border-thin) * -1)}
-.c-table-row.is-selected{border-inline-start:var(--space-1) solid var(--action-bg)}
+.c-table-row.is-selected{border-inline-start:var(--space-1) solid var(--action-edge,var(--action-bg))}
 .c-table-sort{display:inline-flex;align-items:center;gap:var(--space-1);min-inline-size:var(--size-touch-min);margin-inline:calc(var(--space-1) * -1);padding-inline:var(--space-1);min-block-size:var(--size-touch-min);text-align:start}
 .c-table-way,[aria-sort="ascending"] .c-table-none,[aria-sort="descending"] .c-table-none{display:none}
 .c-table-none,[aria-sort="ascending"] .c-table-way,[aria-sort="descending"] .c-table-way{display:grid;flex:none}

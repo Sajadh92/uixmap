@@ -1,6 +1,6 @@
 /* The base layer of every page: nothing stays at the browser default.
    A neutral start. Redesign it for the project, with tokens only. */
-:root{color-scheme:light dark;accent-color:var(--action-bg);caret-color:var(--action-bg);scrollbar-color:var(--border-main) transparent;scrollbar-width:thin;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:root{color-scheme:light dark;accent-color:var(--action-edge,var(--action-bg));caret-color:var(--action-edge,var(--action-bg));scrollbar-color:var(--border-main) transparent;scrollbar-width:thin;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background-color:var(--bg-page);color:var(--text-main);font-family:var(--type-family);font-size:var(--type-size-md);font-weight:var(--type-weight-regular);line-height:var(--type-leading);cursor:default}
 p,li,dd,dt,td,th,h1,h2,h3,h4,h5,h6{cursor:text}

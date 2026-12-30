@@ -25,6 +25,8 @@
   function tag(name) { return name ? el('span', { class: 'uix-st', 'data-st': 'proposed', text: w[name] || name }) : null; }
   function cell(one) {
     if (typeof one === 'string') return [words(one)];
+    if (one.links) return one.links.map(function (link) { return el('span', { class: 'uix-line' }, cell(link)); });
+    if (one.href) return [el('a', { href: one.href, dir: 'auto', text: one.text })];
     if (one.time !== undefined) return [el('time', { class: 'uix-num', datetime: one.time, text: nice(one.time) })];
     return [one.text ? words(one.text) : null, one.note ? el('small', { class: 'uix-quiet uix-line', text: one.note }) : null, tag(one.tag)].concat(codes(one.code));
   }
@@ -39,7 +41,7 @@
   function section(one) {
     var wide = !one.items || one.items.length > 5;
     var frame = one.frame ? el('iframe', { title: one.title, sandbox: 'allow-scripts', srcdoc: one.frame }) : null;
-    return el('section', { class: 'uix-sec', id: 's-' + one.id, 'data-wide': wide }, [el('header', {}, [el('div', {}, [words(one.title, 'h2'), one.note ? words(one.note, 'p') : null])]),
+    return el('section', { class: 'uix-sec', id: 's-' + one.id, 'data-wide': wide }, [one.plain ? null : el('header', {}, [el('div', {}, [words(one.title, 'h2'), one.note ? words(one.note, 'p') : null])]),
       one.text ? el('p', { class: 'uix-none', text: one.text }) : null,
       one.items ? el('ul', { class: 'uix-lines' }, one.items.map(function (item) { return el('li', {}, [words(item.text), item.tag ? ' ' : null, tag(item.tag)].concat(codes(item.code))); })) : null,
       one.cards ? el('div', { class: 'uix-cards' }, one.cards.map(card)) : null, one.table ? table(one.table) : null, frame]);

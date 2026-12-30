@@ -99,7 +99,7 @@ What the action names mean:
 
 | Action | What you do |
 |---|---|
-| `tokens` | A new brand colour: `tokens.py derive --brand "#rrggbb" --force`. It makes the ramps and the button colours again, and prints a note for each pick that was changed by hand. Such a pick stays as it is: show it to the user. For any other change `build.py build` is enough |
+| `tokens` | A new brand colour: `tokens.py derive --brand "#rrggbb" --force`. It makes the ramps and the button colours again, and prints a note for each pick that was changed by hand. Such a pick stays as it is: show it to the user. `--button brand` or `--button deep` answers how a light brand colour is used on the button. For any other change `build.py build` is enough |
 | `frames` | Add or remove frames. Design the new ones, do not only stretch the old |
 | `strings` | Write the missing texts in the new language, and add its `family` and `leading` to tokens/type.json: a font that covers its letters and a line height that fits them |
 | `glyphs` | Check each font file for that language with `glyphs.py check` |

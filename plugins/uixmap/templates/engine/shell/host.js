@@ -182,6 +182,11 @@
     normalise();
   }
   /* A journey links to one screen and state: board.html#s=list&st=empty. */
+  /* The number of rules on a page, and the list of all rules, lead here: board.html#rules. */
+  function toRules() {
+    var part = location.hash === '#rules' && document.querySelector('#uix-part-method');
+    if (part) { window.UIXSPEC.only([]); part.scrollIntoView(); }
+  }
   function fromAddress() {
     var wanted = new URLSearchParams(location.hash.slice(1)), screen = wanted.get('s');
     if (!screen || !has(screens, screen)) return false;
@@ -310,7 +315,7 @@
   }
   /* The head of the page: what this board is, in one line, its figures, and one related board. */
   function figures() {
-    var out = [], add = function (noun, n) { if (n) out.push([n, amount('f_' + noun, n)]); };
+    var out = [], add = function (noun, n, to) { if (n) out.push([n, amount('f_' + noun, n), to]); };
     if (!FLUID) {
       var states = {}, role = (data.axes || []).filter(function (axis) { return axis.id === 'role'; })[0];
       screens.forEach(function (screen) { (screen.states || []).forEach(function (state) { states[state.id] = 1; }); });
@@ -321,8 +326,9 @@
     } else {
       if (KIND === 'system' && (/-components$/.test(board.id) || !((data.nav || {}).boards || []).some(function (row) { return /-components$/.test(row.id); }))) add('part', ((data.spec || {}).components || []).length);
       add('lang', data.langs.length);
-      add('rule', (((data.spec || {}).rules || {}).coverage || {}).applied);
     }
+    var sum = ((data.spec || {}).rules || {}).coverage || {};
+    add('rule', (sum.applied || 0) + (sum.inherited || 0) + (sum.kept || 0), '#rules');
     return out;
   }
   function related() {
@@ -1042,6 +1048,8 @@
     chrome();
     /* The address with ?print=1 is the printed form of the board. export.py opens it for a PDF. */
     if (new URLSearchParams(location.search).get('print') === '1') openPaper(); else if (!INDEX) render(true);
+    window.addEventListener('hashchange', toRules);
+    toRules();
     window.addEventListener('hashchange', function () { if (!paper && fromAddress()) render(); });
     new ResizeObserver(fit).observe($('stage'));
     new ResizeObserver(function () { stick(); placeSpot(); }).observe($('wb'));

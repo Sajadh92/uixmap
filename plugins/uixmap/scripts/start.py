@@ -39,7 +39,8 @@ WORDS = {
            "f_used": "used here", "f_project": "of this project", "f_exceptions": "exceptions", "own_rules": "Rules made for this project",
            "own_rules_line": "They come from your notes and from the facts of your product.", "no_rules": "No rule of its own yet.",
            "why": "Why", "example": "Example", "exceptions": "Exceptions", "exceptions_line": "Where the design goes against a rule, and who wanted it.",
-           "advice": "Our advice", "rule": "Rule", "by_board": "Rules on each board", "board": "Board", "used": "Used", "skipped": "Left out", "na": "Does not apply",
+           "advice": "Our advice", "rule": "Rule", "by_board": "Rules on each board", "by_board_line": "Press a board to read its rules one by one.", "board": "Board",
+           "in_use": "Rules of the library in use", "in_use_line": "Each one with the boards that follow it.", "boards": "Boards", "used": "Used", "own": "Of this project", "skipped": "Left out", "na": "Does not apply",
            "notes": "Your notes", "note": "Note", "became": "What came of it", "no_exceptions": "No exception.", "proposed": "Waiting for your answer",
            "wait": "Not decided yet"},
     "ar": {"understanding": "ما فهمناه", "understanding_line": "اقرأه بعين صاحب المشروع: ما الصحيح، وما الخطأ، وما الناقص.",
@@ -61,7 +62,8 @@ WORDS = {
            "f_used": "مستخدمة هنا", "f_project": "خاصة بهذا المشروع", "f_exceptions": "استثناء", "own_rules": "قواعد كُتبت لهذا المشروع",
            "own_rules_line": "تأتي من ملاحظاتك ومن حقائق منتجك.", "no_rules": "لا توجد قاعدة خاصة بعد.",
            "why": "السبب", "example": "مثال", "exceptions": "الاستثناءات", "exceptions_line": "أين يخالف التصميم قاعدة، ومن أراد ذلك.",
-           "advice": "نصيحتنا", "rule": "القاعدة", "by_board": "القواعد في كل لوحة", "board": "اللوحة", "used": "مستخدمة", "skipped": "متروكة", "na": "لا تنطبق",
+           "advice": "نصيحتنا", "rule": "القاعدة", "by_board": "القواعد في كل لوحة", "by_board_line": "اضغط على لوحة لتقرأ قواعدها واحدة واحدة.", "board": "اللوحة",
+           "in_use": "قواعد المكتبة المستخدمة", "in_use_line": "كل قاعدة ومعها اللوحات التي تتبعها.", "boards": "اللوحات", "used": "مستخدمة", "own": "خاصة بالمشروع", "skipped": "متروكة", "na": "لا تنطبق",
            "notes": "ملاحظاتك", "note": "الملاحظة", "became": "ماذا نتج عنها", "no_exceptions": "لا يوجد استثناء.", "proposed": "تنتظر جوابك",
            "wait": "لم تُقرر بعد"}}
 
@@ -259,6 +261,12 @@ class Start:
 
     # ---------------------------------------------------------------- rules
 
+    def _to_rules(self, id):
+        """The name of a board as a link to the rules on its own page. A board with no page is only a name."""
+        board = self.boards.get(id)
+        there = board and os.path.isfile(self.project.path("dist", uixlib.board_file(board)))
+        return dict({"text": self._name(id)}, **({"href": uixlib.board_file(board) + "#rules"} if there else {}))
+
     def ruled(self, totals):
         """totals: what `rules.py totals` says, or None when no rule was looked at yet."""
         given = totals or {}
@@ -272,14 +280,18 @@ class Start:
                   "text": one.get("text") or "", "facts": [[self.say["why"], one.get("why") or ""]]} for one in own]
         rows = [[", ".join(one.get("rules") or []) or one.get("check") or self.say["advice"], one.get("reason") or "", one.get("advice") or one.get("target") or "",
                  self._name(one["where"]) if one.get("where") in self.boards else self.side(one["where"]) if one.get("where") else self.say["product"]] for one in live]
-        boards = [[self._name(one.get("board") or one.get("id") or ""), str(one.get("applied", "")), str(one.get("skipped", "")), str(one.get("na", "")), str(one.get("project", ""))]
+        boards = [[self._to_rules(one.get("board") or one.get("id") or ""), str(sum(one.get(k) or 0 for k in ("applied", "inherited", "kept"))), str(one.get("skipped", "")), str(one.get("na", "")), str(one.get("project", ""))]
                   for one in _list(given.get("boards"))]
+        language = "ar" if self.lang == "ar" else "en"
+        library = [[{"text": one.get(language) or "", "code": one["id"]}, {"links": [self._to_rules(id) for id in one.get("boards") or []]}]
+                   for one in _list(given.get("used_rules"))]
         heard = [[one.get("words") or "", " ".join(filter(None, [one.get("ref"), one.get("explain")])) or self.say["wait"], {"time": one.get("date") or ""}] for one in notes]
         sections = [
             dict({"id": "own", "title": self.say["own_rules"], "note": self.say["own_rules_line"]}, **({"cards": cards} if cards else {"text": self.say["no_rules"]})),
             dict({"id": "exceptions", "title": self.say["exceptions"], "note": self.say["exceptions_line"]},
                  **({"table": {"heads": [self.say["rule"], self.say["why"], self.say["advice"], self.say["board"]], "rows": rows}} if rows else {"text": self.say["no_exceptions"]})),
-            boards and {"id": "boards", "title": self.say["by_board"], "table": {"heads": [self.say[k] for k in ("board", "used", "skipped", "na", "f_project")], "rows": boards}},
+            boards and {"id": "boards", "title": self.say["by_board"], "note": self.say["by_board_line"], "table": {"heads": [self.say[k] for k in ("board", "used", "skipped", "na", "own")], "rows": boards}},
+            library and {"id": "library", "title": self.say["in_use"], "note": self.say["in_use_line"], "table": {"heads": [self.say["rule"], self.say["boards"]], "rows": library}},
             heard and {"id": "notes", "title": self.say["notes"], "table": {"heads": [self.say["note"], self.say["became"], self.say["when"]], "rows": heard}}]
         return row, self.page(row, sections, [(given.get("library") or 0, self.say["f_library"]), (given.get("used") or 0, self.say["f_used"]),
                                               (len(own), self.say["f_project"]), (len(live), self.say["f_exceptions"])])
@@ -292,7 +304,7 @@ class Start:
         draft = self.project.path("look", "draft.html")
         if os.path.isfile(draft) and not choice:            # the chosen look takes its place
             row = dict(self.row("draft", "pen", state="wip", at=_when(draft)), counts=False)
-            yield row, self.page(row, [{"id": "draft", "title": self.say["draft"], "note": self.say["draft_line"], "frame": _text(draft)}])
+            yield row, self.page(row, [{"id": "draft", "title": self.say["draft"], "plain": True, "frame": _text(draft)}])
         page = self.project.path("dist", "look.html")
         if os.path.isfile(page):
             yield self.row("look", "pen", state="approved" if choice else "proposed", file="look.html",

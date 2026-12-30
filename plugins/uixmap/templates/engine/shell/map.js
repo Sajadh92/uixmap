@@ -44,9 +44,9 @@
 
   function figures(boards) {
     var totals = (host.data.nav || {}).totals || {}, rows = [[w('of', { n: done(boards), m: boards.length }), w('approvedBoards')]];
-    if (totals.library) rows.push([w('of', { n: totals.applied, m: totals.library }), w('applied')]);
-    if (totals.project) rows.push([totals.project, w('own')]);
-    return el('ul', { class: 'uix-sums' }, rows.map(function (row) { return el('li', {}, [el('b', { text: row[0] }), el('span', { text: row[1] })]); }));
+    if (totals.library) rows.push([w('of', { n: totals.applied, m: totals.library }), w('applied'), 'start--rules.html']);
+    if (totals.project) rows.push([totals.project, w('own'), 'start--rules.html']);
+    return el('ul', { class: 'uix-sums' }, rows.map(function (row) { var both = [el('b', { text: row[0] }), el('span', { text: row[1] })]; return el('li', {}, row[2] ? [el('a', { href: row[2] }, both)] : both); }));
   }
   function fold(part, groups) {
     var mine = groups.filter(function (one) { return one.part === part; }), all = [].concat.apply([], mine.map(function (one) { return one.boards; }));

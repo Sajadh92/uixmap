@@ -465,6 +465,11 @@ class TextsTest(ContentCase):
         self.assertIn("same: 3", out)
         self.assertEqual(self.state(), before)
 
+    def test_texts_by_language_are_the_same(self):
+        self.call("texts", "--from", "-", data={"en": {"a.b": "A", "a.c": "C"}, "ar": {"a.b": "أ", "a.c": "ج"}})
+        self.assertEqual([(row["a.b"], row["a.c"]) for row in self.texts()], [("A", "C"), ("أ", "ج")])
+        self.assertIn("ar", self.call("texts", "--from", "-", data={"en": {"a.d": "A"}}, code=2)[1])
+
     def test_another_value_needs_replace(self):
         before, given = self.state(), {"list.title": {"en": "Goods", "ar": "المنتجات"}, "a.b": {"en": "A", "ar": "أ"}}
         err = self.call("texts", "--from", "-", data=given, code=3)[1]

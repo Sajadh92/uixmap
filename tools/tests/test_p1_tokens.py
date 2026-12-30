@@ -256,7 +256,8 @@ class DeriveTest(TokenCase):
                 self.assertEqual(source["$extensions"]["derive"]["source"], brand)
                 for theme, value in self.made["action"].items():        # a button that is not the brand is said aloud
                     noted = any('"%s": the button' % theme in note for note in self.made["notes"])
-                    self.assertEqual(noted, value != brand and theme != "chrome", (theme, value))
+                    edged = lock["colors"][theme]["action.edge"] != lock["colors"][theme]["action.bg"]
+                    self.assertEqual(noted, (value != brand or edged) and theme != "chrome", (theme, value))
                 self.check_collisions(lock, source["$extensions"]["derive"]["collisions"])
 
     def check_collisions(self, lock, listed):
@@ -320,6 +321,43 @@ class DeriveTest(TokenCase):
         for theme in ("dark", "dim", "chrome"):
             self.assertRegex(out, 'button in "%s": #[0-9a-f]{6}\n' % theme)
         self.assertRegex(out, 'note: Theme "dark": the button uses brand')
+
+    def test_the_owner_chooses_the_button_of_a_light_brand(self):
+        project = self.fresh("#f2cd00")
+
+        def light():
+            return {k: uixlib.hex_from_rgba(v) for k, v in uixlib.read_json(project.path("tokens/tokens.lock.json"))["colors"]["light"].items()}
+
+        self.assertEqual(light()["action.bg"], "#f2cd00")
+        self.assertNotEqual(light()["action.edge"], "#f2cd00")
+        code, out, err = h.run("tokens", "derive", "--brand", "#f2cd00", "--force", "--button", "deep", "--project", self.tmp)
+        self.assertEqual((code, err), (0, ""), out)
+        self.assertIn("the owner can choose the button (now: deep)", out)
+        self.assertNotEqual(light()["action.bg"], "#f2cd00")
+        self.assertEqual(light()["action.bg"], light()["action.edge"])
+        self.again(project, "#f2cd00")                                  # the answer stays
+        self.assertNotEqual(light()["action.bg"], "#f2cd00")
+        kept = uixlib.read_json(project.path("tokens/primitives.json"))["$extensions"]["derive"]
+        self.assertEqual((kept["button"], [row["theme"] for row in kept["buttons"]]), ("deep", ["light"]))
+
+    def test_a_project_from_before_the_choice_keeps_its_button_until_asked(self):
+        project = self.fresh("#f2cd00")
+        h.run("tokens", "derive", "--brand", "#f2cd00", "--force", "--button", "deep", "--project", self.tmp)
+
+        def older(tokens):
+            for block in tokens["themes"].values():
+                del block["action"]["edge"]
+            for pair in tokens["pairs"]:
+                pair["fg"] = pair["fg"].replace("action.edge", "action.bg")
+        self.edit(project, "semantic", older)
+        self.edit(project, "primitives", lambda t: [t["$extensions"]["derive"].pop(key) for key in ("button", "buttons")])
+        before = self.text(project, "tokens/semantic.json")
+        self.again(project, "#f2cd00")
+        self.assertEqual(self.text(project, "tokens/semantic.json"), before)
+        code, out, err = h.run("tokens", "derive", "--brand", "#f2cd00", "--force", "--button", "brand", "--project", self.tmp)
+        self.assertEqual((code, err), (0, ""), out)
+        self.assertIn('button in "light": #f2cd00 (the brand colour)', out)
+        self.assertIn("action.edge", self.text(project, "tokens/semantic.json"))
 
     def test_a_pick_changed_by_hand_is_kept_and_named(self):
         for theme in ("light", "dark", "dim"):

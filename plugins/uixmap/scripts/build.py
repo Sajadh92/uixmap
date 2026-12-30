@@ -891,7 +891,8 @@ class Content:
         if self.kind == "system":
             derive = ((self._json("tokens/primitives.json").get("$extensions") or {}).get("derive") or {})
             frame["tokens"] = {k: self.lock.get(k) or {} for k in ("colors", "primitives", "numbers")}
-            frame["tokens"].update(pairs=self.lock.get("pairs") or [], collisions=derive.get("collisions") or [])
+            frame["tokens"].update(pairs=self.lock.get("pairs") or [], collisions=derive.get("collisions") or [],
+                                   button=derive.get("button") or "", buttons=derive.get("buttons") or [])
             frame["icons"] = sprite_icons(self.sprite)
             frame["components"] = [dict(row, dir=c["meta"].get("dir"), sample=c["meta"].get("sample"))
                                    for row, c in zip(self.data["spec"]["components"], self.components)]

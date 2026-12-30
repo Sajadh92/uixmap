@@ -22,9 +22,9 @@
       id: 'Id', rule: 'Rule', why: 'Why', source: 'Source', status: 'Status', tryIt: 'Try', reason: 'Reason', name: 'Name', states: 'States',
       variants: 'Variants', what: 'What moves', trigger: 'Starts when', duration: 'Time', easing: 'Curve', reduced: 'With less motion', key: 'Key',
       version: 'Version', date: 'Date', change: 'Change', device: 'Device', size: 'Size', touch: 'Smallest control', advice: 'Advised instead', words: 'Words of the user', onRecord: 'Approved by the owner',
-      applied: 'applied', skipped: 'left out', na: 'does not apply here', ask: 'open question', approved: 'approved', proposed: 'waits for approval', inherited: 'comes from a base board',
+      applied: 'applied', skipped: 'left out', na: 'does not apply here', ask: 'open question', approved: 'approved', proposed: 'waits for approval', inherited: 'comes from a base board', kept: 'kept by UIX-Map',
       design: 'design decision', screens: 'Screens', what_: 'Values', langs: 'Languages', themes: 'Themes', devices: 'Devices', roles: 'Roles', data: 'Data sets',
-      covered: 'Rules that match this board: {m}. Applied: {n}. From a base board: {b}. Left out with a reason: {s}. Do not apply here: {a}. Not decided yet: {k}.', report: 'Last build', api: 'Backend check', apiLead: 'What the server must give each element, and whether it does today.',
+      covered: 'Rules that match this board: {m}. Applied: {n}. From a base board: {b}. Kept by UIX-Map on every board: {e}. Left out with a reason: {s}. Do not apply here: {a}. Not decided yet: {k}.', report: 'Last build', api: 'Backend check', apiLead: 'What the server must give each element, and whether it does today.',
       screen: 'Screen', element: 'Element', endpoint: 'Endpoint', field: 'Field', needsBoards: 'Boards this one builds on', notApplicable: 'States that do not apply', file: 'Source folder', rulesOf: 'Rules',
       be_yes: 'ready', be_partial: 'partly there', be_missing: 'missing', be_later: 'later', be_changed: 'design changed', be_done: 'done now',
       gaps: 'What the backend lacks', gapsLead: 'Each gap has a number that never changes. The developers use the same number.', noGaps: 'Nothing is missing for this board.',
@@ -48,9 +48,9 @@
       id: 'الرقم', rule: 'القاعدة', why: 'السبب', source: 'المصدر', status: 'الحالة', tryIt: 'جرّب', reason: 'السبب', name: 'الاسم', states: 'الحالات',
       variants: 'الأشكال', what: 'ما الذي يتحرك', trigger: 'متى يبدأ', duration: 'المدة', easing: 'المنحنى', reduced: 'مع تقليل الحركة', key: 'المفتاح',
       version: 'النسخة', date: 'التاريخ', change: 'التغيير', device: 'الجهاز', size: 'القياس', touch: 'أصغر عنصر تحكم', advice: 'النصيحة البديلة', words: 'كلام المستخدم', onRecord: 'وافق عليها المالك',
-      applied: 'مطبقة', skipped: 'متروكة', na: 'لا تنطبق هنا', ask: 'سؤال مفتوح', approved: 'معتمدة', proposed: 'تنتظر الاعتماد', inherited: 'من لوحة أساسية',
+      applied: 'مطبقة', skipped: 'متروكة', na: 'لا تنطبق هنا', ask: 'سؤال مفتوح', approved: 'معتمدة', proposed: 'تنتظر الاعتماد', inherited: 'من لوحة أساسية', kept: 'تلتزم بها UIX-Map',
       design: 'قرار تصميم', screens: 'الشاشات', what_: 'القيم', langs: 'اللغات', themes: 'المظاهر', devices: 'الأجهزة', roles: 'الأدوار', data: 'مجموعات البيانات',
-      covered: 'القواعد المطابقة لهذه اللوحة: {m}. المطبقة: {n}. من لوحة أساسية: {b}. المتروكة بسبب: {s}. لا تنطبق هنا: {a}. لم تُحسم بعد: {k}.', report: 'آخر بناء', api: 'فحص الخادم', apiLead: 'ما الذي يجب أن يعطيه الخادم لكل عنصر، وهل يعطيه اليوم.',
+      covered: 'القواعد المطابقة لهذه اللوحة: {m}. المطبقة: {n}. من لوحة أساسية: {b}. تلتزم بها UIX-Map في كل لوحة: {e}. المتروكة بسبب: {s}. لا تنطبق هنا: {a}. لم تُحسم بعد: {k}.', report: 'آخر بناء', api: 'فحص الخادم', apiLead: 'ما الذي يجب أن يعطيه الخادم لكل عنصر، وهل يعطيه اليوم.',
       screen: 'الشاشة', element: 'العنصر', endpoint: 'نقطة الاتصال', field: 'الحقل', needsBoards: 'اللوحات التي تعتمد عليها', notApplicable: 'حالات لا تنطبق', file: 'مجلد المصدر', rulesOf: 'القواعد',
       be_yes: 'موجود', be_partial: 'موجود جزئيا', be_missing: 'ناقص', be_later: 'لاحقا', be_changed: 'تغير التصميم', be_done: 'اكتمل',
       gaps: 'ما ينقص الخادم', gapsLead: 'لكل نقص رقم لا يتغير أبدا، والمطورون يستخدمون الرقم نفسه.', noGaps: 'لا شيء ناقص لهذه اللوحة.',
@@ -224,14 +224,14 @@
     var out = [], sum = rules.coverage, rows = rules.method_rules || [];
     if (sum) {
       out.push(el('p', { class: 'uix-quiet', text: w('covered').replace('{n}', sum.applied).replace('{m}', sum.matched).replace('{k}', sum.undecided)
-        .replace('{b}', sum.inherited || 0).replace('{s}', sum.skipped || 0).replace('{a}', sum.na || 0) }));
+        .replace('{b}', sum.inherited || 0).replace('{e}', sum.kept || 0).replace('{s}', sum.skipped || 0).replace('{a}', sum.na || 0) }));
     }
     if (!rows.length) return sum && sum.matched ? out : [];
     out.push(table(w('method'), [w('id'), w('rule'), w('status'), w('reason'), w('source')], rows.map(function (rule) {
       var from = el('span');
       (rule.official || []).forEach(function (one, at) { from.append(at ? ', ' : '', link(plain(one.name) + (one.title ? ': ' + one.title : ''), one.url)); });
       if (!(rule.official || []).length && !rule.inherited) from.append(w('design'));
-      return [code(rule.id), inBarLang(data, rule), tag(rule.inherited ? w('inherited') : w(rule.status), rule.inherited || rule.status === 'applied' ? 'yes' : rule.status === 'ask' ? 'part' : undefined), rule.reason, from];
+      return [code(rule.id), inBarLang(data, rule), tag(rule.as === 'kept' ? w('kept') : rule.inherited ? w('inherited') : w(rule.status), rule.inherited || rule.status === 'applied' ? 'yes' : rule.status === 'ask' ? 'part' : undefined), rule.reason, from];
     })));
     return out;
   }
@@ -331,7 +331,7 @@
     return el('section', { class: 'uix-sec', id: 'uix-part-' + id, 'aria-labelledby': 'uix-part-' + id + '-h' }, [el('header', {}, [el('div', {}, [el('h2', { id: 'uix-part-' + id + '-h', dir: 'auto', text: title }), lead ? el('p', { dir: 'auto', text: lead }) : null]),
       n ? el('small', { text: count(n) }) : null])].concat(body));
   }
-  var chosen = [];
+  var chosen = [], filters = null;
   function show(given, bar) {
     data = given;
     if (bar) say = bar;
@@ -350,6 +350,7 @@
       rows.forEach(function (row) { row.node.hidden = on.length > 0 && on.indexOf(row.id) === -1; if (!row.node.hidden) left += 1; });
       return [left, rows.length];
     });
+    filters = bars;
     box.setAttribute('aria-labelledby', 'uix-spec-h');
     box.replaceChildren(el('div', { class: 'uix-title' }, [el('h2', { id: 'uix-spec-h', text: w('spec') }), el('p', { text: w('lead') })]), bars);
     rows.forEach(function (row) { box.append(row.node); });
@@ -357,5 +358,8 @@
   }
   function intro(given) { data = given; var own = written(); return own ? own.intro : ''; }
 
-  window.UIXSPEC = { show: show, intro: intro };
+  /* Show these parts only. An empty list shows all of them. */
+  function only(ids) { if (filters) { chosen.splice.apply(chosen, [0, chosen.length].concat(ids)); filters.redraw(); } }
+
+  window.UIXSPEC = { show: show, intro: intro, only: only };
 })();

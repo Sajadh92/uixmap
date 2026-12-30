@@ -14,7 +14,7 @@
 .c-card-link:active,.c-card-link.is-pressed{border-color:var(--text-main);outline:var(--border-thin) solid var(--text-main)}
 .c-card-press:focus-visible{outline:none}
 .c-card-link:has(.c-card-press:focus-visible),.c-card-link.is-focus{outline:var(--border-thick) solid var(--focus-ring);outline-offset:var(--border-thick)}
-.c-card.is-selected{border:var(--border-thick) solid var(--action-bg)}
+.c-card.is-selected{border:var(--border-thick) solid var(--action-edge,var(--action-bg))}
 .c-card.is-disabled{border-style:dashed;background-color:transparent;color:var(--text-muted);outline:none}
 .c-card.is-disabled .c-card-press{text-decoration:none;cursor:not-allowed}
 .c-card-hidden{position:absolute;inline-size:var(--border-thin);block-size:var(--border-thin);overflow:hidden;clip-path:inset(50%);white-space:nowrap}

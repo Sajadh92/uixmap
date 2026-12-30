@@ -303,11 +303,26 @@ def fill_step(ramp, backgrounds, defaults, name="fill", theme="", ink=None, avoi
     return step, on
 
 
-def action(scale_map, page_hex, defaults, surface_hex=None, theme="", ink=None):
-    """The main button: {"step", "on", "same_as_brand"}. ColourError when no step fits."""
+BUTTONS = ("brand", "deep")
+
+
+def action(scale_map, page_hex, defaults, surface_hex=None, theme="", ink=None, button="deep"):
+    """The main button: {"step", "on", "edge", "same_as_brand"}. ColourError when no step fits.
+
+    A light brand colour on a light page reads well with a dark label, and only its shape is hard to see. With
+    `button` "brand" it stays the button, and `edge` is a darker step that draws the shape. With "deep" the button
+    itself is the darker step. In every other case both answers are the same and the edge is the fill.
+    """
     backgrounds = [page_hex] + ([surface_hex] if surface_hex else [])
+    source = _source(scale_map)
+    own = next(step for step in STEPS if scale_map[step] == source) if source in scale_map.values() else None
+    ink = ink or neutral(source, defaults)["950"]
+    if (button == "brand" and own and lum(page_hex) > 0.5 and contrast(ink, source) >= TEXT_MIN
+            and min(contrast(source, bg) for bg in backgrounds) < CONTROL_MIN):
+        return {"step": own, "on": "neutral.950", "same_as_brand": True,
+                "edge": text_step(scale_map, backgrounds, CONTROL_MIN, "action.edge", theme)}
     step, on = fill_step(scale_map, backgrounds, defaults, "action", theme, ink)
-    return {"step": step, "on": on, "same_as_brand": scale_map[step] == _source(scale_map)}
+    return {"step": step, "on": on, "edge": step, "same_as_brand": scale_map[step] == source}
 
 
 # ---------------------------------------------------------------- one theme
@@ -316,10 +331,10 @@ def _ref(name):
     return {"$value": "{color.%s}" % name}
 
 
-def theme_tokens(ramps, kind, defaults, theme=""):
+def theme_tokens(ramps, kind, defaults, theme="", button="brand"):
     """(semantic tokens of one theme, notes). ramps: every ramp by name, plus "fixed".
 
-    kind: light, dark or dim. Every value is a reference to a ramp step.
+    kind: light, dark or dim. button: see action. Every value is a reference to a ramp step.
     """
     look, notes = defaults["themes"][kind], []
     theme = theme or kind
@@ -335,12 +350,16 @@ def theme_tokens(ramps, kind, defaults, theme=""):
     def grey_step(name, start, least):
         return _ref("neutral." + text_step(grey, base, least, name, theme, look[start]))
 
-    act = action(ramps["brand"], page, defaults, surface, theme, ink)
+    act = action(ramps["brand"], page, defaults, surface, theme, ink, button)
     fill = ramps["brand"][act["step"]]
     if not act["same_as_brand"]:
         notes.append("Theme \"%s\": the button uses brand.%s %s, because the brand colour %s does not reach %s:1 with "
                      "its label and %s:1 with the page and the surface."
                      % (theme, act["step"], fill, _source(ramps["brand"]), TEXT_MIN, CONTROL_MIN))
+    if act["edge"] != act["step"]:
+        notes.append("Theme \"%s\": the button keeps the brand colour %s with a dark label, and an edge of brand.%s %s, "
+                     "because the brand colour alone does not reach %s:1 with the page. The other way is --button deep."
+                     % (theme, fill, act["edge"], ramps["brand"][act["edge"]], CONTROL_MIN))
     status, used = {}, [fill]
     for name in ROLES[:4]:
         ramp = ramps[name]
@@ -361,7 +380,8 @@ def theme_tokens(ramps, kind, defaults, theme=""):
         "text": {"main": grey_step("text.main", "text", TEXT_MIN),
                  "muted": grey_step("text.muted", "muted", TEXT_MIN)},
         "border": {"main": grey_step("border.main", "border", CONTROL_MIN)},
-        "action": {"bg": _ref("brand." + act["step"]), "text": _ref(act["on"])},
+        "action": {"bg": _ref("brand." + act["step"]), "text": _ref(act["on"]),
+                   "edge": _ref("brand." + act["edge"])},
         "status": status,
         "link": {"text": _ref("link." + text_step(ramps["link"], base, TEXT_MIN, "link.text", theme))},
         "focus": {"ring": _ref("brand." + text_step(ramps["brand"], base, CONTROL_MIN, "focus.ring", theme))},
@@ -369,13 +389,28 @@ def theme_tokens(ramps, kind, defaults, theme=""):
     return tokens, notes
 
 
+def buttons(ramps, kinds, defaults):
+    """The themes where the owner has a choice: [{"theme", "brand": {bg, text, edge}, "deep": {bg, text, edge}}]."""
+    rows = []
+    for theme, kind in kinds:
+        look, row = defaults["themes"][kind], {"theme": theme}
+        page, surface = [ramps[name.split(".")[0]][name.split(".")[1]] for name in (look["page"], look["surface"])]
+        for way in BUTTONS:
+            act = action(ramps["brand"], page, defaults, surface, theme, ramps["neutral"]["950"], way)
+            ramp, step = act["on"].split(".")
+            row[way] = {"bg": ramps["brand"][act["step"]], "text": ramps[ramp][step], "edge": ramps["brand"][act["edge"]]}
+        if row["brand"] != row["deep"]:
+            rows.append(row)
+    return rows
+
+
 def pairs():
     """The colour pairs that the tokens of theme_tokens are used in."""
     rows = [("text.main", "bg.page", TEXT_MIN, "body text"), ("text.main", "bg.surface", TEXT_MIN, "text on a card"),
             ("text.muted", "bg.page", TEXT_MIN, "help text"), ("text.muted", "bg.surface", TEXT_MIN, "help text on a card"),
             ("link.text", "bg.page", TEXT_MIN, "link"), ("link.text", "bg.surface", TEXT_MIN, "link on a card"),
-            ("action.text", "action.bg", TEXT_MIN, "button label"), ("action.bg", "bg.page", 3, "button against page"),
-            ("action.bg", "bg.surface", 3, "button on a card"), ("border.main", "bg.page", 3, "field border"),
+            ("action.text", "action.bg", TEXT_MIN, "button label"), ("action.edge", "bg.page", 3, "edge of a button against page"),
+            ("action.edge", "bg.surface", 3, "edge of a button on a card"), ("border.main", "bg.page", 3, "field border"),
             ("border.main", "bg.surface", 3, "field border on a card"), ("focus.ring", "bg.page", 3, "focus ring"),
             ("focus.ring", "bg.surface", 3, "focus ring on a card")]
     for name in ROLES[:4]:

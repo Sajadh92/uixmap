@@ -34,6 +34,9 @@ SEEN = (("button", r"<button|role=.button|\bc\('button"), ("form", r"<form\b"), 
         ("overlay", r"<dialog\b|role=.(?:alert)?dialog|\bpopover\b"), ("menu", r"role=.menu"), ("nav", r"<nav\b|role=.(?:navigation|tablist)"),
         ("message", r"role=.(?:alert|status)\b"), ("list", r"<[uo]l\b|role=.list\b"), ("media", r"<(?:video|audio|iframe|picture)\b"))
 PLACES = ("token", "component", "board")
+# UIX-Map keeps these on every board it builds: the bar, the settings, the page and its self-check, the ids, the build.
+# Nobody can break them from a board, so nobody is asked about them. An entry in the lock still wins.
+KEPT = tuple("BD%d" % n for n in (1, 2, 3, 4, 5, 10, 11, 13, 15, 33, 37, 38, 39, 40, 41, 44))
 MADE = "index"      # the engine makes this kind from the other boards: nobody decides rules on it
 SHOWN = ("proposed", "approved")     # the user has seen the board: safety rules must be decided
 OUTCOMES = ("rule", "once", "against-advice")
@@ -1062,7 +1065,7 @@ def match_rules(context, profile, board=None, interface=None, with_project=True,
         else Place(library, "screens") if profile.one_screen else None
     found, ask, out = split(library.index["rules"], values, context.vocabulary.order, place)
     result = {"before": [i["id"] for i, _ in found + ask], "in": found, "ask": ask, "out": out,
-              "inherited": [], "project": [], "overridden": [], "warnings": list(profile.warnings)}
+              "inherited": [], "kept": [], "project": [], "overridden": [], "warnings": list(profile.warnings)}
     if place and place.kind == "screens" and values["part"] != "unknown":
         more = [p for p, _ in SEEN if p in place.seen and p not in values["part"] and p != "button"]
         if more:
@@ -1085,6 +1088,9 @@ def match_rules(context, profile, board=None, interface=None, with_project=True,
                     moved[target] = rule.get("id")
         result["in"] = [pair for pair in result["in"] if pair[0]["id"] not in moved]
         result["overridden"] = [{"id": target, "by": by} for target, by in moved.items()]
+    if board and place:
+        result["kept"] = [i["id"] for i, _ in result["in"] if i["id"] in KEPT]
+        result["in"] = [pair for pair in result["in"] if pair[0]["id"] not in KEPT]
     if board and inherit:
         lock, given = project.lock()["rules"], {}
         for base in project.base_boards(board):
@@ -1161,10 +1167,10 @@ def cmd_match(args):
     pairs = [(r["id"], r["unknown"]) for r in rows_ask + rows_project if "unknown" in r]
     result["counts"] = {"always": sum(1 for r in library.index["rules"] if tier(r) < 2),
                         "in": len(rows_in), "ask": len(rows_ask), "before_inherit": len(found["before"]),
-                        "inherited": len(found["inherited"]), "out": len(found["out"]),
+                        "inherited": len(found["inherited"]), "kept": len(found["kept"]), "out": len(found["out"]),
                         "project": len(rows_project), "overridden": len(found["overridden"])}
     result.update({"in": rows_in, "ask": rows_ask, "questions": questions(vocabulary, pairs, "rules"),
-                   "inherited": found["inherited"], "project": rows_project, "overridden": found["overridden"],
+                   "inherited": found["inherited"], "kept": found["kept"], "project": rows_project, "overridden": found["overridden"],
                    "out": failed_rows(found["out"], ("id", "level"), args.out_limit),
                    "out_more": max(0, len(found["out"]) - args.out_limit), "warnings": found["warnings"]})
     return result
@@ -1854,11 +1860,12 @@ def coverage(context, board, found):
     count = {s: sum(1 for e in entries.values() if e.get("status") == s) for s in STATUSES}
     inherited, overridden = [{r["id"] for r in found[k]} - set(entries) if found else set()
                              for k in ("inherited", "overridden")]
+    kept = set(found["kept"]) - set(entries) if found else set()
     decided = {r for r, e in entries.items() if e.get("status") in DECIDED}
-    handled = matched & (decided | inherited | overridden)
+    handled = matched & (decided | inherited | kept | overridden)
     return {"board": board, "matched": len(matched), "applied": count["applied"], "skipped": count["skipped"],
-            "na": count["na"], "ask": count["ask"], "inherited": len(inherited), "overridden": len(overridden),
-            "undecided": len(matched - set(entries) - inherited - overridden),
+            "na": count["na"], "ask": count["ask"], "inherited": len(inherited), "kept": len(kept), "overridden": len(overridden),
+            "undecided": len(matched - set(entries) - inherited - kept - overridden),
             "undecided_x": open_rules(context, board, found)[0] if found else [],
             "percent": 100 * len(handled) // len(matched) if matched else 0}
 
@@ -1932,8 +1939,9 @@ def cmd_spec(args):
         row.update({"inherited": False, "source_label": "official" if links else "design-decision",
                     "official": links})
         method.append(row)
-    method += [dict(r, status="applied", inherited=True)
-               for r in (found["inherited"] if found else []) if r["id"] not in entries]
+    for row in (found["inherited"] + [{"id": r, "from": "UIX-Map", "as": "kept"} for r in found["kept"]] if found else []):
+        if row["id"] not in entries:
+            method.append(dict(row, status="applied", inherited=True, **{k: library.full_rule(row["id"])[k] for k in ("en", "ar")}))
     covered = coverage(context, board, found)
     del covered["board"]
     return {"board": board, "owner_rules": owner, "method_rules": method,
@@ -1945,7 +1953,7 @@ def cmd_totals(args):
     context = Context.of(args)
     project, library = context.project, context.library
     live = [b for b, row in project.boards().items() if row.get("status") != "retired" and row.get("kind") != MADE]
-    sets, boards = {s: set() for s in DECIDED}, []
+    sets, boards, where = {s: set() for s in DECIDED}, [], {}
     for board in live:
         try:
             found, problem = board_match(context, board), None
@@ -1954,8 +1962,11 @@ def cmd_totals(args):
         for rule_id, entry in project.board_entries(board).items():
             if entry.get("status") in sets:
                 sets[entry["status"]].add(rule_id)
-        for row in found["inherited"] if found else []:
-            sets["applied"].add(row["id"])
+                if entry["status"] == "applied":
+                    where.setdefault(rule_id, []).append(board)
+        for rule_id in [row["id"] for row in found["inherited"]] + found["kept"] if found else []:
+            sets["applied"].add(rule_id)
+            where.setdefault(rule_id, []).append(board)
         row = coverage(context, board, found)
         row["undecided_x"] = len(row["undecided_x"])
         row["project"] = len(found["project"]) if found else 0
@@ -1963,7 +1974,11 @@ def cmd_totals(args):
     own = [dict({k: r.get(k) for k in ("id", "name", "text", "why", "status", "scope", "where", "first_board")},
                 source=objects(r.get("source")).get("type")) for r in project.rule_map().values() if r.get("status") != "retired"]
     used = {r for r in sets["applied"] if r in library.rules}
-    return {"library": len(library.rules), "used": len(used), "used_ids": sorted(used, key=library.position.get),
+    texts = []
+    for rule_id in sorted(used, key=library.position.get):
+        rule = library.full_rule(rule_id)
+        texts.append({"id": rule_id, "en": rule["en"], "ar": rule.get("ar") or rule["en"], "boards": sorted(set(where.get(rule_id, [])))})
+    return {"library": len(library.rules), "used": len(used), "used_ids": [r["id"] for r in texts], "used_rules": texts,
             "skipped": len([r for r in sets["skipped"] - used if r in library.rules]),
             "na": len([r for r in sets["na"] - used - sets["skipped"] if r in library.rules]),
             "project": len(own), "project_rules": own, "total": len(library.rules) + len(own),

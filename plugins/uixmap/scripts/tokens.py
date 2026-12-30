@@ -436,7 +436,7 @@ def _collisions(tokens, from_roles, defaults):
 
 
 # A pick that was made for another one. It stays when that one was changed by hand.
-_MADE_FOR = dict([("action.text", "action.bg")] + [("status.%s.%s" % (role, part), "status.%s.%s" % (role, other))
+_MADE_FOR = dict([("action.text", "action.bg"), ("action.edge", "action.bg")] + [("status.%s.%s" % (role, part), "status.%s.%s" % (role, other))
                                                   for role in colour.ROLES[:4] for part, other in (("text", "bg"), ("on", "solid"))])
 
 
@@ -449,11 +449,12 @@ def _ramps(brand_hex, defaults):
     return ramps, clashes
 
 
-def _old_picks(source, wanted, defaults):
+def _old_picks(source, wanted, defaults, button):
     """{theme: {name: value}} as derive picked them for the last brand colour. Empty when that colour is not known."""
     try:
         ramps = _ramps(source, defaults)[0]
-        return {name: dict(_leaves(colour.theme_tokens(ramps, kind, defaults, name)[0], SOURCES[1])) for name, kind in wanted}
+        return {name: dict(_leaves(colour.theme_tokens(ramps, kind, defaults, name, button)[0], SOURCES[1]))
+                for name, kind in wanted}
     except (colour.ColourError, TypeError, ValueError, AttributeError):
         return {}
 
@@ -471,11 +472,11 @@ def _renew(block, theme, old, new, notes):
                 at = at[key]
             at["$value"] = fresh[name]
     # A note of theme_tokens is about one fill. It says nothing true about a fill that somebody else picked.
-    about = {"the button uses ": "action.bg"}
+    about = {"the button uses ": "action.bg", "the button keeps ": "action.bg"}
     about.update({"the %s fill " % role: "status.%s.solid" % role for role in colour.ROLES[:4]})
     notes = [n for n in notes if not any(words in n and name in held for words, name in about.items())]
     rows = ["%s = %s (the pick for this brand colour is %s)" % (name, _shown(now[name]), _shown(fresh[name]))
-            for name in fresh if name in held and now[name] != fresh[name]]
+            for name in fresh if name in held and name in now and now[name] != fresh[name]]
     if rows:
         notes.append("Theme \"%s\": not the tool's own picks any more, so they stay as they are in %s: %s."
                      % (theme, SOURCES[1], "; ".join(rows)))
@@ -486,13 +487,26 @@ def _shown(value):
     return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
 
 
-def derive(project, brand_hex, force=False):
+def _with_edge(semantic, blocks):
+    """Give an older semantic.json the edge of the button: a value in every theme, and its contrast pairs."""
+    for block in blocks:
+        if isinstance(block, dict) and isinstance(block.get("action"), dict) and "bg" in block["action"]:
+            block["action"].setdefault("edge", {"$value": block["action"]["bg"].get("$value")})
+    if isinstance(semantic.get("pairs"), list):
+        for pair in semantic["pairs"]:
+            if isinstance(pair, dict) and pair.get("fg") == "action.bg" and pair.get("bg") in ("bg.page", "bg.surface"):
+                pair["fg"] = "action.edge"
+
+
+def derive(project, brand_hex, force=False, button=None):
     """Write the colour ramps of a brand colour and the picks in semantic.json. Then build.
 
+    button: "brand" keeps a light brand colour on the button with a dark label and an edge, "deep" uses a darker step.
+    Without it the last answer stays. A new project starts with "brand".
     A pick in semantic.json that is no longer what derive wrote for the last brand colour is kept, and a note names it.
 
     Everything is worked out and checked before the first write. Returns {"brand", "step", "wrote",
-    "action", "notes", "collisions", "failed", "lock"}. Raises Refused, ColourError, TokenError, ValueError.
+    "action", "button", "buttons", "notes", "collisions", "failed", "lock"}. Raises Refused, ColourError, TokenError, ValueError.
     """
     reader = uixlib.Reader(project)
     files, defaults = _read(reader), _defaults()
@@ -512,27 +526,34 @@ def derive(project, brand_hex, force=False):
 
     notes, semantic, wanted = [], files[SOURCES[1]], [(theme["id"], theme["kind"]) for theme in config["themes"]]
     there = semantic.get("themes") if isinstance(semantic, dict) else None
+    last = extensions.get("derive") if isinstance(extensions.get("derive"), dict) else {}
+    # A project from before this choice has the darker button, and keeps it until its owner says otherwise.
+    before_button = last.get("button") if last.get("button") in colour.BUTTONS else "deep"
+    button = button or ("brand" if semantic is None else before_button)
     if semantic is None:
         if config.get("chrome") == "dark" and "dark" not in [kind for _, kind in wanted]:
             wanted.append(("chrome", "dark"))
         blocks = {}
         for name, kind in wanted:
-            blocks[name], more = colour.theme_tokens(ramps, kind, defaults, name)
+            blocks[name], more = colour.theme_tokens(ramps, kind, defaults, name, button)
             notes += more
         files[SOURCES[1]] = {"v": 1, "themes": blocks, "pairs": colour.pairs()}
     elif isinstance(there, dict):       # any other shape is refused by _tokens below
         before = json.dumps(semantic)
         wanted = [row for row in wanted + [("chrome", "dark")] if row[0] in there]
-        last = extensions.get("derive")
-        picks = _old_picks(last.get("source") if isinstance(last, dict) else None, wanted, defaults)
+        if button != before_button or "button" in last:
+            _with_edge(semantic, there.values())
+        picks = _old_picks(last.get("source"), wanted, defaults, before_button)
         for name, kind in wanted:
-            new, more = colour.theme_tokens(ramps, kind, defaults, name)
+            new, more = colour.theme_tokens(ramps, kind, defaults, name, button)
             notes += _renew(there[name], name, picks.get(name, {}), new, more)
     new_semantic = semantic is None or isinstance(there, dict) and json.dumps(semantic) != before
     files[path] = {"v": 1, "color": colours}
     tokens = _tokens(files)
     collisions = _collisions(tokens, clashes, defaults)
-    extensions["derive"] = {"source": brand_hex, "defaults": defaults["id"], "collisions": collisions, "notes": notes}
+    choices = colour.buttons(ramps, [(theme["id"], theme["kind"]) for theme in config["themes"]], defaults)
+    extensions["derive"] = {"source": brand_hex, "defaults": defaults["id"], "button": button, "buttons": choices,
+                            "collisions": collisions, "notes": notes}
     files[path] = {"v": 1, "$extensions": extensions, "color": colours}
 
     wrote = [path] + ([SOURCES[1]] if new_semantic else [])
@@ -541,7 +562,7 @@ def derive(project, brand_hex, force=False):
     lock = build(project)
     action = {theme: uixlib.hex_from_rgba(tuple(values["action.bg"])) for theme, values in lock["colors"].items() if values}
     return {"brand": brand.source, "step": brand.step, "wrote": wrote + [CSS_FILE, LOCK_FILE], "action": action,
-            "notes": notes, "collisions": collisions, "failed": failed_pairs(lock), "lock": lock}
+            "button": button, "buttons": choices, "notes": notes, "collisions": collisions, "failed": failed_pairs(lock), "lock": lock}
 
 
 # ---------------------------------------------------------------- exports
@@ -673,7 +694,7 @@ def _kotlin(tokens):
     def number(name, value, kind):
         return "val %s = %s.dp" % (name, _num(value)) if kind == "length" else "const val %s = %s" % (name, _num(value))
 
-    return _code(tokens, "// %s\npackage UIX-Map.tokens\n\nimport androidx.compose.ui.graphics.Color\n"
+    return _code(tokens, "// %s\npackage uixmap.tokens\n\nimport androidx.compose.ui.graphics.Color\n"
                  "import androidx.compose.ui.unit.dp\n" % GENERATED, "object %s",
                  lambda n, v: "val %s = %s" % (n, _argb(v)), number,
                  lambda n, v: "const val %sMs = %d" % (n, v),
@@ -837,6 +858,9 @@ def _print_derive(result):
     print("wrote: " + ", ".join(result["wrote"]))
     for theme, value in result["action"].items():
         print("button in \"%s\": %s%s" % (theme, value, " (the brand colour)" if value == result["brand"] else ""))
+    if result["buttons"]:
+        print("the owner can choose the button (now: %s). Board 02 shows both. Change it with --button %s."
+              % (result["button"], "deep" if result["button"] == "brand" else "brand"))
     for note in result["notes"]:
         print("note: " + note)
     for row in result["collisions"]:
@@ -854,11 +878,13 @@ def main(argv=None):
         if name == "derive":
             sub.add_argument("--brand", required=True, help="#rrggbb")
             sub.add_argument("--force", action="store_true", help="replace the ramps that are there")
+            sub.add_argument("--button", choices=colour.BUTTONS, default=None,
+                             help="a light brand colour: keep it on the button with a dark label and an edge, or use a darker one")
     args = parser.parse_args(argv)
     try:
         project = uixlib.find_project(args.project)
         if args.command == "derive":
-            result = derive(project, args.brand, args.force)
+            result = derive(project, args.brand, args.force, args.button)
             failed = result.pop("failed")
             result.pop("lock")
             shown = dict(result, failed=failed)

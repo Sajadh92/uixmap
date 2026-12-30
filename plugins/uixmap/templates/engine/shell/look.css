@@ -48,6 +48,10 @@
 .uix-head-n li:nth-child(odd){background:color-mix(in srgb,var(--_b),#000000 16%)}
 .uix-head-n b{font-size:27px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
 .uix-head-n span{font-size:14.5px;line-height:1.35}
+.uix-head-n a{display:contents;color:inherit}
+.uix-head-n a span{text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor,transparent 45%);text-underline-offset:.25em}
+.uix-head-n li:has(a):hover span{text-decoration-color:currentColor}
+.uix-head-n li:has(a:focus-visible){outline:3px solid currentColor;outline-offset:-6px}
 .uix-ui .uix-head-l{display:flex;align-items:center;justify-content:space-between;gap:14px;inline-size:276px;padding:18px 22px;background:var(--wb-card);color:var(--wb-fg);text-decoration:none}
 :root[data-ui="dark"] .uix-ui .uix-head-l{background:var(--wb-soft)}
 .uix-head-l small{display:block;color:var(--wb-muted);font-size:13.5px}
@@ -141,7 +145,8 @@
 .uix-st[data-st="proposed"]{background:var(--wb-warn-bg);color:var(--wb-warn)}
 .uix-st[data-st="stale"]{background:var(--wb-bad-bg);color:var(--wb-bad)}
 .uix-st[data-st="wip"]{color:var(--wb-link)}
-.uix-tag{display:inline-block;padding:0 9px;border:1px solid currentcolor;border-radius:7px;font-size:13px;font-weight:600;line-height:1.6}
+.uix-tag{display:inline-block;white-space:nowrap;padding:0 9px;border:1px solid currentcolor;border-radius:7px;font-size:13px;font-weight:600;line-height:1.6}
+.uix-table tr > :first-child .uix-code{overflow-wrap:break-word}
 .uix-tag[data-t="yes"]{color:var(--wb-ok)}
 .uix-tag[data-t="no"]{color:var(--wb-bad)}
 .uix-tag[data-t="part"]{color:var(--wb-warn)}

@@ -23,7 +23,7 @@
   }
 
   /* ---- what the visitor chose */
-  const keep = { get: (k, or) => { try { return JSON.parse(localStorage.getItem('UIX-Map.' + k)) ?? or; } catch { return or; } }, set: (k, v) => { try { localStorage.setItem('UIX-Map.' + k, JSON.stringify(v)); } catch { /* private window */ } } };
+  const keep = { get: (k, or) => { try { return JSON.parse(localStorage.getItem('uixmap.' + k)) ?? or; } catch { return or; } }, set: (k, v) => { try { localStorage.setItem('uixmap.' + k, JSON.stringify(v)); } catch { /* private window */ } } };
   const S = { lang: keep.get('lang', /^ar|^ku|^ckb/.test(navigator.language) ? 'ar' : 'en'), mode: keep.get('mode', matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'), style: keep.get('style', D.styles[0]?.id), mix: keep.get('mix', {}) };
   if (!D.styles.some(s => s.id === S.style)) S.style = D.styles[0]?.id || 'base';
   const w = (en, ar) => S.lang === 'ar' ? ar : en, name = o => o?.[S.lang] ?? '';

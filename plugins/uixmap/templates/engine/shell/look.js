@@ -47,7 +47,8 @@
     return el('header', { class: 'uix-head', 'data-part': given.part }, [
       el('div', { class: 'uix-head-t' }, [wave(), el('h1', { dir: 'auto', text: given.title }), given.line ? el('p', { dir: 'auto', text: given.line }) : null]),
       given.figures.length ? el('ul', { class: 'uix-head-n' }, given.figures.map(function (one) {
-        return el('li', { class: 'uix-fold' }, [el('b', { text: one[0] }), el('span', { text: one[1] })]);
+        var both = [el('b', { text: one[0] }), el('span', { text: one[1] })];
+        return el('li', { class: 'uix-fold' }, one[2] ? [el('a', { href: one[2] }, both)] : both);
       })) : null,
       given.link ? el('a', { class: 'uix-head-l', href: given.link.file }, [el('span', {}, [el('small', { text: given.link.over }), el('b', { dir: 'auto', text: given.link.title })]), icon('next')]) : null
     ]);

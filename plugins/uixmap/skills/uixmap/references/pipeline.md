@@ -82,7 +82,8 @@ backend.py check
 | Note | What to do |
 |---|---|
 | The warning fill is only 1.9:1 against the page | Normal: a yellow that still looks like a warning is light. Never let the fill alone carry the message. Give it an icon and text, and a border with `border.main`. For words use `status.warning.text` on `status.warning.bg`. Do not darken it until it is brown |
-| The button uses another step of the brand colour | The brand colour with its label is too weak to read. Show the user both colours side by side and say why. The exact colour stays for the logo and for large areas. If the user wants it on the button, try a dark label in `tokens/semantic.json`. Check C07 measures it. If it still fails, it is an exception |
+| The button keeps the brand colour, with an edge | A light brand colour stays on the button with a dark label, and `action.edge` draws its shape. Board 02 shows this and the darker button side by side: ask the user once. For the darker one run `tokens.py derive --brand "#rrggbb" --force --button deep` |
+| The button uses another step of the brand colour | The brand colour cannot carry a label here, or it disappears on a dark page. Show the user both colours and say why. The exact colour stays for the logo and for large areas |
 | Two colours look alike | Never tell them apart by colour alone |
 | There is no stress data for a language | Write `data/fixtures/stress.<lang>.json` with the same sets |
 

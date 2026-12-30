@@ -20,6 +20,7 @@ import functools
 import hashlib
 import json
 import os
+import posixpath
 import random
 import re
 import time
@@ -274,11 +275,25 @@ def is_secret(path):
     return any(fnmatch.fnmatchcase(name, pattern) for pattern in SECRET_PATTERNS)
 
 
+def source_folders(project):
+    """The folders outside the project that its owner allowed for reading: "sources" of .uixmap.json, such as ["../backend"]."""
+    try:
+        given = read_json(os.path.join(project.root, ".uixmap.json")).get("sources")
+    except (OSError, UserError, AttributeError):
+        return []
+    return [posixpath.normpath(one.replace("\\", "/")) for one in given if isinstance(one, str) and one.strip()] if isinstance(given, list) else []
+
+
 def project_file(project, rel):
-    """(absolute path, None) of a path inside the project, or (None, problem)."""
+    """(absolute path, None) of a path inside the project or inside one of its allowed folders, or (None, problem)."""
     rel = rel.replace("\\", "/").strip()
-    if not rel or rel.startswith("/") or re.match(r"^[A-Za-z]:", rel) or ".." in rel.split("/"):
-        return None, "\"%s\" must be a path inside the project, written from the project root" % rel
+    if not rel or rel.startswith("/") or re.match(r"^[A-Za-z]:", rel):
+        return None, "\"%s\" must be a path written from the project root" % rel
+    if ".." in rel.split("/"):
+        rel = posixpath.normpath(rel)
+        if rel.startswith("..") and not any(rel == one or rel.startswith(one + "/") for one in source_folders(project)):
+            return None, ("\"%s\" is outside the project. When the owner allows that folder for reading, add it once: "
+                          "scaffold.py source <folder>" % rel)
     path = os.path.join(project.root, *rel.split("/"))
     if not os.path.exists(path):
         return None, "%s does not exist" % rel

@@ -266,6 +266,29 @@ def init(folder, root="design", id=None, name=None, langs=None, themes=None, bra
     return [uixlib.MARKER] + written
 
 
+def add_source(project, folder):
+    """Allow a folder outside the project for reading, as evidence may come from another repository. (path, True when new)."""
+    full = os.path.abspath(os.path.join(project.root, os.path.expanduser(folder)))
+    if not os.path.isdir(full):
+        raise UsageError("%s is not a folder." % folder)
+    real, root = os.path.realpath(full), os.path.realpath(project.root)
+    if real == root or real.startswith(root + os.sep):
+        raise UsageError("%s is inside the project, so it can be read already." % folder)
+    if root.startswith(real.rstrip(os.sep) + os.sep):
+        raise UsageError("%s holds the project itself and everything beside it. Name the one folder that is needed." % folder)
+    try:
+        rel = os.path.relpath(full, project.root).replace(os.sep, "/")
+    except ValueError:                  # another drive of Windows
+        raise UsageError("%s is on another drive, so no path leads there from the project." % folder) from None
+    path = os.path.join(project.root, uixlib.MARKER)
+    marker = uixlib.read_json(path)
+    have = marker.get("sources") if isinstance(marker.get("sources"), list) else []
+    if rel in have:
+        return rel, False
+    uixlib.write_json(path, dict(marker, sources=have + [rel]))
+    return rel, True
+
+
 # ---------------------------------------------------------------- engine
 
 def installed_version(project):
@@ -519,6 +542,12 @@ def add_texts(project, data, replace=False):
     langs = [row.get("id") for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
     if not langs or not all(isinstance(lang, str) and re.fullmatch(r"[A-Za-z0-9-]+", lang) for lang in langs):
         raise UsageError("board.config.json: \"langs\" must be a list of entries with an \"id\".")
+    if set(data) <= set(langs) and all(isinstance(texts, dict) for texts in data.values()):     # {language: {key: text}}
+        turned = {}
+        for lang, texts in data.items():
+            for key, text in texts.items():
+                turned.setdefault(key, {})[lang] = text
+        data = turned
     files = {}
     for lang in langs:
         rel = "data/strings.%s.json" % lang
@@ -787,6 +816,9 @@ def _change(project, args, given):
         written = install_engine(project, args.upgrade)
         return {"wrote": written, "engine": uixlib.ENGINE_VERSION}, \
             ["engine %s: %d files in _engine/" % (uixlib.ENGINE_VERSION, len(written))]
+    if args.command == "source":
+        rel, new = add_source(project, args.folder)
+        return {"source": rel, "added": new}, ["%s %s. Evidence from it is written as %s/<file>:<line>" % (rel, "can be read now" if new else "was allowed already", rel)]
     if args.command == "texts":
         result = add_texts(project, given, args.replace)
         return result, _counted(result)
@@ -845,7 +877,9 @@ def main(argv=None):
     profile.add_argument("--from", dest="source_file", metavar="FILE|-", required=True,
                          help="JSON: {facet: [tags] or \"unknown\"}; a facet that is not named keeps its answer")
     texts = commands.add_parser("texts", help="add texts in every language of the project")
-    texts.add_argument("--from", dest="source_file", metavar="FILE|-", required=True, help="JSON: {key: {language: text}}")
+    texts.add_argument("--from", dest="source_file", metavar="FILE|-", required=True, help="JSON: {key: {language: text}}, or {language: {key: text}}")
+    source = commands.add_parser("source", help="allow a folder outside the project for reading, for example the backend in another repository")
+    source.add_argument("folder", help="its path, from the project root or absolute")
     icon = commands.add_parser("icon", help="add icons to brand/icons/sprite.svg, with their source and licence")
     icon.add_argument("--from", dest="source_file", metavar="FILE|-",
                       help="many icons: a JSON list; each icon has id, mirror, svg (the drawing itself), source, licence")
@@ -856,7 +890,7 @@ def main(argv=None):
     icon.add_argument("--licence", help="the licence, as you read it at the source")
     for sub in (texts, icon):
         sub.add_argument("--replace", action="store_true", help="change what is there already")
-    for sub in (make, engine, board, boards, profile, texts, icon):
+    for sub in (make, engine, board, boards, profile, texts, source, icon):
         sub.add_argument("--project", default=".", help="folder of the project (default: this folder)")
         sub.add_argument("--json", action="store_true", help="print one JSON object")
     args = parser.parse_args(argv)

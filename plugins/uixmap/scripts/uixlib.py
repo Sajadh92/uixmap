@@ -28,7 +28,7 @@ MARKER = ".uixmap.json"
 LOCK_SECONDS = 120
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _WRITTEN_TOP = ("dist", ".dirty")       # folders in which scripts also delete files
-_SKIP_TOP = {"dist", "_engine", ".dirty", "vendor", "brand", "understanding", "backend", "look", "reviews", "preview"}
+_SKIP_TOP = {"dist", "_engine", ".dirty", "vendor", "brand", "understanding", "backend", "look", "reviews", "preview", "sources"}
 
 
 class NoProject(Exception):

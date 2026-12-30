@@ -86,7 +86,7 @@ On `<uix-c>`:
 - **Both directions.** Logical properties: `margin-inline-start`, not `margin-left`.
 - **Controls.** `select`, `textarea`, `dialog`, `details`, `progress`, and inputs for a date, time, file, colour, range, tick box or radio exist only inside a component.
 - **Motion** stands under `:root:not([data-motion="reduce"])`. The root also has `data-touch`, `data-device`, `data-state` and `data-role`.
-- **Texts** are in `data/strings.<lang>.json`, one flat list: `"orders.title": "Orders"`. Every key in every language. A designer sends them as a REQUEST `strings`.
+- **Texts** are in `data/strings.<lang>.json`, one flat list: `"orders.title": "Orders"`. Every key in every language. A designer writes them in `texts.json` beside its board, `{"orders.title": {"en": "Orders", "ar": "..."}}`, and names it in a REQUEST `strings`.
 - **Data** is in `data/fixtures/stress.<lang>.json`. The other sets are laid over `normal`. `{"$repeat":1000,"item":{"name":"Item {i}"}}` makes a long list. Our own names, never real ones.
 - **Devices** are in `data/viewports.json`. The interface names its own in `devices`. A frame has the real width, so `@media (min-width:640px)` works in it.
 - **Meant to be so:** `data-truncate="ok"` on a text that is cut on purpose, `data-scroll-x="ok"` on a box that scrolls sideways.

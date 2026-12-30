@@ -45,7 +45,7 @@ COMMANDS = {
     "understanding.py": {"check-reading", "snapshot", "changed", "draft", "check", "facet", "status"},
     "build.py": {"build", "status", "approve", "undo", "open"},
     "owner.py": {"show", "said", "clear"},
-    "scaffold.py": {"init", "engine", "board", "boards", "profile", "texts", "icon"},
+    "scaffold.py": {"init", "engine", "board", "boards", "profile", "texts", "icon", "source"},
     "tokens.py": {"derive", "build", "export", "verify"},
     "check.py": set(),
     "library.py": {"list", "get"},
