@@ -66,7 +66,7 @@
   /* ---------------------------------------------------------------- the language and the look of the board page */
 
   /* Settings of the reader for all boards of this project. They never touch the design. */
-  var tool = { lang: '', theme: '', order: [], models: {} };
+  var tool = { lang: '', theme: '', order: [], models: {}, view: 'cards' };
   var darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
   function toolTheme() { return tool.theme || (darkQuery.matches ? 'dark' : 'light'); }
   /* Every name and word in the language of the reader, from the data as the build wrote it. */
@@ -104,7 +104,7 @@
   }
   function setTool(key, value) {
     tool[key] = value;
-    store(KEYS.tool, { v: 1, lang: tool.lang, theme: tool.theme, order: tool.order, models: tool.models });
+    store(KEYS.tool, { v: 1, lang: tool.lang, theme: tool.theme, order: tool.order, models: tool.models, view: tool.view });
     adopt();
     keepFocus(chrome);
     if (key === 'order') buildStage(); else fit();
@@ -857,18 +857,36 @@
     if (looks[key] === undefined) looks[key] = result.state;
     else if (looks[key] !== result.state) result.issues.push({ kind: 'alike', sel: 'body', msg: 'the states "' + looks[key] + '" and "' + result.state + '" look the same' });
   }
+  /* A choice in the bar that never changes the picture (AC52): each view is compared with the same view under another value. */
+  function weigh(axes, result) {
+    if (!result.look) return;
+    ['role', 'data'].forEach(function (id) {
+      var one = axes[id] = axes[id] || { seen: {}, n: 0, live: false }, value = String(result[id] || '');
+      var key = [result.device, result.lang, result.theme, result.screen, result.state, result[id === 'role' ? 'data' : 'role']].join('|'), old = one.seen[key];
+      if (!old) { one.seen[key] = { value: value, look: result.look }; return; }
+      if (old.value === value) return;
+      one.n += 1;
+      if (old.look !== result.look) one.live = true;
+    });
+  }
+  function idle(axes) {
+    return Object.keys(axes).filter(function (id) { return axes[id].n && !axes[id].live; }).map(function (id) {
+      return ['-', '-', '-', '-', 'idle', 'the choice "' + id + '"', 'changes nothing in the ' + axes[id].n + ' views that were compared'].join(' | ');
+    });
+  }
   var cancel = null;
   function stopAll() { if (cancel) cancel(); }
   function checkAll() {
     if (cancel) { cancel(); render(); return; }
     var button = $('wb-all'), all = combinations(), cap = (data.checks || {}).checkAllCap || 200;
     var list = all.slice(0, cap), at = 0, timer = 0;
-    var looks = {};
+    var looks = {}, axes = {};
     walked = { lines: [], combos: 0, skipped: all.length - list.length, silent: 0, unmeasured: 0, stopped: false };
     var end = function (stopped) {
       clearTimeout(timer);
       cancel = null; waiting = null;
       walked.stopped = stopped;
+      if (!stopped) walked.lines = walked.lines.concat(idle(axes));
       button.textContent = bar('check.all');
       $('wb-badge').title = word('combos', { n: walked.combos }) + '. ' + word('skipped', { n: walked.skipped }) + '. ' +
         word('silent', { n: walked.silent }) + '.';
@@ -881,6 +899,7 @@
       var next = function () { clearTimeout(timer); waiting = null; at += 1; walked.combos = at; setTimeout(function () { if (cancel) step(); }, 0); };
       waiting = function (id, result) {
         alike(looks, result);
+        weigh(axes, result);
         lines(result).forEach(function (line) { if (walked.lines.indexOf(line) === -1) walked.lines.push(line); });
         walked.unmeasured += result.unmeasured || 0;
         left -= 1;
@@ -1095,6 +1114,7 @@
     tool.theme = own.theme === 'dark' || own.theme === 'light' ? own.theme : '';
     tool.order = Array.isArray(own.order) ? own.order : [];
     tool.models = plainObject(own.models);
+    tool.view = ['cards', 'compact', 'table'].indexOf(own.view) === -1 ? 'cards' : own.view;
     $('stage').tabIndex = -1;
     adopt();
     load();

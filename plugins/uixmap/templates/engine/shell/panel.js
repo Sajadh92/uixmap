@@ -9,13 +9,13 @@
     en: { title: 'Board settings', close: 'Close', lead: 'They apply to every board and are kept. They never change your design.', boards: 'The boards', lang: 'Language', theme: 'Theme',
       light: 'Light', dark: 'Dark', devices: 'Devices', devicesLead: 'Their order, and the model every board starts with. Drag by the dots or anywhere on the row, or use the arrows.',
       lands: 'Lands here', drag: 'Drag to its place', up: 'Move up', down: 'Move down', model: 'Default model', restore: 'Restore the order and models', moved: '{a} is now number {n}',
-      start: 'Start', identity: 'Identity', shared: 'Shared parts', pages: 'Pages', all: 'All', clear: 'Clear choice', shown: '{n} of {m} shown', every: 'All boards are showing',
-      statuses: 'Choose the statuses to show', find: 'Find a board by name or number', none: 'No board has this name or status.', again: 'continued', menu: 'All boards', notStarted: 'Nothing is drawn yet' },
+      start: 'Start', identity: 'Identity', shared: 'Shared parts', pages: 'Pages', all: 'All', clear: 'Clear choice', shown: '{n} of {m}', every: 'All boards are showing',
+      statuses: 'Choose the statuses to show', find: 'Find a board by name or number', none: 'No board has this name or status.', of: '{n} of {m}', approved: '{n} of {m} approved', menu: 'All boards', notStarted: 'Nothing is drawn yet' },
     ar: { title: 'إعدادات اللوحات', close: 'أغلق', lead: 'تنطبق على كل اللوحات وتبقى محفوظة، ولا تغير تصميمك أبدا.', boards: 'اللوحات', lang: 'اللغة', theme: 'المظهر',
       light: 'فاتح', dark: 'داكن', devices: 'الأجهزة', devicesLead: 'ترتيبها، والجهاز الذي تبدأ به كل لوحة. اسحب من النقاط أو من أي مكان في السطر، أو استعمل الأسهم.',
-      lands: 'ينزل هنا', drag: 'اسحبه إلى مكانه', up: 'قدّم', down: 'أخّر', model: 'الجهاز الافتراضي', restore: 'أعد الترتيب والأجهزة الأصلية', moved: '{a} أصبح رقم {n}',
+      lands: 'ينزل هنا', drag: 'اسحبه إلى مكانه', up: 'قدّم', down: 'أخّر', model: 'الجهاز الافتراضي', restore: 'أعد الترتيب والأجهزة الأصلية', moved: 'الترتيب الجديد: {a} رقم {n}',
       start: 'البداية', identity: 'الهوية', shared: 'الأجزاء المشتركة', pages: 'الصفحات', all: 'الكل', clear: 'امسح الاختيار', shown: 'المعروض {n} من {m}', every: 'كل اللوحات معروضة',
-      statuses: 'اختر الحالات التي تظهر', find: 'ابحث عن لوحة بالاسم أو الرقم', none: 'لا توجد لوحة بهذا الاسم أو بهذه الحالة.', again: 'تكملة', menu: 'كل اللوحات', notStarted: 'لم يُرسم شيء بعد' }
+      statuses: 'اختر الحالات التي تظهر', find: 'ابحث عن لوحة بالاسم أو الرقم', none: 'لا توجد لوحة بهذا الاسم أو بهذه الحالة.', of: '{n} من {m}', approved: 'اعتُمد {n} من {m}', menu: 'كل اللوحات', notStarted: 'لم يُرسم شيء بعد' }
   };
   function host() { return window.UIXHOST; }
   function data() { return host().data; }
@@ -59,9 +59,10 @@
     var run = function () {
       var left = boards.filter(function (one) { return (!state.on.length || state.on.indexOf(status(one)) !== -1) && (!state.text.trim() || hit(one, state.text.trim())); });
       draw(groups(left));
-      return [left.length, boards.length];
+      var counted = function (one) { return status(one) !== 'info'; };
+      return [left.filter(counted).length, boards.filter(counted).length];
     };
-    var bar = look.chips(rows, { all: w('all'), clear: w('clear'), name: w('statuses'), count: function (n, m) { return n === m ? w('every') : w('shown', { n: n, m: m }); } }, state.on, run);
+    var bar = look.chips(rows, { pin: state === list ? null : 'pin', all: w('all'), clear: w('clear'), name: w('statuses'), count: function (n, m) { return n === m ? w('every') : w('shown', { n: n, m: m }); } }, state.on, run);
     input.addEventListener('input', function () { state.text = input.value; bar.redraw(); });
     return el('div', { class: 'uix-find' }, [el('label', { class: 'uix-q' }, [icon('search'), input]), bar]);
   }
@@ -69,39 +70,47 @@
   /* ---------------------------------------------------------------- the list under the arrow */
 
   var list = { open: false, text: '', on: [] };
+  /* The number stands in a circle, and the circle is the status: a colour and a form of its own, so it can be told without the colour.
+     The word is there for a screen reader and on hover, and once for all in the key under the list. */
+  /* The arrow never stands alone on a line: it stays with the last word. */
+  function tail(title) {
+    var at = title.lastIndexOf(' ') + 1;
+    return [title.slice(0, at), el('span', { class: 'uix-tail' }, [title.slice(at), icon('next')])];
+  }
   function row(board) {
-    var parts = [el('i', { text: board.step }), el('b', { dir: 'auto', text: board.title })], now = status(board), at = board.at && el('time', { datetime: board.at, text: host().nice(board.at) });
-    if (now === 'todo') return el('div', { class: 'uix-row' }, parts.concat(el('span', { 'data-st': now, text: host().bar('status.todo') })));
-    return el('a', { class: 'uix-row', href: board.file, 'aria-current': board.current ? 'page' : null }, parts.concat(icon('next'), el('span', { 'data-st': now, text: host().bar('status.' + now) }), at || ''));
+    var now = status(board), word = host().bar('status.' + now), parts = [look.mark(now, board.step),
+      el('b', { dir: 'auto' }, now === 'todo' ? [board.title] : tail(board.title)), el('span', { class: 'uix-vh', text: word }), board.at && now !== 'todo' ? el('time', { datetime: board.at, text: host().nice(board.at) }) : ''];
+    if (now === 'todo') return el('div', { class: 'uix-row', title: word }, parts);
+    return el('a', { class: 'uix-row', title: word, href: board.file, 'aria-current': board.current ? 'page' : null }, parts);
   }
-  function section(group, rows, again) {
-    return el('section', { 'data-part': group.part }, [el('h3', { dir: 'auto' }, [group.title, el('small', { text: again ? w('again') : group.boards.length })])].concat(rows));
+  /* A group is one box and never splits. Its name and what is approved in it stand in the border, as in the groups of the header. */
+  function section(group, all) {
+    var whole = all.filter(function (one) { return one.id === group.id; })[0].boards, done = whole.filter(function (one) { return status(one) === 'approved'; }).length;
+    return el('section', { 'data-part': group.part }, [el('h3', { dir: 'auto' }, [el('span', { title: group.title, text: group.title }), el('small', { title: w('approved', { n: done, m: whole.length }) }, [el('bdi', { dir: 'ltr', 'aria-hidden': 'true', text: done + '/' + whole.length }), el('span', { class: 'uix-vh', text: w('approved', { n: done, m: whole.length }) })])]),
+      el('div', {}, group.boards.map(row))]);
   }
-  /* The columns are filled by measured height. A group that goes on in the next column gets its heading there again. */
+  /* The boxes fill the columns in their order, and the columns are as short as they can be. */
   function columns(box, shown) {
     if (!shown.length) { box.replaceChildren(el('p', { class: 'uix-none', text: w('none') })); return; }
-    var wide = box.clientWidth, n = Math.max(1, Math.floor((wide + 14) / ((window.innerWidth <= 760 ? 150 : 180) + 14))), space = 12;
-    box.replaceChildren(el('div', { class: 'uix-cols', style: '--_n:' + n }, [el('div', {}, shown.map(function (group) { return section(group, group.boards.map(row)); }))]));
-    var high = Array.prototype.map.call(box.querySelectorAll('section'), function (one) { return Array.prototype.map.call(one.children, function (child) { return child.getBoundingClientRect().height; }); });
-    var fit = function (limit) {
+    var all = groups((data().nav || {}).boards || []), wide = box.clientWidth, n = Math.min(shown.length, Math.max(1, Math.floor((wide + 12) / ((window.innerWidth <= 760 ? 155 : 168) + 12)))), space = 20;
+    var boxes = shown.map(function (group) { return section(group, all); }), grid = el('div', { class: 'uix-cols', style: '--_n:' + n }, [el('div', {}, boxes)]);
+    box.replaceChildren(grid, el('ul', { class: 'uix-key' }, STATUSES.filter(function (id) { return all.some(function (group) { return group.boards.some(function (one) { return status(one) === id; }); }); }).map(function (id) {
+      return el('li', {}, [look.mark(id), host().bar('status.' + id)]);
+    })));
+    var high = boxes.map(function (one) { return one.getBoundingClientRect().height; }), limit = Math.max.apply(null, high);
+    var fit = function () {
       var out = [[]], y = 0;
-      shown.forEach(function (group, i) {
-        var h = high[i], at = 0, first = true;
-        while (at < group.boards.length) {
-          var need = (y ? space : 0) + h[0] + h[at + 1] + (first && group.boards.length > 1 ? h[at + 2] : 0), part = [];
-          if (y && y + need > limit) { out.push([]); y = 0; }
-          y += (y ? space : 0) + h[0];
-          do { y += h[at + 1]; part.push(group.boards[at]); at += 1; } while (at < group.boards.length && y + h[at + 1] <= limit);
-          out[out.length - 1].push(section(group, part.map(row), !first));
-          first = false;
-          if (at < group.boards.length) { out.push([]); y = 0; }
-        }
+      boxes.forEach(function (one, i) {
+        if (y && y + space + high[i] > limit) { out.push([]); y = 0; }
+        y += (y ? space : 0) + high[i];
+        out[out.length - 1].push(one);
       });
       return out;
     };
-    var limit = 200;
-    while (fit(limit).length > n) limit += 8;
-    box.replaceChildren(el('div', { class: 'uix-cols', style: '--_n:' + n }, fit(limit).map(function (column) { return el('div', {}, column); })));
+    while (fit().length > n) limit += 8;
+    var ready = fit();
+    grid.style.setProperty('--_n', ready.length);
+    grid.replaceChildren.apply(grid, ready.map(function (column) { return el('div', {}, column); }));
   }
   function drawList() {
     var menu = $('uix-menu'), button = $('uix-more');
@@ -184,7 +193,7 @@
     mine.forEach(function (one) { if (saved.indexOf(one) === -1) saved.push(one); });
     host().setTool('order', saved.map(function (one) { return mine.indexOf(one) === -1 ? one : mine[at++]; }));
     var name = devices().filter(function (one) { return one.id === id; })[0].label;
-    $('uix-say').textContent = w('moved', { a: name, n: to + 1 });
+    look.notice(w('moved', { a: name, n: to + 1 }), w('close'), 'order-' + id);
   }
 
   /* Drag a row to its place. The row follows the pointer, the others make room, and a dashed place shows where it lands.

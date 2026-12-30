@@ -84,10 +84,24 @@
 .uix-ui .uix-chips button{display:inline-flex;align-items:center;gap:7px;min-block-size:36px;margin:0;padding:0 13px;border:1px solid transparent;border-radius:9px;background:var(--wb-card);color:var(--wb-fg);font:inherit;font-size:14.5px;line-height:1.3;cursor:pointer}
 .uix-ui .uix-chips button:hover{border-color:var(--wb-edge)}
 .uix-ui .uix-chips button:active{background:var(--wb-soft)}
-.uix-ui .uix-chips button[aria-pressed="true"]{background:var(--wb-fg);color:var(--wb-bg)}
+/* A chosen filter keeps its own colour: a light tint, an edge and a small check. The mark on it stays as it is. */
+.uix-ui .uix-chips button{position:relative;--_k:var(--wb-link)}
+.uix-ui .uix-chips [data-st="approved"]{--_k:var(--_go)}
+.uix-ui .uix-chips [data-st="proposed"]{--_k:var(--wb-warn)}
+.uix-ui .uix-chips [data-st="stale"]{--_k:var(--_no)}
+.uix-ui .uix-chips [data-st="wip"]{--_k:var(--_do)}
+.uix-ui .uix-chips :is([data-st="todo"],[data-st="retired"]){--_k:var(--wb-muted)}
+.uix-ui .uix-chips button[aria-pressed="true"]{border-color:var(--_k);background:color-mix(in srgb,var(--_k) 13%,var(--wb-card));box-shadow:inset 0 0 0 .75px var(--_k)}
+.uix-chips button[aria-pressed="true"]::after{content:"";position:absolute;inset-block-start:-5px;inset-inline-end:-4px;box-sizing:border-box;inline-size:15px;block-size:15px;border:2px solid var(--wb-soft);border-radius:50%;background:var(--_k)}
+.uix-chips button[aria-pressed="true"]::before{content:"";position:absolute;z-index:1;inset-block-start:-1.5px;inset-inline-end:1.5px;box-sizing:border-box;inline-size:4px;block-size:7px;border:solid var(--wb-card);border-width:0 1.7px 1.7px 0;rotate:42deg}
+.uix-chips .uix-ring{inline-size:16px;block-size:16px}
 .uix-chips small{font-size:13px;opacity:.78;font-variant-numeric:tabular-nums}
 .uix-chips p{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;min-block-size:36px;margin:0;margin-inline-start:auto;padding-inline:10px 4px;color:var(--wb-muted);font-size:14px}
 .uix-ui .uix-chips [data-clear]{padding:0 8px;background:none;color:var(--wb-link);font-weight:600}
+/* What clears or puts back is quiet, and turns red under the pointer, the finger and the keyboard. An X that only closes stays neutral. */
+.uix-ui :is([data-clear],[data-restore]):is(:hover,:focus-visible,:active){border-color:var(--wb-bad);background:var(--wb-bad-bg);color:var(--wb-bad);box-shadow:inset 0 0 0 1px var(--wb-bad)}
+.uix-ui input[type="search"]::-webkit-search-cancel-button{appearance:none;inline-size:28px;block-size:28px;border-radius:7px;--_x:var(--wb-muted);background:linear-gradient(45deg,transparent 45%,var(--_x) 45% 55%,transparent 55%) center/13px 13px no-repeat,linear-gradient(-45deg,transparent 45%,var(--_x) 45% 55%,transparent 55%) center/13px 13px no-repeat;cursor:pointer}
+.uix-ui input[type="search"]::-webkit-search-cancel-button:is(:hover,:active){--_x:var(--wb-bad);background-color:var(--wb-bad-bg);box-shadow:inset 0 0 0 1.5px var(--wb-bad)}
 
 /* Cards of the written part. They fill their columns to a common end, so no side stays empty. */
 .uix-cards{display:grid;grid-auto-rows:1px;column-gap:16px;margin:0 0 16px}
@@ -142,6 +156,33 @@
 /* Status words: a dot and the word, so the colour is never alone */
 .uix-st{display:inline-flex;align-items:center;gap:6px;padding:1px 10px;border-radius:99px;background:var(--wb-soft);color:var(--wb-muted);font-size:13px;font-weight:500;line-height:1.6;white-space:nowrap}
 .uix-st::before{content:"";flex:none;inline-size:7px;block-size:7px;border-radius:50%;background:currentcolor}
+/* The status as a mark: a colour, and a form that can be told without the colour. One definition for the circles (menu, filters, key) and the pins (map).
+   Full: approved. Full with a ring: waits for you. A thick edge: look again. A thin edge: in work. Dashes: not started. */
+.uix-ui{--_go:#167a4a;--_go-on:#ffffff;--_ask:#ffc638;--_ask-on:#2f2000;--_no:#c9203d;--_do:#2b5fe0}
+:root[data-ui="dark"] .uix-ui{--_go:#62d79a;--_go-on:#06251a;--_no:#ff7488;--_do:#8fb0ff}
+.uix-ring,.uix-pin{--_in:transparent;--_edge:var(--wb-edge);--_w:1.5px;--_dash:none;color:var(--wb-fg)}
+[data-st="todo"]:is(.uix-ring,.uix-pin),[data-st="retired"]:is(.uix-ring,.uix-pin){--_dash:3 3;color:var(--wb-muted)}
+[data-st="wip"]:is(.uix-ring,.uix-pin){--_in:color-mix(in srgb,var(--_do) 18%,var(--wb-card));--_edge:var(--_do)}
+[data-st="stale"]:is(.uix-ring,.uix-pin){--_edge:var(--_no);--_w:3.5px}
+[data-st="proposed"]:is(.uix-ring,.uix-pin){--_in:var(--_ask);--_edge:var(--_ask);--_w:2px;color:var(--_ask-on)}
+[data-st="approved"]:is(.uix-ring,.uix-pin){--_in:var(--_go);--_edge:var(--_go);color:var(--_go-on)}
+.uix-ring{display:inline-grid;flex:none;place-items:center;box-sizing:border-box;inline-size:27px;block-size:27px;border:var(--_w) solid var(--_edge);border-radius:50%;background:var(--_in);font-size:12px;font-style:normal;font-weight:650;line-height:1;font-variant-numeric:tabular-nums}
+.uix-ring:is([data-st="todo"],[data-st="retired"]){border-style:dashed}
+.uix-ring > .uix-ic{inline-size:15px;block-size:15px}
+.uix-ring[data-st="proposed"]{padding:2px;background-clip:content-box;background-image:radial-gradient(closest-side,var(--_ask) 96%,transparent);background-color:transparent}
+.uix-pin{position:relative;display:grid;align-content:start;flex:none;justify-items:center;inline-size:38px;block-size:46px;padding-block-start:7px;font-size:14px;font-weight:650;line-height:22px;font-variant-numeric:tabular-nums}
+.uix-pin > svg:first-child{position:absolute;inset:0;overflow:visible;fill:var(--_in);stroke:var(--_edge);stroke-width:var(--_w);stroke-dasharray:var(--_dash)}
+.uix-pin path + path{display:none;stroke:none}
+.uix-pin[data-st="proposed"] path:first-child{fill:none}
+.uix-pin[data-st="proposed"] path + path{display:block}
+[data-st="info"]:is(.uix-ring,.uix-pin){--_in:var(--_a);--_edge:var(--_a);color:#ffffff}
+.uix-pin > :not(svg:first-child){position:relative}
+.uix-pin > span{background:var(--_in)}
+.uix-pin > .uix-ic{inline-size:20px;block-size:20px;margin-block-start:1px}
+.uix-pin[data-small]{inline-size:15px;block-size:18px;padding:0;--_w:3px}
+.uix-pin[data-small][data-st="stale"]{--_w:8px}
+.uix-pin[data-small][data-st="proposed"]{--_w:4px}
+.uix-pin[data-small][data-st="todo"]{--_dash:7 5}
 .uix-st[data-st="approved"]{background:var(--wb-ok-bg);color:var(--wb-ok)}
 .uix-st[data-st="proposed"]{background:var(--wb-warn-bg);color:var(--wb-warn)}
 .uix-st[data-st="stale"]{background:var(--wb-bad-bg);color:var(--wb-bad)}

@@ -96,7 +96,8 @@ A new build with another hash makes the old files count for nothing. Take new on
 | People | Every role, language, theme and device is drawn |
 | Words | Real words in every language. Each error says what happened and what to do |
 | Safety | Contrast, touch size, focus, keyboard, reduced motion, no meaning by colour alone |
-| Not the default | Scroll bar, cursor, selection, focus, menus and fields are designed. No starter is left as it came |
+| Not the default | Scroll bar, cursor, selection, focus, menus, fields and toasts are designed. No starter is left as it came |
+| Small parts | Toasts leave by themselves (ST10, ST49), what clears turns red (CL10), a status has one mark everywhere (CL27), a chosen filter keeps the colour of its status, both sides of a card are used (LK13) |
 | Backend | Every element is served, or listed as a gap. Read `backend/matrix.json` and `backend/gaps.json` |
 | Explanation | An owner understands it without help. A developer can build from it |
 | Agreement | Nothing clashes with an approved board or a project rule |

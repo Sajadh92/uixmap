@@ -22,10 +22,13 @@ Expected for every page: it appears, the console has no error, and no request le
 |---|---|---|
 | A1 | Look at the top | Project name, one line, the numbers, then the folded map. One pill is one board, full when it is approved |
 | A2 | Press "See the boards" on a fold | The page moves to that part |
-| A3 | Press two statuses, then "Clear" | Only these boards show, with "n of m". Clear stands at the far side and brings all back |
+| A3 | Press two statuses, then "Clear" | Only these boards show, with "n of m". The chosen ones take a light tint of their colour and a check. Clear stands at the far side, turns red under the pointer, and brings all back |
 | A4 | Search a name, a number, and an Arabic word with another form of its letters | The right boards stay |
 | A5 | Look at a board that was not started | A dashed card with its purpose. It cannot be opened |
 | A6 | Open Board settings: language, theme, drag a device, change its model, reload | Everything changes at once and is kept |
+| A7 | Change "Show as": cards, compact, table. Sort the table, reload | The filter stays, the view is kept, both sides of a card are used |
+| A8 | Open the menu of boards | One box for each part, with its name in the border, the status in the circle, and the key below |
+| A9 | Do something that shows a message, three times | The messages stand at the top centre, one after the other, have a close button, and leave after about five seconds |
 
 ## B. The start of a project
 
@@ -43,7 +46,7 @@ Make a second project without `--demo`, write `interfaces.json`, one understandi
 
 | # | Do | Expect |
 |---|---|---|
-| C1 | Read the header | Back and next board, one place with number, name, status and time, then the choices of the design: language, theme, state, role, data, device. Each label sits in the border of its group. No list opens on a click |
+| C1 | Read the header | Back and next board, one place with number, name, status and time, then the choices of the design: language, theme, state, role, data, device. Each label sits in the border of its group. Both lines of choices start at the same edge, and Board settings stands alone at the far end. No list opens on a click |
 | C2 | Press each value | The screen changes at once. Restart and full size work |
 | C3 | Choose a device and another model of it | The frame takes its size and shape. The sizes are the real ones of that model |
 | C4 | Press "See it on the screen" beside a point | The page goes to the screen and a border marks the exact part, with a small cross that takes it away |

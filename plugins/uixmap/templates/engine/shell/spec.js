@@ -116,7 +116,7 @@
       window.UIXHOST.see({ code: name.code, title: name.title, show: show, back: function (missing, home) {
         if (home) box.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         button.focus({ preventScroll: true });
-        if (missing) { document.getElementById('uix-say').textContent = missing; button.after(el('small', { class: 'uix-gone', text: missing })); setTimeout(function () { var old = box.querySelector('.uix-gone'); if (old) old.remove(); }, 4000); }
+        if (missing) { button.after(el('small', { class: 'uix-gone', role: 'alert', text: missing })); setTimeout(function () { var old = box.querySelector('.uix-gone'); if (old) old.remove(); }, 4000); }
       } });
     };
   }

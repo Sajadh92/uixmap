@@ -1,9 +1,9 @@
 {
  "version": "2026-12-28",
  "source_date": "2026-12-28",
- "hash": "d50c62886682ab18ac9486fdd901c67b852b2a19fa187ddd2eed1f6667378de4",
+ "hash": "76755a416144e1672735c88f54e50dd539248a44d4e0924e56a6152e609e95e9",
  "counts": {
-  "rules": 673,
+  "rules": 676,
   "groups": 21,
   "core": 32,
   "guard": 18,
@@ -44,15 +44,15 @@
    "ar": "بنية اللوحة والمراجعة",
    "file": "BD.json",
    "rules": 44,
-   "bytes": 36903
+   "bytes": 38070
   },
   {
    "id": "LY",
    "en": "Layout, structure and platforms",
    "ar": "التخطيط والتركيب والمنصات",
    "file": "LY.json",
-   "rules": 55,
-   "bytes": 43489
+   "rules": 56,
+   "bytes": 44253
   },
   {
    "id": "NV",
@@ -75,8 +75,8 @@
    "en": "Actions, buttons and hierarchy",
    "ar": "الأفعال والأزرار والتدرج",
    "file": "AC.json",
-   "rules": 50,
-   "bytes": 38768
+   "rules": 51,
+   "bytes": 39538
   },
   {
    "id": "LK",
@@ -84,15 +84,15 @@
    "ar": "الشكل والجودة البصرية",
    "file": "LK.json",
    "rules": 15,
-   "bytes": 11127
+   "bytes": 11467
   },
   {
    "id": "CL",
    "en": "Colours",
    "ar": "الألوان",
    "file": "CL.json",
-   "rules": 26,
-   "bytes": 19941
+   "rules": 27,
+   "bytes": 21112
   },
   {
    "id": "TY",
@@ -124,7 +124,7 @@
    "ar": "الحالات والردود على المستخدم",
    "file": "ST.json",
    "rules": 68,
-   "bytes": 52501
+   "bytes": 52609
   },
   {
    "id": "FM",
@@ -246,12 +246,12 @@
   {"id":"BD36","g":"BD","level":"core","guard":false,"x":"core","about":{"part":["board"]},"when":{},"suits":{},"h":"164ea66c4e1c"},
   {"id":"BD37","g":"BD","level":"core","guard":false,"x":"core","about":{"part":["board"]},"when":{},"suits":{},"h":"b8e42515ee37"},
   {"id":"BD38","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"5184361fbf45"},
-  {"id":"BD39","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"5630a9e7b000"},
+  {"id":"BD39","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"6db8d02d7c61"},
   {"id":"BD40","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"1628eee21859"},
-  {"id":"BD41","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"ff0295ebae94"},
+  {"id":"BD41","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"0568a3fb4aad"},
   {"id":"BD42","g":"BD","level":"core","guard":false,"x":"core","about":{"part":["board"]},"when":{},"suits":{},"h":"a8f1cdbd5f2b"},
   {"id":"BD43","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"96ede81b8d89"},
-  {"id":"BD44","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"641be25c765c"},
+  {"id":"BD44","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"dc3c1d69831b"},
   {"id":"LY1","g":"LY","level":"core","guard":false,"x":"core","about":{"part":["layout"]},"when":{},"suits":{"screen":["tablet","desktop","far"],"host":["web"]},"h":"0e87eac4e5ab"},
   {"id":"LY3","g":"LY","level":"recommended","guard":false,"about":{"part":["layout"]},"when":{},"suits":{"screen":["desktop","far"],"shape":["prose"],"job":["read"]},"h":"b90f4c345d5d"},
   {"id":"LY4","g":"LY","level":"recommended","guard":false,"about":{"part":["layout"]},"when":{},"suits":{"pull":["errand"],"job":["track"],"habit":["rare"]},"h":"f810c39989b5"},
@@ -307,6 +307,7 @@
   {"id":"LY43","g":"LY","level":"recommended","guard":false,"x":"wcag","about":{"part":["layout","access"]},"when":{"screen":["phone","tablet"]},"suits":{"input":["touch"]},"h":"510a95a9fc37"},
   {"id":"PF11","g":"LY","level":"recommended","guard":false,"about":{"part":["layout"]},"when":{"screen":["far"]},"suits":{"input":["dpad"],"pull":["choice"],"shape":["visual"]},"h":"343854aee635"},
   {"id":"LY44","g":"LY","level":"recommended","guard":false,"about":{"part":["form","media"],"job":["commit","signin"]},"when":{"host":["web"]},"suits":{"stakes":["final"],"people":["tenants"]},"h":"c3d7424630c3"},
+  {"id":"LY45","g":"LY","level":"recommended","guard":false,"about":{"part":["layout","button"]},"when":{},"suits":{},"h":"660b115ef440"},
   {"id":"NV1","g":"NV","level":"recommended","guard":false,"about":{"part":["shell"]},"when":{},"suits":{"screen":["phone","tablet","desktop"],"pull":["duty"],"habit":["heavy"]},"h":"344503e446b5"},
   {"id":"NV2","g":"NV","level":"recommended","guard":false,"x":"wcag","about":{"part":["shell"]},"when":{},"suits":{"habit":["heavy"],"pull":["duty"],"lang":["multilang"],"people":["tenants"]},"h":"786fea3c72cd"},
   {"id":"NV3","g":"NV","level":"recommended","guard":false,"about":{"part":["layout","button"]},"when":{},"suits":{"screen":["phone","tablet"],"habit":["regular"],"shape":["records"],"lang":["multilang"]},"h":"664b0ba77ae3"},
@@ -399,6 +400,7 @@
   {"id":"AC49","g":"AC","level":"recommended","guard":false,"about":{"part":["picker","button"]},"when":{},"suits":{"job":["plan","compare","commit"],"stakes":["undoable"],"pull":["errand"]},"h":"34f2f364c034"},
   {"id":"AC50","g":"AC","level":"recommended","guard":false,"about":{"part":["button","status"]},"when":{},"suits":{"job":["commit","read"],"shape":["amount"],"habit":["rare"]},"h":"aea3ee2c8d34"},
   {"id":"AC51","g":"AC","level":"recommended","guard":false,"about":{"part":["button","form"]},"when":{"shape":["records","periods"]},"suits":{"shape":["amount","feed"],"job":["bulk"],"stakes":["costly"]},"h":"da45f300eb8f"},
+  {"id":"AC52","g":"AC","level":"recommended","guard":false,"about":{"part":["button","status"]},"when":{},"suits":{},"h":"dea9f6b09775"},
   {"id":"LK1","g":"LK","level":"core","guard":false,"x":"core","about":{"part":["board"]},"when":{},"suits":{},"h":"f300e96c9568"},
   {"id":"LK2","g":"LK","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"996468d307e3"},
   {"id":"LK3","g":"LK","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"14b93f9ef902"},
@@ -411,7 +413,7 @@
   {"id":"LK10","g":"LK","level":"recommended","guard":false,"about":{"part":["colour"]},"when":{},"suits":{},"h":"89b7c2162937"},
   {"id":"LK11","g":"LK","level":"recommended","guard":false,"about":{"part":["layout","space"]},"when":{},"suits":{},"h":"41d62308e1c1"},
   {"id":"LK12","g":"LK","level":"recommended","guard":false,"about":{"part":["media","card"]},"when":{},"suits":{},"h":"69330b26dd89"},
-  {"id":"LK13","g":"LK","level":"recommended","guard":false,"about":{"part":["space"]},"when":{},"suits":{},"h":"b68722b77702"},
+  {"id":"LK13","g":"LK","level":"recommended","guard":false,"about":{"part":["space"]},"when":{},"suits":{},"h":"253003d2dba0"},
   {"id":"LK14","g":"LK","level":"recommended","guard":false,"about":{"part":["colour","type"]},"when":{},"suits":{},"h":"2b81f6de781a"},
   {"id":"LK15","g":"LK","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"a9f8499e4ce4"},
   {"id":"CL1","g":"CL","level":"recommended","guard":false,"about":{"part":["colour"]},"when":{},"suits":{"people":["tenants"],"job":["setup"]},"h":"f4e441d44b09"},
@@ -423,7 +425,7 @@
   {"id":"CL8","g":"CL","level":"recommended","guard":false,"about":{"part":["colour"]},"when":{},"suits":{"habit":["heavy"],"screen":["far","phone"],"shape":["visual"]},"h":"9e88331091d9"},
   {"id":"CL9","g":"CL","level":"recommended","guard":false,"about":{"part":["colour"]},"when":{},"suits":{"stakes":["costly","final"],"job":["track","approve"]},"h":"20d7a2064274"},
   {"id":"CL7","g":"CL","level":"optional","guard":false,"x":"wcag","about":{"part":["colour","button"]},"when":{},"suits":{"people":["tenants"],"job":["setup"]},"h":"38c541046f42"},
-  {"id":"CL10","g":"CL","level":"optional","guard":false,"about":{"part":["colour","button"]},"when":{},"suits":{"input":["pointer"],"screen":["desktop"],"habit":["heavy"],"volume":["many"],"stakes":["undoable"]},"h":"87f6c4f47a5a"},
+  {"id":"CL10","g":"CL","level":"recommended","guard":false,"about":{"part":["colour","button"]},"when":{},"suits":{"input":["pointer"],"screen":["desktop"],"habit":["heavy"],"volume":["many"],"stakes":["undoable"]},"h":"00d3bb686ef0"},
   {"id":"CL11","g":"CL","level":"optional","guard":false,"x":"wcag","about":{"part":["colour"]},"when":{},"suits":{"shape":["grid"],"volume":["many"],"job":["plan","compare"]},"h":"f948f81ef8f9"},
   {"id":"CL12","g":"CL","level":"optional","guard":false,"about":{"part":["colour","icon"]},"when":{},"suits":{"job":["commit","signin"],"host":["web"]},"h":"13e28ae207de"},
   {"id":"CL13","g":"CL","level":"optional","guard":false,"about":{"part":["colour"]},"when":{},"suits":{"habit":["heavy"],"host":["web","app-mobile"],"job":["setup"]},"h":"32e4b151c197"},
@@ -440,6 +442,7 @@
   {"id":"CL24","g":"CL","level":"recommended","guard":false,"about":{"part":["board","colour"]},"when":{},"suits":{},"h":"59e17b9a43fc"},
   {"id":"CL25","g":"CL","level":"recommended","guard":false,"about":{"part":["colour"]},"when":{"people":["tenants"]},"suits":{"people":["roles"],"job":["setup"]},"h":"98140ff61e91"},
   {"id":"CL26","g":"CL","level":"recommended","guard":false,"about":{"part":["colour","type","space"]},"when":{},"suits":{"people":["shared"]},"h":"72285c86f529"},
+  {"id":"CL27","g":"CL","level":"recommended","guard":false,"about":{"part":["colour","status"]},"when":{},"suits":{},"h":"7110c4b69282"},
   {"id":"TY1","g":"TY","level":"recommended","guard":false,"about":{"part":["type"]},"when":{},"suits":{"lang":["multilang","rtl","bidi"],"shape":["prose"]},"h":"73ce63e187db"},
   {"id":"TY2","g":"TY","level":"recommended","guard":false,"about":{"part":["type"]},"when":{},"suits":{"screen":["phone","far"],"shape":["prose"]},"h":"0cf7d493d2db"},
   {"id":"TY4","g":"TY","level":"recommended","guard":false,"about":{"part":["type"]},"when":{"lang":["rtl"]},"suits":{"lang":["multilang"],"shape":["prose"],"job":["read"]},"h":"d3af8ecd3f55"},
@@ -503,7 +506,7 @@
   {"id":"ST12","g":"ST","level":"recommended","guard":false,"about":{"part":["status","button"]},"when":{},"suits":{"people":["roles"],"shape":["periods"],"job":["read"]},"h":"da99bd7193ad"},
   {"id":"ST17","g":"ST","level":"recommended","guard":false,"about":{"part":["status"]},"when":{},"suits":{"net":["weak"],"job":["run","commit"],"pull":["errand"]},"h":"5ae33ef04250"},
   {"id":"ST6","g":"ST","level":"optional","guard":false,"about":{"part":["message"]},"when":{},"suits":{"job":["track","run"],"stakes":["costly"],"pull":["duty"]},"h":"937ab13e8b3a"},
-  {"id":"ST10","g":"ST","level":"optional","guard":false,"about":{"part":["message"]},"when":{},"suits":{"habit":["heavy"],"job":["bulk"],"screen":["desktop"],"input":["pointer"]},"h":"cb25f25bb902"},
+  {"id":"ST10","g":"ST","level":"recommended","guard":false,"about":{"part":["message"]},"when":{},"suits":{"habit":["heavy"],"job":["bulk"],"screen":["desktop"],"input":["pointer"]},"h":"c268cabee029"},
   {"id":"ST11","g":"ST","level":"optional","guard":false,"about":{"part":["status"]},"when":{},"suits":{"net":["weak"],"job":["track"],"shape":["records","visual"]},"h":"91e37d6890eb"},
   {"id":"ST13","g":"ST","level":"recommended","guard":false,"about":{"part":["filter","status","access"]},"when":{},"suits":{"job":["find","compare"],"volume":["many","huge"],"input":["keys"]},"h":"22dccfb94cfe"},
   {"id":"ST15","g":"ST","level":"optional","guard":false,"about":{"part":["message","status","access"]},"when":{},"suits":{"job":["enter"],"habit":["heavy"],"input":["keys"]},"h":"728969b570ef"},

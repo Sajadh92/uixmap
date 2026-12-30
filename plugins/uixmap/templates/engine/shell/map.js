@@ -6,6 +6,7 @@
   var STATUSES = ['proposed', 'stale', 'wip', 'approved', 'todo', 'retired'], PARTS = ['start', 'identity', 'shared', 'pages'];
   var WORDS = {
     en: { lead: 'The map of the whole design. Every card opens one board.', demoNote: 'This is a demo project. Nothing here can be approved.', of: '{n} of {m}', approvedBoards: 'boards approved', applied: 'UIX-Map rules applied', own: 'project rules',
+      view: 'Show as', cards: 'Cards', compact: 'Compact', table: 'Table', number: 'Number', holds: 'What it holds', status: 'Status', date: 'Date and time',
       startT: 'What we understood and what you decided', identityT: 'Logo, colours and font', sharedT: 'Parts that repeat on every page', pagesT: 'Each page on its own board, by interface', approved: '{n} of {m} approved', see: 'See the boards',
       count_one: '1 board', count_other: '{n} boards', none: 'No boards yet.', filled: 'approved', open: 'not approved yet', legend: 'What each status means',
       todo: 'Planned. Nothing is drawn yet.', wip: 'A draft. It can change at any time.', proposed: 'Ready, and waiting for your answer.', approvedL: 'You approved exactly this version.',
@@ -16,6 +17,7 @@
       tokens: 'New values of the design', name: 'Name', theme: 'Theme', from: 'Before', to: 'Now', fresh: 'New names: {n}', gone: 'Removed names: {n}', dirty: 'Changed, not built yet', errors: 'Errors: {n}',
       'new': 'new', rebuilt: 'built again', unchanged: 'no change', removed: 'removed', w_own: 'the board itself', w_shared: 'a shared part', w_tokens: 'colours, fonts or sizes', w_engine: 'a new version of UIX-Map' },
     ar: { lead: 'خريطة التصميم كله. كل بطاقة تفتح لوحة واحدة.', demoNote: 'هذا مشروع تجريبي، ولا يمكن اعتماد شيء فيه.', of: '{n} من {m}', approvedBoards: 'لوحات معتمدة', applied: 'قواعد UIX-Map المطبقة', own: 'قواعد خاصة بالمشروع',
+      view: 'طريقة العرض', cards: 'بطاقات', compact: 'مختصرة', table: 'جدول', number: 'الرقم', holds: 'ماذا فيها', status: 'الحالة', date: 'التاريخ والوقت',
       startT: 'ما فهمناه وما قررته أنت', identityT: 'الشعار والألوان والخط', sharedT: 'أجزاء تتكرر في كل صفحة', pagesT: 'لكل صفحة لوحة، مرتبة حسب الواجهة', approved: 'اعتُمد {n} من {m}', see: 'شاهد اللوحات',
       count_one: 'لوحة واحدة', count_two: 'لوحتان', count_few: '{n} لوحات', count_other: '{n} لوحة', none: 'لا توجد لوحات بعد.', filled: 'معتمدة', open: 'لم تُعتمد بعد', legend: 'معنى كل حالة',
       todo: 'مخطط لها، ولم يُرسم شيء بعد.', wip: 'مسودة، ويمكن أن تتغير في أي وقت.', proposed: 'جاهزة وتنتظر جوابك.', approvedL: 'أنت اعتمدت هذه النسخة بالضبط.',
@@ -58,26 +60,70 @@
         return el('a', { href: '#at-' + one.id }, [el('b', { dir: 'auto', text: one.title }), pills(one.boards), el('small', { class: 'uix-num', text: w('approved', { n: done(one.boards), m: one.boards.length }) })]);
       })) : el('a', { class: 'uix-jump', href: '#at-' + mine[0].id }, [w('see'), icon('down')])]);
   }
-  function pin(n) {
-    var holder = document.createElement('template');
-    holder.innerHTML = '<svg viewBox="0 0 38 46" aria-hidden="true"><path d="M19 1a17 17 0 0 0-17 17c0 12 17 27 17 27s17-15 17-27A17 17 0 0 0 19 1z"/></svg>';
-    return el('span', { class: 'uix-pin' }, [holder.content.firstChild, n.nodeType ? n : el('span', { text: n })]);
-  }
   function card(board) {
     var now = panel.status(board), todo = now === 'todo', line = todo ? board.purpose || board.line : board.line || board.purpose, notes = [board.dirty && !todo ? w('dirty') : '', board.errors ? w('errors', { n: board.errors }) : ''].filter(Boolean);
-    return el(todo ? 'div' : 'a', { class: 'uix-board', href: todo ? null : board.file }, [pin(board.page ? icon(board.mark) : board.step),
-      el('span', {}, [el('b', { dir: 'auto', text: board.title }), line ? el('small', { dir: 'auto', text: line }) : null,
-        el('span', { class: 'uix-state' }, [now === 'info' ? null : panel.statusChip(board), !todo && board.at ? el('time', { class: 'uix-num', datetime: board.at, text: host.nice(board.at) }) : null]),
-        notes.length ? el('small', { class: 'uix-bad', text: notes.join(' · ') }) : null]),
-      todo ? null : el('span', { class: 'uix-arrow' }, [icon('next')])]);
+    if (shape !== 'cards') return short(board, now, todo);
+    /* Both sides carry something: what the board is at the start, how it stands and since when at the end. */
+    return el(todo ? 'div' : 'a', { class: 'uix-board', href: todo ? null : board.file }, [el('span', {}, [number(board, now, 'pin'),
+      el('span', {}, [el('b', { dir: 'auto', text: board.title }), line ? el('small', { dir: 'auto', text: line }) : null, notes.length ? el('small', { class: 'uix-bad', text: notes.join(' · ') }) : null]),
+      now === 'info' ? null : el('span', { class: 'uix-state' }, [panel.statusChip(board), when(board, todo)]),
+      todo ? null : el('span', { class: 'uix-arrow' }, [icon('next')])])]);
+  }
+  function number(board, now, kind) { return look.mark(now, board.page ? icon(board.mark) : board.step, kind); }
+  function when(board, todo) { return !todo && board.at ? el('time', { class: 'uix-num', datetime: board.at, text: host.nice(board.at) }) : null; }
+  function short(board, now, todo) {
+    var word = now === 'info' ? '' : host.bar('status.' + now);
+    return el(todo ? 'div' : 'a', { class: 'uix-short', title: word || null, href: todo ? null : board.file }, [number(board, now), el('b', { dir: 'auto', text: board.title }), word ? el('span', { class: 'uix-vh', text: word }) : null, when(board, todo)]);
+  }
+
+  /* ---------------------------------------------------------------- the three ways to show the boards */
+
+  var shape = 'cards', sort = { by: 'step', down: false };
+  function shapes() {
+    var box = el('div', { class: 'seg' }, ['cards', 'compact', 'table'].map(function (id) {
+      return el('button', { type: 'button', id: 'uix-view-' + id, 'data-v': id, 'aria-pressed': String(id === shape) }, [icon(id), w(id)]);
+    }));
+    box.addEventListener('click', function (event) { var one = event.target.closest('button'); if (one && one.dataset.v !== shape) host.setTool('view', one.dataset.v); });
+    return el('div', { class: 'grp uix-shape', role: 'group', 'aria-label': w('view') }, [el('span', { 'aria-hidden': 'true', text: w('view') }), box]);
+  }
+  /* One order for the whole table, applied inside each group. What has no date stays at the end. */
+  function sorted(boards) {
+    var by = sort.by, turn = sort.down ? -1 : 1, value = function (one) { return by === 'step' ? one.step || 0 : by === 'status' ? STATUSES.indexOf(panel.status(one)) : by === 'date' ? one.at || '' : one.title; };
+    return boards.slice().sort(function (a, b) {
+      var x = value(a), y = value(b);
+      if (by === 'date' && (!x || !y)) return !x - !y || a.step - b.step;
+      return (by === 'title' ? x.localeCompare(y, host.data.project.barLang) : x < y ? -1 : x > y ? 1 : 0) * turn || a.step - b.step;
+    });
+  }
+  function listing(box, groups, again) {
+    var heads = [['step', w('number')], ['title', w('board')], [null, w('holds')], ['status', w('status')], ['date', w('date')]].map(function (one) {
+      return el('th', { scope: 'col', 'aria-sort': one[0] && sort.by === one[0] ? (sort.down ? 'descending' : 'ascending') : null }, [one[0] ? el('button', { type: 'button', id: 'uix-by-' + one[0], 'data-by': one[0] }, one[0] === 'step' ? [el('span', { 'aria-hidden': 'true', text: '#' }), el('span', { class: 'uix-vh', text: one[1] }), icon('down')] : [one[1], icon('down')]) : one[1]]);
+    });
+    var table = el('table', { class: 'uix-list' }, [el('thead', {}, [el('tr', {}, heads)])].concat(groups.map(function (group) {
+      return el('tbody', { 'data-part': group.part }, [el('tr', { class: 'uix-band' }, [el('th', { scope: 'colgroup', colspan: 5, id: 'at-' + group.id }, [el('span', { dir: 'auto', text: group.title }), el('small', { text: count(group.boards.length) })])])].concat(sorted(group.boards).map(function (board) {
+        var now = panel.status(board), todo = now === 'todo', line = todo ? board.purpose || board.line : board.line || board.purpose, date = when(board, todo);
+        var notes = [board.dirty && !todo ? w('dirty') : '', board.errors ? w('errors', { n: board.errors }) : ''].filter(Boolean).join(' · ');
+        return el('tr', {}, [el('td', {}, [number(board, now)]), el('th', { scope: 'row' }, [el(todo ? 'span' : 'a', { dir: 'auto', href: todo ? null : board.file, text: board.title }), line ? el('small', { class: 'uix-tight', dir: 'auto', text: line }) : null, notes ? el('small', { class: 'uix-bad', text: notes }) : null]),
+          el('td', {}, [el('span', { dir: 'auto', text: line || '' })]), el('td', {}, [now === 'info' ? null : panel.statusChip(board), date ? el('small', { class: 'uix-tight' }, [date.cloneNode(true)]) : null]), el('td', {}, [date])]);
+      })));
+    })));
+    table.tHead.addEventListener('click', function (event) {
+      var one = event.target.closest('button');
+      if (!one) return;
+      sort = { by: one.dataset.by, down: sort.by === one.dataset.by ? !sort.down : one.dataset.by === 'date' };
+      again();
+      document.getElementById(one.id).focus({ preventScroll: true });
+    });
+    box.replaceChildren(el('div', { class: 'uix-slate' }, [table]));
   }
   function block(group, level, wide) {
     return el('section', { class: 'uix-group', id: 'at-' + group.id, 'data-part': group.part }, [el('header', {}, [el(level, { dir: 'auto', text: group.title }), level === 'h2' ? el('p', { text: w(group.part + 'T') }) : el('small', { text: count(group.boards.length) })]),
-      el('div', { class: 'uix-boards', 'data-even': wide ? 310 : null }, group.boards.map(card))]);
+      el('div', { class: shape === 'cards' ? 'uix-boards' : 'uix-boards uix-shorts', 'data-even': shape === 'cards' ? (wide ? 330 : null) : 236 }, group.boards.map(card))]);
   }
   /* The start has a line of its own once it holds pages to read. The next parts stand side by side; the pages follow, by interface. */
   function drawGroups(box, groups) {
     if (!groups.length) { box.replaceChildren(el('p', { class: 'uix-none', text: panel.word('none') })); return; }
+    if (shape === 'table') { listing(box, groups, function () { drawGroups(box, groups); }); return; }
     var first = groups.filter(function (one) { return one.part === 'start' && one.boards.some(function (board) { return board.page; }); }), base = groups.filter(function (one) { return one.part !== 'pages' && first.indexOf(one) === -1; }), pages = groups.filter(function (one) { return one.part === 'pages'; });
     box.replaceChildren.apply(box, first.map(function (one) { return block(one, 'h2', true); }));
     box.append(base.length ? el('div', { class: 'uix-base-row' }, base.map(function (one) { return block(one, 'h2', base.length === 1); })) : '');
@@ -125,14 +171,16 @@
 
   function show(given) {
     host = given;
+    shape = host.tool.view;
     var data = host.data, boards = (data.nav || {}).boards || [], every = ((data.nav || {}).first || []).concat(boards), groups = panel.groups(every), at = 0, list = el('div', { id: 'uix-groups' });
     document.getElementById('stage').hidden = true;
     document.getElementById('uix-skip').setAttribute('href', '#spec');
     document.getElementById('uix-head').replaceChildren(
       el('header', { class: 'uix-intro' }, [el('div', {}, [el('h1', { dir: 'auto', text: data.project.name }), el('p', { dir: 'auto', text: (data.summary || [])[0] || w('lead') }), data.project.demo ? el('p', { text: w('demoNote') }) : null]), figures(boards)]),
       el('div', { class: 'uix-map' }, PARTS.map(function (part) { var one = fold(part, groups, at); if (one) at += 300; return one; })));
-    var spec = document.getElementById('spec');
-    spec.replaceChildren(panel.finder(state, function (left) { drawGroups(list, left); }, every), list,
+    var spec = document.getElementById('spec'), find = panel.finder(state, function (left) { drawGroups(list, left); }, every);
+    find.append(shapes());
+    spec.replaceChildren(find, list,
       el('section', { class: 'uix-sec uix-help' }, [el('div', {}, [el('h2', { text: w('legend') }), el('dl', {}, STATUSES.map(function (id) {
         return el('div', {}, [el('dt', {}, [el('span', { class: 'uix-st', 'data-st': id, text: host.bar('status.' + id) })]), el('dd', { text: w(id === 'approved' ? 'approvedL' : id) })]);
       }))]), el('div', {}, [el('h2', { text: w('how') }), el('ol', {}, (WORDS[data.project.barLang] || WORDS.en).steps.map(function (text) { return el('li', { text: text }); }))])]),

@@ -307,6 +307,25 @@
       }
     });
   }
+  /* A card whose words all stand at one side while the other holds only an arrow (LK13). Low cards of one or two lines may. */
+  var CARD = 300, LINES = 88;
+  function oneSided(nodes, styleOf, out) {
+    nodes.forEach(function (node) {
+      var box = node.getBoundingClientRect(), style = styleOf(node);
+      if (box.width < CARD || box.width > WIDE || box.height < LINES || box.height > TALL || style.borderTopWidth === '0px' || style.borderTopLeftRadius === '0px') return;
+      if (node.matches('td,th,tr,table,fieldset,textarea') || node.querySelector('input,textarea,select,table,img,canvas,video,iframe,[data-picture]')) return;
+      var start = Infinity, end = -Infinity, count = 0;
+      Array.prototype.forEach.call(node.querySelectorAll('*'), function (one) {
+        if (!ownText(one) || within(one, 'svg')) return;
+        rows(one).forEach(function (row) { start = Math.min(start, row.left); end = Math.max(end, row.right); count += 1; });
+      });
+      if (count < 3) return;
+      var free = Math.abs((start - box.left) - (box.right - end)) / box.width;
+      /* Plain text may end early. The fault is a card that still puts something over there, and it is only a mark. */
+      var far = Array.prototype.some.call(node.querySelectorAll('svg'), function (mark) { var at = mark.getBoundingClientRect(), mid = (at.left + at.right) / 2; return at.width && (mid < start - box.width * EMPTY / 2 || mid > end + box.width * EMPTY / 2); });
+      if (far && free > EMPTY) out.add('empty', node, 'a card with all its words at one side, ' + Math.round(free * 100) + ' percent of it is empty');
+    });
+  }
   function pageOf(nodes, styleOf, out) {
     nodes = nodes.filter(function (node) { return !within(node, '.uix-paper,.stage,.uix-vh'); });
     var texts = nodes.filter(function (node) { return ownText(node) && !hiddenText(node, styleOf(node)); }), filled = [];
@@ -324,6 +343,7 @@
     headings(nodes, out);
     covered(texts.filter(function (node) { return !floats(node, styleOf) && !within(node, 'svg'); }), out);
     emptySide(nodes, filled, styleOf, out);
+    oneSided(nodes, styleOf, out);
   }
 
   /* ---------------------------------------------------------------- run */

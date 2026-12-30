@@ -4,6 +4,7 @@
   'use strict';
 
   var ICONS = {
+    cards: 'M5 4h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM5 14h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z', compact: 'M3 5h7M14 5h7M3 12h7M14 12h7M3 19h7M14 19h7', table: 'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 10h18M3 15h18M9 4v16',
     back: 'M19 12H5M11 6l-6 6 6 6', next: 'M9 6l6 6-6 6', down: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', close: 'M6 6l12 12M18 6L6 18',
     set: 'M4 7h9M17 7h3M4 17h3M11 17h9M13 5v4M7 15v4', sun: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
     moon: 'M20 14A8 8 0 1110 4a6.5 6.5 0 0010 10z', turn: 'M4 4h9v7M4 4v9h5M11 13h9v7H11zM17 5a4 4 0 013 4', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z',
@@ -27,6 +28,14 @@
     var holder = document.createElement('template');
     holder.innerHTML = '<svg class="' + name + '" viewBox="' + box + '" aria-hidden="true"><path d="' + path + '"/></svg>';
     return holder.content.firstChild;
+  }
+  /* The mark of a status: a circle, or a pin on the map. The forms are in look.css. what: a number, an icon or nothing. */
+  function mark(st, what, kind) {
+    if (!kind) return el('i', { class: 'uix-ring', 'data-st': st, 'aria-hidden': what === undefined ? 'true' : null }, [what === undefined ? null : what.nodeType ? what : String(what)]);
+    var pin = drawing('', '0 0 38 46', 'M19 1a17 17 0 0 0-17 17c0 12 17 27 17 27s17-15 17-27A17 17 0 0 0 19 1z'), inner = pin.firstChild.cloneNode();
+    inner.setAttribute('transform', 'translate(19 19) scale(.77) translate(-19 -19)');
+    pin.append(inner);
+    return el('span', { class: 'uix-pin', 'data-st': st, 'data-small': what === undefined, 'aria-hidden': what === undefined ? 'true' : null }, [pin, what === undefined ? null : what.nodeType ? what : el('span', { text: what })]);
   }
   function icon(name) { var svg = drawing('uix-ic', '0 0 24 24', ICONS[name]); svg.setAttribute('data-ic', name); return svg; }
   /* One long wave on one sheet that folds with the map. There is a fold every 300: the sheet is near the reader at 0, 600 and 1200, and far at 300, 900 and 1500.
@@ -69,8 +78,9 @@
      words: {all, clear, name, count(shown, total)}. changed(chosen) returns [shown, total]. */
   function chips(rows, words, chosen, changed) {
     var said = el('span', { role: 'status' }), clear = el('button', { type: 'button', 'data-clear': true }, [icon('close'), words.clear]);
-    var buttons = [el('button', { type: 'button', 'data-id': '', text: words.all })].concat(rows.map(function (row) {
-      return el('button', { type: 'button', 'data-id': row.id, 'data-st': row.st }, [el('span', { dir: 'auto', text: row.label }), row.n === undefined ? null : el('small', { text: row.n })]);
+    var sum = rows.reduce(function (all, row) { return all === null || row.n === undefined ? null : all + Number(row.n); }, 0);
+    var buttons = [el('button', { type: 'button', 'data-id': '' }, [words.all, sum === null ? null : el('small', { text: sum })])].concat(rows.map(function (row) {
+      return el('button', { type: 'button', 'data-id': row.id, 'data-st': row.st }, [row.st ? mark(row.st, undefined, words.pin) : null, el('span', { dir: 'auto', text: row.label }), row.n === undefined ? null : el('small', { text: row.n })]);
     }));
     var box = el('div', { class: 'uix-chips', role: 'group', 'aria-label': words.name }, buttons.concat(el('p', {}, [said, clear])));
     var draw = function () {
@@ -86,6 +96,8 @@
       if (!id) chosen.length = 0;
       else if (at === -1) chosen.push(id);
       else chosen.splice(at, 1);
+      /* All of them one by one is the same as "All". */
+      if (chosen.length === rows.length) chosen.length = 0;
       draw();
       if (!chosen.length && one === clear) buttons[0].focus();
     });
@@ -136,5 +148,43 @@
     Array.prototype.forEach.call(root.querySelectorAll('.uix-cards,[data-even]'), function (box) { place(box); if (watch) watch.observe(box); });
   }
 
-  window.UIXLOOK = { el: el, icon: icon, wave: wave, head: head, chips: chips, partOf: partOf, lay: lay, layAll: layAll };
+  /* Passing news of the board. One place for all of it: top centre, under the header. The new one stands first, three at most, and the oldest leaves.
+     Each has a close button and leaves after 5 seconds. Its line shows the time left, and the time waits while someone points at the news, has the focus in it, or is in another tab.
+     News with a key that is still there is told again in the same box, so moving one device five times is one message. */
+  var news = null;
+  function hold() {
+    var wait = document.hidden || (window.matchMedia('(hover: hover)').matches && news.matches(':hover')) || news.matches(':focus-within');
+    Array.prototype.forEach.call(news.children, function (one) { if (wait) one.life.pause(); else one.life.play(); });
+  }
+  function later() { setTimeout(hold, 0); }
+  function drop(row) { row.life.onfinish = null; row.life.cancel(); row.remove(); }
+  function shut(event) {
+    var row = event.currentTarget.parentElement, next = row.nextElementSibling || row.previousElementSibling, back = row.back;
+    event.stopPropagation();
+    drop(row);
+    if (next && !next.back) next.back = back;
+    var goal = next ? next.querySelector('button') : back;
+    if (goal && goal.isConnected) goal.focus({ preventScroll: true });
+    later();
+  }
+  function notice(text, close, key) {
+    if (!news) {
+      news = document.getElementById('uix-say');
+      ['pointerover', 'pointerout', 'focusin', 'focusout'].forEach(function (name) { news.addEventListener(name, later); });
+      document.addEventListener('visibilitychange', hold);
+    }
+    var rows = Array.prototype.slice.call(news.children), old = key && rows.filter(function (one) { return one.dataset.key === key; })[0];
+    if (old) { old.firstChild.textContent = text; old.life.currentTime = 0; return; }
+    rows.slice(2).forEach(drop);
+    var line = el('i', { 'aria-hidden': 'true' }), button = el('button', { type: 'button', 'aria-label': close, title: close }, [icon('close')]);
+    var row = el('div', { 'data-key': key }, [el('p', { dir: 'auto', text: text }), button, line]);
+    button.addEventListener('click', shut);
+    row.addEventListener('focusin', function (event) { if (event.relatedTarget && !news.contains(event.relatedTarget)) row.back = event.relatedTarget; });
+    row.life = line.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 5000, fill: 'forwards' });
+    row.life.onfinish = function () { drop(row); };
+    news.prepend(row);
+    hold();
+  }
+
+  window.UIXLOOK = { el: el, notice: notice, mark: mark, icon: icon, wave: wave, head: head, chips: chips, partOf: partOf, lay: lay, layAll: layAll };
 })();
