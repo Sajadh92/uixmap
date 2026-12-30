@@ -343,12 +343,14 @@
   .uix-top{row-gap:12px}
   .uix-host .uix-gear span{display:none}
   .uix-who{order:-1;flex:1 1 100%}
+  .uix-top:has(.uix-nav:empty) .uix-who{flex:1 1 0}
+  .uix-nav:empty,.uix-own:not(:has(.grp:not([hidden]))){display:none}
   .uix-top > .uix-nav{margin-inline-end:auto}
   .uix-host .uix-menu{inset-inline:8px;padding:10px}
   .uix-spot > div{min-block-size:48px}
 }
 @media (pointer:coarse){
-  .uix-host :is(.seg button,.wb-btn,.uix-home,.uix-more,.uix-gear,.uix-turn,.uix-foot a,.uix-row,.uix-move button,.uix-spot button,.uix-pick select){min-block-size:44px;min-inline-size:44px}
+  .uix-host :is(.seg button,.wb-btn,.uix-home,.uix-more,.uix-gear,.uix-turn,.uix-foot a,.uix-row,.uix-jump,.uix-move button,.uix-spot button,.uix-pick select){min-block-size:44px;min-inline-size:44px}
 }
 @media (prefers-reduced-motion:reduce){
   .uix-host *,.uix-host *::before,.uix-host *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
