@@ -1,0 +1,140 @@
+/* UIX-Map index: the folded map, the search with the statuses, every board as a card, and what the last build did. */
+(function () {
+  'use strict';
+
+  var look = window.UIXLOOK, el = look.el, icon = look.icon, panel = window.UIXPANEL;
+  var STATUSES = ['proposed', 'stale', 'wip', 'approved', 'todo', 'retired'], PARTS = ['start', 'identity', 'shared', 'pages'];
+  var WORDS = {
+    en: { lead: 'The map of the whole design. Every card opens one board.', demoNote: 'This is a demo project. Nothing here can be approved.', of: '{n} of {m}', approvedBoards: 'boards approved', applied: 'UIX-Map rules applied', own: 'project rules',
+      startT: 'What we understood and what you decided', identityT: 'Logo, colours and font', sharedT: 'Parts that repeat on every page', pagesT: 'Each page on its own board, by interface', approved: '{n} of {m} approved', see: 'See the boards',
+      count_one: '1 board', count_other: '{n} boards', none: 'No boards yet.', filled: 'approved', open: 'not approved yet', legend: 'What each status means',
+      todo: 'Planned. Nothing is drawn yet.', wip: 'A draft. It can change at any time.', proposed: 'Ready, and waiting for your answer.', approvedL: 'You approved exactly this version.',
+      stale: 'Something changed after your approval. Look at it again.', retired: 'No longer in use. Its number is never given to another board.',
+      how: 'How to review a board', steps: ['Open a board. The header changes the screen, the state and the device.', 'Read the text under the design. It says why each thing looks and works the way it does, and shows it on the screen.',
+        'Write in the chat what should change, or say that you approve.'],
+      report: 'What the last build did', noReport: 'There is no earlier build to compare with.', nothing: 'No board changed.', board: 'Board', did: 'What happened', why: 'Why', screens: 'Screens', all: 'all',
+      tokens: 'New values of the design', name: 'Name', theme: 'Theme', from: 'Before', to: 'Now', fresh: 'New names: {n}', gone: 'Removed names: {n}', dirty: 'Changed, not built yet', errors: 'Errors: {n}',
+      'new': 'new', rebuilt: 'built again', unchanged: 'no change', removed: 'removed', w_own: 'the board itself', w_shared: 'a shared part', w_tokens: 'colours, fonts or sizes', w_engine: 'a new version of UIX-Map' },
+    ar: { lead: 'خريطة التصميم كله. كل بطاقة تفتح لوحة واحدة.', demoNote: 'هذا مشروع تجريبي، ولا يمكن اعتماد شيء فيه.', of: '{n} من {m}', approvedBoards: 'لوحات معتمدة', applied: 'قواعد UIX-Map المطبقة', own: 'قواعد خاصة بالمشروع',
+      startT: 'ما فهمناه وما قررته أنت', identityT: 'الشعار والألوان والخط', sharedT: 'أجزاء تتكرر في كل صفحة', pagesT: 'لكل صفحة لوحة، مرتبة حسب الواجهة', approved: 'اعتُمد {n} من {m}', see: 'شاهد اللوحات',
+      count_one: 'لوحة واحدة', count_two: 'لوحتان', count_few: '{n} لوحات', count_other: '{n} لوحة', none: 'لا توجد لوحات بعد.', filled: 'معتمدة', open: 'لم تُعتمد بعد', legend: 'معنى كل حالة',
+      todo: 'مخطط لها، ولم يُرسم شيء بعد.', wip: 'مسودة، ويمكن أن تتغير في أي وقت.', proposed: 'جاهزة وتنتظر جوابك.', approvedL: 'أنت اعتمدت هذه النسخة بالضبط.',
+      stale: 'تغير شيء بعد اعتمادك. انظر إليها مرة ثانية.', retired: 'لم تعد مستخدمة، ورقمها لا يُعطى للوحة أخرى.',
+      how: 'كيف تراجع لوحة', steps: ['افتح اللوحة. من رأس الصفحة تغير الشاشة والحالة والجهاز.', 'اقرأ الشرح تحت التصميم. يقول لماذا كل شيء بهذا الشكل وكيف يعمل، ويدلك على مكانه في الشاشة.', 'اكتب في المحادثة ما الذي يتغير، أو قل إنك موافق.'],
+      report: 'ماذا فعل آخر بناء', noReport: 'لا يوجد بناء سابق للمقارنة.', nothing: 'لم تتغير أي لوحة.', board: 'اللوحة', did: 'ماذا حدث', why: 'السبب', screens: 'الشاشات', all: 'كلها',
+      tokens: 'القيم الجديدة في التصميم', name: 'الاسم', theme: 'المظهر', from: 'قبل', to: 'الآن', fresh: 'أسماء جديدة: {n}', gone: 'أسماء محذوفة: {n}', dirty: 'تغيرت ولم تُبن بعد', errors: 'الأخطاء: {n}',
+      'new': 'جديدة', rebuilt: 'بُنيت من جديد', unchanged: 'بلا تغيير', removed: 'محذوفة', w_own: 'اللوحة نفسها', w_shared: 'جزء مشترك', w_tokens: 'الألوان أو الخطوط أو القياسات', w_engine: 'نسخة جديدة من UIX-Map' }
+  };
+  var state = { text: '', on: [] }, host = null;
+  function w(key, vars) {
+    var words = WORDS[host.data.project.barLang] || WORDS.en, text = words[key] === undefined ? key : words[key];
+    return String(text).replace(/\{(\w)\}/g, function (all, name) { return vars[name]; });
+  }
+  function count(n) {
+    var lang = host.data.project.barLang, words = WORDS[lang] || WORDS.en, form = new Intl.PluralRules(WORDS[lang] ? lang : 'en').select(n);
+    return w(words['count_' + form] ? 'count_' + form : 'count_other', { n: n });
+  }
+  function done(list) { return list.filter(function (one) { return panel.status(one) === 'approved'; }).length; }
+  /* One pill is one board: full when it is approved, empty when it is not. Never half. */
+  function pills(list) {
+    return el('span', { class: 'uix-pills', 'aria-hidden': 'true', 'data-many': list.length > 24 }, list.map(function (one) { return el('i', { 'data-on': panel.status(one) === 'approved', title: one.title + ': ' + host.bar('status.' + panel.status(one)) }); }));
+  }
+
+  function figures(boards) {
+    var totals = (host.data.nav || {}).totals || {}, rows = [[w('of', { n: done(boards), m: boards.length }), w('approvedBoards')]];
+    if (totals.library) rows.push([w('of', { n: totals.applied, m: totals.library }), w('applied')]);
+    if (totals.project) rows.push([totals.project, w('own')]);
+    return el('ul', { class: 'uix-sums' }, rows.map(function (row) { return el('li', {}, [el('b', { text: row[0] }), el('span', { text: row[1] })]); }));
+  }
+  function fold(part, groups) {
+    var mine = groups.filter(function (one) { return one.part === part; }), all = [].concat.apply([], mine.map(function (one) { return one.boards; }));
+    if (!all.length) return null;
+    var many = part === 'pages' && mine.length > 1;
+    return el('section', { class: 'uix-part', 'data-part': part, 'data-wide': part === 'pages' }, [look.wave(), el('h2', { text: panel.word(part) }), el('p', { text: w(part + 'T') }), many ? null : pills(all),
+      el('p', { class: 'uix-num', text: w('approved', { n: done(all), m: all.length }) }),
+      many ? el('div', { class: 'uix-sides' }, mine.map(function (one) {
+        return el('a', { href: '#at-' + one.id }, [el('b', { dir: 'auto', text: one.title }), pills(one.boards), el('small', { class: 'uix-num', text: w('approved', { n: done(one.boards), m: one.boards.length }) })]);
+      })) : el('a', { class: 'uix-jump', href: '#at-' + mine[0].id }, [w('see'), icon('down')])]);
+  }
+  function pin(n) {
+    var holder = document.createElement('template');
+    holder.innerHTML = '<svg viewBox="0 0 38 46" aria-hidden="true"><path d="M19 1a17 17 0 0 0-17 17c0 12 17 27 17 27s17-15 17-27A17 17 0 0 0 19 1z"/></svg>';
+    return el('span', { class: 'uix-pin' }, [holder.content.firstChild, el('span', { text: n })]);
+  }
+  function card(board) {
+    var now = panel.status(board), todo = now === 'todo', notes = [board.dirty && !todo ? w('dirty') : '', board.errors ? w('errors', { n: board.errors }) : ''].filter(Boolean);
+    return el(todo ? 'div' : 'a', { class: 'uix-board', href: todo ? null : board.file }, [pin(board.step),
+      el('span', {}, [el('b', { dir: 'auto', text: board.title }), board.line ? el('small', { dir: 'auto', text: board.line }) : null,
+        el('span', { class: 'uix-state' }, [panel.statusChip(board), !todo && board.at ? el('time', { class: 'uix-num', datetime: board.at, text: host.nice(board.at) }) : null]),
+        notes.length ? el('small', { class: 'uix-bad', text: notes.join(' · ') }) : null]),
+      todo ? null : el('span', { class: 'uix-arrow' }, [icon('next')])]);
+  }
+  function block(group, level, wide) {
+    return el('section', { class: 'uix-group', id: 'at-' + group.id, 'data-part': group.part }, [el('header', {}, [el(level, { dir: 'auto', text: group.title }), level === 'h2' ? el('p', { text: w(group.part + 'T') }) : el('small', { text: count(group.boards.length) })]),
+      el('div', { class: 'uix-boards', 'data-even': wide ? 310 : null }, group.boards.map(card))]);
+  }
+  /* The three first parts stand side by side; the pages follow, by interface. */
+  function drawGroups(box, groups) {
+    if (!groups.length) { box.replaceChildren(el('p', { class: 'uix-none', text: ((host.data.nav || {}).boards || []).length ? panel.word('none') : w('none') })); return; }
+    var base = groups.filter(function (one) { return one.part !== 'pages'; }), pages = groups.filter(function (one) { return one.part === 'pages'; });
+    box.replaceChildren(base.length ? el('div', { class: 'uix-base-row' }, base.map(function (one) { return block(one, 'h2', base.length === 1); })) : '');
+    if (pages.length) {
+      box.append(el('section', { class: 'uix-pages', 'data-part': 'pages', id: 'at-pages' }, [el('header', {}, [el('h2', { text: panel.word('pages') }), el('p', { text: w('pagesT') })])].concat(pages.map(function (one) { return block(one, 'h3', true); }))));
+    }
+    look.layAll(box);
+  }
+
+  function hex(raw) {
+    if (!Array.isArray(raw)) return String(raw);
+    return '#' + raw.slice(0, raw[3] === 255 || raw[3] === undefined ? 3 : 4).map(function (part) { return ('0' + Number(part).toString(16)).slice(-2); }).join('');
+  }
+  function value(raw) {
+    var text = hex(raw), dot = /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(text) ? el('i', { class: 'uix-dab', style: 'background:' + text, 'aria-hidden': 'true' }) : null;
+    return el('span', { class: 'uix-code', dir: 'ltr' }, [dot, text]);
+  }
+  function table(heads, rows) {
+    return el('div', { class: 'uix-table' }, [el('table', {}, [el('thead', {}, [el('tr', {}, heads.map(function (text) { return el('th', { scope: 'col', text: text }); }))]),
+      el('tbody', {}, rows.map(function (cells) { return el('tr', {}, cells.map(function (cell, at) { return el(at ? 'td' : 'th', at ? { 'data-l': heads[at] } : { scope: 'row' }, [cell && cell.nodeType ? cell : el('span', { dir: 'auto', text: cell })]); })); }))])]);
+  }
+  function report(boards) {
+    var given = (host.data.spec || {}).report, names = function (ids) {
+      return panel.groups(boards.filter(function (one) { return ids.indexOf(one.id) !== -1; })).map(function (group) {
+        return group.title + ': ' + group.boards.map(function (one) { return one.step + ' ' + one.title; }).join(', ');
+      }).join('. ') || panel.word('menu');
+    };
+    var out = [el('header', {}, [el('div', {}, [el('h2', { text: w('report') }), given ? null : el('p', { text: w('noReport') })])])];
+    if (!given) return out;
+    /* Boards with the same story share one row. */
+    var rows = {}, order = [];
+    (given.boards || []).filter(function (one) { return one.action !== 'unchanged'; }).forEach(function (one) {
+      var frames = Array.isArray(one.frames) ? one.frames.map(function (frame) { return frame.screen; }).join(', ') : one.frames === 'all' ? w('all') : '', key = [one.action, one.why, frames].join('|');
+      if (!rows[key]) { rows[key] = { did: w(one.action), why: (one.why || []).map(function (why) { return w('w_' + why); }).join(', '), frames: frames, boards: [] }; order.push(key); }
+      rows[key].boards.push(one.id);
+    });
+    out.push(order.length ? table([w('did'), w('why'), w('screens'), w('board')], order.map(function (key) { var one = rows[key]; return [one.did, one.why, one.frames, names(one.boards)]; })) : el('p', { class: 'uix-none', text: w('nothing') }));
+    var empty = function (one) { return one === null || one === undefined; }, tokens = given.tokens || [];
+    var both = tokens.filter(function (one) { return !empty(one.from) && !empty(one.to); }), fresh = tokens.filter(function (one) { return empty(one.from); }).length, gone = tokens.filter(function (one) { return empty(one.to); }).length;
+    if (tokens.length) out.push(el('h3', { text: w('tokens') }));
+    if (both.length) out.push(table([w('name'), w('theme'), w('from'), w('to')], both.map(function (one) { return [el('span', { class: 'uix-code', dir: 'ltr', text: one.name }), one.theme || '', value(one.from), value(one.to)]; })));
+    if (fresh || gone) out.push(el('p', { class: 'uix-quiet', text: [fresh ? w('fresh', { n: fresh }) : '', gone ? w('gone', { n: gone }) : ''].filter(Boolean).join(' · ') }));
+    return out;
+  }
+
+  function show(given) {
+    host = given;
+    var data = host.data, boards = (data.nav || {}).boards || [], groups = panel.groups(boards), list = el('div', { id: 'uix-groups' });
+    document.getElementById('stage').hidden = true;
+    document.getElementById('uix-skip').setAttribute('href', '#spec');
+    document.getElementById('uix-head').replaceChildren(
+      el('header', { class: 'uix-intro' }, [el('div', {}, [el('h1', { dir: 'auto', text: data.project.name }), el('p', { dir: 'auto', text: (data.summary || [])[0] || w('lead') }), data.project.demo ? el('p', { text: w('demoNote') }) : null]), figures(boards)]),
+      el('div', { class: 'uix-map' }, PARTS.map(function (part) { return fold(part, groups); })));
+    var spec = document.getElementById('spec');
+    spec.replaceChildren(panel.finder(state, function (left) { drawGroups(list, left); }), list,
+      el('section', { class: 'uix-sec uix-help' }, [el('div', {}, [el('h2', { text: w('legend') }), el('dl', {}, STATUSES.map(function (id) {
+        return el('div', {}, [el('dt', {}, [el('span', { class: 'uix-st', 'data-st': id, text: host.bar('status.' + id) })]), el('dd', { text: w(id === 'approved' ? 'approvedL' : id) })]);
+      }))]), el('div', {}, [el('h2', { text: w('how') }), el('ol', {}, (WORDS[data.project.barLang] || WORDS.en).steps.map(function (text) { return el('li', { text: text }); }))])]),
+      el('section', { class: 'uix-sec' }, report(boards)));
+  }
+
+  window.UIXMAP = { show: show };
+})();

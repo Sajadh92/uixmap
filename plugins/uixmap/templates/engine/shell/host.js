@@ -1,46 +1,46 @@
-/* UIX-Map host: state, storage, review bar, stage, scaling, messages, copy, check all.
-   A classic script. spec.js follows in the same script element, so the start waits for the document. */
+/* UIX-Map host: state, storage, header, frames, messages, self-check, print view.
+   Classic scripts. look.js and devices.js come before this one, spec.js, panel.js and map.js after it, so the start waits for the document. */
 (function () {
   'use strict';
 
   var $ = function (id) { return document.getElementById(id); };
-  var data = JSON.parse($('uix-data').textContent);
-  var board = data.board || {};
-  /* The frames get every name in all its languages. The bar and the specification use the language of the bar. */
+  var look = window.UIXLOOK, el = look.el, icon = look.icon;
+  var raw = $('uix-data').textContent, data = JSON.parse(raw), board = data.board || {};
+  /* The frames get every name in all its languages. The board page uses the language of the reader. */
   var forFrames = JSON.parse(JSON.stringify({ project: data.project, board: board, nav: data.nav }));
-  (function rename(value) {
-    if (!value || typeof value !== 'object') return;
-    ['title', 'label'].forEach(function (key) {
-      var own = value[key + 's'] && value[key + 's'][data.project.barLang];
-      if (typeof own === 'string' && own.trim()) value[key] = own;
-    });
-    Object.keys(value).forEach(function (key) { rename(value[key]); });
-  })([board, data.nav, data.screens, data.axes, (data.spec || {}).contents]);
-  var FLUID = board.kind !== 'screens';     /* one page that follows the window */
-  var KEYS = { project: 'uixmap:' + data.project.id, board: 'uixmap:' + data.project.id + ':' + board.id };
+  var KIND = board.kind, INDEX = KIND === 'index', FLUID = KIND !== 'screens';     /* fluid: one page that follows the window */
+  var KEYS = { project: 'uixmap:' + data.project.id, board: 'uixmap:' + data.project.id + ':' + board.id, tool: 'uixmap:' + data.project.id + ':boards' };
   var A11Y = { motion: ['full', 'reduce'], text: ['100', '200'], vision: ['none', 'protan', 'deutan', 'tritan', 'achroma'] };
   var MAX_ISSUES_SHOWN = 10;
   var MAX_FLUID = 250000;                   /* CSS pixels */
+  /* The tools for checking a board are only there with ?review=1 in the address. The owner never meets them. */
+  var REVIEW = new URLSearchParams(location.search).get('review') === '1';
 
-  /* Words of the review tool that are not in bar.<lang>.json. */
+  /* Words of the board page that are not in bar.<lang>.json. */
   var WORDS = {
-    en: { controls: 'Review controls', hide: 'Hide', show: 'Show', hideAll: 'Hide controls', showAll: 'Show controls', skip: 'Skip to the frames',
-      note: 'Project note', running: 'Self-check is running', stop: 'Stop ({n} of {m})', why: 'Why:', tryIt: 'Try:',
-      error: 'could not be drawn', page: 'Page', gone: '{n} more are in the build report.', by: 'by', combos: 'Combinations checked: {n}',
-      skipped: 'Combinations skipped by the limit: {n}', silent: 'Frames that gave no answer in time: {n}', nav: 'Boards', view: 'View checks', changed_one: '{n} changed', changed_other: '{n} changed',
-      issues_one: '1 issue', frames_one: '1 frame',
+    en: { controls: 'Choices for the design', skip: 'Skip to the design', note: 'Project note', running: 'Self-check is running', stop: 'Stop ({n} of {m})', why: 'Why:', tryIt: 'Try:',
+      page: 'Page', gone: '{n} more are in the build report.', combos: 'Combinations checked: {n}', changed: 'Last change',
+      skipped: 'Combinations skipped by the limit: {n}', silent: 'Frames that gave no answer in time: {n}', nav: 'All boards', menu: 'Open the list of boards', settings: 'Board settings',
+      issues_one: '1 issue', frames_one: '1 frame', size: 'Size', fit: 'Fit', real: '100%', light: 'Light', dark: 'Dark', model: 'Device model', turn: 'Turn the device', shownAt: '{n}% of its real size',
+      f_scr_one: 'screen', f_scr_other: 'screens', f_st_one: 'state', f_st_other: 'states', f_dev_one: 'device', f_dev_other: 'devices', f_role_one: 'role', f_role_other: 'roles',
+      f_part_one: 'component', f_part_other: 'components', f_rule_one: 'rule applied', f_rule_other: 'rules applied', f_lang_one: 'language', f_lang_other: 'languages',
+      next: 'Next board', twin: 'The same page on the other side', powered: 'Powered by', site: 'Website', library: 'Component library', style: 'Style of this project: {n}', foot: 'About UIX-Map',
       back: 'Back to the board', drawing: 'Drawing {n} of {m} frames', left: 'Frames left out by the limit: {n}', status: 'Status', build: 'Build', project: 'Project', board: 'Board',
-      version: 'Version', sign: 'Sign-off', signature: 'Signature', shown: 'Shown here' },
-    ar: { controls: 'أدوات المراجعة', hide: 'إخفاء', show: 'إظهار', hideAll: 'إخفاء الأدوات', showAll: 'إظهار الأدوات', skip: 'انتقل إلى الإطارات',
-      note: 'ملاحظة المشروع', running: 'الفحص الذاتي يعمل', stop: 'إيقاف ({n} من {m})', why: 'السبب:', tryIt: 'جرّب:',
-      error: 'تعذر رسمه', page: 'الصفحة', gone: 'الباقي ({n}) موجود في تقرير البناء.', by: 'في', combos: 'التركيبات المفحوصة: {n}',
-      skipped: 'تركيبات تركها الحد الأعلى: {n}', silent: 'إطارات لم ترد في الوقت: {n}', nav: 'اللوحات', view: 'فحوص العرض', changed_one: 'تغيير واحد', changed_two: 'تغييران', changed_few: '{n} تغييرات', changed_other: '{n} تغييرا',
+      version: 'Version', sign: 'Sign-off', signature: 'Signature', shown: 'Shown here', toText: 'Back to the text', unmark: 'Remove the border', nowhere: 'This part is not on the screen now' },
+    ar: { controls: 'خيارات التصميم', skip: 'انتقل إلى التصميم', note: 'ملاحظة المشروع', running: 'الفحص الذاتي يعمل', stop: 'إيقاف ({n} من {m})', why: 'السبب:', tryIt: 'جرّب:',
+      page: 'الصفحة', gone: 'الباقي ({n}) موجود في تقرير البناء.', combos: 'التركيبات المفحوصة: {n}', changed: 'آخر تغيير',
+      skipped: 'تركيبات تركها الحد الأعلى: {n}', silent: 'إطارات لم ترد في الوقت: {n}', nav: 'كل اللوحات', menu: 'افتح قائمة اللوحات', settings: 'إعدادات اللوحات',
       issues_one: 'مشكلة واحدة', issues_two: 'مشكلتان', issues_few: '{n} مشاكل', issues_many: '{n} مشكلة',
       frames_one: 'إطار واحد', frames_two: 'إطاران', frames_few: '{n} إطارات', frames_many: '{n} إطارا',
+      size: 'الحجم', fit: 'ملائم', real: '100%', light: 'فاتح', dark: 'داكن', model: 'نوع الجهاز', turn: 'أدر الجهاز', shownAt: '{n}% من حجمه الحقيقي',
+      f_scr_one: 'شاشة', f_scr_few: 'شاشات', f_scr_other: 'شاشة', f_st_one: 'حالة', f_st_few: 'حالات', f_st_other: 'حالة', f_dev_one: 'جهاز', f_dev_few: 'أجهزة', f_dev_other: 'جهازا',
+      f_role_one: 'دور', f_role_few: 'أدوار', f_role_other: 'دورا', f_part_one: 'مكون', f_part_few: 'مكونات', f_part_other: 'مكونا',
+      f_rule_one: 'قاعدة مطبقة', f_rule_few: 'قواعد مطبقة', f_rule_other: 'قاعدة مطبقة', f_lang_one: 'لغة', f_lang_few: 'لغات', f_lang_other: 'لغة',
+      next: 'اللوحة التالية', twin: 'الصفحة نفسها في الجهة الأخرى', powered: 'صُنع بواسطة', site: 'الموقع', library: 'مكتبة المكونات', style: 'ستايل هذا المشروع: {n}', foot: 'عن UIX-Map',
       back: 'ارجع إلى اللوحة', drawing: 'يُرسم الإطار {n} من {m}', left: 'إطارات تركها الحد الأعلى: {n}', status: 'الحالة', build: 'البناء', project: 'المشروع', board: 'اللوحة',
-      version: 'النسخة', sign: 'الاعتماد', signature: 'التوقيع', shown: 'المعروض هنا' }
+      version: 'النسخة', sign: 'الاعتماد', signature: 'التوقيع', shown: 'المعروض هنا', toText: 'ارجع إلى الشرح', unmark: 'أزل الإطار', nowhere: 'هذا الجزء ليس على الشاشة الآن' }
   };
-  var words = WORDS[data.project.barLang] || WORDS.en;
+  var words = WORDS.en;
 
   function fill(text, vars) {
     return String(text).replace(/\{(\w+)\}/g, function (all, name) { return vars && name in vars ? vars[name] : all; });
@@ -48,37 +48,85 @@
   function bar(key, vars) { var text = (data.bar || {})[key]; return fill(text === undefined ? key : text, vars); }
   function word(key, vars) { return fill(words[key] || WORDS.en[key], vars); }
   /* A number with its noun. bar.<lang>.json holds the general form; the forms for one, two and a few are here. */
-  var known = WORDS[data.project.barLang] || {}, plural = new Intl.PluralRules(known === words ? data.project.barLang : 'en');
+  var known, plural;
+  function speak() {
+    known = WORDS[data.project.barLang] || {};
+    words = WORDS[data.project.barLang] || WORDS.en;
+    plural = new Intl.PluralRules(known === words ? data.project.barLang : 'en');
+  }
+  speak();
   function amount(noun, n) {
     var form = noun + '_' + plural.select(n);
+    if (form.slice(-4) === '_two' && !known[form]) form = noun + '_few';
     if (known[form]) return fill(known[form], { n: n });
     return words[noun + '_other'] ? word(noun + '_other', { n: n }) : bar('check.' + noun, { n: n });
   }
-  function el(tag, props, children) {
-    var node = document.createElement(tag);
-    Object.keys(props || {}).forEach(function (name) {
-      if (props[name] === null || props[name] === undefined || props[name] === false) return;
-      if (name === 'text') node.textContent = props[name];
-      else node.setAttribute(name, props[name] === true ? '' : props[name]);
-    });
-    (children || []).forEach(function (child) { if (child) node.append(child); });
-    return node;
-  }
   function has(list, id) { return list.some(function (row) { return row.id === id; }); }
+
+  /* ---------------------------------------------------------------- the language and the look of the board page */
+
+  /* Settings of the reader for all boards of this project. They never touch the design. */
+  var tool = { lang: '', theme: '', order: [], models: {} };
+  var darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  function toolTheme() { return tool.theme || (darkQuery.matches ? 'dark' : 'light'); }
+  /* Every name and word in the language of the reader, from the data as the build wrote it. */
+  function adopt() {
+    var bars = data.bars || {}, first = data.first || data.project.barLang;
+    data = JSON.parse(raw);
+    data.first = first;
+    var lang = bars[tool.lang] || tool.lang === first ? tool.lang : first;
+    if (bars[lang]) data.bar = bars[lang];
+    data.project.barLang = lang;
+    data.project.barDir = lang === first ? data.project.barDir : /^(ar|ckb|fa|he|ur|ps|sd|ug|yi|dv)\b/.test(lang) ? 'rtl' : 'ltr';
+    board = data.board || {};
+    (function rename(value) {
+      if (!value || typeof value !== 'object') return;
+      ['title', 'label', 'name', 'interfaceName', 'line'].forEach(function (key) {
+        var own = value[key + 's'] && value[key + 's'][lang];
+        if (typeof own === 'string' && own.trim()) value[key] = own;
+      });
+      Object.keys(value).forEach(function (key) { rename(value[key]); });
+    })([board, data.nav, data.screens, data.axes, (data.spec || {}).contents]);
+    (data.axes || []).forEach(function (axis) {
+      if (axis.id !== 'role' && axis.id !== 'data') return;
+      axis.label = bar('grp.' + axis.id);
+      if (axis.id === 'data') axis.values.forEach(function (value) { if ((data.bar || {})['data.' + value.id]) value.label = bar('data.' + value.id); });
+    });
+    speak();
+    devices = FLUID ? [] : data.devices || [];
+    screens = data.screens || [];
+    rules = (data.rules || []).filter(function (rule) { return rule.demo; });
+    fluidDevice.label = word('page');
+    var root = document.documentElement;
+    root.lang = data.project.barLang;
+    root.dir = data.project.barDir;
+    root.dataset.ui = paper ? 'light' : toolTheme();
+  }
+  function setTool(key, value) {
+    tool[key] = value;
+    store(KEYS.tool, { v: 1, lang: tool.lang, theme: tool.theme, order: tool.order, models: tool.models });
+    adopt();
+    keepFocus(chrome);
+    if (key === 'order') buildStage(); else fit();
+    if (key === 'lang' || key === 'theme') sendAll(S); else if (key === 'models') render();
+  }
 
   /* ---------------------------------------------------------------- what the board offers */
 
-  var devices = FLUID ? [] : data.devices || [];
-  var screens = data.screens || [];
-  var rules = (data.rules || []).filter(function (rule) { return rule.demo; });
-  var fluidDevice = { id: 'fluid', label: word('page'), w: 0, h: 0, touch: false, touchMin: 24, group: 'desk' };
+  var devices = [], screens = [], rules = [];
+  var fluidDevice = { id: 'fluid', label: '', w: 0, h: 0, touch: false, touchMin: 24, group: 'desk' };
 
   function themeChoices() {
     var list = (data.themes || []).slice();
     if (data.systemTheme && list.length > 1) list.push({ id: 'system', label: bar('theme.system') });
     return list;
   }
-  function deviceChoices() { return devices.length > 1 ? [{ id: 'all', label: bar('dev.all') }].concat(devices) : devices; }
+  /* The devices in the order of the reader. One that the reader has not placed yet comes last. */
+  function ordered() {
+    var place = function (device) { var at = tool.order.indexOf(device.id); return at === -1 ? 1000 + devices.indexOf(device) : at; };
+    return devices.slice().sort(function (a, b) { return place(a) - place(b); });
+  }
+  function deviceChoices() { var devices = ordered(); return devices.length > 1 ? [{ id: 'all', label: bar('dev.all') }].concat(devices) : devices; }
   function screenOf(id) { return screens.filter(function (screen) { return screen.id === id; })[0] || screens[0] || { id: '', states: [] }; }
   /* A screen may narrow the Role axis to the roles that can open it. */
   function axisValues(axis, screenId) {
@@ -90,16 +138,17 @@
 
   /* ---------------------------------------------------------------- state and storage */
 
-  var S = { v: 1, lang: '', theme: '', dev: '', scr: '', st: '', ax: {}, a11y: { motion: 'full', text: 100, vision: 'none' }, rule: null };
+  var S = { v: 1, lang: '', theme: '', dev: '', scr: '', st: '', ax: {}, a11y: { motion: 'full', text: 100, vision: 'none' }, rule: null, size: 'fit', turned: {}, models: {} };
 
   function readStore(key) {
     try { var value = JSON.parse(localStorage.getItem(key)); return value && value.v === 1 ? value : {}; } catch (error) { return {}; }
   }
+  function store(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (error) { /* No storage: the choices last until the page closes. */ }
+  }
   function save() {
-    try {
-      localStorage.setItem(KEYS.board, JSON.stringify({ v: 1, dev: S.dev, scr: S.scr, st: S.st, ax: S.ax }));
-      localStorage.setItem(KEYS.project, JSON.stringify({ v: 1, lang: S.lang, theme: S.theme, a11y: S.a11y }));
-    } catch (error) { /* No storage: the choices last until the page closes. */ }
+    store(KEYS.board, { v: 1, dev: S.dev, scr: S.scr, st: S.st, ax: S.ax, size: S.size, turned: S.turned, models: S.models });
+    store(KEYS.project, { v: 1, lang: S.lang, theme: S.theme, a11y: S.a11y });
   }
   function pick(list, wanted, fallback) { return has(list, wanted) ? wanted : fallback !== undefined ? fallback : (list[0] || { id: '' }).id; }
   /* Every value becomes one that this board offers. */
@@ -120,12 +169,15 @@
       text: Number(a11y.text) === 200 ? 200 : 100,
       vision: A11Y.vision.indexOf(a11y.vision) > 0 ? a11y.vision : 'none'
     };
+    S.size = S.size === 'real' ? 'real' : 'fit';
     if (!rules.some(function (rule) { return rule.id === S.rule; })) S.rule = null;
   }
+  function plainObject(value) { return value && typeof value === 'object' && !Array.isArray(value) ? value : {}; }
   function load() {
     var project = readStore(KEYS.project), own = readStore(KEYS.board);
-    S.lang = project.lang; S.theme = project.theme; S.a11y = project.a11y || {};
+    S.lang = project.lang; S.theme = project.theme; S.a11y = REVIEW ? project.a11y || {} : {};
     S.dev = own.dev; S.scr = own.scr; S.st = own.st; S.ax = own.ax || {};
+    S.size = own.size; S.turned = plainObject(own.turned); S.models = plainObject(own.models);
     fromAddress();
     normalise();
   }
@@ -143,7 +195,6 @@
     try { history.replaceState(null, '', location.pathname + location.search); } catch (error) { /* The address stays. */ }
   }
 
-  var darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
   function concreteTheme(id) {
     if (id !== 'system') return id;
     var find = function (kind) { return data.themes.filter(function (theme) { return theme.kind === kind; })[0]; };
@@ -151,7 +202,7 @@
     return (theme || data.themes[0]).id;
   }
 
-  /* ---------------------------------------------------------------- bar */
+  /* ---------------------------------------------------------------- header */
 
   /* Buttons stay in place when only the choice changes, so the keyboard focus is never lost. */
   function segment(box, key, items, current) {
@@ -159,78 +210,63 @@
     if (box.dataset.sig !== signature) {
       box.dataset.sig = signature;
       box.replaceChildren.apply(box, items.map(function (item) {
-        return el('button', { type: 'button', 'data-k': key, 'data-v': item.id, lang: item.lang, dir: item.dir, text: item.label });
+        return el('button', { type: 'button', 'data-k': key, 'data-v': item.id, lang: item.lang, dir: item.dir || 'auto', title: item.icon ? item.label : null,
+          'aria-label': item.icon ? item.label : null, text: item.icon ? null : item.short || item.label }, item.icon ? [icon(item.icon)] : []);
       }));
     }
     Array.prototype.forEach.call(box.children, function (button) {
       button.setAttribute('aria-pressed', String(button.dataset.v === String(current)));
     });
   }
-  function group(name, label, count) {
-    var box = document.querySelector('.grp[data-grp="' + name + '"]');
-    box.setAttribute('aria-label', label);
-    box.firstElementChild.textContent = label;
-    box.hidden = count < 2;
-    return box;
+  /* A group of choices: its name stands in its border, and every choice is in sight. Fewer than two choices need no group. */
+  function group(place, name, key, label, items, current, least) {
+    var box = $('c-' + name);
+    if (!box) {
+      box = el('div', { class: 'seg', id: 'c-' + name });
+      $(place).append(el('div', { class: 'grp', role: 'group', 'data-grp': name }, [el('span', { 'aria-hidden': 'true' }), box]));
+    }
+    var holder = box.parentElement;
+    holder.setAttribute('aria-label', label);
+    holder.firstElementChild.textContent = label;
+    holder.hidden = items.length < (least || 2);
+    segment(box, key, items, current);
+    return holder;
   }
-  function row(name, visible) { document.querySelector('.wb-row2[data-row="' + name + '"]').hidden = !visible; }
   function a11yItems(name) { return A11Y[name].map(function (id) { return { id: id, label: bar(name + '.' + id) }; }); }
 
   function controls() {
-    var langs = data.langs.map(function (lang) { return { id: lang.id, label: lang.label, lang: lang.id, dir: lang.dir }; });
-    group('lang', bar('grp.lang'), langs.length);
-    segment($('c-lang'), 'lang', langs, S.lang);
-    group('theme', bar('grp.theme'), themeChoices().length);
-    segment($('c-theme'), 'theme', themeChoices(), S.theme);
-    group('dev', bar('grp.dev'), FLUID ? 0 : deviceChoices().length);
-    segment($('c-dev'), 'dev', deviceChoices(), S.dev);
-
-    var many = !FLUID && screens.length > 1, states = screenOf(S.scr).states || [];
-    group('scr', bar('grp.scr'), many ? 2 : 0);
-    segment($('c-scr'), 'scr', screens, S.scr);
-    row('scr', many);
-    /* The State group is always there on a screens board: it says which states exist. */
-    group('st', bar('grp.st'), FLUID ? 0 : 2);
-    segment($('c-st'), 'st', states, S.st);
-    row('st', !FLUID);
-
-    var shown = 0;
-    (data.axes || []).forEach(function (axis) {
-      var box = $('c-ax-' + axis.id);
-      if (!box) {
-        box = el('div', { class: 'seg', id: 'c-ax-' + axis.id });
-        $('wb-axes').append(el('div', { class: 'grp', role: 'group', 'data-grp': 'ax-' + axis.id }, [el('span'), box]));
-      }
-      var values = FLUID ? [] : axisValues(axis, S.scr);
-      group('ax-' + axis.id, axis.label || bar('grp.' + axis.id), values.length);
-      segment(box, 'ax:' + axis.id, values, S.ax[axis.id]);
-      if (values.length > 1) shown += 1;
-    });
-    row('axes', shown > 0);
-
-    group('rules', bar('grp.rules'), !FLUID && rules.length ? 2 : 0);
-    segment($('c-rules'), 'rule', rules.map(function (rule) { return { id: rule.id, label: rule.name || rule.id }; }), S.rule);
-    row('rules', !FLUID && rules.length > 0);
-    ruleText();
-
-    Object.keys(A11Y).forEach(function (name) {
-      group(name, bar('grp.' + name), 2);
-      segment($('c-' + name), name, a11yItems(name), S.a11y[name]);
-    });
-    choices();
+    /* The language and the look of the design stand beside the settings, the rest below them. */
+    var short = data.langs.every(function (lang) { return lang.id.length <= 3; });
+    group('uix-own', 'lang', 'lang', bar('grp.lang'), INDEX ? [] : data.langs.map(function (lang) {
+      return { id: lang.id, label: lang.label, short: short && data.langs.length > 1 ? lang.id.toUpperCase() : lang.label, lang: lang.id, dir: lang.dir };
+    }), S.lang);
+    var marks = { light: 'sun', dark: 'moon', system: 'auto' }, themes = themeChoices(), plainThemes = themes.every(function (theme) { return marks[theme.id]; });
+    group('uix-own', 'theme', 'theme', bar('grp.theme'), INDEX ? [] : themes.map(function (theme) {
+      return { id: theme.id, label: theme.label, icon: plainThemes ? marks[theme.id] : null };
+    }), S.theme);
+    if (!FLUID) {
+      group('uix-ctl', 'dev', 'dev', bar('grp.dev'), deviceChoices(), S.dev);
+      group('uix-ctl', 'size', 'size', word('size'), [{ id: 'fit', label: word('fit') }, { id: 'real', label: word('real') }], S.size);
+      group('uix-ctl', 'scr', 'scr', bar('grp.scr'), screens, S.scr);
+      /* The states are always there: they say which states exist. */
+      group('uix-ctl', 'st', 'st', bar('grp.st'), screenOf(S.scr).states || [], S.st, 1);
+      (data.axes || []).forEach(function (axis) {
+        group('uix-ctl', 'ax-' + axis.id, 'ax:' + axis.id, axis.label || bar('grp.' + axis.id), axisValues(axis, S.scr), S.ax[axis.id]);
+      });
+      group('uix-ctl', 'rules', 'rule', bar('grp.rules'), rules.map(function (rule) { return { id: rule.id, label: rule.name || rule.id }; }), S.rule, 1);
+      ruleText();
+    }
+    if (REVIEW) Object.keys(A11Y).forEach(function (name) { group('uix-review', name, name, bar('grp.' + name), a11yItems(name), S.a11y[name]); });
+    $('uix-ctl').hidden = !$('uix-ctl').querySelector('.grp:not([hidden])');
+    stick();
   }
   function ruleText() {
-    var line = $('uix-rule');
-    if (!line) {
-      line = el('p', { class: 'uix-rule', id: 'uix-rule' });
-      document.querySelector('.wb-row2[data-row="rules"]').append(line);
-    }
-    var rule = rules.filter(function (one) { return one.id === S.rule; })[0];
+    var line = $('uix-rule'), rule = rules.filter(function (one) { return one.id === S.rule; })[0];
     line.hidden = !rule;
     if (!rule) return;
-    line.replaceChildren(el('b', { class: 'uix-id', text: rule.id }), rule.text || '');
-    if (rule.why) line.append(' ', el('span', { text: word('why') + ' ' + rule.why }));
-    if (rule.try) line.append(' ', el('span', { text: word('tryIt') + ' ' + rule.try }));
+    line.replaceChildren(el('b', { class: 'uix-code', text: rule.id }), ' ', el('span', { dir: 'auto', text: rule.text || '' }));
+    if (rule.why) line.append(' ', el('span', { dir: 'auto', text: word('why') + ' ' + rule.why }));
+    if (rule.try) line.append(' ', el('span', { dir: 'auto', text: word('tryIt') + ' ' + rule.try }));
   }
 
   function staleReason(stale) { return stale && typeof stale === 'object' ? stale.reason : stale; }
@@ -238,133 +274,113 @@
     var text = bar('status.' + entry.effective), reason = entry.effective === 'stale' && staleReason(entry.stale);
     return reason ? text + ' (' + bar('stale.' + reason) + ')' : text;
   }
+  function statusOf(entry) { return { effective: entry.effective || entry.status || 'todo', stale: entry.stale }; }
   function wasSeen() { return Boolean(board.seen && board.seen.build && board.seen.build === data.build); }
-  function title() {
-    $('wb-name').textContent = bar('step') + ' ' + board.step + ' · ' + board.title;
-    var meta = screens.map(function (screen) { return screen.label; });
-    if (board.version !== undefined && board.version !== null) meta.push('v' + board.version);
-    meta.push(statusLabel({ effective: board.effective || board.status, stale: board.stale }));
-    if (board.changed) meta.push(board.changed);
-    if (data.project.demo) meta.push(bar('meta.demo'));
-    if (!wasSeen()) meta.push(bar('check.unseen'));
-    $('wb-meta').textContent = meta.join(' · ');
+  /* The time as people write it: day and month, then the hour. The year only when it is another one. */
+  function nice(text) {
+    var at = text && new Date(String(text).length === 10 ? text + 'T00:00' : text);
+    if (!at || isNaN(at)) return text || '';
+    var lang = data.project.barLang, given = { day: 'numeric', month: 'numeric' };
+    if (at.getFullYear() !== new Date().getFullYear()) given.year = 'numeric';
+    var day = new Intl.DateTimeFormat('en-GB', given).format(at);
+    if (String(text).length === 10) return day;
+    return day + ' ' + new Intl.DateTimeFormat(lang === 'ar' ? 'ar-u-nu-latn' : 'en-US', { hour: 'numeric', minute: '2-digit' }).format(at);
   }
-  function boardLink(file, label, entry) {
-    var children = [], status = entry && entry.effective;
-    if (status) children.push(el('i', { class: 'dot', 'data-status': status, 'aria-hidden': 'true' }));
-    children.push(el('span', { text: label }));
-    if (status) children.push(el('span', { class: 'uix-vh', text: ', ' + statusLabel(entry) }));
-    return el('a', { class: 'wb-link', href: file, 'aria-current': entry && entry.current ? 'page' : null,
-      title: status ? statusLabel(entry) : null }, children);
+  function logo() {
+    var mark = data.project.logo, box = el('span', { class: 'uix-logo', 'aria-hidden': 'true' });
+    if (!mark) return null;
+    if (mark.svg) box.innerHTML = mark.svg; else box.append(el('img', { alt: '', srcset: mark.uri + ' 1x' }));
+    return box;
   }
-  function boardsRow() {
-    var nav = data.nav || {}, list = nav.boards || [], box = el('div', { class: 'wb-list', id: 'uix-boards' });
-    $('c-boards').setAttribute('aria-label', word('nav'));
-    $('c-boards').append(el('span', { class: 'uix-lab', 'aria-hidden': 'true', text: word('nav') }), box);
-    if (nav.index) box.append(boardLink(nav.index, bar('nav.index'), { current: board.kind === 'index' }));
-    list.forEach(function (entry) {
-      if (entry.file === nav.index) return;
-      box.append(boardLink(entry.file, (entry.step === undefined ? '' : entry.step + ' · ') + entry.title, entry));
-    });
-    if (nav.twin) {
-      box.append(boardLink(nav.twin.file, bar('nav.twin') + ' · ' + nav.twin.title));
-    }
-    /* The list is one line that scrolls. A side fades while more boards are there. */
-    var fade = function () {
-      var room = box.getBoundingClientRect(), all = Array.prototype.map.call(box.children, function (one) { return one.getBoundingClientRect(); });
-      var before = room.left - Math.min.apply(null, all.map(function (one) { return one.left; }));
-      var after = Math.max.apply(null, all.map(function (one) { return one.right; })) - room.right;
-      box.style.setProperty('--_before', (before > 1 ? 28 : 0) + 'px');
-      box.style.setProperty('--_after', (after > 1 ? 28 : 0) + 'px');
-    };
-    box.addEventListener('scroll', fade, { passive: true });
-    /* A mouse wheel moves the list while it can move. After that it moves the page again. */
-    box.addEventListener('wheel', function (event) {
-      if (event.deltaX || event.shiftKey || event.ctrlKey) return;
-      var old = box.scrollLeft;
-      box.scrollLeft += event.deltaY * (getComputedStyle(box).direction === 'rtl' ? -1 : 1);
-      if (box.scrollLeft !== old) event.preventDefault();
-    }, { passive: false });
-    /* This board comes into view when the list appears or gets another width. */
-    new ResizeObserver(function () {
-      var here = box.querySelector('[aria-current]'), room = box.getBoundingClientRect(), at = here && here.getBoundingClientRect();
-      if (at && room.width) box.scrollLeft += at.left + at.width / 2 - room.left - room.width / 2;
-      if (room.width) fade();
-    }).observe(box);
+  function header() {
+    var nav = data.nav || {}, now = statusOf(board), at = board.at || board.changed;
+    $('uix-top').replaceChildren(
+      el('div', { class: 'uix-nav' }, [
+        nav.index && !INDEX ? el('a', { class: 'uix-home', href: nav.index }, [icon('back'), el('span', { text: word('nav') })]) : null,
+        INDEX ? null : el('button', { type: 'button', class: 'uix-more', id: 'uix-more', 'aria-expanded': 'false', 'aria-controls': 'uix-menu', 'aria-label': word('menu'), title: word('menu') }, [icon('down')])]),
+      el('div', { class: 'uix-who' }, [el('span', { class: 'uix-project' }, [logo(), el('b', { dir: 'auto', text: data.project.name })]),
+        el('strong', { dir: 'auto' }, [INDEX ? word('nav') : board.step + ' ' + board.title]),
+        INDEX ? null : el('span', { class: 'uix-st', 'data-st': now.effective, text: statusLabel(now) }),
+        !INDEX && at ? el('time', { class: 'uix-quiet uix-num', datetime: at, title: board.at ? null : word('changed'), text: nice(at) }) : null,
+        data.project.demo ? el('span', { class: 'uix-tag', text: bar('meta.demo') }) : null,
+        REVIEW && !wasSeen() ? el('span', { class: 'uix-quiet', text: bar('check.unseen') }) : null]),
+      $('uix-own') || el('div', { class: 'uix-own', id: 'uix-own' }),
+      el('button', { type: 'button', class: 'uix-gear', id: 'uix-gear', 'aria-expanded': 'false', 'aria-controls': 'uix-set' }, [icon('set'), el('span', { text: word('settings') })]));
+    $('uix-ctl').setAttribute('aria-label', word('controls'));
   }
-  /* The bar is folded to its title row, the active choices and the self-check: when the reader asks for it, when the
-     window is small, and when the page is scrolled. While it is stuck to the top, the space after it makes up for every
-     change of its height, so the page under it does not move. */
-  var small = window.matchMedia('(max-width: 700px), (max-height: 560px)');
-  var fold = { min: false, stuck: false, open: false, view: false, base: 0, from: 0 };
-  function foldStore(value) {
-    try {
-      if (value) localStorage.setItem(KEYS.project + ':bar', JSON.stringify(value));
-      else return JSON.parse(localStorage.getItem(KEYS.project + ':bar')) || {};
-    } catch (error) { /* Not stored. */ }
-    return {};
-  }
-  function folded() { return fold.stuck ? !fold.open : fold.min; }
-  function drawFold() {
-    var wrap = document.querySelector('.wb'), button = $('uix-min'), now = folded();
-    /* A control that is about to disappear gives the focus to the button that brings it back. */
-    var lost = now && wrap.contains(document.activeElement) && document.activeElement.closest('.grp, .wb-nav, #uix-view');
-    wrap.toggleAttribute('data-min', now);
-    wrap.toggleAttribute('data-stuck', fold.stuck);
-    wrap.toggleAttribute('data-view', fold.view);
-    button.setAttribute('aria-expanded', String(!now));
-    button.textContent = word(now ? 'show' : 'hide');
-    button.setAttribute('aria-label', word(now ? 'showAll' : 'hideAll'));
-    $('uix-view').setAttribute('aria-expanded', String(fold.view));
-    if (lost) button.focus({ preventScroll: true });
-    var room = fold.stuck ? fold.base - wrap.getBoundingClientRect().height : 0;
-    $('uix-room').style.blockSize = Math.max(0, room) + 'px';
-    wrap.style.marginBlockEnd = Math.min(0, room) + 'px';
-  }
-  function onScroll() {
-    var wrap = document.querySelector('.wb'), at = window.scrollY;
-    if (!fold.stuck && at > 40) {
-      fold.base = wrap.getBoundingClientRect().height; fold.stuck = true; fold.open = false; drawFold();
-    } else if (fold.stuck && at < 8) {
-      fold.stuck = fold.open = false; drawFold();
-    } else if (fold.open && Math.abs(at - fold.from) > 80) { fold.open = false; drawFold(); }
-  }
-  function foldButtons() {
-    var stored = foldStore();
-    fold.min = small.matches || stored.min === true;
-    fold.view = stored.view === true;
-    var keep = function () { foldStore({ min: small.matches ? stored.min === true : fold.min, view: fold.view }); };
-    var button = el('button', { type: 'button', class: 'wb-btn uix-min', id: 'uix-min' });
-    button.addEventListener('click', function () {
-      if (fold.stuck) { fold.open = !fold.open; fold.from = window.scrollY; } else { fold.min = !fold.min; keep(); }
-      drawFold();
-    });
-    $('wb-title').after(button, el('p', { class: 'uix-now', id: 'uix-now' }));
-    document.querySelector('.wb').after(el('div', { id: 'uix-room' }));
-    var view = el('button', { type: 'button', class: 'wb-btn uix-view', id: 'uix-view' });
-    view.addEventListener('click', function () { fold.view = !fold.view; keep(); drawFold(); });
-    document.querySelector('.wb-row2[data-row="check"]').prepend(view);
-    drawFold();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    small.addEventListener('change', function () { fold.min = small.matches || foldStore().min === true; drawFold(); });
-    new ResizeObserver(function () { if (fold.stuck) drawFold(); }).observe(document.querySelector('.wb'));
-  }
-  /* The active choices in words, for the folded bar, and the mark on "View checks". */
-  function choices() {
-    var label = function (list, id) { var found = list.filter(function (one) { return one.id === id; })[0]; return found && found.label; };
-    var list = [label(data.langs, S.lang), label(themeChoices(), S.theme)];
+  /* The head of the page: what this board is, in one line, its figures, and one related board. */
+  function figures() {
+    var out = [], add = function (noun, n) { if (n) out.push([n, amount('f_' + noun, n)]); };
     if (!FLUID) {
-      if (devices.length) list.push(label(deviceChoices(), S.dev));
-      if (screens.length > 1) list.push(label(screens, S.scr));
-      list.push(label(screenOf(S.scr).states || [], S.st));
-      (data.axes || []).forEach(function (axis) { if (axis.values.length > 1) list.push(label(axis.values, S.ax[axis.id])); });
+      var states = {}, role = (data.axes || []).filter(function (axis) { return axis.id === 'role'; })[0];
+      screens.forEach(function (screen) { (screen.states || []).forEach(function (state) { states[state.id] = 1; }); });
+      add('scr', screens.length);
+      add('st', Object.keys(states).length);
+      add('dev', devices.length);
+      if (role && role.values.length > 1) add('role', role.values.length);
+    } else {
+      if (KIND === 'system' && (/-components$/.test(board.id) || !((data.nav || {}).boards || []).some(function (row) { return /-components$/.test(row.id); }))) add('part', ((data.spec || {}).components || []).length);
+      add('lang', data.langs.length);
+      add('rule', (((data.spec || {}).rules || {}).coverage || {}).applied);
     }
-    var changed = Object.keys(A11Y).filter(function (name) { return String(S.a11y[name]) !== A11Y[name][0]; });
-    changed.forEach(function (name) { list.push(bar('grp.' + name) + ': ' + bar(name + '.' + S.a11y[name])); });
-    $('uix-now').replaceChildren.apply($('uix-now'), list.filter(Boolean).map(function (text) { return el('bdi', { text: text }); }));
-    var view = $('uix-view');
-    view.textContent = word('view') + (changed.length ? ' · ' + amount('changed', changed.length) : '');
-    view.toggleAttribute('data-on', changed.length > 0);
+    return out;
+  }
+  function related() {
+    var nav = data.nav || {}, list = nav.boards || [], at = list.map(function (row) { return row.current; }).indexOf(true);
+    if (nav.twin) return { file: nav.twin.file, over: word('twin'), title: nav.twin.title };
+    var next = at === -1 ? null : list.slice(at + 1).filter(function (row) { return statusOf(row).effective !== 'todo' && statusOf(row).effective !== 'retired'; })[0];
+    return next ? { file: next.file, over: word('next'), title: next.step + ' ' + next.title } : null;
+  }
+  function pageHead() {
+    if (INDEX) return;
+    $('uix-head').replaceChildren(look.head({ part: look.partOf(board), title: board.title, line: window.UIXSPEC.intro(data) || (data.summary || [])[0], figures: figures(), link: related() }));
+  }
+  function footer() {
+    var out = function (text, to) { return el('a', { href: 'https://uixmap.com/' + to, target: '_blank', rel: 'noopener', text: text }); };
+    $('uix-foot').setAttribute('aria-label', word('foot'));
+    $('uix-foot').replaceChildren(el('p', {}, [el('i', { class: 'uix-mapmark', 'aria-hidden': 'true' }), word('powered') + ' ', el('a', { href: 'https://uixmap.com/', target: '_blank', rel: 'noopener', dir: 'ltr', text: 'UIX-Map' })]),
+      el('nav', {}, [out(word('site'), ''), out(word('library'), 'components/'), data.project.style ? el('span', { class: 'uix-quiet' }, [word('style', { n: data.project.style })]) : null]));
+  }
+  /* The header stays in sight only where it leaves enough room for the design. */
+  function stick() {
+    var wrap = $('wb'), high = wrap.getBoundingClientRect().height, on = window.innerWidth > 1000 && high < window.innerHeight * 0.26;
+    wrap.toggleAttribute('data-stick', on);
+    document.documentElement.style.setProperty('--_bar', (on ? Math.round(high) : 0) + 'px');
+  }
+  function reviewTools() {
+    if (!REVIEW || $('wb-check')) return;
+    $('uix-review').hidden = false;
+    $('uix-review').append(el('div', { class: 'wb-check', id: 'wb-check', role: 'status', 'aria-live': 'polite' }, [el('b', { class: 'wb-badge', id: 'wb-badge', 'data-level': 'none' }),
+      el('button', { type: 'button', class: 'wb-btn', id: 'wb-copy' }), el('button', { type: 'button', class: 'wb-btn', id: 'wb-all' }), el('button', { type: 'button', class: 'wb-btn', id: 'wb-print' })]));
+    $('wb-copy').addEventListener('click', copy);
+    $('wb-all').addEventListener('click', checkAll);
+    $('wb-print').addEventListener('click', printBoard);
+  }
+  function printBoard() { openPaper(function () { window.print(); }); }
+  /* A part of the page that is drawn again gives the focus back to the same control. */
+  function keepFocus(run) {
+    var now = document.activeElement, id = now && now.id, k = now && now.dataset && now.dataset.k, v = now && now.dataset && now.dataset.v;
+    run();
+    if (!now || now.isConnected) return;
+    var again = k ? document.querySelector('[data-k="' + CSS.escape(k) + '"]' + (v === undefined ? '' : '[data-v="' + CSS.escape(v) + '"]')) : id && $(id);
+    if (again) again.focus({ preventScroll: true });
+  }
+  /* Everything around the frames. */
+  function chrome() {
+    header();
+    reviewTools();
+    if (REVIEW) { $('wb-copy').textContent = bar('check.copy'); $('wb-all').textContent = bar('check.all'); $('wb-print').textContent = bar('print'); }
+    $('uix-skip').textContent = word('skip');
+    controls();
+    banner();
+    note();
+    pageHead();
+    captions();
+    if (INDEX) window.UIXMAP.show(window.UIXHOST); else window.UIXSPEC.show(data, bar);
+    window.UIXPANEL.draw();
+    footer();
+    look.layAll(document);
+    badge();
   }
   function banner() {
     var errors = data.errors || [], box = $('uix-banner');
@@ -389,56 +405,99 @@
   var results = {};     /* device id: the last self-check result */
   var turn = 0;         /* number of the last render; an older answer is ignored */
   var waiting = null;   /* set while "Check all" waits for answers */
+  var EDGE = { ios: 11, android: 11, tablet: 18, desk: 14, tv: 16 }, BASE = 80;      /* the drawn device around the screen, in its own pixels */
+
+  /* The device as it is drawn now: the model that was chosen here, then the one of the settings, then the size of the project. */
+  function real(device) {
+    var models = window.UIXDEVICES.modelsOf(device), name = S.models[device.id] || tool.models[device.id];
+    var model = models.filter(function (one) { return one.name === name; })[0] || models[0], turned = canTurn(device) && S.turned[device.id];
+    return Object.assign({}, device, { model: model.name, w: turned ? model.h : model.w, h: turned ? model.w : model.h });
+  }
+  function canTurn(device) { return ['desk', 'tv'].indexOf(window.UIXDEVICES.kindOf(device)) === -1; }
+  function isMonitor(device) { return /^Monitor/.test(device.model); }
 
   function deviceBlock(device) {
-    var fluid = device.id === 'fluid', size = device.w + ' × ' + device.h;
     var iframe = el('iframe', { class: 'frame', 'data-f': device.id });
-    var shell = el('div', { class: 'shell' }, [iframe]), badge = null, section;
-    if (fluid) {
+    if (device.id === 'fluid') {
       iframe.title = board.title;
       iframe.style.cssText = 'width:100%;height:600px';
-      shell.setAttribute('data-fluid', '');
-      section = el('section', { class: 'dev', 'data-dev': device.id }, [shell]);
-      section.style.setProperty('--dw', '100%');
-    } else {
-      iframe.title = device.label + ', ' + device.w + ' by ' + device.h;
-      iframe.setAttribute('width', device.w);
-      iframe.setAttribute('height', device.h);
-      iframe.style.cssText = 'width:' + device.w + 'px;height:' + device.h + 'px';
-      shell.style.aspectRatio = device.w + '/' + device.h;
-      badge = el('em', { class: 'dev-chk', 'data-level': 'none', text: '…' });
-      section = el('section', { class: 'dev', 'data-dev': device.id }, [
-        el('div', { class: 'dev-h' }, [el('b', { text: device.label }), el('span', { dir: 'ltr', text: size }), badge]), shell]);
-      section.style.setProperty('--dw', device.w + 'px');
+      var page = el('div', { class: 'shell', dir: 'ltr', 'data-fluid': true }, [iframe]);
+      frames.fluid = { device: device, iframe: iframe, shell: page, badge: null, ready: false };
+      return el('section', { class: 'dev', 'data-dev': device.id, 'aria-label': word('page') }, [page]);
     }
-    frames[device.id] = { device: device, iframe: iframe, shell: shell, badge: badge, ready: false };
+    var kind = window.UIXDEVICES.kindOf(device), shell = el('div', { class: 'shell', dir: 'ltr' }, [iframe]);
+    var section = el('section', { class: 'dev', 'data-dev': device.id, 'data-kind': kind }, [el('div', { class: 'dev-h' }), el('div', { class: 'uix-body-of', dir: 'ltr' }, [shell]), el('i', { class: 'uix-base', 'aria-hidden': 'true' })]);
+    frames[device.id] = { device: device, iframe: iframe, shell: shell, section: section, badge: null, ready: false };
     return section;
   }
+  /* The line above a device: which model, turned or not, and its size. */
+  function captions() {
+    Object.keys(frames).forEach(function (id) {
+      var frame = frames[id];
+      if (id === 'fluid') { frame.iframe.title = board.title; return; }
+      var device = frame.device = real(devices.filter(function (one) { return one.id === id; })[0]), line = frame.section.firstElementChild;
+      var choice = el('select', { 'data-model': id, 'data-k': 'model', 'data-v': id, 'aria-label': word('model') + ': ' + device.label },
+        window.UIXDEVICES.modelsOf(device0(id)).map(function (one) { return el('option', { value: one.name, selected: one.name === device.model, text: one.name }); }));
+      frame.badge = REVIEW ? el('em', { class: 'dev-chk', 'data-level': 'none', text: '…' }) : null;
+      line.replaceChildren(el('span', { class: 'uix-pick' }, [choice, icon('down')]),
+        canTurn(device) ? el('button', { type: 'button', class: 'uix-turn', 'data-turn': id, 'data-k': 'turn', 'data-v': id, 'aria-pressed': String(Boolean(S.turned[id])), title: word('turn'), 'aria-label': word('turn') }, [icon('turn')]) : '',
+        el('span', { class: 'uix-num', dir: 'ltr', text: device.w + ' × ' + device.h }), el('span', { class: 'uix-num uix-scale' }), frame.badge || '');
+      frame.iframe.title = device.model + ', ' + device.w + ' × ' + device.h;
+      frame.section.setAttribute('aria-label', device.label);
+    });
+  }
+  function device0(id) { return devices.filter(function (one) { return one.id === id; })[0]; }
   function shownDevices() {
     if (FLUID) return [fluidDevice];
-    return S.dev === 'all' ? devices : devices.filter(function (device) { return device.id === S.dev; });
+    return S.dev === 'all' ? ordered() : devices.filter(function (device) { return device.id === S.dev; });
   }
   function buildStage() {
-    var stage = $('stage'), list = shownDevices(), hand = [], rest = [];
+    if (INDEX) return;
+    var stage = $('stage'), list = shownDevices();
     frames = {}; results = {};
-    list.forEach(function (device) { (device.group === 'hand' && S.dev === 'all' ? hand : rest).push(device); });
-    rest.sort(function (a, b) { return (a.group === 'tv') - (b.group === 'tv'); });
-    stage.replaceChildren();
-    if (hand.length) stage.append(el('div', { class: 'row2' }, hand.map(deviceBlock)));
-    rest.forEach(function (device) { stage.append(deviceBlock(device)); });
-    stage.style.maxWidth = !FLUID && list.length === 1 ? list[0].w + 'px' : '';
+    stage.replaceChildren.apply(stage, list.map(deviceBlock));
+    captions();
     fit();
     /* The document goes in after the element is in the page. */
     Object.keys(frames).forEach(function (id) { frames[id].iframe.srcdoc = data.frameDoc; });
   }
-  function fit() {
-    var origin = getComputedStyle($('stage')).direction === 'rtl' ? '100% 0' : '0 0';
-    Object.keys(frames).forEach(function (id) {
-      var frame = frames[id];
-      if (id === 'fluid') return;
-      frame.iframe.style.transformOrigin = origin;
-      frame.iframe.style.transform = 'scale(' + frame.shell.clientWidth / frame.device.w + ')';
+  /* The devices stand whole on the board, in rows that fill its width. A row takes one more device while all of them stay big
+     enough to read. The page scrolls up and down only. */
+  function widthOf(device) {
+    var kind = window.UIXDEVICES.kindOf(device);
+    return device.w + 2 * EDGE[kind] + (kind === 'desk' && !isMonitor(device) ? 2 * BASE : 0);
+  }
+  function rowsOf(list, room, gap) {
+    var rows = [], big = function (device) { return device.group === 'desk' || device.group === 'tv'; };
+    var sum = function (row) { return row.reduce(function (all, device) { return all + widthOf(device); }, 0); };
+    var scale = function (row) { return Math.min(1, (room - gap * (row.length - 1) - 1) / sum(row)); };
+    list.forEach(function (device) {
+      var last = rows[rows.length - 1], more = last && last.concat(device);
+      if (more && (S.size === 'real' ? sum(more) + gap * (more.length - 1) <= room : scale(more) >= (more.some(big) ? 0.8 : 0.6))) rows[rows.length - 1] = more;
+      else rows.push([device]);
     });
+    return rows.map(function (row) { return { list: row, scale: S.size === 'real' ? Math.min(1, (room - 1) / Math.max.apply(null, row.map(widthOf))) : scale(row) }; });
+  }
+  function fit() {
+    var stage = $('stage'), room = stage.clientWidth, gap = window.innerWidth <= 640 ? 18 : 30;
+    if (FLUID || !room || !Object.keys(frames).length) return;
+    stage.style.columnGap = gap + 'px';
+    Array.prototype.forEach.call(stage.querySelectorAll('.uix-break'), function (one) { one.remove(); });
+    rowsOf(shownDevices().map(real), room, gap).forEach(function (row, at) {
+      if (at) stage.insertBefore(el('i', { class: 'uix-break', 'aria-hidden': 'true' }), frames[row.list[0].id].section);
+      row.list.forEach(function (device) {
+        var frame = frames[device.id], z = row.scale;
+        frame.scale = z;
+        frame.section.style.setProperty('--_z', z);
+        frame.section.toggleAttribute('data-monitor', isMonitor(device));
+        frame.section.toggleAttribute('data-turned', device.w > device.h);
+        frame.iframe.style.cssText = 'width:' + device.w + 'px;height:' + device.h + 'px;transform:scale(' + z + ')';
+        frame.shell.style.cssText = 'width:' + device.w * z + 'px;height:' + device.h * z + 'px';
+        frame.section.querySelector('.uix-scale').textContent = Math.round(z * 100) + '%';
+        frame.section.querySelector('.uix-scale').title = word('shownAt', { n: Math.round(z * 100) });
+      });
+    });
+    placeSpot();
   }
   function context(device, view) {
     var lang = data.langs.filter(function (one) { return one.id === view.lang; })[0];
@@ -449,10 +508,10 @@
       role: view.ax.role || '', data: view.ax.data || 'normal', axes: own, motion: view.a11y.motion, text: view.a11y.text,
       rule: rule ? rule.demo : null };
   }
-  /* The index and the design system also need what only the host knows. */
+  /* The pages that UIX-Map draws itself also need what only the host knows, and the language and look of the reader. */
   function extras() {
     if (!FLUID) return undefined;
-    return forFrames;
+    return Object.assign({ ui: { lang: data.project.barLang, dir: data.project.barDir, theme: document.documentElement.dataset.ui } }, forFrames);
   }
   function send(id, view, fast) {
     var frame = frames[id];
@@ -478,9 +537,87 @@
     controls();
     results = {};
     if (rebuild || !Object.keys(frames).length) buildStage();
+    captions();
+    fit();
     vision();
     badge();
     sendAll(S);
+  }
+
+  /* ---------------------------------------------------------------- "see it on the screen" */
+
+  /* The right screen and state come first, then a border around the exact part, with the code and the name of the point.
+     The border lies over the page, so nothing in the design moves. It stays until the reader removes it. */
+  var spot = null, spots = 0;      /* {n, target, code, title, back, seen: {device id: rect}, id} */
+  function see(point) {
+    var where = point.show, change = false;
+    if (where.screen && where.screen !== S.scr && has(screens, where.screen)) { S.scr = where.screen; S.st = ''; change = true; }
+    if (where.state && where.state !== S.st) { S.st = where.state; change = true; }
+    Object.keys(where.ax || {}).forEach(function (id) { if (S.ax[id] !== where.ax[id]) { S.ax[id] = where.ax[id]; change = true; } });
+    var first = where.device && has(devices, where.device) && S.dev !== 'all' && S.dev !== where.device;
+    if (first) S.dev = 'all';
+    spots += 1;
+    spot = { n: spots, target: where.part, code: point.code, title: point.title, back: point.back, wanted: where.device, seen: {}, id: '', silent: point.silent };
+    if (change) forgetAddress();
+    if (change || first) render(first);
+    ask();
+  }
+  function ask() {
+    if (!spot) return;
+    Object.keys(frames).forEach(function (id) { if (frames[id].ready) frames[id].iframe.contentWindow.postMessage({ uix: 1, type: 'where', n: spot.n, target: spot.target }, '*'); });
+    var mine = spot;
+    setTimeout(function () { if (spot === mine && !mine.id) choose(true); }, 700);
+  }
+  /* The answers of the frames. The first device that shows most of the part gets the border. */
+  function heard(id, message) {
+    if (!spot || message.n !== spot.n) return;
+    spot.seen[id] = message.rect;
+    if (spot.id) { if (spot.id === id) placeSpot(); return; }
+    if (Object.keys(spot.seen).length >= Object.keys(frames).length) choose(false);
+  }
+  function choose(late) {
+    var ids = Object.keys(frames), rank = function (id) {
+      var rect = spot.seen[id];
+      return !rect ? -1 : (spot.wanted === id ? 10 : 0) + (rect.part > 0.6 ? 2 : rect.part) - ids.indexOf(id) / 1000;
+    };
+    var best = ids.filter(function (id) { return rank(id) > 0.2; }).sort(function (a, b) { return rank(b) - rank(a); })[0];
+    if (!best) {
+      if (!late && Object.keys(spot.seen).length < ids.length) return;
+      var back = spot.back;
+      dropSpot();
+      if (back) back(word('nowhere'));
+      return;
+    }
+    spot.id = best;
+    var close = el('button', { type: 'button', 'aria-label': word('unmark'), title: word('unmark') }, [icon('close')]);
+    var again = el('button', { type: 'button' }, [icon('up'), word('toText')]), old = spot.back;
+    close.addEventListener('click', function () { dropSpot(); if (old) old(); });
+    again.addEventListener('click', function () { dropSpot(); if (old) old('', true); });
+    $('uix-spot').replaceChildren(el('div', { role: 'group', 'aria-label': [spot.code, spot.title].join(' ') }, [el('i', { dir: 'ltr', text: spot.code }), el('b', { dir: 'auto', text: spot.title }), old ? again : null, close]));
+    $('uix-spot').hidden = false;
+    placeSpot();
+    var box = $('uix-spot').getBoundingClientRect(), top = ($('wb').hasAttribute('data-stick') ? $('wb').offsetHeight : 0) + 56, room = window.innerHeight - top - 40;
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: Math.max(0, box.top + window.scrollY - top - Math.max(0, (room - box.height) / 2)), behavior: calm ? 'auto' : 'smooth' });
+    if (!calm && $('uix-spot').animate) $('uix-spot').animate([{ boxShadow: '0 0 0 0 currentcolor' }, { boxShadow: '0 0 0 14px transparent' }], { duration: 900, iterations: 4, easing: 'ease-out' });
+    close.focus({ preventScroll: true });
+  }
+  function placeSpot() {
+    if (!spot || !spot.id) return;
+    var frame = frames[spot.id], rect = spot.seen[spot.id], mark = $('uix-spot');
+    if (!frame || !rect) { mark.hidden = true; return; }
+    var at = frame.shell.getBoundingClientRect(), z = spot.id === 'fluid' ? 1 : frame.scale, page = document.documentElement.clientWidth, edge = 4;
+    var start = Math.max(3, at.left + rect.x * z - edge), end = Math.min(page - 3, at.left + (rect.x + rect.w) * z + edge), rtl = document.documentElement.dir === 'rtl';
+    mark.hidden = false;
+    mark.style.cssText = 'inset-block-start:' + (at.top + window.scrollY + rect.y * z - edge) + 'px;inset-inline-start:' + (rtl ? page - end : start) + 'px;inline-size:' + (end - start) + 'px;block-size:' + (rect.h * z + 2 * edge) + 'px';
+    var label = mark.firstElementChild, wide = label.offsetWidth, from = rtl ? page - end : start;
+    label.style.insetInlineStart = Math.max(6 - from, Math.min(page - 6 - from - wide, -3)) + 'px';
+  }
+  function dropSpot() {
+    if (!spot) return;
+    spot = null;
+    $('uix-spot').hidden = true;
+    Object.keys(frames).forEach(function (id) { if (frames[id].ready) frames[id].iframe.contentWindow.postMessage({ uix: 1, type: 'where', n: 0, target: '' }, '*'); });
   }
 
   /* Another board of the same folder, and nothing else. */
@@ -501,9 +638,12 @@
       if (!has(screens, message.screen)) return;
       var changed = message.screen !== S.scr;
       forgetAddress();
+      dropSpot();
       S.scr = message.screen;
       S.st = message.state || (changed ? '' : S.st);
       render();
+    } else if (message.type === 'where') {
+      heard(id, message);
     } else if (message.type === 'open') {
       openBoard(message.file);
     } else if (message.type === 'size' && id === 'fluid') {
@@ -518,7 +658,24 @@
 
   var walked = null;    /* {lines, combos, skipped, silent, unmeasured} of the last "Check all" */
 
+  /* The board around the frames is measured too, after the last change has settled. */
+  var own = null, ownTimer = 0;
+  function measureOwn() {
+    clearTimeout(ownTimer);
+    ownTimer = setTimeout(function () {
+      var hand = matchMedia('(pointer:coarse)').matches;
+      try { own = UIXCHECK.measure({ device: { touch: hand, touchMin: hand ? 44 : 24 } }, true).issues; }
+      catch (error) { console.error(error); own = [{ kind: 'draw', sel: 'body', msg: 'the self-check of the board stopped: ' + error.message }]; }
+      paintBadge();
+    }, 600);
+  }
   function badge() {
+    if (!REVIEW) return;
+    own = null;
+    paintBadge();
+    measureOwn();
+  }
+  function paintBadge() {
     var ids = Object.keys(frames), done = ids.filter(function (id) { return results[id]; });
     var issues = 0, unmeasured = 0, where = [];
     ids.forEach(function (id) {
@@ -535,7 +692,9 @@
       if (count) where.push(frames[id].device.label + ' ' + count);
     });
     var box = $('wb-badge');
-    if (!done.length || done.length < ids.length) {
+    if (!box) return;
+    if (own && own.length) { issues += own.length; where.unshift(word('board') + ' ' + own.length); }
+    if (!own || done.length < ids.length) {
       box.dataset.level = 'none';
       box.textContent = word('running');
       return;
@@ -559,6 +718,9 @@
       answered += 1;
       unmeasured += results[id].unmeasured || 0;
       found = found.concat(lines(results[id]));
+    });
+    (own || []).forEach(function (issue) {
+      found.push(['board', data.project.barLang + ' ' + toolTheme(), innerWidth + ' px', issue.kind, issue.sel, issue.msg].join(' | '));
     });
     if (walked) {
       unmeasured += walked.unmeasured;
@@ -720,7 +882,7 @@
       var ax = {};
       (data.axes || []).forEach(function (axis) { ax[axis.id] = pick(axisValues(axis, screen.id), S.ax[axis.id]); });
       ((screen.states || []).length ? screen.states : [{ id: '' }]).forEach(function (state) {
-        shownDevices().forEach(function (device) {
+        shownDevices().map(function (device) { return FLUID ? device : real(device); }).forEach(function (device) {
           list.push({ device: device, name: [screen.label, state.label || state.id].filter(Boolean).join(' · '),
             view: { lang: S.lang, theme: S.theme, scr: screen.id, st: state.id, ax: ax, a11y: S.a11y, rule: null } });
         });
@@ -743,7 +905,8 @@
     if (paper) return;
     stopAll();
     normalise();
-    var all = sheets(), cap = (data.checks || {}).checkAllCap || 200, list = all.slice(0, cap), done = 0, timer = 0;
+    dropSpot();
+    var all = INDEX ? [] : sheets(), cap = (data.checks || {}).checkAllCap || 200, list = all.slice(0, cap), done = 0, timer = 0;
     var label = function (rows, id) { return (rows.filter(function (row) { return row.id === id; })[0] || {}).label; };
     var approved = (board.effective || board.status) === 'approved', status = statusLabel({ effective: board.effective || board.status, stale: board.stale });
     var state = el('span', { role: 'status', text: word('drawing', { n: 0, m: list.length }) });
@@ -753,11 +916,11 @@
     (data.axes || []).forEach(function (axis) { line.push(label(axis.values, S.ax[axis.id])); });
     var cover = el('section', { class: 'uix-paper', id: 'uix-paper', 'aria-labelledby': 'uix-paper-h' }, [
       el('div', { class: 'uix-tools' }, [again, back, state]),
-      el('h1', { id: 'uix-paper-h', text: bar('step') + ' ' + board.step + ' · ' + board.title }),
+      el('h1', { id: 'uix-paper-h', dir: 'auto', text: INDEX ? data.project.name : board.step + ' ' + board.title }),
       facts([[word('project'), data.project.name], [word('board'), board.id], [word('version'), 'v' + board.version],
         [word('status'), approved ? status : status + ' · ' + bar('print.unsigned')], [word('build'), data.build], [bar('sign.date'), today()],
         [word('shown'), line.filter(Boolean).join(' · ')]]),
-      all.length > list.length ? el('p', { class: 'uix-left', text: word('left', { n: all.length - list.length }) }) : null,
+      all.length > list.length ? el('p', { class: 'uix-rest', text: word('left', { n: all.length - list.length }) }) : null,
       el('div', { class: 'uix-sheets' }, list.map(sheet))]);
     var sign = el('section', { class: 'uix-sign', 'aria-labelledby': 'uix-sign-h' }, [el('h2', { class: 'uix-h', id: 'uix-sign-h', text: word('sign') }),
       facts([[bar('sign.name'), ''], [bar('sign.date'), ''], [word('signature'), '']]),
@@ -775,13 +938,13 @@
     frames = {}; results = {};
     $('stage').replaceChildren();
     $('stage').before(cover);
-    $('uix-summary').after(sign);
+    $('uix-main').after(sign);
     /* On paper the mark stands in the margin of every page, where it covers nothing. An older browser keeps it over the page. */
     var margin = mark && window.CSSMarginRule ? el('style', { text: '@page{@bottom-center{content:' + JSON.stringify(mark.textContent) + '}}' }) : null;
     if (margin) { mark.classList.add('uix-screen'); document.head.append(margin); }
     if (mark) document.body.append(mark);
     document.body.toggleAttribute('data-print', true);
-    document.documentElement.style.colorScheme = 'light';     /* the margins of the paper */
+    document.documentElement.dataset.ui = 'light';
     again.addEventListener('click', function () { window.print(); });
     back.addEventListener('click', function () { paper.close(); });
     paper = {
@@ -808,14 +971,14 @@
         clearTimeout(timer);
         [cover, sign, mark, margin].forEach(function (part) { if (part) part.remove(); });
         document.body.removeAttribute('data-print');
-        document.documentElement.style.colorScheme = '';
         paper = null;
+        document.documentElement.dataset.ui = toolTheme();
         try { history.replaceState(null, '', location.pathname + location.hash); } catch (error) { /* The address stays. */ }
-        render(true);
-        $('wb-print').focus();
+        if (!INDEX) render(true);
+        $('uix-gear').focus();
       }
     };
-    timer = setTimeout(finish, 4000 + 250 * list.length);
+    timer = setTimeout(finish, list.length ? 4000 + 250 * list.length : 300);
     list.forEach(function (one) { one.iframe.srcdoc = data.frameDoc; });
     window.scrollTo(0, 0);
     back.focus({ preventScroll: true });
@@ -825,7 +988,7 @@
 
   function set(key, value) {
     var rebuild = false;
-    if (key === 'lang' || key === 'theme' || key === 'st') S[key] = value;
+    if (key === 'lang' || key === 'theme' || key === 'st' || key === 'size') S[key] = value;
     else if (key === 'scr') { S.scr = value; S.st = ''; }
     else if (key === 'dev') { rebuild = value !== S.dev; S.dev = value; }
     else if (key.indexOf('ax:') === 0) S.ax[key.slice(3)] = value;
@@ -833,11 +996,26 @@
     else if (key in A11Y) S.a11y[key] = key === 'text' ? Number(value) : value;
     else return;
     if (key === 'scr' || key === 'st') forgetAddress();
+    if (key !== 'size') dropSpot();
     render(rebuild);
   }
   document.addEventListener('click', function (event) {
-    var button = event.target.closest('.seg button[data-k]');
+    var button = event.target.closest('.seg button[data-k]'), turned = event.target.closest('[data-turn]');
     if (button) set(button.dataset.k, button.dataset.v);
+    if (!turned) return;
+    S.turned[turned.dataset.turn] = !S.turned[turned.dataset.turn];
+    dropSpot();
+    keepFocus(function () { render(); });
+  });
+  document.addEventListener('change', function (event) {
+    var id = event.target.dataset && event.target.dataset.model;
+    if (!id) return;
+    S.models[id] = event.target.value;
+    dropSpot();
+    keepFocus(function () { render(); });
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && spot && !window.UIXPANEL.open()) { var back = spot.back; dropSpot(); if (back) back(); }
   });
   /* Arrow keys, Home and End move inside a group; Tab still reaches every button. */
   document.addEventListener('keydown', function (event) {
@@ -853,32 +1031,31 @@
   });
 
   function start() {
-    var skip = el('a', { class: 'uix-skip', href: '#stage', text: word('skip') });
-    document.body.prepend(skip);
+    var own = readStore(KEYS.tool);
+    tool.lang = own.lang || '';
+    tool.theme = own.theme === 'dark' || own.theme === 'light' ? own.theme : '';
+    tool.order = Array.isArray(own.order) ? own.order : [];
+    tool.models = plainObject(own.models);
     $('stage').tabIndex = -1;
-    document.querySelector('.wb').setAttribute('aria-label', word('controls'));
+    adopt();
     load();
-    title();
-    foldButtons();
-    boardsRow();
-    banner();
-    note();
-    $('wb-copy').textContent = bar('check.copy');
-    $('wb-all').textContent = bar('check.all');
-    $('wb-print').textContent = bar('print');
-    $('wb-print').addEventListener('click', function () { openPaper(function () { window.print(); }); });
-    $('wb-copy').addEventListener('click', copy);
-    $('wb-all').addEventListener('click', checkAll);
+    chrome();
     /* The address with ?print=1 is the printed form of the board. export.py opens it for a PDF. */
-    if (new URLSearchParams(location.search).get('print') === '1') { controls(); openPaper(); } else render(true);
+    if (new URLSearchParams(location.search).get('print') === '1') openPaper(); else if (!INDEX) render(true);
     window.addEventListener('hashchange', function () { if (!paper && fromAddress()) render(); });
     new ResizeObserver(fit).observe($('stage'));
-    var themeChanged = function () { if (S.theme === 'system' && !paper) render(); };
+    new ResizeObserver(function () { stick(); placeSpot(); }).observe($('wb'));
+    window.addEventListener('resize', function () { stick(); placeSpot(); });
+    var themeChanged = function () {
+      if (paper) return;
+      if (!tool.theme) { document.documentElement.dataset.ui = toolTheme(); if (FLUID) sendAll(S); }
+      if (S.theme === 'system') render();
+    };
     if (darkQuery.addEventListener) darkQuery.addEventListener('change', themeChanged);
-    if (window.UIXSPEC) window.UIXSPEC.show(data, bar);
   }
 
-  window.UIXHOST = { S: S, set: set, render: render, report: report, data: data };
+  window.UIXHOST = { S: S, set: set, render: render, report: report, get data() { return data; }, tool: tool, setTool: setTool, toolTheme: toolTheme, see: see,
+    statusOf: statusOf, statusLabel: statusLabel, nice: nice, bar: bar, print: printBoard, devices: function () { return ordered(); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else setTimeout(start, 0);
 })();

@@ -21,10 +21,8 @@
   var FORMATS = [['json-flat', 'web'], ['json-nested', 'nested'], ['arb', 'flutter'], ['android-xml', 'android'], ['ios-strings', 'apple']];
 
   UIX.template('texts', function (page, ctx) {
-    var data = UIX.data, given = data.texts || {}, strings = data.strings || {}, langs = data.langs || [], html = UIX.html, host = UIX.host || {};
-    var board = Object.assign({}, data.board, host.board), words = WORDS[ctx.lang] || WORDS.en;
-    var lang = WORDS[ctx.lang] ? ctx.lang : 'en', dir = WORDS[ctx.lang] ? ctx.dir : 'ltr';
-    var w = function (key, n) { return String(words[key]).replace('{n}', function () { return n; }); };
+    var data = UIX.data, given = data.texts || {}, strings = data.strings || {}, langs = data.langs || [], html = UIX.html;
+    var speak = window.UIXPAGE.speak(WORDS, ctx), w = speak.w;
     var users = given.users || {}, limits = given.limits || {}, never = given.never || [], groups = given.groups || [];
     var length = function (text) { return Array.from(text).length; };
     var code = function (text) { return html`<span class="t-texts-code" dir="ltr">${text}</span>`; };
@@ -54,7 +52,7 @@
           ${over ? html`<span class="t-texts-bad">${w('chars', size)}. ${w('limit', limit.chars)}.</span>` : ''}</li>`;
       });
       var ratio = sizes.length > 1 ? Math.max.apply(null, sizes) / Math.min.apply(null, sizes) : 1;
-      return html`<article class="t-texts-card"><h3 dir="ltr">${key}</h3><ul class="t-texts-lines">${lines}</ul>
+      return html`<article class="uix-card t-texts-card"><h3 dir="ltr">${key}</h3><ul class="t-texts-lines">${lines}</ul>
         <p class="t-texts-quiet">${(users[key] || []).length ? w('users', '') : w('unused')}${(users[key] || []).map(function (name, at) { return html`${at ? ', ' : ''}${code(name)}`; })}</p>
         ${variables.length ? html`<p class="t-texts-quiet">${w('variables', '')}${variables.map(function (name, at) { return html`${at ? ', ' : ''}${code(name)}`; })}</p>` : ''}
         ${ratio >= 1.05 ? html`<p class="t-texts-quiet">${w('ratio', ratio.toFixed(1))}</p>` : ''}
@@ -90,13 +88,9 @@
     blocks.push({ id: 'numbers', title: w('numbers'), note: w('numbersT'), body: numbers() });
     blocks.push({ id: 'files', title: w('files'), note: w('filesT'), body: html`<ul class="t-texts-never">${FORMATS.map(function (one) { return html`<li>${code(one[0])} ${w(one[1])}</li>`; })}</ul>` });
 
-    return html`<main class="t-texts-page" lang="${lang}" dir="${dir}">
-      <header class="t-texts-top"><h1>${board.title ? ctx.name(board) : w('title')}</h1><p>${w('lead')}</p>
-        <p class="t-texts-sum">${every.length ? html`${w('texts', every.length)} · ${w('languages', langs.length)}` : w('none')}</p>
-        <nav aria-label="${w('parts')}"><ul class="t-texts-toc">${blocks.map(function (one) { return html`<li><a href="#t-texts-${one.id}">${one.title}${one.keys ? html` <span class="t-texts-quiet">${one.keys.length}</span>` : ''}</a></li>`; })}</ul></nav></header>
-      ${blocks.map(function (one) {
-        return html`<section class="t-texts-part" id="t-texts-${one.id}" aria-labelledby="t-texts-${one.id}-h"><h2 id="t-texts-${one.id}-h">${one.title}</h2>${one.note ? html`<p class="t-texts-quiet">${one.note}</p>` : ''}
-          ${one.body || (one.keys.length ? html`<div class="t-texts-grid">${one.keys.map(card)}</div>` : html`<p>${w('empty', '')}${code(one.start || '')}</p>`)}</section>`;
-      })}</main>`;
+    return window.UIXPAGE.page({ kind: 'texts', say: speak, lead: html`${w('lead')} <b>${every.length ? html`${w('texts', every.length)}, ${w('languages', langs.length)}` : w('none')}</b>`, blocks: blocks.map(function (one) {
+      return { id: one.id, title: one.title, lead: one.note, n: one.keys ? one.keys.length : undefined,
+        body: one.body || (one.keys.length ? html`<div class="uix-cards">${one.keys.map(card)}</div>` : html`<p class="uix-none">${w('empty', '')}${code(one.start || '')}</p>`) };
+    }) });
   });
 })();

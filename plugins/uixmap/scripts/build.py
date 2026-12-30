@@ -383,16 +383,20 @@ class Content:
         self.gaps = self._gaps() if self.kind in ("screens", "backend") else None
         self.sprite = self._text("brand/icons/sprite.svg")
         self.extra = self._extra()
+        self.written, self.mark = self._written(), self._mark()
         self.data = self._data()
         self.frame = self._frame()
         self.shell = {name: asset(reader, "shell/" + name) for name in (
-            "board.html", "frame.html", "shell.css", "filters.svg", "host.js", "spec.js", "frame.js", "selfcheck.js")}
+            "board.html", "frame.html", "look.css", "shell.css", "filters.svg", "look.js", "devices.js", "host.js", "spec.js", "panel.js",
+            "map.js", "frame.js", "selfcheck.js", "spot.js", "pages.js")}
         self.css = [self._text("tokens/tokens.css"), self._text("shell/base.css")]
+        self.css += [self.shell["look.css"]] if self.kind in ENGINE_KINDS else []
         self.css += [c["css"] for c in self.components] + [t["css"] for t in self.templates]
         self.css += [p["cssText"] for p in self.pages.values()]
         if self.kind != "screens":
             self.css = [fixed_heights(text) for text in self.css]
-        self.js = [c["js"] for c in self.components] + [t["js"] for t in self.templates]
+        self.js = [self.shell["look.js"], self.shell["pages.js"]] if self.kind in ENGINE_KINDS else []
+        self.js += [c["js"] for c in self.components] + [t["js"] for t in self.templates]
         self.js += [p["jsText"] for p in self.pages.values()]
         self.hash, self.groups, self.screens = self._hashes()
 
@@ -418,13 +422,63 @@ class Content:
         return text
 
     def _bar(self):
+        """The words of the board page in the language of the project. The reader may pick any other one of self.bars."""
         lang = self.source.config["project"].get("barLang") or "en"
-        self.bar_lang = lang
-        bar = json.loads(asset(self.reader, "shell/bar.en.json"))
-        if lang != "en" and os.path.isfile(os.path.join(uixlib.assets_dir(), "shell", "bar.%s.json" % lang)):
-            bar.update(json.loads(asset(self.reader, "shell/bar.%s.json" % lang)))
-        bar.update(self._json("shell/bar.%s.json" % lang))
-        return bar
+        self.bar_lang, self.bars = lang, {}
+        for one in dict.fromkeys(("en", "ar", lang)):
+            bar = json.loads(asset(self.reader, "shell/bar.en.json"))
+            if one != "en" and os.path.isfile(os.path.join(uixlib.assets_dir(), "shell", "bar.%s.json" % one)):
+                bar.update(json.loads(asset(self.reader, "shell/bar.%s.json" % one)))
+            bar.update(self._json("shell/bar.%s.json" % one))
+            self.bars[one] = bar
+        return self.bars[lang]
+
+    def _written(self):
+        """{language: the text of text.<language>.md}: every point with its reason, and where to see it on the screen."""
+        found, names = {}, {"screens": {s.get("id"): [x.get("id") for x in s.get("states") or []] for s in self.own.get("screens") or []}}
+        for lang in dict.fromkeys(list(self.bars) + self.source.langs):
+            rel = "%s/text.%s.md" % (self.folder, lang)
+            if not self.reader.exists(rel):
+                self.around.add(rel + "/?")         # a board without this file keeps the hash it always had
+                continue
+            found[lang], faults = uixlib.read_board_text(self._text(rel))
+            faults = ["line %d: %s" % fault for fault in faults]
+            for point in [p for part in found[lang]["sections"] for p in part["items"] if p.get("show")]:
+                wrong = self._no_place(point["show"], names["screens"])
+                if wrong:
+                    faults.append("%s: %s" % (point["code"], wrong))
+            for fault in faults:
+                self._fault(rel, "%s%s." % (fault[:1].upper(), fault[1:]))
+        return found
+
+    def _no_place(self, show, screens):
+        """Why "See it on the screen" would find nothing, or ""."""
+        part, screen, state = show.get("part") or "", show.get("screen"), show.get("state")
+        if not part:
+            return "show: names no part"
+        if screen and screen not in screens:
+            return 'show: there is no screen "%s"' % screen
+        if state and state not in screens.get(screen, [one for all in screens.values() for one in all]):
+            return 'show: the screen "%s" has no state "%s"' % (screen or "", state)
+        if part[0] not in ".#[" and not re.search(r"""data-el=\\?["']?%s(?![\w-])""" % re.escape(part), "\n".join(self.words)):
+            return 'show: no page of this board has data-el="%s"' % part
+        return ""
+
+    def _mark(self):
+        """The logo for the page around the design: the mark when the logo board has one, else its first file. Never a fault here."""
+        for board in self.source.boards:
+            if board["kind"] != "brand" or board.get("status") == "retired":
+                continue
+            rows = [r for r in self._peek("boards/%s/brand.json" % board["id"]).get("files") or [] if isinstance(r, dict) and r.get("file")]
+            rows.sort(key=lambda r: (not re.search(r"mark|symbol|icon", str(r.get("id"))), r.get("on") == "dark"))
+            for row in rows[:1]:
+                rel, before = str(row["file"]), len(self.findings)
+                self.around.update({rel, rel + "/?"} - set(self.reader.inputs))
+                drawn = self._logo(rel, "uixmark-", rel)
+                del self.findings[before:]
+                if drawn:
+                    return drawn
+        return None
 
     def _part(self, page, folder, name, owner):
         """Text of a file that page.json names."""
@@ -471,6 +525,8 @@ class Content:
         return found
 
     def _templates(self):
+        if self.kind == "index":        # the board page draws the map itself (shell/map.js)
+            return []
         if self.kind in ENGINE_KINDS:
             return [{"name": self.kind, "js": asset(self.reader, "templates/%s/template.js" % self.kind),
                      "css": asset(self.reader, "templates/%s/template.css" % self.kind)}]
@@ -760,7 +816,8 @@ class Content:
         return {
             "v": 1,
             "project": {"id": meta.get("id"), "name": meta.get("name"), "barLang": self.bar_lang,
-                        "barDir": uixlib.lang_dir(self.bar_lang, {}), "demo": self.source.demo},
+                        "barDir": uixlib.lang_dir(self.bar_lang, {}), "demo": self.source.demo, "logo": self.mark,
+                        "style": meta.get("style")},
             "board": {"id": self.id, "interface": self.id.split("/")[0], "kind": self.kind, "step": step,
                       "title": board.get("title") or own.get("title") or self.id, "version": board.get("version", 1),
                       **(translated(board, "titles") or translated(own, "titles")),
@@ -777,6 +834,8 @@ class Content:
             "rules": [{k: r.get(k) for k in ("id", "name", "text", "why", "try", "demo")
                        + (("example",) if r.get("example") else ())} for r in self.rules],
             "bar": self.bar,
+            "bars": self.bars,
+            "text": self.written,
             "note": self._text("shell/note.html"),
             "summary": own.get("summary") or [],
             "spec": {
@@ -833,7 +892,7 @@ class Content:
         the review bar is left out too: it changes the tool around the design, not the design.
         """
         config = {k: v for k, v in self.source.config.items() if k not in ("answers", "interfaces", "checks", "demo")}
-        config["project"] = {k: v for k, v in config["project"].items() if k != "barLang"}
+        config["project"] = {k: v for k, v in config["project"].items() if k not in ("barLang", "style")}
         own = {k: v for k, v in self.own.items() if k not in ("seen", "log")}
         entry = {k: v for k, v in self.board.items() if k not in ("status", "version")}
         parts = {"board.config.json": config, "interfaces.json": self.projected["interfaces.json"],
@@ -1145,10 +1204,10 @@ def render(content, state):
     shell = content.shell
     frame = dict(content.frame)
     frame.update(state["frame"])
-    frame_doc = fill(with_frame_data(shell["frame.html"]), {
+    frame_doc = "" if content.kind == "index" else fill(with_frame_data(shell["frame.html"]), {
         "FRAME_DATA": uixlib.script_json(frame),
         "FRAME_CSS": inline_css(*content.css), "FONTS": content.fonts, "SPRITE": content.sprite,
-        "FRAME_JS": inline_js(shell["frame.js"], shell["selfcheck.js"]), "PARTS_JS": inline_js(*content.js)})
+        "FRAME_JS": inline_js(shell["frame.js"], shell["selfcheck.js"], shell["spot.js"]), "PARTS_JS": inline_js(*content.js)})
     data = dict(content.data, build=content.hash, nav=state["nav"], errors=state["errors"], frameDoc=frame_doc)
     data["board"] = dict(data["board"], **state["board"])
     data["spec"] = dict(data["spec"], report=state["report"])
@@ -1156,48 +1215,39 @@ def render(content, state):
     text = fill(shell["board.html"], {
         "TITLE": esc("%s · %s" % (name_in(data["board"], data["project"]["barLang"]), data["project"]["name"])),
         "BARLANG": esc(data["project"]["barLang"]), "BARDIR": data["project"]["barDir"],
-        "SHELL_CSS": inline_css(shell["shell.css"]), "FILTERS": shell["filters.svg"],
-        "DATA": uixlib.script_json(data), "HOST_JS": inline_js(shell["host.js"], shell["spec.js"])})
+        "SHELL_CSS": inline_css(shell["look.css"], shell["shell.css"]), "FILTERS": shell["filters.svg"],
+        "DATA": uixlib.script_json(data), "HOST_JS": inline_js(*(shell[n] for n in ("look.js", "selfcheck.js", "devices.js", "host.js", "spec.js", "panel.js", "map.js")))})
     body = re.sub(r"\A\s*<!doctype html>\s*", "", text, flags=re.I)
     return "<!doctype html>\n%s\n%s" % (HEADER, body)
 
 
-def board_state(source, content, entries, errors, dirty, report):
+def board_state(source, content, entries, errors, dirty, report, totals=None):
     """What a board shows about itself and the others: status, navigation, errors, last report."""
     board, entry = content.board, entries[content.id]
 
+    sides = {i["id"]: i for i in source.interfaces}
+
     def row(other):
-        now = entries.get(other["id"], {})
+        now, side = entries.get(other["id"], {}), sides.get(other["id"].split("/")[0]) or {}
         number = re.match(r"\d+", other["id"].split("/")[1])
         return {"id": other["id"], "step": now.get("step", int(number[0]) if number else 0),
                 "title": other.get("title") or other["id"], **translated(other, "titles"), "file": uixlib.board_file(other),
-                "effective": now.get("effective", other.get("status")), "dirty": other["id"] in dirty,
-                "current": other["id"] == content.id}
-    side = content.id.split("/")[0]
-    ordered = sorted(source.boards, key=lambda b: (b["id"].split("/")[0] != "shared", b["id"]))
+                "kind": other["kind"], "interface": other["id"].split("/")[0], "interfaceName": side.get("name") or side.get("id"),
+                **({"interfaceNames": side["names"]} if translated(side, "names") else {}), "version": other.get("version", 1),
+                "effective": now.get("effective", other.get("status")), "stale": now.get("stale"), "at": now.get("at"), "line": now.get("line"),
+                "errors": now.get("errors", 0), "dirty": other["id"] in dirty, "current": other["id"] == content.id}
+    ordered = sorted((b for b in source.boards if b["kind"] != "index"), key=lambda b: (b["id"].split("/")[0] != "shared", b["id"]))
     index = next((b for b in source.boards if b["kind"] == "index"), None)
     twin = source.by_id.get(board.get("twin"))
     state = {
-        "board": {"status": board.get("status"), "effective": entry["effective"], "stale": entry["stale"]},
+        "board": {"status": board.get("status"), "effective": entry["effective"], "stale": entry["stale"], "at": entry.get("at")},
         "errors": errors, "report": None, "frame": {},
         "nav": {"index": uixlib.board_file(index) if index else None,
                 "twin": {"title": twin.get("title") or twin["id"], **translated(twin, "titles"), "file": uixlib.board_file(twin)} if twin else None,
-                "boards": [row(b) for b in ordered
-                           if b["kind"] != "index" and b["id"].split("/")[0] in ("shared", side)]}}
+                "boards": [row(b) for b in ordered]}}
     if content.kind == "index":
-        sides = {i["id"]: i for i in source.interfaces}
-        cards = []
-        for other in ordered:
-            now = entries.get(other["id"], {})
-            side = sides.get(other["id"].split("/")[0]) or {}
-            cards.append(dict(row(other), interface=other["id"].split("/")[0], kind=other["kind"],
-                              interfaceName=side.get("name") or side.get("id"), version=other.get("version", 1),
-                              **({"interfaceNames": side["names"]} if translated(side, "names") else {}),
-                              needs=other.get("needs") or [], status=other.get("status"), stale=now.get("stale"),
-                              errors=now.get("errors", 0)))
-        state["frame"] = {"project": {"name": source.config["project"].get("name"), "demo": source.demo},
-                          "boards": cards, "report": {k: report.get(k) or [] for k in ("boards", "tokens", "stale")}}
-        state["report"] = state["frame"]["report"]
+        state["nav"]["totals"] = totals
+        state["report"] = {k: report.get(k) or [] for k in ("boards", "tokens", "stale")}
     return state
 
 
@@ -1825,7 +1875,9 @@ def _run(project, only, every, dirty_only, discard_edits):
             content = contents[name] = Content(project, source, board, uixlib.Reader(project), found)
             entry = {"file": uixlib.board_file(board), "hash": content.hash, "output_sha256": None,
                      "inputs": content.reader.inputs, "groups": content.groups, "screens": content.screens,
-                     "step": content.step, "found": [list(f) for f in found]}
+                     "step": content.step, "line": next(iter(content.own.get("summary") or []), None),
+                     "since": (old or {}).get("since") if (old or {}).get("hash") == content.hash and (old or {}).get("since") else uixlib.now_iso(),
+                     "found": [list(f) for f in found]}
         elif old:
             entry = dict(old)       # "found": what the build itself reported when it last read this board
         else:
@@ -1852,6 +1904,8 @@ def _run(project, only, every, dirty_only, discard_edits):
         entry["needs"], entry["steady"] = _base_boards(source, board, entries, approvals)
         entry["status"] = board.get("status")
         entry["effective"], entry["stale"] = with_rules(board, entry, approvals, old_rules)
+        said = approvals.get(name) or {}            # the time of the yes, else of the last change
+        entry["at"] = (said.get("at") or said.get("date")) if entry["effective"] == "approved" else entry.get("since")
         if name in scope and board.get("status") == "approved" and name not in approvals:
             row = Finding("C17", "error", "boards.json", 0,
                           '"%s" is approved but has no approval in approvals.json' % name, name)
@@ -1861,6 +1915,10 @@ def _run(project, only, every, dirty_only, discard_edits):
 
     def errors_of(name):
         return [uixlib.format_finding(f) for f in findings if f.level == "error" and f.board in ("", name)]
+
+    found, totals = call_rules(project, "totals")[0] if index in touched else None, None
+    if found and "library" in found:
+        totals = {"library": found["library"], "applied": found["used"], "project": found["project"]}
 
     def make_report():
         for row in rows:
@@ -1903,13 +1961,13 @@ def _run(project, only, every, dirty_only, discard_edits):
             entry, old = entries[name], manifest["boards"].get(name) or {}
             lines = errors_of(name)
             stand_in = contents.get(name) or _Outline(source.by_id[name], entry)
-            state = board_state(source, stand_in, entries, lines, still_dirty, report)
+            state = board_state(source, stand_in, entries, lines, still_dirty, report, totals)
             entry["view"] = digest(state)
             if name in contents or entry["view"] != old.get("view"):
                 content = contents.get(name)
                 if not content:
                     content = contents[name] = Content(project, source, source.by_id[name], uixlib.Reader(project), [])
-                outputs[name] = render(content, board_state(source, content, entries, lines, still_dirty, report)).encode("utf-8")
+                outputs[name] = render(content, board_state(source, content, entries, lines, still_dirty, report, totals)).encode("utf-8")
         if sized:
             break
         sized = True

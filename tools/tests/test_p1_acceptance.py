@@ -15,9 +15,10 @@ import p1_helpers as h
 import uixlib
 
 INDEX, SYSTEM, SAMPLE = "index.html", "shared--02-design-system.html", "app--10-sample.html"
+FOOT = {"https://uixmap.com/"}      # the footer names UIX-Map; nothing is loaded from there
 NEEDED = ["scripts/tokens.py", "scripts/colour.py", "scripts/scaffold.py", "scripts/check.py", "templates/project",
           "templates/engine/shell/host.js", "templates/engine/shell/frame.js", "templates/engine/shell/selfcheck.js",
-          "templates/engine/shell/spec.js", "templates/engine/templates/index/template.js",
+          "templates/engine/shell/spec.js", "templates/engine/shell/map.js",
           "templates/engine/templates/system/template.js"]
 
 
@@ -204,7 +205,7 @@ class AcceptanceTest(Demo):
             whole = page + self.data(name)["frameDoc"]
             for word in ("<link", "fetch(", "XMLHttpRequest", "import(", 'type="module"', "@import"):
                 self.assertNotIn(word, whole, name)
-            self.assertEqual(set(re.findall(r"https?://[\w.-]+[^\s\"'<>\\)]*", whole)) - {"http://www.w3.org/2000/svg"}, set())
+            self.assertEqual(set(re.findall(r"https?://[\w.-]+[^\s\"'<>\\)]*", whole)) - {"http://www.w3.org/2000/svg"} - FOOT, set())
             for target in re.findall(r"""\b(?:src|href)=["']([^"']+)["']""", page.split('id="uix-data"')[0]):
                 self.assertRegex(target, r"^(#|[\w-]+\.html$)")
 

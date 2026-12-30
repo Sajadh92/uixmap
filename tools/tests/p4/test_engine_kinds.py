@@ -314,7 +314,7 @@ class RebuildTest(Kinds):
     def test_own_files_rebuild_only_their_board(self):
         self.build()
         self.assertEqual(self.rebuilt(), [])
-        for name, file in ((FLOWS, "cover.json"), (LOGO, "cover.json"), (LOGO, "brand.json"), (FLOWS, "flows.json")):
+        for name, file in ((FLOWS, "cover.json"), (LOGO, "cover.json"), (FLOWS, "flows.json")):
             with open(self.path("boards/%s/%s" % (name, file)), "a", encoding="utf-8") as fh:
                 fh.write("\n")
             with self.subTest(file=file, board=name):
@@ -322,10 +322,18 @@ class RebuildTest(Kinds):
                 self.assertEqual(set(self.rebuilt()) - rest, {name})
 
     def test_a_logo_file_belongs_to_its_board(self):
+        """Every page shows the logo beside the name of the project, so all are written again. Only the logo board changed."""
+        rows = lambda: {n: r["hash"] for n, r in uixlib.read_json(self.path("dist/.manifest.json"))["boards"].items()}
         self.build()
+        before = rows()
+        with open(self.path("boards/%s/brand.json" % LOGO), "a", encoding="utf-8") as fh:
+            fh.write("\n")
+        self.build()
+        self.assertLessEqual({name for name, sha in rows().items() if sha != before[name]}, {LOGO, TEXTS})
+        before = rows()
         uixlib.write_text(self.path("brand/logo/full-light.svg"), SVG.replace("A &amp; B", "C"))
         result = self.build()
-        self.assertEqual(result["built"], [LOGO])
+        self.assertEqual([name for name, sha in rows().items() if sha != before[name]], [LOGO])
         self.assertEqual(result["report"]["boards"][[r["id"] for r in result["report"]["boards"]].index(LOGO)]["why"], ["own"])
 
     def test_another_board_does_not_change_the_hash_that_an_approval_binds(self):
@@ -378,7 +386,7 @@ class ShellTest(Kinds):
                                                                      access=[{"what": "Keyboard", "how": "Tab reaches every row."}]))
         self.build()
         text, spec = self.html(SAMPLE), self.data(SAMPLE)["spec"]
-        self.assertIn('id="wb-print"', text)
+        self.assertIn("wb-print", text)
         self.assertIn("@media print", text)
         self.assertEqual(spec["behaviour"][0]["does"], "It opens.")
         self.assertEqual(spec["access"][0]["how"], "Tab reaches every row.")

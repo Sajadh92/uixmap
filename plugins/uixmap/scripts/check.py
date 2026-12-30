@@ -25,7 +25,7 @@ NATIVE_INPUTS = ("date", "time", "datetime-local", "month", "week", "file", "che
 VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 COLOUR_ATTRS = ("fill", "stroke", "stop-color", "flood-color", "color", "bgcolor")
 HOST_CLASSES = {"wb", "wb-in", "wb-last", "wb-row2", "wb-nav", "wb-list", "wb-link", "wb-check", "wb-badge", "wb-btn", "grp", "seg",
-                "dot", "wl", "stage", "row2", "dev", "dev-h", "dev-chk", "shell", "frame", "spec", "sum"}
+                "wl", "stage", "dev", "dev-h", "dev-chk", "shell", "frame", "spec"}
 BOARD_KINDS = ("index", "system", "brand", "texts", "flows", "backend", "screens")
 THEME_KINDS = ("light", "dark", "dim")
 MOTION_LEVELS = ("none", "light", "expressive")
@@ -85,7 +85,7 @@ _SAID = {"sha256": ANY, "at": ANY, "by": ANY}
 _WAIVER["approved"] = {"words": ANY, "date": ANY, "at": ANY, "said": _SAID}
 SCHEMAS = {
     "board.config.json": {
-        "v": ANY, "demo": ANY, "project": dict.fromkeys(("id", "name", "barLang", "lang")),
+        "v": ANY, "demo": ANY, "project": dict.fromkeys(("id", "name", "barLang", "lang", "style")),
         "langs": [{"id": ANY, "label": ANY, "dir": ANY}], "themes": [{"id": ANY, "label": ANY, "kind": ANY}],
         "systemTheme": ANY, "chrome": ANY,
         "checks": dict.fromkeys(("copyMinNodes", "copyMinChars", "checkAllCap", "strict")),

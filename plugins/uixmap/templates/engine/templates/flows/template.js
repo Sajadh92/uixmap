@@ -15,9 +15,7 @@
 
   UIX.template('flows', function (page, ctx) {
     var data = UIX.data, given = data.flows || {}, flows = given.flows || [], outside = given.outside || [], targets = given.targets || {};
-    var html = UIX.html, host = UIX.host || {}, board = Object.assign({}, data.board, host.board), words = WORDS[ctx.lang] || WORDS.en;
-    var lang = WORDS[ctx.lang] ? ctx.lang : 'en', dir = WORDS[ctx.lang] ? ctx.dir : 'ltr';
-    var w = function (key, n) { return String(words[key]).replace('{n}', function () { return n; }); };
+    var html = UIX.html, speak = window.UIXPAGE.speak(WORDS, ctx), w = speak.w;
     var say = function (value) {
       var text = String(value === undefined || value === null ? '' : value);
       return text.charAt(0) === '@' ? html`<span lang="${ctx.lang}" dir="${ctx.dir}">${ctx.t(text.slice(1))}</span>` : html`<bdi>${text}</bdi>`;
@@ -30,13 +28,13 @@
       return { file: to ? to.file + hash : '', board: ctx.name(to || { id: place.board }), screen: screen ? ctx.name(screen) : place.screen || '',
         state: state ? ctx.name(state) : place.state || '', wrong: !to || Boolean(place.screen && !screen) || Boolean(place.state && !state) };
     };
-    var link = function (file, inside) { return html`<a class="t-flows-open" href="${file}" target="_top">${inside}</a>`; };
+    var link = function (file, inside) { return html`<a class="uix-go t-flows-open" href="${file}" target="_top">${inside}</a>`; };
 
     var step = function (flow, one, at) {
       var steps = flow.steps || [], beyond = !one.board, to = beyond ? null : target(one), next = one.next || [];
       var place = beyond ? html`<span class="t-flows-tag">${w('beyond')}</span>`
         : html`<span class="t-flows-quiet">${to.board}${to.screen ? html` · ${to.screen}` : ''}${to.state ? html` · ${w('state', '')}${to.state}` : ''}</span>`;
-      return html`<li class="t-flows-step" id="t-flows-${flow.id}-${one.id}" data-beyond="${beyond ? 'yes' : 'no'}">
+      return html`<li class="uix-box t-flows-step" id="t-flows-${flow.id}-${one.id}" data-beyond="${beyond ? 'yes' : 'no'}">
         <span class="t-flows-row"><b class="t-flows-n">${at + 1}</b>${at ? '' : html`<span class="t-flows-tag">${w('start')}</span>`}</span>
         <h3>${say(one.label || one.id)}</h3>${place}
         ${one.note ? html`<p>${say(one.note)}</p>` : ''}
@@ -49,9 +47,8 @@
     };
     var journey = function (flow) {
       var steps = flow.steps || [];
-      return html`<section class="t-flows-part" id="t-flows-${flow.id}" aria-labelledby="t-flows-${flow.id}-h"><h2 id="t-flows-${flow.id}-h">${say(flow.title || flow.id)}</h2>
-        <p class="t-flows-facts">${flow.goal ? html`<span>${w('goal', '')}${say(flow.goal)}</span>` : ''}${flow.role ? html`<span>${w('role', '')}${ctx.name(find(given.roles, flow.role) || { id: flow.role })}</span>` : ''}<span>${w('steps', steps.length)}</span></p>
-        <ol class="t-flows-steps">${steps.map(function (one, at) { return step(flow, one, at); })}</ol></section>`;
+      return html`        <p class="t-flows-facts">${flow.goal ? html`<span>${w('goal', '')}${say(flow.goal)}</span>` : ''}${flow.role ? html`<span>${w('role', '')}${ctx.name(find(given.roles, flow.role) || { id: flow.role })}</span>` : ''}<span>${w('steps', steps.length)}</span></p>
+        <ol data-even="250">${steps.map(function (one, at) { return step(flow, one, at); })}</ol>`;
     };
 
     var placed = {};
@@ -62,7 +59,7 @@
       targets[id].screens.forEach(function (screen) { if (!placed[id + ' ' + screen.id]) loose.push({ board: id, screen: screen.id }); });
     });
     var places = function (list) {
-      return html`<ul class="t-flows-list">${list.map(function (one) {
+      return html`<ul class="t-flows-list" data-even="300">${list.map(function (one) {
         var to = target(one), name = html`${to.board}${to.screen ? html` · ${to.screen}` : ''}`;
         return html`<li>${to.wrong ? html`${name} <span class="t-flows-bad">${w('gone')}</span>` : link(to.file, name)}${one.reason ? html`<span>${say(one.reason)}</span>` : ''}</li>`;
       })}</ul>`;
@@ -71,11 +68,8 @@
     if (outside.length) extra.push({ id: 'outside', title: w('outside'), note: w('outsideT'), list: outside });
     if (loose.length) extra.push({ id: 'loose', title: w('open_'), note: w('openT'), list: loose });
 
-    return html`<main class="t-flows-page" lang="${lang}" dir="${dir}">
-      <header class="t-flows-top"><h1>${board.title ? ctx.name(board) : w('title')}</h1><p>${w('lead')}</p>
-        ${flows.length ? html`<nav aria-label="${w('parts')}"><ul class="t-flows-toc">${flows.map(function (flow) { return html`<li><a href="#t-flows-${flow.id}">${say(flow.title || flow.id)}</a></li>`; })}</ul></nav>` : html`<p><b>${w('none')}</b></p>`}</header>
-      ${flows.map(journey)}${extra.map(function (one) {
-        return html`<section class="t-flows-part" id="t-flows--${one.id}" aria-labelledby="t-flows--${one.id}-h"><h2 id="t-flows--${one.id}-h">${one.title}</h2><p class="t-flows-quiet">${one.note}</p>${places(one.list)}</section>`;
-      })}</main>`;
+    return window.UIXPAGE.page({ kind: 'flows', say: speak, lead: w('lead'), none: w('none'), blocks: flows.map(function (flow) {
+      return { id: flow.id, title: say(flow.title || flow.id), n: (flow.steps || []).length, short: (flow.steps || []).length < 3, body: journey(flow) };
+    }).concat(extra.map(function (one) { return { id: '-' + one.id, title: one.title, lead: one.note, n: one.list.length, short: one.list.length < 3, body: places(one.list) }; })) });
   });
 })();

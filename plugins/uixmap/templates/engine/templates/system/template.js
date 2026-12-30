@@ -102,7 +102,8 @@
     rootRules(function (rule) {
       if (new RegExp('\\[lang=["\']?' + lang + '["\']?\\]').test(rule.selectorText)) value = rule.style.getPropertyValue(name).trim() || value;
     });
-    return value || read(name);
+    var other = /^var\((--[\w-]+)\)$/.exec(value);
+    return other ? read(other[1]) : value || read(name);
   }
   function hex(value) {
     return '#' + value.slice(0, value[3] === 255 ? 3 : 4).map(function (part) { return (part < 16 ? '0' : '') + part.toString(16); }).join('');
@@ -128,14 +129,12 @@
   });
 
   UIX.template('system', function (page, ctx) {
-    var data = UIX.data, host = UIX.host || {}, board = Object.assign({}, data.board, host.board), tokens = data.tokens || {};
-    var words = WORDS[ctx.lang] || WORDS.en, html = UIX.html;
-    var lang = WORDS[ctx.lang] ? ctx.lang : 'en', dir = WORDS[ctx.lang] ? ctx.dir : 'ltr';
-    var w = function (key, n) { return typeof words[key] === 'string' ? words[key].replace('{n}', function () { return n; }) : words[key]; };
+    var data = UIX.data, host = UIX.host || {}, tokens = data.tokens || {}, html = UIX.html;
+    var say = window.UIXPAGE.speak(WORDS, ctx), w = say.w, paper = function (name) { return window.UIXPAGE.paper(ctx, name); };
     var themes = data.themes || [], langs = data.langs || [], colours = tokens.colors || {}, numbers = tokens.numbers || {};
     var code = function (text) { return html`<span class="t-system-code" dir="ltr">${text}</span>`; };
-    var quiet = function (text) { return html`<span class="t-system-quiet">${text}</span>`; };
-    var none = function () { return html`<p>${w('none')}</p>`; };
+    var quiet = function (text) { return html`<span class="t-system-quiet"><bdi>${text}</bdi></span>`; };
+    var none = function () { return html`<p class="uix-none">${w('none')}</p>`; };
     var short = function (name, prefix) { return name.slice(prefix.length); };
     /* Names come from the style sheet. The number of the token file is shown when there is one. */
     var size = function (name) {
@@ -154,7 +153,7 @@
       var list = Object.keys(groups);
       if (!list.length) return none();
       return list.map(function (family) {
-        return html`<div class="t-system-field"><h3 dir="ltr">${family}</h3><div class="t-system-ramp">${groups[family].map(function (one) {
+        return html`<div class="t-system-field t-system-family"><h3 dir="ltr">${family}</h3><div class="t-system-ramp">${groups[family].map(function (one) {
           return html`<div class="t-system-step"><i class="t-system-fill" style="background:${css(one[1])}" aria-hidden="true"></i>${code(one[0])}${code(hex(one[1]))}</div>`;
         })}</div></div>`;
       });
@@ -163,10 +162,10 @@
     var pairs = function (theme) {
       var own = colours[theme.id] || {}, pageColour = own['bg.page'] || [255, 255, 255, 255];
       var list = (tokens.pairs || []).filter(function (pair) { return (!pair.theme || pair.theme === theme.id) && own[pair.fg] && own[pair.bg]; });
-      if (!list.length) return html`<p>${w('noPairs')}</p>`;
-      return html`<div class="t-system-grid">${list.map(function (pair) {
+      if (!list.length) return html`<p class="uix-none">${w('noPairs')}</p>`;
+      return html`<div data-even="260">${list.map(function (pair) {
         var now = ratio(own[pair.fg], own[pair.bg], pageColour), good = now >= pair.min;
-        return html`<div class="t-system-cell t-system-pair">
+        return html`<div class="uix-box t-system-cell t-system-pair">
           <span class="t-system-aa" data-uix-skip aria-hidden="true" style="background:${css(own[pair.bg])};color:${css(own[pair.fg])}">Aa</span>
           <span class="t-system-row"><b dir="ltr">${(Math.floor(now * 100) / 100).toFixed(2)}:1</b> <span class="t-system-word" data-pass="${good ? 'yes' : 'no'}">${w(good ? 'pass' : 'fail')}</span> ${quiet(w('needs', pair.min))}</span>
           <span class="t-system-field" style="grid-column:1 / -1">${code(pair.fg)}${code(pair.bg)}${pair.use ? quiet(pair.use) : ''}</span></div>`;
@@ -184,67 +183,67 @@
         if (Array.isArray(one)) return one.slice(0, 2).join(' / ');
         return [one.a || one.role, one.b || one.with].filter(Boolean).join(' / ');
       });
-      return list.length ? html`<ul class="t-system-rules">${list.map(function (one) { return html`<li>${w('alikeT', one)}</li>`; })}</ul>` : html`<p>${w('noAlike')}</p>`;
+      return list.length ? html`<ul class="t-system-rules">${list.map(function (one) { return html`<li>${w('alikeT', one)}</li>`; })}</ul>` : html`<p class="uix-none">${w('noAlike')}</p>`;
     };
 
     var type = function () {
       var sizes = sorted('--type-size-'), weights = sorted('--type-weight-');
       var sentence = function (id) { return SENTENCES[id] || ((data.strings || {})[id] || {})[Object.keys((data.strings || {})[id] || {})[0]] || SENTENCES.en; };
-      return html`<h3>${w('sizes')}</h3><div class="t-system-field">${sizes.map(function (name) {
-        return html`<div class="t-system-cell"><span class="t-system-row">${code(short(name, '--type-size-'))}${quiet(size(name))}</span><span style="font-size:var(${name})">${sentence(lang)}</span></div>`;
-      })}</div><h3>${w('weights')}</h3><div class="t-system-grid">${weights.map(function (name) {
-        return html`<div class="t-system-cell"><span class="t-system-row">${code(short(name, '--type-weight-'))}${quiet(read(name))}</span><span style="font-weight:var(${name})">${sentence(lang)}</span></div>`;
-      })}</div><h3>${w('langs')}</h3><div class="t-system-grid">${langs.map(function (one) {
+      return html`<h3>${w('sizes')}</h3><div data-even="420">${sizes.map(function (name) {
+        return html`<div class="uix-box t-system-cell"><span class="t-system-row">${code(short(name, '--type-size-'))}${quiet(size(name))}</span><div ${paper()}><span style="font-size:var(${name})">${sentence(ctx.lang)}</span></div></div>`;
+      })}</div><h3>${w('weights')}</h3><div data-even="260">${weights.map(function (name) {
+        return html`<div class="uix-box t-system-cell"><span class="t-system-row">${code(short(name, '--type-weight-'))}${quiet(read(name))}</span><div ${paper()}><span style="font-weight:var(${name})">${sentence(ctx.lang)}</span></div></div>`;
+      })}</div><h3>${w('langs')}</h3><div data-even="260">${langs.map(function (one) {
         var height = langRead(one.id, '--type-leading');
-        return html`<div class="t-system-cell"><span class="t-system-row"><b lang="${one.id}" dir="${one.dir}">${one.label}</b>${quiet(w('leading', height))}</span>
-          <p lang="${one.id}" dir="${one.dir}" style="font-family:${langRead(one.id, '--type-family')};line-height:${height}">${sentence(one.id)}. ${sentence(one.id)}.</p>${code(langRead(one.id, '--type-family'))}</div>`;
-      })}</div>${(data.fonts || []).length ? html`<h3>${w('fonts')}</h3><ul class="t-system-field">${data.fonts.map(function (font) {
+        return html`<div class="uix-box t-system-cell"><span class="t-system-row"><b lang="${one.id}" dir="${one.dir}">${one.label}</b>${quiet(w('leading', height))}</span>
+          <div ${window.UIXPAGE.paper({ lang: one.id, dir: one.dir, theme: ctx.theme })}><p style="font-family:${langRead(one.id, '--type-family')};line-height:${height}">${sentence(one.id)}. ${sentence(one.id)}.</p></div>${code(langRead(one.id, '--type-family'))}</div>`;
+      })}</div>${(data.fonts || []).length ? html`<h3>${w('fonts')}</h3><ul class="uix-box">${data.fonts.map(function (font) {
         return html`<li class="t-system-row"><b><bdi>${font.family} ${font.weight}</bdi></b>${quiet(font.license ? w('licence', font.license) : w('noLicence'))}<span>${w(font.embedded ? 'inside' : 'withheld')}</span></li>`;
       })}</ul>` : ''}`;
     };
     var bars = function (prefix) {
       var list = sorted(prefix);
-      return list.length ? html`<div class="t-system-field">${list.map(function (name) {
+      return list.length ? html`<div class="uix-box t-system-bars">${list.map(function (name) {
         return html`<div class="t-system-field"><span class="t-system-row">${code(short(name, prefix))}${quiet(size(name))}</span><i class="t-system-bar" style="inline-size:var(${name})" aria-hidden="true"></i></div>`;
       })}</div>` : none();
     };
     var boxes = function (prefix, style) {
       var list = sorted(prefix).filter(function (name) { return prefix !== '--border-' || amount(name) > 0; });
-      return list.length ? html`<div class="t-system-grid">${list.map(function (name) {
-        return html`<div class="t-system-cell"><i class="t-system-box" style="${style}:var(${name})" aria-hidden="true"></i><span class="t-system-row">${code(short(name, prefix))}${quiet(size(name))}</span></div>`;
+      return list.length ? html`<div data-even="260">${list.map(function (name) {
+        return html`<div class="uix-box t-system-cell"><i class="t-system-box" style="${style}:var(${name})" aria-hidden="true"></i><span class="t-system-row">${code(short(name, prefix))}${quiet(size(name))}</span></div>`;
       })}</div>` : none();
     };
     var motion = function () {
       var times = sorted('--motion-duration-'), curves = names('--motion-easing-'), steps = sorted('--motion-distance-');
       var line = function (name, prefix, time, curve) {
-        return html`<div class="t-system-cell"><span class="t-system-row">${code(short(name, prefix))}${quiet(prefix === '--motion-duration-' ? size(name) : read(name))}</span>
+        return html`<div class="uix-box t-system-cell"><span class="t-system-row">${code(short(name, prefix))}${quiet(prefix === '--motion-duration-' ? size(name) : read(name))}</span>
           <span class="t-system-track" aria-hidden="true"><i class="t-system-ball" style="transition:inset-inline-start var(${time}) var(${curve}),background-color var(${time}) var(${curve})"></i></span>
-          <button type="button" class="t-system-button" data-act="t-system-play" aria-label="${w('play')}: ${short(name, prefix)}">${w('play')}</button></div>`;
+          <button type="button" class="uix-go" data-act="t-system-play" aria-label="${w('play')}: ${short(name, prefix)}">${w('play')}</button></div>`;
       };
       if (!times.length) return none();
-      return html`${ctx.motion === 'reduce' ? html`<p>${w('reduced')}</p>` : ''}<h3>${w('times')}</h3><div class="t-system-grid">${times.map(function (name) {
+      return html`${ctx.motion === 'reduce' ? html`<p>${w('reduced')}</p>` : ''}<h3>${w('times')}</h3><div data-even="260">${times.map(function (name) {
         return line(name, '--motion-duration-', name, curves[0] || '--none');
-      })}</div><h3>${w('curves')}</h3><div class="t-system-grid">${curves.map(function (name) {
+      })}</div><h3>${w('curves')}</h3><div data-even="260">${curves.map(function (name) {
         return line(name, '--motion-easing-', times[times.length - 1], name);
       })}</div>${steps.length ? html`<h3>${w('distance')}</h3><div class="t-system-row">${steps.map(function (name) {
         return html`<span>${code(short(name, '--motion-distance-'))} ${quiet(size(name))}</span>`;
       })}</div>` : ''}`;
     };
     var base = function () {
-      var lines = [];
+      var lines = [], mine = window.UIXPAGE.paper({ lang: say.lang, dir: say.dir, theme: ctx.theme }, 't-system-cell');
       for (var at = 1; at <= 12; at += 1) lines.push(html`<p>${w('line', at)}</p>`);
-      return html`<div class="t-system-grid">
-        <div class="t-system-cell"><p>${w('select')}</p><p>${w('focus')}</p><p>${w('sample')}: <a href="#">${w('link')}</a>.</p></div>
-        <div class="t-system-cell"><p id="t-system-scroll">${w('scroll')}</p><div class="t-system-scroller" tabindex="0" role="region" aria-labelledby="t-system-scroll">${lines}</div></div>
-        <div class="t-system-cell"><label class="t-system-field">${w('field')}<input type="text" placeholder="${w('hint')}"></label><label class="t-system-field">${w('area')}<textarea rows="2" placeholder="${w('hint')}"></textarea></label></div>
-        <div class="t-system-cell"><span class="t-system-row"><button type="button" class="t-system-button">${w('button')}</button><button type="button" class="t-system-button" disabled>${w('disabled')}</button></span></div></div>
-        <h3>${w('cursors')}</h3><div class="t-system-grid">${[['text', 'cText'], ['pointer', 'cPointer'], ['grab', 'cGrab'], ['not-allowed', 'cNo']].map(function (one) {
+      return html`<div data-even="260">
+        <div ${mine}><p>${w('select')}</p><p>${w('focus')}</p><p>${w('sample')}: <a href="#">${w('link')}</a>.</p></div>
+        <div ${mine}><p id="t-system-scroll">${w('scroll')}</p><div class="t-system-scroller" tabindex="0" role="region" aria-labelledby="t-system-scroll">${lines}</div></div>
+        <div ${mine}><label class="t-system-field">${w('field')}<input type="text" placeholder="${w('hint')}"></label><label class="t-system-field">${w('area')}<textarea rows="2" placeholder="${w('hint')}"></textarea></label></div>
+        <div ${mine}><span class="t-system-row"><button type="button" class="t-system-button">${w('button')}</button><button type="button" class="t-system-button" disabled>${w('disabled')}</button></span></div></div>
+        <h3>${w('cursors')}</h3><div data-even="260">${[['text', 'cText'], ['pointer', 'cPointer'], ['grab', 'cGrab'], ['not-allowed', 'cNo']].map(function (one) {
           return html`<div class="t-system-cursor" style="cursor:${one[0]}">${w(one[1])}</div>`;
         })}</div>`;
     };
     var touch = function () {
       var own = numbers['size.touch.min'] || parseFloat(read('--size-touch-min')) || FLOOR;
-      return html`<div class="t-system-row">${[[own, 'token'], [FLOOR, 'floor']].map(function (one) {
+      return html`<div class="uix-box t-system-touch">${[[own, 'token'], [FLOOR, 'floor']].map(function (one) {
         return html`<div class="t-system-row"><span class="t-system-finger" style="inline-size:${one[0]}px;block-size:${one[0]}px" aria-hidden="true">${one[0]}</span><span>${w(one[1])} ${quiet(one[0] + ' × ' + one[0] + ' px')}</span></div>`;
       })}</div>`;
     };
@@ -279,36 +278,37 @@
         });
       }));
     };
-    var parts = function () {
-      var list = data.components || [];
-      if (!list.length) return html`<p>${w('noComponents')}</p>`;
-      var item = Array.isArray(ctx.data.items) ? ctx.data.items[0] : null, made = 0;
-      return list.map(function (one) {
+    var item = Array.isArray(ctx.data.items) ? ctx.data.items[0] : null, made = 0, sampleWord = (WORDS[ctx.lang] || WORDS.en).sample;
+    var part = function (one) {
         var variants = one.variants && one.variants.length ? one.variants : [''], states = one.states || [], opens = states.indexOf('open') !== -1;
         /* Hover and focus are live. Every other state is drawn. A closed dialog shows nothing, so what can open is drawn open. */
         var still = states.filter(function (state) { return ['default', 'hover', 'focus', 'active', 'pressed', 'open'].indexOf(state) === -1; });
         var sample = function (variant, state) {
-          var given = Object.assign({ align: 'start' }, item, { label: w('sample'), title: w('sample') }, UIX.props(one.sample), { id: 't-system-' + one.name + '-' + (made += 1), variant: variant || undefined, state: state || 'default', disabled: state === 'disabled' });
+          var given = Object.assign({ align: 'start' }, item, { label: sampleWord, title: sampleWord }, UIX.props(one.sample), { id: 't-system-' + one.name + '-' + (made += 1), variant: variant || undefined, state: state || 'default', disabled: state === 'disabled' });
           var drawn;
           try { drawn = apart(ctx.c(one.name, given)); } catch (error) { console.error(error); drawn = quiet(w('cannot')); }
-          return html`<div class="t-system-cell">${quiet([variant, state].filter(Boolean).join(' · ') || w('plain'))}<div class="t-system-sample" data-tall="${opens ? 'yes' : 'no'}">${drawn}</div></div>`;
+          return html`<div class="uix-box t-system-cell">${quiet([variant, state].filter(Boolean).join(' · ') || w('plain'))}<div ${paper('t-system-sample')} data-tall="${opens ? 'yes' : 'no'}">${drawn}</div></div>`;
         };
-        return html`<div class="t-system-field"><h3><bdi dir="ltr">${one.name}</bdi>${fresh(one)}</h3>${one.variants && one.variants.length ? quiet(w('variants', one.variants.join(', '))) : ''}${states.length ? quiet(w('states', states.join(', '))) : ''}
-          <div class="t-system-samples">${variants.map(function (variant) { return sample(variant, opens ? 'open' : ''); })}${still.map(function (state) { return sample(variants[0], state); })}</div>${about(one)}</div>`;
-      });
+        return html`<div class="t-system-field t-system-one">${one.variants && one.variants.length ? quiet(w('variants', one.variants.join(', '))) : ''}${states.length ? quiet(w('states', states.join(', '))) : ''}
+          <div data-even="400">${variants.map(function (variant) { return sample(variant, opens ? 'open' : ''); })}${still.map(function (state) { return sample(variants[0], state); })}</div>${about(one)}</div>`;
+    };
+    var parts = function () {
+      var list = data.components || [];
+      if (!list.length) return html`<p class="uix-none">${w('noComponents')}</p>`;
+      return list.map(function (one) { return html`<h3><bdi dir="ltr">${one.name}</bdi>${fresh(one)}</h3>${part(one)}`; });
     };
 
     /* Every icon in both directions, with the answer that its symbol gives. */
     var icons = function () {
       var list = data.icons || [], sizes = sorted('--size-icon-');
-      if (!list.length) return html`<p>${w('noIcons')}</p>`;
+      if (!list.length) return html`<p class="uix-none">${w('noIcons')}</p>`;
       var turns = function (one) { return one.mirrors === true ? 'yes' : one.mirrors === false ? 'no' : 'open'; };
       var one = list[0];
       return html`${sizes.length ? html`<h3>${w('sizes')}</h3><div class="t-system-row">${sizes.map(function (name) {
         return html`<span class="t-system-row"><span class="t-system-icon" style="--_icon:var(${name})">${ctx.icon(one.id)}</span>${code(short(name, '--size-icon-'))}${quiet(size(name))}</span>`;
       })}</div>` : ''}<h3>${w('iconList', list.length)}</h3><p class="t-system-quiet">${w('iconT')}</p>
         <ul class="t-system-icons">${list.map(function (one) {
-          return html`<li class="t-system-cell" data-turns="${turns(one)}"><span class="t-system-row" dir="ltr"><span class="t-system-icon">${ctx.icon(one.id)}</span>${one.mirrors === true
+          return html`<li class="uix-box t-system-cell" data-turns="${turns(one)}"><span class="t-system-row" dir="ltr"><span class="t-system-icon">${ctx.icon(one.id)}</span>${one.mirrors === true
             ? html`<span class="t-system-icon t-system-turned">${ctx.icon(one.id)}</span>` : ''}</span><b class="t-system-code" dir="ltr">${one.id}</b><span class="t-system-quiet">${w('turns_' + turns(one))}</span></li>`;
         })}</ul>`;
     };
@@ -326,16 +326,19 @@
       'DS-06': function () { return boxes('--shadow-', 'box-shadow'); },
       'DS-07': motion, 'DS-08': base, 'DS-09': touch, 'DS-10': parts, 'DS-11': icons
     };
-    var order = ((data.sections || []).length ? data.sections : Object.keys(draw)).filter(function (id) { return draw[id]; });
-    var part = function (id) {
-      var n = Number(id.slice(3)), name = 't-system-' + id.toLowerCase();
-      return html`<section class="t-system-part" id="${name}" aria-labelledby="${name}-h"><h2 id="${name}-h"><span class="t-system-id">${id}</span> ${w('s' + n)}</h2>
-        <p>${w('p' + n)}</p>${draw[id]()}<ul class="t-system-rules" aria-label="${w('rules')}">${w('r' + n).map(function (rule) { return html`<li>${rule}</li>`; })}</ul></section>`;
-    };
-    return html`<main class="t-system-page" lang="${lang}" dir="${dir}">
-      <header class="t-system-top"><h1>${board.title ? ctx.name(board) : w('title')}</h1><p>${w('lead')}</p>
-        <nav aria-label="${w('parts')}"><ul class="t-system-toc">${order.map(function (id) {
-          return html`<li><a href="#t-system-${id.toLowerCase()}">${id} ${w('s' + Number(id.slice(3)))}</a></li>`;
-        })}</ul></nav></header>${order.map(part)}</main>`;
+    var boards = (host.nav || {}).boards || [], shared = boards.some(function (row) { return !row.current && /\/\d+-components$/.test(row.id); });
+    /* The components have a board of their own. Without one, or when this board asks for them, they are drawn here. */
+    var order = ((data.sections || []).length ? data.sections : Object.keys(draw).filter(function (id) { return id !== 'DS-10' || !shared; })).filter(function (id) { return draw[id]; });
+    var rules = function (n) { return html`<ul class="t-system-rules" aria-label="${w('rules')}">${w('r' + n).map(function (rule) { return html`<li>${rule}</li>`; })}</ul>`; };
+    var sizeOf = { 'DS-10': (data.components || []).length, 'DS-11': (data.icons || []).length };
+    var list = data.components || [];
+    /* A board that holds only the components has one filter for each of them. */
+    var blocks = order.length === 1 && order[0] === 'DS-10' && list.length ? list.map(function (one, at) {
+      return { id: 'ds-10-' + one.name, title: html`<bdi dir="ltr">${one.name}</bdi>${fresh(one)}`, chip: one.name, body: html`${part(one)}${at === list.length - 1 ? rules(10) : ''}` };
+    }) : order.map(function (id) {
+      var n = Number(id.slice(3));
+      return { id: id.toLowerCase(), code: id, title: w('s' + n), lead: w('p' + n), n: sizeOf[id], body: html`${draw[id]()}${rules(n)}` };
+    });
+    return window.UIXPAGE.page({ kind: 'system', say: say, lead: order.length === 1 && order[0] === 'DS-10' ? w('p10') : w('lead'), blocks: blocks });
   });
 })();

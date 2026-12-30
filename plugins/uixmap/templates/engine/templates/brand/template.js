@@ -28,12 +28,8 @@
   };
 
   UIX.template('brand', function (page, ctx) {
-    var brand = UIX.data.brand || {}, logos = brand.logos || {}, surfaces = brand.surfaces || {}, host = UIX.host || {};
-    var board = Object.assign({}, UIX.data.board, host.board), html = UIX.html, words = WORDS[ctx.lang] || WORDS.en, drawn = 0;
-    var lang = WORDS[ctx.lang] ? ctx.lang : 'en', dir = WORDS[ctx.lang] ? ctx.dir : 'ltr';
-    var w = function (key, n, m) {
-      return String(words[key]).replace('{n}', function () { return n; }).replace('{m}', function () { return m; });
-    };
+    var brand = UIX.data.brand || {}, logos = brand.logos || {}, surfaces = brand.surfaces || {}, html = UIX.html, drawn = 0;
+    var speak = window.UIXPAGE.speak(WORDS, ctx), w = speak.w, words = speak.words;
     var rows = function (key) { return Array.isArray(brand[key]) ? brand[key] : []; };
     var story = brand.story || {}, clear = brand.clear || {}, files = rows('files');
 
@@ -56,12 +52,12 @@
     var nameOf = function (id) { var one = fileOf(id); return one ? id + ', ' + String(one.file).split('/').pop() : id; };
     var surface = function (id, on, inside) {
       var name = on || (fileOf(id) || {}).on || 'light';
-      return html`<div class="t-brand-surface" data-on="${name}" style="${surfaces[name] ? 'background:' + surfaces[name] : ''}">${inside || logo(id, nameOf(id))}</div>`;
+      return html`<div class="t-brand-surface" data-picture data-on="${name}" style="${surfaces[name] ? 'background:' + surfaces[name] : ''}">${inside || logo(id, nameOf(id))}</div>`;
     };
     /* Cards and not a table: five columns do not fit on a phone. */
     var cards = function (list) {
-      return html`<ul class="t-brand-grid">${list.map(function (one) {
-        return html`<li class="t-brand-card t-brand-box"><h3>${one.name}</h3>${one.mark || ''}${one.rows.filter(function (row) { return row[1]; }).map(function (row) {
+      return html`<ul class="t-brand-grid" data-even="300">${list.map(function (one) {
+        return html`<li class="uix-box"><h3>${one.name}</h3>${one.mark || ''}${one.rows.filter(function (row) { return row[1]; }).map(function (row) {
           return html`<p><span class="t-brand-quiet">${w(row[0])}:</span> ${say(row[1])}</p>`;
         })}</li>`;
       })}</ul>`;
@@ -73,24 +69,24 @@
       return w('reading');
     };
     var blocks = [];
-    var add = function (id, title, lead, body) { blocks.push({ id: id, title: title, lead: lead, body: body }); };
+    var add = function (id, title, lead, body, shows) { blocks.push({ id: id, title: title, lead: lead, body: body, shows: shows }); };
 
     if (story.text || brand.source) {
-      add('story', w('story'), '', html`${story.text ? html`<p class="t-brand-story">${say(story.text)}</p><p class="t-brand-note" data-basis="${story.basis || 'reading'}">${basis()}</p>` : ''}
-        ${words[brand.source] ? html`<p>${quiet(w('source') + ': ')}${w(brand.source)}</p>` : ''}`);
+      add('story', w('story'), '', html`<div class="t-brand-tale">${files.length ? surface(files[0].id, files[0].on) : ''}<div>${story.text ? html`<p class="t-brand-story">${say(story.text)}</p><p class="t-brand-note" data-basis="${story.basis || 'reading'}">${basis()}</p>` : ''}
+        ${words[brand.source] ? html`<p>${quiet(w('source') + ': ')}${w(brand.source)}</p>` : ''}</div></div>`);
     }
     rows('sections').forEach(function (one) {
       var shows = [].concat(one.shows || []);
-      add(one.id, say(one.title), '', html`${one.text ? html`<p>${say(one.text)}</p>` : ''}${shows.length ? html`<div class="t-brand-grid">${shows.map(function (id) { return surface(id); })}</div>` : ''}`);
+      add(one.id, say(one.title), '', html`${one.text ? html`<p>${say(one.text)}</p>` : ''}${shows.length ? html`<div class="t-brand-grid" data-even="300">${shows.map(function (id) { return surface(id); })}</div>` : ''}`, shows.length);
     });
     if (files.length) {
-      add('files', w('files'), w('filesT'), html`<div class="t-brand-grid">${files.map(function (one) {
+      add('files', w('files'), w('filesT'), html`<div class="t-brand-grid" data-even="300">${files.map(function (one) {
         return html`<figure class="t-brand-card">${surface(one.id, one.on)}<figcaption>${code(String(one.file).split('/').pop())}
           <span>${say(one.use)}</span>${quiet(words[one.on] ? w(one.on) : one.on || '')}${one.proposed ? html`<b class="t-brand-tag">${w('proposed')}</b>` : ''}</figcaption></figure>`;
       })}</div>`);
     }
     if (rows('sizes').length) {
-      add('sizes', w('sizes'), w('sizesT'), html`<div class="t-brand-sizes">${rows('sizes').map(function (one) {
+      add('sizes', w('sizes'), w('sizesT'), html`<div class="uix-box t-brand-sizes">${rows('sizes').map(function (one) {
         return html`<figure class="t-brand-size">${surface(one.file, '', html`<div class="t-brand-real" style="block-size:${Number(one.px) || 0}px">${logo(one.file, nameOf(one.file))}</div>`)}
           <figcaption>${code(one.px + ' px')} ${quiet(one.file)}</figcaption></figure>`;
       })}</div>`);
@@ -100,14 +96,14 @@
         ${clear.text ? html`<p>${say(clear.text)}</p>` : ''}${clear.unit ? html`<p>${quiet(w('unit', ''))}${say(clear.unit)}</p>` : ''}`);
     }
     if (rows('wrong').length) {
-      add('wrong', w('wrong'), w('wrongT'), html`<div class="t-brand-grid">${rows('wrong').map(function (one) {
+      add('wrong', w('wrong'), w('wrongT'), html`<div class="t-brand-grid" data-even="300">${rows('wrong').map(function (one) {
         return html`<figure class="t-brand-card">${surface(one.shows, '', html`<div class="t-brand-wrong" data-how="${one.how || ''}">${logo(one.shows, w('no') + ': ' + one.shows)}</div>`)}
           <figcaption><b class="t-brand-no">${w('no')}</b> <span>${say(one.text)}</span></figcaption></figure>`;
       })}</div>`);
     }
     var places = rows('ready'), good = places.filter(function (one) { return one.status === 'ready'; }).length;
     if (places.length) {
-      add('ready', w('ready'), w('readyT'), html`<p><b>${w('readyOf', good, places.length)}</b></p>${cards(places.map(function (one) {
+      add('ready', w('ready'), html`${w('readyT')} <b>${w('readyOf', good, places.length)}</b>`, html`${cards(places.map(function (one) {
         var id = 'ready:' + one.file, known = words['s_' + one.status];
         return { name: say(one.place), rows: [['reason', one.reason], ['fix', one.fix]],
           mark: html`<p><span class="t-brand-state" data-state="${one.status}">${known || one.status}</span></p>${one.file && logos[id] ? html`<div class="t-brand-thumb">${logo(id, String(one.file).split('/').pop())}</div>` : ''}` };
@@ -119,12 +115,9 @@
         : html`<p>${w('none')}</p>`);
     }
 
-    return html`<main class="t-brand-page" lang="${lang}" dir="${dir}">
-      <header class="t-brand-top"><h1>${board.title ? ctx.name(board) : w('title')}</h1><p>${w('lead')}</p>
-        ${blocks.length ? html`<p class="t-brand-sum">${places.length ? w('readyOf', good, places.length) : w('noPlaces')}</p>
-        <nav aria-label="${w('parts')}"><ul class="t-brand-toc">${blocks.map(function (one) { return html`<li><a href="#t-brand-${one.id}">${one.title}</a></li>`; })}</ul></nav>` : html`<p class="t-brand-sum">${w('nothing')}</p>`}</header>
-      ${blocks.map(function (one) {
-        return html`<section class="t-brand-part" id="t-brand-${one.id}" aria-labelledby="t-brand-${one.id}-h"><h2 id="t-brand-${one.id}-h">${one.title}</h2>${one.lead ? html`<p class="t-brand-quiet">${one.lead}</p>` : ''}${one.body}</section>`;
-      })}</main>`;
+    blocks.forEach(function (one) { if (one.id !== 'story') one.n = { files: files.length, sizes: rows('sizes').length, wrong: rows('wrong').length, ready: places.length ? good + '/' + places.length : undefined, missing: rows('missing').length }[one.id]; });
+    var few = { files: files.length < 2, sizes: rows('sizes').length < 5, clear: true, wrong: rows('wrong').length < 2, ready: places.length < 2, missing: rows('missing').length < 2 };
+    blocks.forEach(function (one) { one.short = one.id in few ? few[one.id] : one.id !== 'story' && one.shows < 2; });
+    return window.UIXPAGE.page({ kind: 'brand', say: speak, lead: w('lead'), blocks: blocks, none: w('nothing') });
   });
 })();

@@ -1,4 +1,6 @@
-/* UIX-Map self-check: five measures of what is really drawn. Runs inside each frame, in unscaled pixels. */
+/* UIX-Map self-check: measures of what is really drawn, in unscaled pixels. Five of them run inside each frame.
+   Four more are for the pages of the board itself (the board around the frames, the map, and the boards that the engine draws):
+   small text, order of headings, text over other text, and an empty side beside a crowded one. */
 (function () {
   'use strict';
 
@@ -211,22 +213,108 @@
     });
   }
 
+  /* ---------------------------------------------------------------- 6 to 9. the page of a board */
+
+  var SMALLEST = 12, EMPTY = 0.4, WIDE = 800, TALL = 260;
+
+  /* The rows that the words of this element really fill, not its box. */
+  function rows(node) {
+    var out = [];
+    Array.prototype.forEach.call(node.childNodes, function (child) {
+      if (child.nodeType !== 3 || !child.nodeValue.trim()) return;
+      var range = document.createRange();
+      range.selectNodeContents(child);
+      Array.prototype.forEach.call(range.getClientRects(), function (box) { if (box.width > 1 && box.height > 1) out.push(box); });
+    });
+    return out;
+  }
+  function floats(node, styleOf) {
+    return chain(node).some(function (one) { return /^(fixed|sticky)$/.test(styleOf(one).position); });
+  }
+  function headings(nodes, out) {
+    var last = 0;
+    nodes.forEach(function (node) {
+      if (!/^h[1-6]$/.test(node.localName)) return;
+      var level = Number(node.localName.charAt(1));
+      if (last && level > last + 1) out.add('order', node, 'heading ' + level + ' comes right after heading ' + last);
+      last = level;
+    });
+  }
+  function covered(texts, out) {
+    var list = [];
+    texts.forEach(function (node) { rows(node).forEach(function (box) { list.push({ node: node, box: box }); }); });
+    list.sort(function (a, b) { return a.box.top - b.box.top; });
+    var told = new Set();
+    list.forEach(function (one, at) {
+      /* A row of text is higher than its letters, so only a real overlap counts. */
+      for (var next = at + 1; next < list.length && list[next].box.top < one.box.bottom; next += 1) {
+        var other = list[next];
+        if (other.node === one.node || told.has(other.node) || one.node.contains(other.node) || other.node.contains(one.node)) continue;
+        var wide = Math.min(one.box.right, other.box.right) - Math.max(one.box.left, other.box.left);
+        var high = Math.min(one.box.bottom, other.box.bottom) - other.box.top;
+        if (wide > 3 && high > Math.min(one.box.height, other.box.height) * 0.45) {
+          told.add(other.node);
+          out.add('over', other.node, 'stands over the text of ' + path(one.node));
+        }
+      }
+    });
+  }
+  /* A wide and high part whose words and pictures all stand at one side. Only the outer part is told. */
+  function emptySide(nodes, filled, styleOf, out) {
+    var told = [];
+    nodes.forEach(function (node) {
+      if (node.children.length < 2 || told.some(function (one) { return one.contains(node); })) return;
+      var box = node.getBoundingClientRect(), style = styleOf(node);
+      if (box.width < WIDE || box.height < TALL || style.display === 'inline') return;
+      var start = Infinity, end = -Infinity;
+      filled.forEach(function (one) {
+        if (!node.contains(one.node)) return;
+        start = Math.min(start, one.left);
+        end = Math.max(end, one.right);
+      });
+      if (end < start) return;
+      var free = Math.abs((start - box.left) - (box.right - end)) / box.width;
+      if (free > EMPTY) {
+        told.push(node);
+        out.add('empty', node, Math.round(free * 100) + ' percent of the width is empty at one side');
+      }
+    });
+  }
+  function pageOf(nodes, styleOf, out) {
+    nodes = nodes.filter(function (node) { return !within(node, '.uix-paper,.stage,.uix-vh'); });
+    var texts = nodes.filter(function (node) { return ownText(node) && !hiddenText(node, styleOf(node)); }), filled = [];
+    texts.forEach(function (node) {
+      var size = parseFloat(styleOf(node).fontSize);
+      if (size < SMALLEST) out.add('small', node, 'text of ' + size + ' px, the smallest is ' + SMALLEST);
+      rows(node).forEach(function (box) { filled.push({ node: node, left: box.left, right: box.right }); });
+    });
+    nodes.forEach(function (node) {
+      var style = styleOf(node);
+      if (!node.matches('img,svg,canvas,video,iframe,input,hr,td,th,[data-picture]') && style.backgroundImage === 'none' && (node.children.length || style.borderTopWidth === '0px')) return;
+      var box = node.getBoundingClientRect();
+      filled.push({ node: node, left: box.left, right: box.right });
+    });
+    headings(nodes, out);
+    covered(texts.filter(function (node) { return !floats(node, styleOf) && !within(node, 'svg'); }), out);
+    emptySide(nodes, filled, styleOf, out);
+  }
+
   /* ---------------------------------------------------------------- run */
 
-  function run(job) {
-    var ctx = job.ctx, issues = [], styles = new Map(), seen = new Set(), edges = pageBox();
+  function measure(ctx, board) {
+    var issues = [], styles = new Map(), seen = new Set(), edges = pageBox();
     var out = { unmeasured: 0, add: function (kind, node, msg) { if (issues.length < MAX_ISSUES) issues.push({ kind: kind, sel: path(node), msg: msg }); } };
     var styleOf = function (node) {
       var style = styles.get(node);
       if (!style) { style = getComputedStyle(node); styles.set(node, style); }
       return style;
     };
-    if (job.problem) issues.push({ kind: 'draw', sel: 'body', msg: 'the frame could not be drawn: ' + job.problem });
-    var offPage = [];
+    var offPage = [], drawn = [];
     everything(document.body, []).forEach(function (node) {
       if (node.closest('.uix-fail,[data-review],[data-uix-skip]') || node.closest('svg') && node.localName !== 'svg') return;
       var style = styleOf(node);
       if (!shown(node, style)) return;
+      drawn.push(node);
       if (node.matches(CONTROLS)) {
         touch(node, style, ctx, out);
         if (!within(node, '[aria-hidden="true"],[inert]') && !named(node)) out.add('name', node, 'a control without a name');
@@ -245,8 +333,14 @@
     if (page.scrollWidth > page.clientWidth + 1 && document.body.getAttribute('data-scroll-x') !== 'ok') {
       issues.push({ kind: 'scroll', sel: 'html', msg: 'the page scrolls sideways: ' + page.scrollWidth + ' px in ' + page.clientWidth });
     }
+    if (board) pageOf(drawn, styleOf, out);
+    return { issues: issues, unmeasured: out.unmeasured };
+  }
+  function run(job) {
+    var ctx = job.ctx, found = measure(ctx, Boolean(document.querySelector('.uix-fluid'))), issues = found.issues;
+    if (job.problem) issues.unshift({ kind: 'draw', sel: 'body', msg: 'the frame could not be drawn: ' + job.problem });
     job.send({ type: 'check', device: ctx.device.id, turn: job.turn, result: { device: ctx.device.id, lang: ctx.lang, theme: ctx.theme,
-      screen: ctx.screen, state: ctx.state, role: ctx.role, data: ctx.variant, text: ctx.text, issues: issues, unmeasured: out.unmeasured } });
+      screen: ctx.screen, state: ctx.state, role: ctx.role, data: ctx.variant, text: ctx.text, issues: issues, unmeasured: found.unmeasured } });
   }
   function schedule(job) {
     clearTimeout(timer);
@@ -264,5 +358,5 @@
     });
   }
 
-  window.UIXCHECK = { schedule: schedule };
+  window.UIXCHECK = { schedule: schedule, measure: measure };
 })();

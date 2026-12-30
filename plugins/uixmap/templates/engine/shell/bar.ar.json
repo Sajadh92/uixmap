@@ -30,7 +30,7 @@
   "vision.achroma": "بلا ألوان",
   "status.todo": "لم تبدأ",
   "status.wip": "قيد العمل",
-  "status.proposed": "مقترحة",
+  "status.proposed": "تنتظر موافقتك",
   "status.approved": "معتمدة",
   "status.stale": "تحتاج مراجعة",
   "status.retired": "لم تعد مستخدمة",

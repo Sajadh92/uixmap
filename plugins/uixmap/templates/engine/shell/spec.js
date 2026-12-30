@@ -1,9 +1,12 @@
-/* UIX-Map spec viewer: explains the board under the stage, then the summary for the owner. Runs in the host page. */
+/* UIX-Map text of a board: the summary, the written points, then what the build knows. Every part is a filter, and all of them
+   are open. Runs in the host page. */
 (function () {
   'use strict';
 
   var WORDS = {
-    en: { spec: 'Specification', lead: 'Everything a reviewer or a developer needs to know about this board.', parts: 'Parts of the specification',
+    en: { spec: 'The full text', lead: 'Every point says what happens, why, and where to see it.', parts: 'Choose the parts to show', all: 'All', clear: 'Clear choice', count: '{n} of {m} parts shown', every: 'Everything is showing',
+      points_one: '1 point', points_other: '{n} points', see: 'See it on the screen', figures: 'Figures', never: 'Never', everyone: 'For everyone', server: 'Server', empty: 'Nothing is written for: {n}',
+      s_owner: 'Your words', s_project: 'From the project', s_rule: 'UIX-Map rule {n}', s_proposed: 'Proposed, waiting for you', s_agreed: 'Proposed, you approved', s_missing: 'Missing in the backend',
       contents: 'What is on this board', owner: 'Rules of the owner', ownerLead: 'This list wins over every other rule.', method: 'Design rules used',
       methodLead: 'Rules from the library that were applied to this board, and the ones left out with the reason.', components: 'Components used',
       componentsLead: 'Shared parts. A change in a component reaches every board that uses it.', sizes: 'Frame sizes',
@@ -11,23 +14,25 @@
       motionLead: 'Every movement, what starts it, and what a person sees who asked for less motion.', texts: 'Texts in every language',
       textsLead: 'The exact words, by key.', exceptions: 'Exceptions', exceptionsLead: 'Where the design leaves a rule on purpose, and who decided it.',
       log: 'Change log', logLead: 'What changed in each version, and what the last build did.', summary: 'Summary for the owner',
-      noRules: 'No rules are recorded for this board yet.', noMethod: 'No rule data in this build yet.', noExceptions: 'No exceptions.',
-      noLog: 'No versions are recorded yet.', noComponents: 'This board uses no shared component.', noMotion: 'Nothing on this board moves.', noTexts: 'This board has no texts of its own.',
-      behaviour: 'Behaviour', behaviourLead: 'What happens when a person does something, and what a still picture cannot show.', noBehaviour: 'No behaviour is written down yet.', does: 'What happens', act: 'When',
-      access: 'Accessibility', accessLead: 'How people use this board with a keyboard, a screen reader, large text or less motion.', noAccess: 'Nothing is written down yet about access.', how: 'How', subject: 'What',
+      noExceptions: 'No exceptions.',
+     
+      behaviour: 'Behaviour', behaviourLead: 'What happens when a person does something, and what a still picture cannot show.', does: 'What happens', act: 'When',
+      access: 'Accessibility', accessLead: 'How people use this board with a keyboard, a screen reader, large text or less motion.', how: 'How', subject: 'What',
       a11yParts: 'What each component promises', role: 'Role and name', keys: 'Keyboard', focus: 'Focus', announces: 'What is read out', native: 'Native name', noNative: 'no name yet',
       id: 'Id', rule: 'Rule', why: 'Why', source: 'Source', status: 'Status', tryIt: 'Try', reason: 'Reason', name: 'Name', states: 'States',
       variants: 'Variants', what: 'What moves', trigger: 'Starts when', duration: 'Time', easing: 'Curve', reduced: 'With less motion', key: 'Key',
       version: 'Version', date: 'Date', change: 'Change', device: 'Device', size: 'Size', touch: 'Smallest control', advice: 'Advised instead', words: 'Words of the user', onRecord: 'Approved by the owner',
       applied: 'applied', skipped: 'left out', na: 'does not apply here', ask: 'open question', approved: 'approved', proposed: 'waits for approval', inherited: 'comes from a base board',
-      design: 'design decision', screens: 'Screens', langs: 'Languages', themes: 'Themes', devices: 'Devices', roles: 'Roles', data: 'Data sets',
-      covered: 'Rules that match this board: {m}. Applied: {n}. From a base board: {b}. Left out with a reason: {s}. Do not apply here: {a}. Not decided yet: {k}.', report: 'Last build', api: 'Backend check', apiLead: 'What the server must give each element, and whether it does today.', noApi: 'No element is linked to the backend yet.',
+      design: 'design decision', screens: 'Screens', what_: 'Values', langs: 'Languages', themes: 'Themes', devices: 'Devices', roles: 'Roles', data: 'Data sets',
+      covered: 'Rules that match this board: {m}. Applied: {n}. From a base board: {b}. Left out with a reason: {s}. Do not apply here: {a}. Not decided yet: {k}.', report: 'Last build', api: 'Backend check', apiLead: 'What the server must give each element, and whether it does today.',
       screen: 'Screen', element: 'Element', endpoint: 'Endpoint', field: 'Field', needsBoards: 'Boards this one builds on', notApplicable: 'States that do not apply', file: 'Source folder', rulesOf: 'Rules',
       be_yes: 'ready', be_partial: 'partly there', be_missing: 'missing', be_later: 'later', be_changed: 'design changed', be_done: 'done now',
       gaps: 'What the backend lacks', gapsLead: 'Each gap has a number that never changes. The developers use the same number.', noGaps: 'Nothing is missing for this board.',
-      noGapsFile: 'Nobody has compared this board with the backend yet.', gap: 'Gap', asks: 'What it needs', priority: 'Priority', issue: 'Issue', noIssue: 'none', closed: 'closed',
+      gap: 'Gap', asks: 'What it needs', priority: 'Priority', issue: 'Issue', noIssue: 'none', closed: 'closed',
       high: 'high', medium: 'medium', low: 'low' },
-    ar: { spec: 'المواصفات', lead: 'كل ما يحتاج المراجع أو المطور معرفته عن هذه اللوحة.', parts: 'أقسام المواصفات',
+    ar: { spec: 'الشرح الكامل', lead: 'كل نقطة تقول ماذا يحدث، ولماذا، وأين تراها.', parts: 'اختر الأقسام التي تظهر', all: 'الكل', clear: 'امسح الاختيار', count: 'المعروض {n} من {m} أقسام', every: 'كل الأقسام معروضة',
+      points_one: 'نقطة واحدة', points_two: 'نقطتان', points_few: '{n} نقاط', points_other: '{n} نقطة', see: 'شاهدها على الشاشة', figures: 'الأرقام', never: 'لا يحدث', everyone: 'للجميع', server: 'الخادم', empty: 'لم يُكتب شيء عن: {n}',
+      s_owner: 'كلامك', s_project: 'من المشروع', s_rule: 'قاعدة UIX-Map رقم {n}', s_proposed: 'اقتراح ينتظر موافقتك', s_agreed: 'اقتراح وافقت عليه', s_missing: 'ناقص في الخادم',
       contents: 'ما الموجود في هذه اللوحة', owner: 'قواعد صاحب المشروع', ownerLead: 'هذه القائمة تغلب كل قاعدة أخرى.', method: 'قواعد التصميم المستخدمة',
       methodLead: 'قواعد المكتبة التي طُبقت على هذه اللوحة، والقواعد المتروكة مع السبب.', components: 'المكونات المستخدمة',
       componentsLead: 'أجزاء مشتركة. أي تغيير في مكون يصل إلى كل لوحة تستخدمه.', sizes: 'قياسات الإطارات',
@@ -35,24 +40,24 @@
       motionLead: 'كل حركة، وما الذي يبدأها، وماذا يرى من طلب تقليل الحركة.', texts: 'النصوص بكل اللغات',
       textsLead: 'النص الحرفي لكل مفتاح.', exceptions: 'الاستثناءات', exceptionsLead: 'أين يترك التصميم قاعدة عن قصد، ومن قرر ذلك.',
       log: 'سجل التغيير', logLead: 'ما الذي تغير في كل نسخة، وماذا فعل آخر بناء.', summary: 'ملخص لصاحب المشروع',
-      noRules: 'لا توجد قواعد مسجلة لهذه اللوحة بعد.', noMethod: 'لا توجد بيانات قواعد في هذا البناء بعد.', noExceptions: 'لا توجد استثناءات.',
-      noLog: 'لا توجد نسخ مسجلة بعد.', noComponents: 'لا تستخدم هذه اللوحة أي مكون مشترك.', noMotion: 'لا شيء يتحرك في هذه اللوحة.', noTexts: 'لا توجد نصوص خاصة بهذه اللوحة.',
-      behaviour: 'السلوك', behaviourLead: 'ماذا يحدث عندما يفعل الشخص شيئا، وما لا تظهره الصورة الثابتة.', noBehaviour: 'لم يُكتب أي سلوك بعد.', does: 'ماذا يحدث', act: 'عندما',
-      access: 'إمكانية الوصول', accessLead: 'كيف يُستخدم هذا التصميم بلوحة المفاتيح أو قارئ الشاشة أو النص الكبير أو الحركة المخففة.', noAccess: 'لم يُكتب شيء عن إمكانية الوصول بعد.', how: 'كيف', subject: 'الموضوع',
+      noExceptions: 'لا توجد استثناءات.',
+     
+      behaviour: 'السلوك', behaviourLead: 'ماذا يحدث عندما يفعل الشخص شيئا، وما لا تظهره الصورة الثابتة.', does: 'ماذا يحدث', act: 'عندما',
+      access: 'إمكانية الوصول', accessLead: 'كيف يُستخدم هذا التصميم بلوحة المفاتيح أو قارئ الشاشة أو النص الكبير أو الحركة المخففة.', how: 'كيف', subject: 'الموضوع',
       a11yParts: 'ما الذي يضمنه كل مكون', role: 'الدور والاسم', keys: 'لوحة المفاتيح', focus: 'التركيز', announces: 'ما يُقرأ بصوت', native: 'الاسم في المنصة', noNative: 'لا يوجد اسم بعد',
       id: 'الرقم', rule: 'القاعدة', why: 'السبب', source: 'المصدر', status: 'الحالة', tryIt: 'جرّب', reason: 'السبب', name: 'الاسم', states: 'الحالات',
       variants: 'الأشكال', what: 'ما الذي يتحرك', trigger: 'متى يبدأ', duration: 'المدة', easing: 'المنحنى', reduced: 'مع تقليل الحركة', key: 'المفتاح',
       version: 'النسخة', date: 'التاريخ', change: 'التغيير', device: 'الجهاز', size: 'القياس', touch: 'أصغر عنصر تحكم', advice: 'النصيحة البديلة', words: 'كلام المستخدم', onRecord: 'وافق عليها المالك',
       applied: 'مطبقة', skipped: 'متروكة', na: 'لا تنطبق هنا', ask: 'سؤال مفتوح', approved: 'معتمدة', proposed: 'تنتظر الاعتماد', inherited: 'من لوحة أساسية',
-      design: 'قرار تصميم', screens: 'الشاشات', langs: 'اللغات', themes: 'المظاهر', devices: 'الأجهزة', roles: 'الأدوار', data: 'مجموعات البيانات',
-      covered: 'القواعد المطابقة لهذه اللوحة: {m}. المطبقة: {n}. من لوحة أساسية: {b}. المتروكة بسبب: {s}. لا تنطبق هنا: {a}. لم تُحسم بعد: {k}.', report: 'آخر بناء', api: 'فحص الخادم', apiLead: 'ما الذي يجب أن يعطيه الخادم لكل عنصر، وهل يعطيه اليوم.', noApi: 'لا يوجد عنصر مربوط بالخادم بعد.',
+      design: 'قرار تصميم', screens: 'الشاشات', what_: 'القيم', langs: 'اللغات', themes: 'المظاهر', devices: 'الأجهزة', roles: 'الأدوار', data: 'مجموعات البيانات',
+      covered: 'القواعد المطابقة لهذه اللوحة: {m}. المطبقة: {n}. من لوحة أساسية: {b}. المتروكة بسبب: {s}. لا تنطبق هنا: {a}. لم تُحسم بعد: {k}.', report: 'آخر بناء', api: 'فحص الخادم', apiLead: 'ما الذي يجب أن يعطيه الخادم لكل عنصر، وهل يعطيه اليوم.',
       screen: 'الشاشة', element: 'العنصر', endpoint: 'نقطة الاتصال', field: 'الحقل', needsBoards: 'اللوحات التي تعتمد عليها', notApplicable: 'حالات لا تنطبق', file: 'مجلد المصدر', rulesOf: 'القواعد',
       be_yes: 'موجود', be_partial: 'موجود جزئيا', be_missing: 'ناقص', be_later: 'لاحقا', be_changed: 'تغير التصميم', be_done: 'اكتمل',
       gaps: 'ما ينقص الخادم', gapsLead: 'لكل نقص رقم لا يتغير أبدا، والمطورون يستخدمون الرقم نفسه.', noGaps: 'لا شيء ناقص لهذه اللوحة.',
-      noGapsFile: 'لم يقارن أحد هذه اللوحة بالخادم بعد.', gap: 'النقص', asks: 'ما المطلوب', priority: 'الأولوية', issue: 'رابط المتابعة', noIssue: 'لا يوجد', closed: 'مغلق',
+      gap: 'النقص', asks: 'ما المطلوب', priority: 'الأولوية', issue: 'رابط المتابعة', noIssue: 'لا يوجد', closed: 'مغلق',
       high: 'عالية', medium: 'متوسطة', low: 'منخفضة' }
   };
-  var words = WORDS.en, say = function (key) { return key; };     /* say: the words of the bar file, given by the host */
+  var data = null, words = WORDS.en, say = function (key) { return key; };     /* say: the words of the bar file, given by the host */
   function w(key) { return words[key] || WORDS.en[key] || key; }
 
   /* the time of a yes: kept in UTC, read in the time of this device */
@@ -63,15 +68,7 @@
     return at.getFullYear() + '-' + two(at.getMonth() + 1) + '-' + two(at.getDate()) + ' ' + two(at.getHours()) + ':' + two(at.getMinutes());
   }
 
-  function el(tag, props, children) {
-    var node = document.createElement(tag);
-    Object.keys(props || {}).forEach(function (name) {
-      if (props[name] === null || props[name] === undefined) return;
-      if (name === 'text') node.textContent = props[name]; else node.setAttribute(name, props[name]);
-    });
-    (children || []).forEach(function (child) { if (child !== null && child !== undefined && child !== '') node.append(child); });
-    return node;
-  }
+  var look = window.UIXLOOK, el = look.el;
   function plain(value) {
     if (value === null || value === undefined) return '';
     if (Array.isArray(value)) return value.map(plain).filter(Boolean).join(', ');
@@ -79,18 +76,71 @@
     return String(value);
   }
   function auto(text) { return el('span', { dir: 'auto', text: plain(text) }); }
-  function code(text) { return el('span', { class: 'uix-id', dir: 'ltr', text: plain(text) }); }
-  function tag(text) { return el('span', { class: 'uix-tag', text: text }); }
-  function bullets(items) { return el('ul', {}, items.map(function (item) { return el('li', { dir: 'auto', text: plain(item) }); })); }
-  /* A wide table scrolls inside its own box, and the keyboard can reach that box. */
+  function code(text) { text = plain(text); return text ? el('span', { class: 'uix-code', dir: 'ltr', text: text }) : ''; }
+  function tag(text, kind) { return el('span', { class: 'uix-tag', 'data-t': kind, text: text }); }
+  /* `code` and **strong** inside a written line; every other sign stays as it is. */
+  function inline(text) {
+    return String(text).split(/(`[^`]+`|\*\*[^*]+\*\*)/).filter(Boolean).map(function (one) {
+      return /^`.+`$/.test(one) ? el('code', { text: one.slice(1, -1) }) : /^\*\*.+\*\*$/.test(one) ? el('strong', { text: one.slice(2, -2) }) : one;
+    });
+  }
+  function bullets(items) { return el('ul', {}, items.map(function (item) { return el('li', {}, [auto(item)]); })); }
+  /* On a phone every row becomes a block, and each cell says the name of its column. */
   function table(label, heads, rows) {
     var head = el('tr', {}, heads.map(function (text) { return el('th', { scope: 'col', text: text }); }));
     var body = el('tbody', {}, rows.map(function (cells) {
       return el('tr', {}, cells.map(function (cell, at) {
-        return el(at ? 'td' : 'th', at ? {} : { scope: 'row' }, [cell && cell.nodeType ? cell : auto(cell)]);
+        return el(at ? 'td' : 'th', at ? { 'data-l': heads[at] } : { scope: 'row' }, cell && cell.nodeType ? [cell] : plain(cell) ? [auto(cell)] : []);
       }));
     }));
-    return el('div', { class: 'uix-scroll', tabindex: '0', role: 'region', 'aria-label': label }, [el('table', {}, [el('thead', {}, [head]), body])]);
+    return el('div', { class: 'uix-table' }, [el('table', { 'aria-label': label }, [el('thead', {}, [head]), body])]);
+  }
+  /* One point: its code, its name, the text, then the short facts, and the way to see it on the screen.
+     facts: [[kind, label, text or node]]. go: what the button does, with the card as its argument. */
+  function card(one) {
+    var facts = (one.facts || []).filter(function (row) { return row[2] && (row[2].nodeType || plain(row[2])); }), button = null, box;
+    if (one.go) {
+      button = el('button', { type: 'button', class: 'uix-go' }, [look.icon('eye'), w('see')]);
+      button.addEventListener('click', function () { one.go(box, button); });
+    }
+    box = el('article', { class: 'uix-card' }, [el('header', {}, [one.code ? el('i', { text: one.code }) : null, el('h3', { dir: 'auto', text: plain(one.title) })]),
+      (one.body || []).length ? el('div', { class: 'uix-body' }, one.body.map(function (part) { return part.nodeType ? part : el('p', { dir: 'auto' }, inline(part)); })) : null,
+      facts.length ? el('dl', {}, facts.map(function (row) { return el('div', { 'data-k': row[0] }, [el('dt', { text: row[1] }), el('dd', { dir: 'auto' }, row[2].nodeType ? [row[2]] : inline(plain(row[2])))]); })) : null,
+      one.foot || button ? el('footer', {}, [el('small', {}, one.foot ? [one.foot] : []), button]) : null]);
+    return box;
+  }
+  function cards(list) { return el('div', { class: 'uix-cards' }, list); }
+  function see(show, name) {
+    if (!show || !(data.screens || []).length) return null;
+    return function (box, button) {
+      window.UIXHOST.see({ code: name.code, title: name.title, show: show, back: function (missing, home) {
+        if (home) box.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        button.focus({ preventScroll: true });
+        if (missing) { document.getElementById('uix-say').textContent = missing; button.after(el('small', { class: 'uix-gone', text: missing })); setTimeout(function () { var old = box.querySelector('.uix-gone'); if (old) old.remove(); }, 4000); }
+      } });
+    };
+  }
+  function sourceOf(text) {
+    var rule = /^rule\s+(.+)$/i.exec(text || ''), key = String(text || '').toLowerCase();
+    if (rule) return w('s_rule').replace('{n}', rule[1]);
+    if (key === 'proposed') return w((data.board || {}).effective === 'approved' ? 's_agreed' : 's_proposed');
+    return key ? words['s_' + key] || WORDS.en['s_' + key] || text : '';
+  }
+  /* The sections somebody wrote for this board, in the language of the reader when there is one. */
+  function written() {
+    var all = data.text || {}, lang = data.project.barLang;
+    return all[lang] || all.en || all[Object.keys(all)[0]] || null;
+  }
+  function pointsOf(part) {
+    var out = [], run = [];
+    var flush = function () { if (run.length) out.push(cards(run)); run = []; };
+    part.items.forEach(function (one) {
+      if (one.table) { flush(); out.push(table(part.title, one.table[0], one.table.slice(1).map(function (row) { return row.map(function (cell) { return el('span', { dir: 'auto' }, inline(cell)); }); }))); return; }
+      run.push(card({ code: one.code, title: one.title, body: one.text, foot: sourceOf(one.source), go: see(one.show, one),
+        facts: (one.facts || []).map(function (row) { return [row[0], row[0] === 'try' ? w('tryIt') : w(row[0]), row[1]]; }) }));
+    });
+    flush();
+    return out;
   }
   /* Only a real web address becomes a link. */
   function link(text, url) {
@@ -103,28 +153,24 @@
   }
 
   function contents(data) {
-    var given = (data.spec || {}).contents || {}, screens = given.screens || data.screens || [], out = [], extra = [];
-    var line = function (key, rows) { if (rows && rows.length) out.push(w(key) + ': ' + rows.map(plain).join(', ')); };
+    var given = (data.spec || {}).contents || {}, screens = given.screens || data.screens || [], out = [], rows = [], extra = [];
+    var line = function (key, list) { if (list && list.length) rows.push([key, list.map(plain).join(', ')]); };
+    line(w('langs'), data.langs);
+    line(w('themes'), data.themes);
+    if (screens.length) line(w('devices'), data.devices);
+    (data.axes || []).forEach(function (axis) { line(axis.id === 'role' ? w('roles') : axis.id === 'data' ? w('data') : axis.label, axis.values); });
+    var held = ((data.spec || {}).fonts || []).filter(function (font) { return !font.embedded; }).map(function (font) { return font.family; });
+    if (screens.length) out.push(table(w('screens'), [w('screen'), w('states')], screens.map(function (screen) { return [plain(screen), (screen.states || []).map(plain).join(', ')]; })));
+    if (rows.length) out.push(table(w('contents'), [w('subject'), w('what_')], rows));
     screens.forEach(function (screen) {
-      out.push(w('screen') + ' ' + plain(screen) + '. ' + w('states') + ': ' + (screen.states || []).map(plain).join(', '));
       Object.keys(screen.notApplicable || {}).forEach(function (state) { extra.push([plain(screen), code(state), screen.notApplicable[state]]); });
     });
-    line('langs', data.langs);
-    line('themes', data.themes);
-    if (screens.length) line('devices', data.devices);
-    (data.axes || []).forEach(function (axis) {
-      line(axis.id === 'role' ? 'roles' : axis.id === 'data' ? 'data' : axis.label, axis.values);
-    });
-    var held = ((data.spec || {}).fonts || []).filter(function (font) { return !font.embedded; }).map(function (font) { return font.family; });
-    if (held.length) out.push(say('font.withheld', { n: held.filter(function (name, at) { return held.indexOf(name) === at; }).join(', ') }));
-    var parts = [bullets(out)];
-    if (extra.length) parts.push(el('h4', { text: w('notApplicable') }), table(w('notApplicable'), [w('screen'), w('status'), w('reason')], extra));
+    if (extra.length) out.push(el('h3', { text: w('notApplicable') }), table(w('notApplicable'), [w('screen'), w('status'), w('reason')], extra));
+    if (held.length) out.push(el('p', { class: 'uix-quiet', text: say('font.withheld', { n: held.filter(function (name, at) { return held.indexOf(name) === at; }).join(', ') }) }));
     if ((given.needs || []).length) {
-      parts.push(el('h4', { text: w('needsBoards') }), el('ul', {}, given.needs.map(function (one) {
-        return el('li', {}, [el('a', { href: one.file, dir: 'auto', text: one.title || one.id })]);
-      })));
+      out.push(el('p', {}, [w('needsBoards') + ': '].concat(given.needs.map(function (one, at) { return el('span', {}, [at ? ', ' : '', el('a', { href: one.file, dir: 'auto', text: one.title || one.id })]); }))));
     }
-    return parts;
+    return out;
   }
   /* The gap an element means: named in its row as gap:<key or number>, or the only one with the same endpoint. */
   function gapOf(one, gaps) {
@@ -134,19 +180,20 @@
   }
   function api(data) {
     var rows = ((data.spec || {}).contents || {}).elements || [], known = (data.spec || {}).gaps || [];
-    if (!rows.length) return [el('p', { text: w('noApi') })];
+    if (!rows.length) return [];
     return [table(w('api'), [w('element'), w('screen'), w('endpoint'), w('field'), w('status'), w('gap')], rows.map(function (one) {
       var gap = gapOf(one, known), field = plain(one.field).replace(/\bgap:\s*[a-z0-9-]+/, '').trim();
-      return [one.element, code(one.screen), code(one.endpoint), code(field), tag(WORDS.en['be_' + one.backend] ? w('be_' + one.backend) : plain(one.backend)),
+      return [one.element, code(one.screen), code(one.endpoint), code(field), tag(WORDS.en['be_' + one.backend] ? w('be_' + one.backend) : plain(one.backend), { yes: 'yes', done: 'yes', missing: 'no', partial: 'part' }[one.backend]),
         gap ? el('a', { href: '#uix-gap-' + gap.n, dir: 'ltr', text: '#' + gap.n }) : ''];
     }))];
   }
   function gaps(data) {
     var rows = (data.spec || {}).gaps;
-    if (!rows || !rows.length) return [el('p', { text: w(rows ? 'noGaps' : 'noGapsFile') })];
+    if (!rows) return [];
+    if (!rows.length) return [el('p', { class: 'uix-none', text: w('noGaps') })];
     return [table(w('gaps'), ['#', w('gap'), w('asks'), w('priority'), w('issue')], rows.map(function (one) {
       var asks = [one.endpoint].concat((one.fields || []).map(function (field) { return field.name + ': ' + field.type; })).filter(function (text) { return text && text !== '-'; });
-      return [el('span', { id: 'uix-gap-' + one.n, class: 'uix-id', dir: 'ltr', text: '#' + one.n }),
+      return [el('span', { id: 'uix-gap-' + one.n, class: 'uix-code', dir: 'ltr', text: '#' + one.n }),
         el('span', {}, [el('span', { class: 'uix-line' }, [auto(one.what), one.status === 'closed' ? ' ' : null, one.status === 'closed' ? tag(w('closed')) : null]), el('span', { class: 'uix-line' }, [auto(one.why)])]),
         el('span', {}, asks.map(function (text) { return el('span', { class: 'uix-line' }, [code(text)]); })),
         w(one.priority), one.issue ? link(one.issue, one.issue) : w('noIssue')];
@@ -155,35 +202,42 @@
   function ownerRules(data, rules) {
     var rows = (rules && rules.owner_rules || []).slice(), known = rows.map(function (rule) { return rule.id; });
     (data.rules || []).forEach(function (rule) { if (known.indexOf(rule.id) === -1) rows.push(rule); });
-    if (!rows.length) return [el('p', { text: w('noRules') })];
-    return [table(w('owner'), [w('id'), w('rule'), w('why'), w('source'), w('status'), w('tryIt')], rows.map(function (rule) {
-      return [code(rule.id), (rule.name ? rule.name + '. ' : '') + plain(rule.text), rule.why, source(rule.source),
-        rule.status ? w(rule.status) : '', rule.try];
+    if (!rows.length) return [];
+    return [cards(rows.map(function (rule) {
+      var name = { code: rule.id, title: rule.name || rule.text }, demo = (data.rules || []).some(function (one) { return one.id === rule.id && one.demo; });
+      return card({ code: rule.id, title: name.title, body: rule.name ? [plain(rule.text)] : [], facts: [['why', w('why'), rule.why], ['try', w('tryIt'), rule.try]],
+        foot: el('span', {}, [origin(rule.source), rule.status ? ' · ' + w(rule.status) : '']), go: see(rule.show, name) || (demo ? function () { window.UIXHOST.set('rule', rule.id); document.getElementById('stage').scrollIntoView({ block: 'start' }); } : null) });
     }))];
+  }
+  function origin(value) {
+    if (!value) return '';
+    var type = String(typeof value === 'object' ? value.type || '' : value).toLowerCase(), known = { user: 's_owner', owner: 's_owner', project: 's_project', code: 's_project', library: 's_rule' }[type];
+    if (!known) return source(value);
+    return w(known).replace('{n}', plain(value.ref)).trim();
   }
   /* The library has every rule in English and Arabic: Arabic only for a bar in Arabic. */
   function inBarLang(data, rule) {
     return (data.project.barLang === 'ar' ? rule.ar || rule.en : rule.en || rule.ar) || rule.text || '';
   }
   function methodRules(data, rules) {
-    if (!rules) return [el('p', { text: w('noMethod') })];
+    if (!rules) return [];
     var out = [], sum = rules.coverage, rows = rules.method_rules || [];
     if (sum) {
-      out.push(el('p', { text: w('covered').replace('{n}', sum.applied).replace('{m}', sum.matched).replace('{k}', sum.undecided)
+      out.push(el('p', { class: 'uix-quiet', text: w('covered').replace('{n}', sum.applied).replace('{m}', sum.matched).replace('{k}', sum.undecided)
         .replace('{b}', sum.inherited || 0).replace('{s}', sum.skipped || 0).replace('{a}', sum.na || 0) }));
     }
-    if (!rows.length) return out.length ? out : [el('p', { text: w('noMethod') })];
+    if (!rows.length) return sum && sum.matched ? out : [];
     out.push(table(w('method'), [w('id'), w('rule'), w('status'), w('reason'), w('source')], rows.map(function (rule) {
       var from = el('span');
       (rule.official || []).forEach(function (one, at) { from.append(at ? ', ' : '', link(plain(one.name) + (one.title ? ': ' + one.title : ''), one.url)); });
       if (!(rule.official || []).length && !rule.inherited) from.append(w('design'));
-      return [code(rule.id), inBarLang(data, rule), tag(rule.inherited ? w('inherited') : w(rule.status)), rule.reason, from];
+      return [code(rule.id), inBarLang(data, rule), tag(rule.inherited ? w('inherited') : w(rule.status), rule.inherited || rule.status === 'applied' ? 'yes' : rule.status === 'ask' ? 'part' : undefined), rule.reason, from];
     })));
     return out;
   }
   function components(data) {
     var rows = (data.spec || {}).components || [];
-    if (!rows.length) return [el('p', { text: w('noComponents') })];
+    if (!rows.length) return [];
     return [table(w('components'), [w('name'), w('variants'), w('states'), w('native'), w('rulesOf'), w('file')], rows.map(function (one) {
       var fresh = one.starter && one.starter.unchanged;
       return [el('span', {}, [code(one.name), fresh ? ' ' : null, fresh ? tag(say('starter.unchanged')) : null]), one.variants, one.states,
@@ -200,22 +254,22 @@
   }
   function behaviour(data) {
     var rows = (data.spec || {}).behaviour || [];
-    if (!rows.length) return [el('p', { text: w('noBehaviour') })];
-    return [table(w('behaviour'), [w('act'), w('does')], rows.map(function (one) { return [one.what, one.does]; }))];
+    if (!rows.length) return [];
+    return [cards(rows.map(function (one, at) {
+      return card({ code: 'B' + (at + 1), title: one.what, body: [plain(one.does)] });
+    }))];
   }
   function access(data) {
     var rows = (data.spec || {}).access || [], out = [];
     var parts = ((data.spec || {}).components || []).filter(function (one) { return one.a11y; });
-    if (rows.length) out.push(table(w('access'), [w('subject'), w('how')], rows.map(function (one) { return [one.what, one.how]; })));
+    if (rows.length) out.push(cards(rows.map(function (one, at) { return card({ code: 'A' + (at + 1), title: one.what, body: [plain(one.how)] }); })));
     if (parts.length) {
-      out.push(el('h4', { text: w('a11yParts') }), table(w('a11yParts'), [w('name'), w('role'), w('keys'), w('focus'), w('announces'), w('touch'), w('reduced'), w('source')], parts.map(function (one) {
-        var a = one.a11y;
-        return [code(one.name), [a.role, a.name], el('span', {}, (a.keys || []).map(function (row) {
-          return el('span', { class: 'uix-line' }, [code(row.key), ' ', auto(row.does)]);
-        })), a.focus, a.announces, a.touch, a.reduced, code(a.source)];
+      out.push(el('h3', { text: w('a11yParts') }), cards(parts.map(function (one) {
+        var a = one.a11y, keys = (a.keys || []).length ? el('span', {}, a.keys.map(function (row) { return el('span', { class: 'uix-line' }, [code(row.key), ' ', auto(row.does)]); })) : '';
+        return card({ title: one.name, facts: [['role', w('role'), [a.role, a.name]], ['keys', w('keys'), keys], ['focus', w('focus'), a.focus], ['announces', w('announces'), a.announces], ['touch', w('touch'), a.touch], ['reduced', w('reduced'), a.reduced]], foot: a.source ? code(a.source) : '' });
       })));
     }
-    return out.length ? out : [el('p', { text: w('noAccess') })];
+    return out;
   }
   function sizes(data) {
     return [table(w('sizes'), [w('device'), w('size'), w('touch')], data.devices.map(function (device) {
@@ -224,14 +278,14 @@
   }
   function motion(data) {
     var rows = (data.spec || {}).motion || [];
-    if (!rows.length) return [el('p', { text: w('noMotion') })];
+    if (!rows.length) return [];
     return [table(w('motion'), [w('what'), w('trigger'), w('duration'), w('easing'), w('reduced')], rows.map(function (one) {
       return [one.what, one.trigger, code(one.duration), code(one.easing), one.reduced];
     }))];
   }
   function texts(data) {
     var rows = (data.spec || {}).texts || [], langs = data.langs || [];
-    if (!rows.length) return [el('p', { text: w('noTexts') })];
+    if (!rows.length) return [];
     return [table(w('texts'), [w('key')].concat(langs.map(function (lang) { return lang.label; })), rows.map(function (one) {
       return [code(one.key)].concat(langs.map(function (lang) {
         return el('span', { lang: lang.id, dir: lang.dir, text: plain((one.values || {})[lang.id]) });
@@ -240,7 +294,7 @@
   }
   function exceptions(data, rules) {
     var rows = rules && rules.exceptions || [];
-    if (!rows.length) return [el('p', { text: w(rules ? 'noExceptions' : 'noMethod') })];
+    if (!rows.length) return rules ? [el('p', { class: 'uix-none', text: w('noExceptions') })] : [];
     return [table(w('exceptions'), [w('id'), w('rule'), w('reason'), w('advice'), w('words'), w('date')], rows.map(function (one) {
       var said = one.approved || {};
       return [code(one.id || one.kind), code(plain(one.rules) || [one.check, one.target].filter(Boolean).join(' ')), one.reason, one.advice, said.words || w('onRecord'), code(when(said))];
@@ -250,51 +304,58 @@
     var spec = data.spec || {}, rows = spec.log || [], out = [], built = (spec.report || {}).boards || [];
     out.push(rows.length ? table(w('log'), [w('version'), w('date'), w('change')], rows.map(function (one) {
       return [code('v' + one.version), code(one.date), one.text];
-    })) : el('p', { text: w('noLog') }));
+    })) : '');
     if (built.length) {
-      out.push(el('h4', { text: w('report') }), el('ul', {}, built.map(function (one) {
+      out.push(el('h3', { text: w('report') }), el('ul', {}, built.map(function (one) {
         return el('li', {}, [code(one.id + ': ' + one.action + ((one.why || []).length ? ' (' + one.why.join(', ') + ')' : ''))]);
       })));
     }
-    return out;
+    return out.filter(Boolean);
   }
 
-  /* The numbers are those of the board anatomy. A part that a later phase adds keeps its place. */
-  var PARTS = [
-    [1, 'contents', '', contents], [2, 'owner', 'ownerLead', ownerRules], [3, 'method', 'methodLead', methodRules],
-    [4, 'components', 'componentsLead', components], [5, 'sizes', 'sizesLead', sizes], [6, 'behaviour', 'behaviourLead', behaviour],
-    [7, 'motion', 'motionLead', motion], [8, 'access', 'accessLead', access],
-    [9, 'texts', 'textsLead', texts], [10, 'api', 'apiLead', api], [11, 'gaps', 'gapsLead', gaps],
-    [13, 'exceptions', 'exceptionsLead', exceptions], [14, 'log', 'logLead', log]];
+  function count(n) {
+    var lang = data.project.barLang, form = new Intl.PluralRules(WORDS[lang] ? lang : 'en').select(n);
+    return (words['points_' + form] || words.points_other || WORDS.en.points_other).replace('{n}', n);
+  }
+  /* First what people need most: the summary and the written points. What the build adds by itself comes after them. */
+  var PARTS = [['owner', 'ownerLead', ownerRules], ['behaviour', 'behaviourLead', behaviour], ['contents', '', contents], ['motion', 'motionLead', motion], ['access', 'accessLead', access],
+    ['texts', 'textsLead', texts], ['sizes', 'sizesLead', sizes], ['components', 'componentsLead', components], ['api', 'apiLead', api], ['gaps', 'gapsLead', gaps],
+    ['method', 'methodLead', methodRules], ['exceptions', 'exceptionsLead', exceptions], ['log', 'logLead', log]];
 
   /* A board without screens leaves out the parts that speak about screens, unless something is written there. */
-  function fits(data, key) {
+  function fits(key) {
     if ((data.screens || []).length || ['sizes', 'behaviour', 'motion', 'access', 'texts', 'api', 'gaps'].indexOf(key) === -1) return true;
     return ['behaviour', 'motion', 'access'].indexOf(key) !== -1 && ((data.spec || {})[key] || []).length > 0;
   }
-  function show(data, bar) {
+  function section(id, title, lead, body, n) {
+    return el('section', { class: 'uix-sec', id: 'uix-part-' + id, 'aria-labelledby': 'uix-part-' + id + '-h' }, [el('header', {}, [el('div', {}, [el('h2', { id: 'uix-part-' + id + '-h', dir: 'auto', text: title }), lead ? el('p', { dir: 'auto', text: lead }) : null]),
+      n ? el('small', { text: count(n) }) : null])].concat(body));
+  }
+  var chosen = [];
+  function show(given, bar) {
+    data = given;
     if (bar) say = bar;
     words = WORDS[data.project.barLang] || WORDS.en;
-    var rules = (data.spec || {}).rules || null, box = document.getElementById('spec'), sum = document.getElementById('uix-summary');
-    var parts = PARTS.filter(function (part) { return fits(data, part[1]); });
-    box.replaceChildren(
-      el('div', {}, [el('h2', { class: 'uix-h', id: 'uix-spec-h', text: w('spec') }), el('p', { class: 'uix-lead', text: w('lead') })]),
-      el('ul', { class: 'uix-toc', 'aria-label': w('parts') }, parts.map(function (part) {
-        return el('li', {}, [el('a', { href: '#uix-part-' + part[0], text: part[0] + '. ' + w(part[1]) })]);
-      })));
-    box.setAttribute('aria-labelledby', 'uix-spec-h');
-    parts.forEach(function (part) {
-      var id = 'uix-part-' + part[0];
-      box.append(el('section', { class: 'uix-part', id: id, 'aria-labelledby': id + '-h' }, [
-        el('h3', { id: id + '-h' }, [el('span', { text: part[0] + '. ' }), w(part[1])]),
-        part[2] ? el('p', { text: w(part[2]) }) : null].concat(part[3](data, rules))));
+    var rules = (data.spec || {}).rules || null, box = document.getElementById('spec'), own = written(), rows = [], empty = [];
+    var add = function (id, title, lead, body, n) { rows.push({ id: id, label: title, n: n || undefined, node: section(id, title, lead, body, n) }); };
+    if ((data.summary || []).length) add('summary', w('summary'), '', [cards([el('article', { class: 'uix-card' }, [el('div', { class: 'uix-body' }, [bullets(data.summary)])])])]);
+    if (own) own.sections.forEach(function (part) { add('text-' + part.id, part.title, part.line, pointsOf(part), part.items.filter(function (one) { return !one.table; }).length); });
+    PARTS.filter(function (part) { return fits(part[0]); }).forEach(function (part) {
+      var body = part[2](data, rules);
+      if (body.length) add(part[0], w(part[0]), part[1] ? w(part[1]) : '', body); else empty.push(w(part[0]));
     });
-    var lines = data.summary || [];
-    sum.hidden = !lines.length;
-    if (!lines.length) return;
-    sum.setAttribute('aria-labelledby', 'uix-sum-h');
-    sum.replaceChildren(el('h2', { class: 'uix-h', id: 'uix-sum-h', text: w('summary') }), bullets(lines));
+    chosen = chosen.filter(function (id) { return rows.some(function (row) { return row.id === id; }); });
+    var bars = look.chips(rows, { all: w('all'), clear: w('clear'), name: w('parts'), count: function (n, m) { return n === m ? w('every') : w('count').replace('{n}', n).replace('{m}', m); } }, chosen, function (on) {
+      var left = 0;
+      rows.forEach(function (row) { row.node.hidden = on.length > 0 && on.indexOf(row.id) === -1; if (!row.node.hidden) left += 1; });
+      return [left, rows.length];
+    });
+    box.setAttribute('aria-labelledby', 'uix-spec-h');
+    box.replaceChildren(el('div', { class: 'uix-title' }, [el('h2', { id: 'uix-spec-h', text: w('spec') }), el('p', { text: w('lead') })]), bars);
+    rows.forEach(function (row) { box.append(row.node); });
+    if (empty.length) box.append(el('p', { class: 'uix-quiet', id: 'uix-empty', text: w('empty').replace('{n}', empty.join(', ')) }));
   }
+  function intro(given) { data = given; var own = written(); return own ? own.intro : ''; }
 
-  window.UIXSPEC = { show: show };
+  window.UIXSPEC = { show: show, intro: intro };
 })();

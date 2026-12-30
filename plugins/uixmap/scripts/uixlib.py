@@ -927,6 +927,102 @@ def understanding_hash(project, interface):
 
 # ---------------------------------------------------------------- time
 
+# ---------------------------------------------------------------- the written text of a board
+
+TEXT_FACTS = ("why", "figures", "never", "everyone", "server", "try")
+
+
+def show_target(text):
+    """"submit on list/empty, role=owner" -> {"part", "screen", "state", "device", "ax"}: what "See it on the screen" opens."""
+    first, _, rest = text.partition(",")
+    part, _, place = first.partition(" on ")
+    screen, _, state = place.strip().partition("/")
+    show = {"part": part.strip(), "screen": screen.strip(), "state": state.strip()}
+    for pair in rest.split(","):
+        key, _, value = (one.strip() for one in pair.partition("="))
+        if key == "device":
+            show["device"] = value
+        elif key and value:
+            show.setdefault("ax", {})[key] = value
+    return {key: value for key, value in show.items() if value}
+
+
+def read_board_text(text):
+    """(the parts of a text.<lang>.md, [(line, fault)]).
+
+    {"intro", "sections": [{"id", "title", "line", "items"}]}. An item is a point {"code", "title", "text", "facts", "source",
+    "show"} or a table {"table": [[heads], [cells], ...]}. The words before the first ## are the line of the page head.
+    """
+    out, faults, section, point, table = {"intro": "", "sections": []}, [], None, None, None
+    for number, raw in enumerate(text.splitlines(), 1):
+        line = raw.strip()
+        if not line.startswith("|"):
+            table = None
+        if not line or line.startswith("<!--"):
+            if point and not line:
+                point["_open"] = False
+            continue
+        if line.startswith("### "):
+            if not section:
+                faults.append((number, "a point stands before the first section (## CODE | Title | line)"))
+                continue
+            point = {"code": "%s%d" % (section["code"], section["count"] + 1), "title": line[4:].strip(), "text": [], "facts": [],
+                     "source": "", "_open": False}
+            section["count"] += 1
+            section["items"].append(point)
+        elif line.startswith("## "):
+            words = [one.strip() for one in line[3:].split("|")]
+            if len(words) < 2 or not re.fullmatch(r"[A-Z][A-Z0-9]{0,5}", words[0]) or not words[1]:
+                faults.append((number, "a section is written ## CODE | Title | one line, with a code of 1 to 6 capital letters"))
+                words = ["X", words[-1]]
+            if words[0] in [one["code"] for one in out["sections"]]:
+                faults.append((number, "the code %s is there twice" % words[0]))
+            section = {"code": words[0], "id": words[0].lower(), "title": words[1], "line": words[2] if len(words) > 2 else "", "items": [], "count": 0}
+            out["sections"].append(section)
+            point = None
+        elif line.startswith("|"):
+            if not section:
+                faults.append((number, "a table stands before the first section"))
+                continue
+            cells = [one.strip().replace("\\|", "|") for one in re.split(r"(?<!\\)\|", line.strip("|"))]
+            if all(re.fullmatch(r":?-+:?", one) for one in cells):
+                continue
+            if table is None:
+                table, point = [], None
+                section["items"].append({"table": table})
+            elif len(cells) != len(table[0]):
+                faults.append((number, "this row has %d cells and the table has %d" % (len(cells), len(table[0]))))
+                cells = (cells + [""] * len(table[0]))[:len(table[0])]
+            table.append(cells)
+        elif not section:
+            out["intro"] = (out["intro"] + " " + line).strip()
+        elif not point:
+            faults.append((number, "this line belongs to no point. Start a point with ###"))
+        else:
+            fact = re.match(r"- ([a-z]+):\s*(.*)", line)
+            if fact and fact[1] in TEXT_FACTS:
+                point["facts"].append([fact[1], fact[2]])
+            elif fact and fact[1] == "source":
+                point["source"] = fact[2]
+            elif fact and fact[1] == "show":
+                point["show"] = show_target(fact[2])
+            elif fact:
+                faults.append((number, '"%s:" is not one of: %s, source, show' % (fact[1], ", ".join(TEXT_FACTS))))
+            elif raw[:1] in " \t" and point["facts"] and not point["_open"]:
+                point["facts"][-1][1] += " " + line
+            elif point["_open"]:
+                point["text"][-1] += " " + line
+            else:
+                point["text"].append(line)
+                point["_open"] = True
+    for part in out["sections"]:
+        part["count"] = len(part["items"])
+        for item in part["items"]:
+            item.pop("_open", None)
+        del part["count"]
+    return out, faults
+
+
 def now_iso():
     """UTC time as "2026-01-01T00:00:00Z". Env UIXMAP_NOW comes first, so tests are stable."""
     fixed = os.environ.get("UIXMAP_NOW")
