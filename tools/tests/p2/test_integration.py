@@ -35,7 +35,7 @@ class RoundTrip(ProjectCase):
         data = self.main_board()
         user = lambda *keys, **more: {"o": list(keys), "t": more.get("t", ""), "by": "user"}
         text = self.serialize(data, {"a": {"A4@merchant": user("simple"), "B2": user("neutral", t="اخضر | غامق\n\n مثل  الشجر\u200f"),
-                                           "B3": user("auto"), "C3@merchant": user("desktop"), "C3@shop": user("phone")}})
+                                           "C3@merchant": user("desktop"), "C3@shop": user("phone")}})
         code, result, out = self.parse(data, text)
         answers = result["answers"]
         self.assertEqual([p for p in result["problems"] if p["level"] != "info"], [], out)
@@ -46,9 +46,9 @@ class RoundTrip(ProjectCase):
         self.assertEqual(answers["A3@merchant"], {"status": "accepted", "options": ["medium"], "text": ""})
         self.assertEqual(answers["A4@merchant"], {"status": "chosen", "options": ["simple"], "text": ""})
         self.assertEqual(answers["B2"], {"status": "text", "options": [], "text": "اخضر | غامق مثل الشجر"})
-        self.assertEqual(answers["B3"]["status"], "auto")
+        self.assertEqual(answers["B3"]["status"], "accepted")
         self.assertEqual(answers["C2"]["status"], "detected")
-        self.assertEqual(answers["F1"]["status"], "unanswered")
+        self.assertEqual(answers["F2"]["options"], ["skip"])
 
     def test_understanding_board_asks_only_about_the_chosen_interface(self):
         data = self.new("understanding")

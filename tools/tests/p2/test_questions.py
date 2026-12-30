@@ -5,9 +5,9 @@ import os
 import re
 import unittest
 
-from p2_helpers import STUB_BOARD, ProjectCase, boardconfig, load, paste, questions, save, understanding
+from p2_helpers import ROOT, STUB_BOARD, ProjectCase, boardconfig, load, paste, questions, save, understanding
 
-MAIN_CODES = "A3 A4 B1 B2 B3 B4 C1 C2 C3 C4 C5 D1 D2 D3 D4 E1 E3 E4 F1 F2 F3 F4".split()
+MAIN_CODES = "A5 B2 B3 B1 A3 A4 E4 B4 C3 C2 C1 D4 C4 F4 C5 D1 D2 D3 E1 E3 F3 F1 F2".split()
 
 
 def question(data, code):
@@ -44,10 +44,25 @@ class Catalogue(unittest.TestCase):
         for q in self.all:
             keys = {o["key"] for o in q["options"]}
             outside = {o["key"] for o in q["options"] if o.get("external")}
-            self.assertLessEqual(set(q["default"]["recommended"] + q["default"]["auto"]), keys, q["code"])
-            self.assertFalse(set(q["default"]["auto"]) & outside, q["code"])
-            if set(q["default"]["recommended"]) & outside:
-                self.assertFalse(q["default"]["preselect"], q["code"])
+            self.assertLessEqual(set(q["default"]["recommended"]), keys, q["code"])
+            self.assertFalse(set(q["default"]["recommended"]) & outside, q["code"])
+
+    def test_every_question_brings_a_real_proposal(self):
+        """Note 5: no option says "let Claude choose", and no question of the main page starts empty."""
+        for q in self.all:
+            self.assertNotIn("auto", [o["key"] for o in q["options"]], q["code"])
+            self.assertNotIn("auto", q["default"], q["code"])
+        for q in self.data["sets"]["main"]:
+            self.assertTrue(q["default"]["recommended"] and q["default"]["preselect"], q["code"])
+
+    def test_every_style_of_the_library_is_offered_with_its_picture(self):
+        listed = load(os.path.join(ROOT, "plugins", "uixmap", "data", "library.json"))["styles"]
+        styles = next(q for q in self.data["sets"]["main"] if q["code"] == "A5")
+        self.assertEqual([o["key"] for o in styles["options"]], [row["id"] for row in listed])
+        self.assertEqual(styles["max"], 3)
+        for option in styles["options"]:
+            self.assertEqual(option["picture"], option["key"])
+            self.assertTrue(os.path.isfile(os.path.join(questions.PICTURES, option["key"] + ".webp")), option["key"])
 
 
 class New(ProjectCase):
@@ -62,12 +77,25 @@ class New(ProjectCase):
     def test_proposals_and_safety(self):
         data = self.main_board()
         self.assertEqual(question(data, "A3")["per"]["merchant"]["recommended"], ["medium"])
-        self.assertFalse(question(data, "A3")["per"]["shop"]["preselect"], "nothing is known about the shop yet")
+        self.assertFalse(question(data, "A3")["per"]["merchant"]["general"])
+        self.assertTrue(question(data, "A3")["per"]["shop"]["preselect"], "a proposal is always chosen")
+        self.assertTrue(question(data, "A3")["per"]["shop"]["general"], "nothing is known about the shop yet")
         self.assertFalse(question(data, "C2")["ask"], "found in the project, so not asked")
         self.assertTrue(question(data, "C5")["ask"], "one interface is still open")
-        outside = question(data, "F1")["per"]["*"]
-        self.assertFalse(outside["preselect"])
-        self.assertNotIn("connect", outside["auto"])
+        outside = question(data, "F2")["per"]["*"]
+        self.assertEqual((outside["recommended"], outside["preselect"]), (["skip"], True), "nothing outside is chosen for the owner")
+        advice = os.path.join(self.root, "p.json")
+        save(advice, {"v": 1, "proposals": [{"q": "F1", "recommended": ["connect"], "why": "w"}, {"q": "B4", "recommended": ["auto"], "why": "w"}]})
+        text = self.ok(questions, "new", "--project", self.root, "--set", "main", "--lang", "en", "--proposals", advice)
+        self.assertIn("B4 says \"auto\"", text)
+        data = load(text.strip().splitlines()[-1][len("wrote "):].split(" (set ")[0])
+        self.assertFalse(question(data, "F1")["per"]["*"]["preselect"])
+        self.assertEqual(question(data, "B4")["per"]["*"]["recommended"], ["lucide"])
+
+    def test_the_general_proposal_follows_the_project(self):
+        data = self.new()
+        self.assertEqual((question(data, "C5")["per"]["shop"]["recommended"], question(data, "D1")["per"]["*"]["recommended"]),
+                         (["existing"], ["code"]) if os.path.isdir(self.path("understanding", "reading")) else (["web"], ["none"]))
 
     def test_an_option_that_needs_a_find_is_left_out(self):
         self.assertIn("existing", questions.option_keys(question(self.main_board(), "B1")))
@@ -97,7 +125,7 @@ class New(ProjectCase):
         for set_name, lang, codes_, words in (
                 ("understanding", "en", ["U%d" % n for n in range(3, 13)], "second board"),
                 ("understanding", "ar", ["U%d" % n for n in range(3, 13)], "لوحة ثانية"),
-                ("main", "en", ["A3", "A4", "C3", "C4", "C5", "D4", "E4"], "second board")):
+                ("main", "en", ["A3", "A4", "E4", "C3", "D4", "C4", "C5"], "second board")):
             with self.subTest(set_name=set_name, lang=lang):
                 data, text = self.without_interfaces(set_name, lang)
                 self.assertIn("%d questions for each interface are missing (%s)" % (len(codes_), ", ".join(codes_)), text)
@@ -172,19 +200,19 @@ class New(ProjectCase):
         self.apply(self.main_board(), {"B2": "~ لون هادئ", "A3@merchant": "?"})
         data = self.new("mid")
         asked = set(questions.index(data))
-        self.assertLessEqual({"B2", "A3@merchant", "F1", "F2"}, asked)
+        self.assertLessEqual({"B2", "A3@merchant"}, asked)
         self.assertNotIn("A4@merchant", asked)
         self.assertIn("ساعات", question(data, "A3")["per"]["merchant"]["why"], "the project's own reason is kept")
 
     def test_unknown_facets_become_questions(self):
         data = self.new("understanding", "--only", "T")
         self.assertEqual(list(questions.index(data)), ["T-net@merchant"])
-        self.assertEqual(questions.option_keys(question(data, "T-net")), ["weak", "offline", "none", "auto"])
+        self.assertEqual(questions.option_keys(question(data, "T-net")), ["weak", "offline", "none"])
         self.ok(questions, "validate", self.path("understanding", "questions-understanding-1.json"))
 
     def test_understanding_board_offers_the_interfaces(self):
         data = self.new("understanding")
-        self.assertEqual(questions.option_keys(question(data, "U2")), ["merchant", "shop", "auto"])
+        self.assertEqual(questions.option_keys(question(data, "U2")), ["merchant", "shop"])
         self.assertNotIn("T-net", [q["code"] for q in data["questions"]])
         code, result, _ = self.parse(data, paste(data, {"U2": "=merchant"}))
         self.assertEqual(result["answers"]["U3@shop"]["status"], "not_asked")
@@ -199,7 +227,7 @@ class New(ProjectCase):
         data = self.new("main", "--proposals", self.path("understanding", "proposals.json"), "--import", path)
         same, other = question(data, "A3")["per"]["merchant"], question(data, "A4")["per"]["merchant"]
         self.assertTrue(same["preselect"])
-        self.assertEqual((other["recommended"], other["preselect"]), (["simple"], False))
+        self.assertEqual((other["recommended"], other["preselect"]), (["simple"], True))
         self.assertIn("قليلة", other["why"])
         self.assertIn("كثيرة", other["why"])
         colour = question(data, "B2")["per"]["*"]
@@ -232,10 +260,10 @@ class Validate(ProjectCase):
         def per(d, code, name="*"):
             return question(d, code)["per"][name]
         cases = {
-            "no \"auto\" option": lambda d: question(d, "B2")["options"].pop(),
             "\"recommended\" needs": lambda d: per(d, "B2").update(recommended=[]),
             "never choose something outside": lambda d: per(d, "F1").update(auto=["connect"]),
-            "must not be preselected": lambda d: per(d, "F1").update(preselect=True),
+            "must not be preselected": lambda d: per(d, "F1").update(recommended=["connect"], preselect=True),
+            "can hold only one key": lambda d: per(d, "A5").update(recommended=["play", "depth", "bold", "fine"]),
             "is not valid (small": lambda d: question(d, "B2")["options"][0].update(key="Big Key"),
             "\"ui\" texts are missing: next": lambda d: d["ui"].pop("next"),
             "names the question \"C9\"": lambda d: question(d, "C4").update(show_if={"q": "C9", "is": "x"}),
@@ -273,14 +301,17 @@ class Build(ProjectCase):
         inside = re.search(r'id="uxq-data">(.*?)</script>', html, re.S).group(1)
         for char in "<>&\u2028":
             self.assertNotIn(char, inside)
-        self.assertEqual(json.loads(inside), data)
-        self.assertEqual(html.count("--bg-page:#fff"), 1)
+        held = json.loads(inside)
+        self.assertEqual(set(held.pop("pictures")), {o["key"] for o in question(data, "A5")["options"]})
+        self.assertEqual(held, data)
+        self.assertNotIn("--bg-page:#fff", html, "the page wears the look of UIX-Map, not that of the product")
+        self.assertIn("--wb-", html)
         self.assertNotIn("/*__UXQ_DATA__*/", html)
         self.assertNotIn("\r", html)
 
     def test_a_bad_board_is_not_built(self):
         data = self.main_board()
-        question(data, "B2")["options"].pop()
+        question(data, "B2")["options"].pop(0)
         self.assertEqual(self.build(data)[0], 1)
 
     def test_missing_template(self):
@@ -323,6 +354,8 @@ class Parse(ProjectCase):
     def setUp(self):
         super().setUp()
         self.data = self.main_board()
+        for code in ("A3", "B3"):               # a page that was built before "auto" went away
+            question(self.data, code)["options"].append({"key": "auto", "label": "Auto"})
 
     def answers(self, given, **more):
         return self.parse(self.data, paste(self.data, given, **more))
@@ -338,14 +371,20 @@ class Parse(ProjectCase):
         self.assertEqual(answers["B3"]["status"], "auto")
         self.assertEqual(answers["C1"]["options"], ["light", "dark"])
         self.assertEqual(answers["C2"], {"status": "detected", "options": ["ar", "en"], "text": ""})
-        self.assertEqual(answers["F1"]["status"], "unanswered")
+        self.assertEqual((answers["F2"]["status"], answers["F2"]["options"]), ("accepted", ["skip"]))
         self.assertEqual(sum(result["counts"].values()), len(answers))
-        self.assertEqual(set(codes(result)), {"unanswered", "needs_reading"})
+        self.assertEqual(set(codes(result)), {"needs_reading", "unanswered"})
 
     def test_auto_becomes_its_target(self):
-        _, result, _ = self.answers({"A3@merchant": "=auto", "F1": "=auto"})
+        _, result, _ = self.answers({"A3@merchant": "=auto"})
         self.assertEqual(result["answers"]["A3@merchant"]["options"], ["medium"])
-        self.assertEqual(result["answers"]["F1"]["options"], ["auto"], "Auto never connects anything")
+
+    def test_no_more_styles_than_can_be_told_apart(self):
+        code, result, _ = self.answers({"A5": "=play,depth,bold"})
+        self.assertEqual((code, result["answers"]["A5"]["options"]), (0, ["play", "depth", "bold"]))
+        code, result, out = self.answers({"A5": "=play,depth,bold,fine"})
+        self.assertEqual((code, codes(result, "conflict")), (1, ["too_many"]))
+        self.assertIn("3 options at most", out)
 
     def test_conflicts_are_held_and_the_rest_is_kept(self):
         cases = {"unknown_option": "=huge", "bad_answer": "medium please", "too_many": "=simple,heavy", "auto_mixed": "=auto,heavy"}
@@ -478,18 +517,17 @@ class AddQuestion(ProjectCase):
     def test_a_question_of_this_product(self):
         path = os.path.join(self.root, "q.json")
         self.ok(questions, "new", "--project", self.root, "--set", "main", "--lang", "ar", "--out", path)
-        before = load(path)
         common = ["add", path, "--project", self.root, "--why", "w"]
         self.ok(questions, *common, "--code", "X1", "--title", "t", "--option", "yes=Yes", "--option", "no=No = never",
                 "--recommend", "yes")
         self.ok(questions, *common, "--code", "X2", "--title", "t")
+        self.assertIn("every question has a proposal", self.run_script(questions, *common, "--code", "X3", "--title", "t", "--option", "a=A")[2])
         after = load(path)
         one, two = question(after, "X1"), question(after, "X2")
-        self.assertEqual([o["key"] for o in one["options"]], ["yes", "no", "auto"])
+        self.assertEqual([o["key"] for o in one["options"]], ["yes", "no"])
         self.assertEqual(one["options"][1]["label"], "No = never")
-        self.assertEqual(one["per"]["*"]["auto"], ["yes"])
-        self.assertEqual((two["kind"], [o["key"] for o in two["options"]]), ("text", ["auto"]))
-        self.assertEqual(one["options"][-1]["label"], next(o for o in question(before, "B1")["options"] if o["key"] == "auto")["label"])
+        self.assertEqual((one["per"]["*"]["recommended"], one["per"]["*"]["preselect"]), (["yes"], True))
+        self.assertEqual((two["kind"], [o["key"] for o in two["options"]]), ("text", []))
         self.ok(questions, "validate", path, "--project", self.root)
         saved = load(path)
         for bad in (["--code", "X1", "--title", "t"], ["--code", "X3", "--title", "t", "--interface", "nobody"],
@@ -506,18 +544,29 @@ class AddQuestion(ProjectCase):
         self.assertEqual(load(path)["rounds"][-1]["title"], "Open points")
         data = load(path)
         key = question(data, "B4")["options"][0]["key"]
-        question(data, "B4")["per"]["*"].update(recommended=[key], auto=[key], preselect=True)
+        question(data, "B4")["per"]["*"].update(recommended=[key], preselect=True)
         save(path, data)
-        self.ok(questions, "drop", path, "F3", "B4=" + key, "--project", self.root)
+        self.assertIn("the proposal was taken out", self.ok(questions, "drop", path, "F3", "B4=" + key, "--project", self.root))
         after = load(path)
         self.assertNotIn("F3", [q["code"] for q in after["questions"]])
         self.assertNotIn(key, [o["key"] for o in question(after, "B4")["options"]])
         per = question(after, "B4")["per"]["*"]
-        self.assertEqual((per["recommended"], per["auto"], per["preselect"]), (["auto"], ["auto"], False))
+        self.assertEqual((per["recommended"], per["preselect"]), ([question(after, "B4")["options"][0]["key"]], True))
         self.ok(questions, "validate", path, "--project", self.root)
         for bad in ("ZZ", "B4=nothing", "B4=auto"):
             self.assertNotEqual(self.run_script(questions, "drop", path, bad, "--project", self.root)[0], 0, bad)
         self.assertEqual(load(path), after)
+
+    def test_an_old_fault_does_not_stop_a_change(self):
+        """Note 8: one wrong field somewhere else on the page must not refuse a new question."""
+        path = self.board()
+        data = load(path)
+        question(data, "B2")["per"]["*"]["why"] = " "
+        save(path, data)
+        out = self.ok(questions, "add", path, "--project", self.root, "--code", "X1", "--title", "t", "--why", "w")
+        self.assertIn("still wrong, and it was before", out)
+        self.assertIn("X1", [q["code"] for q in load(path)["questions"]])
+        self.ok(questions, "drop", path, "F3", "--project", self.root)
 
     def board(self, set_name="main", *args):
         """The path of a fresh board, where the real flow keeps it."""
@@ -563,11 +612,10 @@ class AddQuestion(ProjectCase):
         self.ok(questions, *add, "--code", "X1", "--external", "buy", "--external", "rent", "--recommend", "free")
         one = question(load(path), "X1")
         self.assertEqual(questions.option_keys(one, external=True), ["buy", "rent"])
-        self.assertEqual((one["per"]["*"]["recommended"], one["per"]["*"]["auto"]), (["free"], ["free"]))
-        out = self.ok(questions, *add, "--code", "X2", "--external", "buy", "--recommend", "buy")
-        per = question(load(path), "X2")["per"]["*"]
-        self.assertEqual((per["recommended"], per["auto"], per["preselect"]), (["auto"], ["auto"], False))
-        self.assertIn("outside the project", out)
+        self.assertEqual(one["per"]["*"]["recommended"], ["free"])
+        code, _, err = self.run_script(questions, *add, "--code", "X2", "--external", "buy", "--recommend", "buy")
+        self.assertEqual(code, 2)
+        self.assertIn("outside the project", err)
         self.ok(questions, "validate", path, "--project", self.root)
         saved = load(path)
         for bad in ("auto", "nothing"):
