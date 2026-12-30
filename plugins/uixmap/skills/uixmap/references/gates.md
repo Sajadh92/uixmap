@@ -85,7 +85,7 @@ A new build with another hash makes the old files count for nothing. Take new on
 
 ## 3. Gates a reviewer decides
 
-`uixmap:uixmap-reviewer` reads the board and answers. A gate passes only when its line is true.
+`uixmap:uixmap-reviewer` reads the board. `uixmap:uixmap-style-reviewer` sees only its pictures and answers the gate Look. A gate passes only when its line is true.
 
 | Gate | Pass when |
 |---|---|
@@ -100,8 +100,9 @@ A new build with another hash makes the old files count for nothing. Take new on
 | Backend | Every element is served, or listed as a gap. Read `backend/matrix.json` and `backend/gaps.json` |
 | Explanation | An owner understands it without help. A developer can build from it |
 | Agreement | Nothing clashes with an approved board or a project rule |
+| Look | In the pictures: the laws of the chosen style hold, all parts are one family, edges line up, no two states look alike |
 
-`VERDICT: fail` when a critical or high finding is open. The same finding twice: stop and show it to the user.
+`VERDICT: fail` when a critical or high finding is open. Two rounds of corrections at most. The same finding twice: stop and show it to the user.
 
 ## 4. One result for each board
 
@@ -113,7 +114,7 @@ Reviewers only read. You save each reply, unchanged, with one command. Never wri
 - The command checks the form, writes the first line itself (`# uixmap-review v1 by=<by> build=<board hash> date=<YYYY-MM-DD>`) and saves the reply as `<design>/reviews/<board stem>/<by>.md`. The stem of `merchant/20-orders` is `merchant--20-orders`. It fills in nothing else.
 - `Not saved:` and exit code 2: a line is missing, double or wrong. Ask the reviewer for the whole reply again. Never add a verdict or change a finding yourself.
 - A review of an older build is `outdated` and does not count.
-- `<by>` is `uixmap-reviewer`, `abofles-uiux`, `abofles-qa` or `better-design`. A helper with another form of answer: write its findings in the lines of `uixmap-reviewer`, with `FINDINGS:` and `VERDICT:`, and keep its own text below a line `--- original ---`.
+- `<by>` is `uixmap-reviewer`, `uixmap-style-reviewer`, `abofles-uiux`, `abofles-qa` or `better-design`. A helper with another form of answer: write its findings in the lines of `uixmap-reviewer`, with `FINDINGS:` and `VERDICT:`, and keep its own text below a line `--- original ---`.
 - Two reviewers with the same finding: both stay.
 
 | Step | Command |
@@ -135,11 +136,11 @@ The steps, the file and the result have the same form. Only the names in it diff
 
 | Gate | With the helper | Without it |
 |---|---|---|
-| UI and UX | the UI/UX reviewer of abofles, beside `uixmap-reviewer` | `uixmap-reviewer` |
+| UI and UX | the UI/UX reviewer of abofles, beside `uixmap-style-reviewer` | `uixmap-style-reviewer` |
 | Rules | `uixmap-reviewer` | the same |
 | Every state | the QA agent of abofles | `uixmap-reviewer` |
 | Better Design | you call its review tools on the built board | a line in `not checked` |
-| Backend | `backend.py check`, and `uixmap-analyst` for the lines | the same |
+| Backend | `backend.py check`, and `uixmap-backend` for the lines | the same |
 | Owner | the user's yes | the same |
 
 - A helper is there when this session shows its agent or its connector. If you do not see it, it is not checked. Never guess its name.
@@ -175,7 +176,7 @@ Never write "passed" for one of these. Never leave them out to make the message 
 - [ ] Every gate of section 1 passes, with the status already set to `proposed`. Set the status, build, run them again, save the codes and ask for the result again.
 - [ ] Every item of the cover file is `covered` or `not-applicable`.
 - [ ] No part of this board is still a starter.
-- [ ] The reviewer said `VERDICT: pass`.
+- [ ] Both reviewers said `VERDICT: pass`.
 - [ ] The boards it needs are approved, or the user was told which ones are not.
 - [ ] The summary for the owner says what was not checked.
 

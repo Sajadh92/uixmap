@@ -366,7 +366,7 @@ class TokenChecks(Case):
         found, not_checked = check.run_all(self.project, only=["C06"])
         self.assertEqual(found, [])
         self.assertEqual([i["check"] for i in not_checked], ["C06"])
-        self.assertIn("WOFF2", not_checked[0]["reason"])
+        self.assertIn("damaged", not_checked[0]["reason"])
 
     def test_c17_touch_size(self):
         self.edit("tokens/space.json", lambda s: s["size"]["touch"]["min"].update({"$value": 20}))

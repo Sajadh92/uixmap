@@ -5,6 +5,8 @@
   var WORDS = {
     en: { title: 'Design system', lead: 'Every colour, size, movement and shared part of the product, in one place. All boards read from here, so a change on this page reaches all of them.',
       parts: 'Sections', rules: 'Rules', step: 'Step', pass: 'Pass', fail: 'Fail', needs: 'needs {n}:1', none: 'The project has no values here yet.', theme: 'Theme',
+      s0: 'The style', p0: 'The look that was chosen for this product. Every part below, and every page, follows it.', remember: 'What people remember', laws: 'Its laws',
+      r0: ['A new part is drawn by these laws, as if it had been there from the start.', 'A part that needs to break a law is a question for the owner.'], near: 'Closest style of the library: {n}', main: 'The main parts in this style',
       s1: 'Colour ramps', p1: 'The only place where a colour is written as a number. Each family has steps from light to dark.',
       r1: ['A screen never uses a step directly. It uses a colour by its job, from the next section.', 'The colour of the brand stays exactly as it was given.'],
       s2: 'Colours by job', p2: 'Each colour is named after what it does. Every pair that is used together shows its measured contrast.',
@@ -41,6 +43,8 @@
       native: 'Native name', unchecked: 'not checked', noNative: 'no name yet', used: 'Used on: {n}', unused: 'No board uses it yet.', starter: 'Starter, not changed yet' },
     ar: { title: 'نظام التصميم', lead: 'كل لون وقياس وحركة وجزء مشترك في المنتج، في مكان واحد. كل اللوحات تقرأ من هنا، فأي تغيير هنا يصل إليها كلها.',
       parts: 'الأقسام', rules: 'القواعد', step: 'الخطوة', pass: 'ناجح', fail: 'غير كاف', needs: 'المطلوب {n}:1', none: 'لا توجد قيم في المشروع هنا بعد.', theme: 'المظهر',
+      s0: 'الستايل', p0: 'الشكل الذي اختير لهذا المنتج. كل جزء في الأسفل وكل صفحة تتبعه.', remember: 'ما يتذكره الناس', laws: 'قوانينه',
+      r0: ['أي جزء جديد يُرسم حسب هذه القوانين، كأنه كان موجودا من البداية.', 'الجزء الذي يحتاج أن يخالف قانونا هو سؤال لصاحب المشروع.'], near: 'أقرب ستايل من المكتبة: {n}', main: 'الأجزاء الأساسية بهذا الستايل',
       s1: 'درجات الألوان', p1: 'المكان الوحيد الذي يُكتب فيه اللون كرقم. كل عائلة لها درجات من الفاتح إلى الغامق.',
       r1: ['الشاشة لا تستخدم الدرجة مباشرة، بل تستخدم اللون حسب وظيفته من القسم التالي.', 'لون الهوية يبقى كما أُعطي بالضبط.'],
       s2: 'الألوان حسب الوظيفة', p2: 'كل لون اسمه حسب عمله. وكل زوج يُستخدم معا يظهر معه تباينه المقاس.',
@@ -143,6 +147,17 @@
     };
     var amount = function (name) { return parseFloat(size(name)) || 0; };
     var sorted = function (prefix) { return names(prefix).sort(function (a, b) { return amount(a) - amount(b); }); };
+
+    /* A text in one language, or in several. The words of the project may be in another language than the board. */
+    var pick = function (value) { return typeof value === 'string' ? value : value ? value[say.lang] || value[ctx.lang] || value.en || value[Object.keys(value)[0]] || '' : ''; };
+    var style = function () {
+      var one = data.look, main = ['button', 'field', 'text-field', 'select', 'choice', 'switch', 'tabs', 'status', 'message', 'toast'];
+      var shown = main.map(function (name) { return (data.components || []).filter(function (row) { return row.name === name; })[0]; }).filter(Boolean).slice(0, 6);
+      return html`<div class="uix-box t-system-cell t-system-look"><p class="t-system-idea"><bdi>${pick(one.idea)}</bdi></p>
+          <dl class="t-system-facts">${pick(one.remember) ? html`<div><dt>${w('remember')}</dt><dd dir="auto">${pick(one.remember)}</dd></div>` : ''}${one.near ? html`<div><dt>${w('near', one.near)}</dt><dd dir="auto">${pick(one.different)}</dd></div>` : ''}</dl></div>
+        ${one.laws.length ? html`<h3>${w('laws')}</h3><ol class="t-system-laws">${one.laws.map(function (law) { return html`<li class="uix-box" dir="auto">${pick(law)}</li>`; })}</ol>` : ''}
+        ${shown.length > 2 ? html`<h3>${w('main')}</h3><div data-even="260">${shown.map(function (row) { return sampleOf(row, (row.variants || [])[0] || '', ''); })}</div>` : ''}`;
+    };
 
     var ramps = function () {
       var groups = {};
@@ -279,16 +294,17 @@
       }));
     };
     var item = Array.isArray(ctx.data.items) ? ctx.data.items[0] : null, made = 0, sampleWord = (WORDS[ctx.lang] || WORDS.en).sample;
+    var sampleOf = function (one, variant, state) {
+      var opens = (one.states || []).indexOf('open') !== -1, drawn;
+      var given = Object.assign({ align: 'start' }, item, { label: sampleWord, title: sampleWord }, UIX.props(one.sample), { id: 't-system-' + one.name + '-' + (made += 1), variant: variant || undefined, state: state || 'default', disabled: state === 'disabled' });
+      try { drawn = apart(ctx.c(one.name, given)); } catch (error) { console.error(error); drawn = quiet(w('cannot')); }
+      return html`<div class="uix-box t-system-cell">${quiet([variant, state].filter(Boolean).join(' · ') || w('plain'))}<div ${paper('t-system-sample')} data-tall="${opens ? 'yes' : 'no'}">${drawn}</div></div>`;
+    };
     var part = function (one) {
         var variants = one.variants && one.variants.length ? one.variants : [''], states = one.states || [], opens = states.indexOf('open') !== -1;
         /* Hover and focus are live. Every other state is drawn. A closed dialog shows nothing, so what can open is drawn open. */
         var still = states.filter(function (state) { return ['default', 'hover', 'focus', 'active', 'pressed', 'open'].indexOf(state) === -1; });
-        var sample = function (variant, state) {
-          var given = Object.assign({ align: 'start' }, item, { label: sampleWord, title: sampleWord }, UIX.props(one.sample), { id: 't-system-' + one.name + '-' + (made += 1), variant: variant || undefined, state: state || 'default', disabled: state === 'disabled' });
-          var drawn;
-          try { drawn = apart(ctx.c(one.name, given)); } catch (error) { console.error(error); drawn = quiet(w('cannot')); }
-          return html`<div class="uix-box t-system-cell">${quiet([variant, state].filter(Boolean).join(' · ') || w('plain'))}<div ${paper('t-system-sample')} data-tall="${opens ? 'yes' : 'no'}">${drawn}</div></div>`;
-        };
+        var sample = function (variant, state) { return sampleOf(one, variant, state); };
         return html`<div class="t-system-field t-system-one">${one.variants && one.variants.length ? quiet(w('variants', one.variants.join(', '))) : ''}${states.length ? quiet(w('states', states.join(', '))) : ''}
           <div data-even="400">${variants.map(function (variant) { return sample(variant, opens ? 'open' : ''); })}${still.map(function (state) { return sample(variants[0], state); })}</div>${about(one)}</div>`;
     };
@@ -314,6 +330,7 @@
     };
 
     var draw = {
+      'DS-00': style,
       'DS-01': ramps,
       'DS-02': function () {
         return html`${themes.map(function (theme) {
@@ -329,7 +346,8 @@
     var boards = (host.nav || {}).boards || [], shared = boards.some(function (row) { return !row.current && /\/\d+-components$/.test(row.id); });
     /* The components have a board of their own. Without one, or when this board asks for them, they are drawn here. */
     var gallery = /\/\d+-components$/.test((host.board || {}).id || '');
-    var order = ((data.sections || []).length ? data.sections : gallery ? ['DS-10'] : Object.keys(draw).filter(function (id) { return id !== 'DS-10' || !shared; })).filter(function (id) { return draw[id]; });
+    var order = ((data.sections || []).length ? data.sections : gallery ? ['DS-10'] : Object.keys(draw).filter(function (id) { return id !== 'DS-10' || !shared; })).filter(function (id) { return draw[id] && (id !== 'DS-00' || data.look); });
+    if (data.look && !gallery && order[0] !== 'DS-00') order = ['DS-00'].concat(order.filter(function (id) { return id !== 'DS-00'; }));
     var rules = function (n) { return html`<ul class="t-system-rules" aria-label="${w('rules')}">${w('r' + n).map(function (rule) { return html`<li>${rule}</li>`; })}</ul>`; };
     var sizeOf = { 'DS-10': (data.components || []).length, 'DS-11': (data.icons || []).length };
     var list = data.components || [];
@@ -338,7 +356,7 @@
       return { id: 'ds-10-' + one.name, title: html`<bdi dir="ltr">${one.name}</bdi>${fresh(one)}`, chip: one.name, body: html`${part(one)}${at === list.length - 1 ? rules(10) : ''}` };
     }) : order.map(function (id) {
       var n = Number(id.slice(3));
-      return { id: id.toLowerCase(), code: id, title: w('s' + n), lead: w('p' + n), n: sizeOf[id], body: html`${draw[id]()}${rules(n)}` };
+      return { id: id.toLowerCase(), code: id, title: n === 0 && pick(data.look.name) ? html`${w('s0')}: <bdi>${pick(data.look.name)}</bdi>` : w('s' + n), chip: n === 0 ? w('s0') : undefined, lead: w('p' + n), n: sizeOf[id], body: html`${draw[id]()}${rules(n)}` };
     });
     return window.UIXPAGE.page({ kind: 'system', say: say, lead: order.length === 1 && order[0] === 'DS-10' ? w('p10') : w('lead'), blocks: blocks });
   });

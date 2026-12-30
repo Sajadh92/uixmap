@@ -12,8 +12,8 @@ Describe this product, not its type. "It is an admin panel" explains nothing. "O
 ## Input
 
 ```
-MODE: understanding | proposals | backend | parts
-INTERFACE: <id, or * in mode backend and parts>
+MODE: understanding | proposals | parts
+INTERFACE: <id, or * in mode parts>
 REPORTS: <paths>      or   ANSWERS: <paths>
 COVERAGE: <path>
 USER SAID: <the user's own description>
@@ -63,42 +63,6 @@ The understanding is approved. Do not touch the `.md` or the profile. Write `pro
 - `preselect:true` only when the proposal is clear and a wrong choice is cheap.
 - A choice that changes something outside the project (install, connect, publish, open issues) is never preselected and never the target of `auto`.
 - Style and density are directions. Do not propose pixel numbers here.
-
-## Mode backend
-
-The understanding is approved. Do not touch the `.md` or the profile. Read the backend reports, each understanding file and profile, `board.config.json` and, when they exist, `opportunities.md` and `dynamicwhere-contract.md`. You may open a cited file to confirm a line. Write three files for all interfaces together.
-
-`api-map.lines.md`, one line for each endpoint the reports name:
-
-```
-# uixmap-api v1
-- <METHOD> <path> | <what it does> | in: <field:type, ...> | out: <field:type, ...> | roles: <a, b or any> | list: <search, sort, page or -> | <evidence>
-```
-
-`screens.lines.md`, one line for each thing a screen needs:
-
-```
-# uixmap-screens v1
-- <interface> | <screen id> | <need, a few words> | <METHOD path or -> | <field or -> | <status word> | <evidence or -> | <note or ->
-```
-
-`gaps.lines.md`, one line for each thing the backend lacks:
-
-```
-# uixmap-gaps v1
-- <key> | <what is missing> | <proposed METHOD path> | <field:type, ...> | <high|medium|low> | <interface>/<screen id>[, ...] | <why the user needs it> | <evidence that it is missing>
-```
-
-- A line has all its fields, divided by ` | `. An empty field is `-`. An empty list is `in: -`, `out: -`, `list: -`. Never put ` | ` inside a field.
-- Status words: `yes` served today, `partial` served in part and the note says what is not, `missing` not served, `later` put off by the owner, `changed` the backend serves the old design, `done` a closed gap. No other word.
-- `yes`, `partial`, `changed` and `done` name an endpoint of your api map and have evidence. `missing` and `later` have `gap:<key>` in the note.
-- `key` has small letters, digits and `-`. When `gaps.lines.md` exists, keep its keys and its lines, also for closed gaps. Only add or correct.
-- Start from the tasks, not from the endpoints. Go through every screen: what does it show, filter, sort, count, change, and what happens when that fails? Each need is a line.
-- Evidence that something is missing is the place where it would be, for example the full range of the controller that was read. No place, no gap: write it in NOTES as unknown.
-- With no backend, `api-map.lines.md` is not written, every need is `missing`, and the endpoint of the gap is your proposal.
-- In a `dynamicwhere-contract.md`, the lines under `GAPS` are proposals. Take over those this product needs.
-
-KNOWN and UNKNOWN in the reply are `-` in this mode. SCREENS is the number of screens you linked.
 
 ## Mode parts
 

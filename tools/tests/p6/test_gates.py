@@ -17,7 +17,7 @@ from p6_helpers import BOARD, HASH, HIGH, LOW, OLD, OTHER, Case, h, review, uixl
 import build  # p6_helpers puts the scripts folder on the path
 
 ALL = [arg for name in ("build", "check", "baseboards", "tokens", "rules", "backend") for arg in ("--set", name + "=0")]
-HELPERS = ("abofles-uiux", "abofles-qa", "better-design", "analyst-backend")
+HELPERS = ("abofles-uiux", "abofles-qa", "better-design", "uixmap-backend")
 
 
 class Gates(Case):
@@ -52,7 +52,7 @@ class Gates(Case):
         with open(self.path(said["saved"]), encoding="utf-8") as fh:
             head, body = fh.read().split("\n", 1)
         self.assertEqual((head, body), ("# uixmap-review v1 by=uixmap-reviewer build=%s date=%s" % (HASH, h.NOW[:10]), self.REPLY))
-        self.assertEqual(self.result(0)["open"]["low"], 1)
+        self.assertEqual(self.result(1)["open"]["low"], 1)
         path = os.path.join(self.tmp, "reply.md")
         uixlib.write_text(path, review(verdict="fail"))         # with the first line already there
         said = self.ok("review", "save", "--board", BOARD, "--by", "uixmap-reviewer", "--build", HASH, "--from", path)
@@ -95,7 +95,7 @@ class Gates(Case):
         """The browser part of the record. It counts as seen only when there is no problem."""
         record = self.result(0)
         self.assertEqual("not seen in a browser" in record["not_checked"], problem is not None, record["browser"])
-        self.assertEqual([r["seen_in_browser"] for r in record["reviews"]], [problem is None])
+        self.assertEqual([r["seen_in_browser"] for r in record["reviews"] if r["by"] == "uixmap-reviewer"], [problem is None])
         if problem:
             self.assertIn(problem, record["browser"]["problem"])
         return record["browser"]
@@ -220,7 +220,7 @@ class Gates(Case):
             self.add_review(name, seen="yes")
         record = self.result(0)
         self.assertEqual((list(record), record["result"], record["open"]), (list(alone), "pass", alone["open"]))
-        self.assertEqual((len(record["reviews"]), record["not_checked"]), (5, []))
+        self.assertEqual((len(record["reviews"]), record["not_checked"]), (6, []))
 
     def test_a_helper_can_take_the_place_of_the_reviewer(self):
         self.add_review("abofles-uiux")
@@ -241,6 +241,19 @@ class Gates(Case):
         self.add_review("better-design")
         self.assertEqual(self.result(1)["result"], "incomplete")
 
+    def test_the_look_needs_an_eye_of_its_own(self):
+        uixlib.write_text(self.path("reviews/app--10-sample/uixmap-reviewer.md"), review())
+        record = self.result(1)
+        self.assertEqual((record["result"], len(record["why"])), ("incomplete", 1))
+        self.assertIn("review of the look", record["why"][0])
+        self.add_review("uixmap-style-reviewer", findings=["- high | family | the menu has other corners | seen/a.png:1 | fix: use 12 px"], verdict="fail")
+        self.assertEqual(self.result(1)["result"], "fail")
+
+    def test_a_look_nobody_could_see_is_said_and_stops_nothing(self):
+        self.add_review()
+        self.add_review("uixmap-style-reviewer", status="partial")
+        self.assertIn("uixmap-style-reviewer: partial review", self.result(0)["not_checked"])
+
     def test_a_partial_review_is_not_enough(self):
         self.add_review(status="partial")
         record = self.result(1)
@@ -253,7 +266,7 @@ class Gates(Case):
         self.add_review(findings=[HIGH], verdict="fail", build=OLD)
         record = self.result(1)
         self.assertEqual((record["result"], record["reviews"]), ("incomplete", []))
-        self.assertEqual(record["outdated"], [{"by": "uixmap-reviewer", "build": OLD}])
+        self.assertIn({"by": "uixmap-reviewer", "build": OLD}, record["outdated"])
 
     def test_a_new_build_makes_everything_old(self):
         self.add_review()
@@ -261,7 +274,7 @@ class Gates(Case):
         h.edit_json(self.path("dist/.manifest.json"), lambda m: m["boards"][BOARD].update(hash="c" * 64))
         record = self.result(1)
         self.assertEqual((record["result"], set(record["scripts"].values())), ("incomplete", {"not checked"}))
-        self.assertEqual(len(record["outdated"]), 1)
+        self.assertEqual(len(record["outdated"]), 2)
 
     def test_unbuilt_changes_are_incomplete(self):
         self.add_review()
@@ -318,7 +331,7 @@ class Gates(Case):
         uixlib.write_text(self.path("reviews/app--10-sample/better-design.md"),
                           review("better-design", findings=[LOW]) + "--- original ---\nVERDICT: fail\n- critical | x\n")
         record = self.result(0)
-        self.assertEqual([len(r["findings"]) for r in record["reviews"]], [1, 0])
+        self.assertEqual([len(r["findings"]) for r in record["reviews"] if r["by"] != "uixmap-style-reviewer"], [1, 0])
 
     def test_a_bar_inside_the_finding(self):
         self.add_review(findings=[LOW.replace("a word is unclear", "says a | b")])
@@ -440,6 +453,8 @@ class RealBuild(unittest.TestCase):
             with open(os.path.join(folder, built[:12] + ".list.png"), "wb") as fh:
                 fh.write(b"\x89PNG\r\n\x1a\n" + b"x" * 4000)
             uixlib.write_text(project.path("reviews/app--10-sample/uixmap-reviewer.md"), review(build=built, seen="yes"))
+            uixlib.write_text(project.path("reviews/app--10-sample/uixmap-style-reviewer.md"),
+                              review("uixmap-style-reviewer", build=built, seen="yes"))
             code, out, err = h.run("gates", "scripts", "--board", BOARD, *ALL, "--project", tmp)
             self.assertEqual(code, 0, err)
             h.run("gates", "cost", "add", "--board", BOARD, "--agent", "uiux", "--tokens-in", "1", "--tokens-out", "1",

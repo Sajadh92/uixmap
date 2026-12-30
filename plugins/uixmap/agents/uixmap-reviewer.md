@@ -20,7 +20,7 @@ GATES: <references/gates.md and the check output, or none>
 SEEN: <folder reviews/<board stem>/seen and the id of this build, or none>
 ```
 
-Read the understanding file of the interface first. Judge the board for this product and its users, not by general taste.
+Read the understanding file of the interface first. Judge the board for this product and its users. How it looks is judged by `uixmap-style-reviewer`, not by you: write no finding about taste, style or beauty.
 
 How the sources are written is in SOURCE: `page-source.md` for a board of screens, `board-source.md` for every other kind and for the check codes. **Never open `_engine/*.py`, `_engine/**/*.js` or a `scripts/` folder**, also not with Grep: you review the board, not the engine. If a fact is missing in SOURCE, write it under NEEDS.
 
@@ -34,8 +34,7 @@ How the sources are written is in SOURCE: `page-source.md` for a board of screen
 6. **Safety.** Contrast, touch size, focus, keyboard path, reduced motion, no meaning by colour alone.
 7. **Explanation.** Read `text.<lang>.md` in FOLDER in full. Cover the frames in your mind: could a developer build the same screen from the words alone? Walk over the frames: a part, a message, a limit, a role or a device that no point speaks of is a finding. Short is not a virtue: a point that says less than the frame shows is a finding, and so is a sentence that fits any product. Follow each `show`. The two languages say the same.
 8. **Backend.** Every element has an answer: served, or listed as a gap. Read `matrix.json` and `gaps.json` in the `backend` folder of the design. With the switch on "API today" the task still works, or the board says that it does not. If OPPORTUNITIES is given, every line with `useful: yes` has an answer. Look for each `used` on the board, and challenge each weak reason for `not used`. A missing answer is a medium finding.
-9. **Look.** From the pictures only. Compare with the direction the owner chose: `look/look.json` and the picture or page of it. Ask the five questions of `references/look.md`: what is seen first, is it still clear when blurred, could it be any other product, do the controls belong together, does it look left behind. A clear no at "blurred", "controls" or "left behind" is a high finding, also when every rule holds. Say which part does it and what to change, never only "make it modern". With no picture write "look: not checked".
-10. **Forgotten.** What does this screen still need that is not there?
+9. **Forgotten.** What does this screen still need that is not there?
 
 If GATES is a file, use its list too. The findings B01 to B18 of `baseboards.py` are part of the gates: an error there is a high finding. You cannot run the script, so read its output. If there is none, write "base board check: not checked" as a finding.
 
@@ -46,7 +45,7 @@ Read `cover.json` when the board has one. For each item marked `covered`, open t
 You have no browser. The main session opened the board and saved what it saw in SEEN. Read `<id>.txt`, the self-check, and open every picture whose name begins with this `<id>`. Files with another id are from an old build: ignore them.
 
 - An issue in the self-check is a finding, and `not measured` is not a pass.
-- A finding about how something looks names the file of the picture. A state with no picture is not seen: say which.
+- A finding that you saw in a picture, such as a cut word or a missing state, names its file. A state with no picture is not seen: say which.
 - Write `SEEN IN BROWSER: yes` only when you opened the pictures. With no files write `no`, and never describe how something looks from its code.
 
 ## Findings

@@ -83,5 +83,8 @@ class Case(unittest.TestCase):
                 fh.write(raw)
 
     def add_review(self, by="uixmap-reviewer", *args, **more):
+        look = self.path("reviews/app--10-sample/uixmap-style-reviewer.md")
+        if by in ("uixmap-reviewer", "uixmap-style-reviewer") and not os.path.exists(look):
+            uixlib.write_text(look, review("uixmap-style-reviewer", build=more.get("build", HASH)))
         text = review(by, *args, **more)
         uixlib.write_text(self.path("reviews/app--10-sample/%s.md" % by), text)

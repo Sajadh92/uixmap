@@ -24,6 +24,7 @@ JSON, PAGE, OUT = "look/look.json", "look/directions.html", "dist/look.html"
 AXES = ("type", "colour", "shape", "depth", "layout", "picture", "controls", "motion")
 PARTS = ("screen", "button", "field", "error", "search", "select", "checkbox", "radio", "switch", "number",
          "slider", "date", "file", "tabs", "steps", "status", "message")
+LAWS = (2, 4)                       # what an edge, a shadow and a chosen thing mean: few enough to remember
 LEAST, SAME = 3, 4                  # directions to draw; axes that two of them may share
 FONT_HOSTS = ("https://fonts.googleapis.com/", "https://fonts.gstatic.com/")
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
@@ -76,20 +77,37 @@ def names_of(data, direction):
     return [direction["id"]] + [n for n in table(direction.get("name")).values() if filled(n)]
 
 
-def seal(data, wanted, mix, page):
-    """The choice holds for what was shown: the direction, those a part is taken from, and the page that draws them."""
-    names = {wanted} | {v for v in table(mix).values() if isinstance(v, str)}
-    shown = [[d for d in directions(data) if d["id"] in names], page]
-    return uixlib.sha256_bytes(json.dumps(shown, ensure_ascii=False, sort_keys=True).encode("utf-8"))[:16]
+def worded(value):
+    """A text in one language or in several is there."""
+    return filled(value) or any(map(filled, table(value).values()))
+
+
+def laws_of(direction):
+    given = direction.get("laws")
+    return [law for law in given if worded(law)] if isinstance(given, list) else []
+
+
+def styles():
+    """{id: row} of the styles of the library, from the list that the plugin ships."""
+    try:
+        listed = uixlib.read_json(os.path.join(uixlib.data_dir(), "library.json"))
+    except (OSError, uixlib.BadJson):
+        return {}
+    return {row["id"]: row for row in rows(table(listed).get("styles")) if filled(row.get("id"))}
+
+
+def undrawn(data):
+    """The mix that the owner asked for, while no direction draws it."""
+    asked = table(data.get("asked"))
+    need = {asked.get("direction")} | {v for v in table(asked.get("mix")).values() if isinstance(v, str)}
+    if not asked.get("direction") or any(isinstance(d.get("mix_of"), list) and need <= set(map(str, d["mix_of"])) for d in directions(data)):
+        return None
+    return asked
 
 
 def chosen(project):
     """The direction the owner chose, or None when there is none or it changed since."""
-    data = data_of(project)
-    choice = table(data.get("choice"))
-    one = next((d for d in directions(data) if d["id"] == choice.get("direction")), None)
-    same = one and choice.get("sha") == seal(data, one["id"], choice.get("mix"), text(project, PAGE))
-    return one if same else None
+    return uixlib.look_chosen(data_of(project), text(project, PAGE))
 
 
 def network(value):
@@ -132,8 +150,8 @@ class Page(html.parser.HTMLParser):
 
 
 def check(project):
-    """Findings L01 to L07."""
-    data, found = data_of(project), []
+    """Findings L01 to L10."""
+    data, found, known = data_of(project), [], styles()
 
     def add(code, message, level="error", rel=JSON, line=0):
         found.append(Finding(code, level, rel, line, message, ""))
@@ -150,7 +168,7 @@ def check(project):
             add("L01", "Direction %s has no \"id\" of its own." % name)
         ids.add(name)
         for key in ("idea", "remember", "risk"):
-            if not filled(one.get(key)):
+            if not worded(one.get(key)):
                 add("L01", "Direction \"%s\" has no \"%s\"." % (name, key))
         for axis in AXES:
             if not filled(table(one.get("axes")).get(axis)):
@@ -159,13 +177,25 @@ def check(project):
         if not isinstance(facts, list) or not any(map(filled, facts)):
             add("L04", "Direction \"%s\" names no fact of this product under \"from\". A look that fits any product "
                        "is thrown away." % name)
-    if len(all_of) < LEAST:
-        add("L02", "%d directions. Draw at least %d, so that the owner compares and does not only nod." % (len(all_of), LEAST))
+        if not LAWS[0] <= len(laws_of(one)) <= LAWS[1]:
+            add("L08", "Direction \"%s\" has %d laws. Write %d to %d under \"laws\": what an edge means, what a shadow means, how a "
+                       "chosen thing looks." % (name, len(laws_of(one)), *LAWS))
+        near = table(one.get("near"))
+        if near.get("style") != "none" and known and near.get("style") not in known or not worded(near.get("different")):
+            add("L09", "Direction \"%s\" does not say which style of the library is closest. Write \"near\": {\"style\": an id of "
+                       "`library.py list` or \"none\", \"different\": what is not the same}." % name)
+        for source in one.get("mix_of") if isinstance(one.get("mix_of"), list) else []:
+            if source not in {d["id"] for d in all_of} or source == name:
+                add("L10", "Direction \"%s\" is a mix of \"%s\", which is not there." % (name, source))
+    own = [d for d in all_of if not d.get("mix_of")]
+    if len(own) < LEAST:
+        add("L02", "%d directions. Draw at least %d, so that the owner compares and does not only nod." % (len(own), LEAST))
     for n, one in enumerate(all_of):
         for other in all_of[n + 1:]:
             same = [a for a in AXES if filled(table(one.get("axes")).get(a))
                     and table(one["axes"])[a].strip().lower() == str(table(other.get("axes")).get(a) or "").strip().lower()]
-            if len(same) >= SAME:
+            related = {one["id"], other["id"]} & set(map(str, (one.get("mix_of") or []) + (other.get("mix_of") or [])))
+            if len(same) >= SAME and not related:
                 add("L03", "\"%s\" and \"%s\" are the same in %s. That is one direction in two colours."
                     % (one["id"], other["id"], ", ".join(same)))
     source = text(project, PAGE)
@@ -181,7 +211,10 @@ def check(project):
                            "reason in \"leave_out\"." % (one["id"], ", ".join(missing), one["id"]), rel=PAGE)
         for line, link in page.loads:
             add("L06", "The page loads \"%s\". Only Google Fonts may come from the network here." % link[:80], rel=PAGE, line=line)
-    if not chosen(project):
+    if undrawn(data):
+        add("L07", "The owner asked for a mix that nobody has drawn yet: \"%s\" with %s. Draw it as one direction more (\"mix_of\"), and show it."
+            % (undrawn(data)["direction"], ", ".join("%s from \"%s\"" % m for m in table(undrawn(data).get("mix")).items())), "warning")
+    elif not chosen(project):
         add("L07", "The chosen direction changed after the choice. Show it again." if table(data.get("choice")).get("direction")
             else "The owner has not chosen a direction yet.", "warning")
     return found
@@ -387,10 +420,13 @@ def choose(project, wanted, words, mix):
     if more:
         raise Refused("The sentence also names \"%s\". Give --mix for each part that is taken from it, or ask the owner which one "
                       "they mean." % "\", \"".join(more))
-    data["choice"] = {"direction": wanted, "mix": parts, **({"said": owner.Verdict(owner.YES, "", row).proof()} if row else {"words": words}),
-                      "at": uixlib.now_iso(), "date": uixlib.today(), "sha": seal(data, wanted, parts, text(project, PAGE))}
+    # Nobody can say yes to a mix that they have not seen. It is written down, drawn as one direction more, and chosen then.
+    data.pop("asked", None)
+    data.pop("choice", None)
+    data["asked" if parts else "choice"] = {"direction": wanted, "mix": parts, **({"said": owner.Verdict(owner.YES, "", row).proof()} if row else {"words": words}),
+                      "at": uixlib.now_iso(), "date": uixlib.today(), "sha": uixlib.look_seal(data, wanted, parts, text(project, PAGE))}
     uixlib.write_json(project.path(*JSON.split("/")), data)
-    return data["choice"]
+    return data.get("choice") or data["asked"]
 
 
 def build(project):
@@ -406,9 +442,9 @@ def main(argv=None):
     common.add_argument("--json", action="store_true", help="print one JSON object")
     parser = argparse.ArgumentParser(prog="look.py", description="The look: drawn directions, the owner's choice, signs of a dated look.")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("check", parents=[common], help="findings L01 to L07")
+    commands.add_parser("check", parents=[common], help="findings L01 to L10")
     commands.add_parser("build", parents=[common], help="check, then write dist/look.html")
-    one = commands.add_parser("choose", parents=[common], help="save the direction the owner chose")
+    one = commands.add_parser("choose", parents=[common], help="save the direction the owner chose, or note a mix that must be drawn first")
     one.add_argument("--direction", required=True, metavar="ID")
     one.add_argument("--words", help="the owner's sentence, unchanged; only needed where the hooks do not run")
     one.add_argument("--mix", action="append", default=[], metavar="PART=ID", help="a part taken from another direction")
@@ -421,7 +457,10 @@ def main(argv=None):
         project = uixlib.find_project(args.project)
         if args.command == "choose":
             made = choose(project, args.direction, args.words, args.mix)
-            shown, lines, code = made, ["saved: %s%s" % (made["direction"], "".join(", %s from %s" % m for m in made["mix"].items()))], 0
+            shown, code = made, 0
+            lines = ["saved: %s" % made["direction"]] if not made["mix"] else [
+                "noted, not chosen yet: %s, with %s" % (made["direction"], ", ".join("%s from %s" % m for m in made["mix"].items())),
+                "Next: uixmap-stylist with MODE: mix draws it as one direction more. Show it. The owner says yes to what they see."]
         elif args.command == "signs":
             seen = signs(project)
             many = len(seen) >= SIGNS

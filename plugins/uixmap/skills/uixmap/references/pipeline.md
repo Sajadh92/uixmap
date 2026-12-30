@@ -34,9 +34,9 @@ One project can have several interfaces, for example a customer app and an admin
 
 ## Stage 4. Backend and opportunities
 
-- **Who:** a reader for what is still unread in the API, the analyst, and `uixmap-opportunity` when `project.query` is `dynamicwhere` or `contract`, or when the backend is C#.
+- **Who:** a reader for what is still unread in the API, and `uixmap-backend`. Its mode `map` runs when `project.query` is `dynamicwhere` or `contract`, or when the backend is C#.
 - **Steps:** `backend.md` and `dynamicwhere.md`.
-- **Order:** the opportunity map first, then the analyst with `MODE: backend`, then the script:
+- **Order:** the opportunity map first, then the same agent with `MODE: link`, then the script:
 
 ```
 backend.py compile
@@ -70,7 +70,7 @@ backend.py check
 
 ## Stage 7. Base boards
 
-- **Who:** `uixmap-designer`, one board at a time, in the order of `needs`.
+- **Who:** `uixmap-stylist` for the design system, header, menu, messages and components, `uixmap-designer` for the logo and the rest. One board at a time, in the order of `needs`.
 - **Steps:** skill `uixmap-board`.
 - **The look comes first.** After the logo board and before the design system, `uixmap-stylist` draws at least three directions on one real screen, and the user chooses: `look.md`. A design system without a chosen look only looks correct.
 - **Stop after each board.** Later boards inherit from these, so a mistake here is copied everywhere.
@@ -95,7 +95,7 @@ backend.py check
 
 ## Stage 9. Checks and reviewers
 
-- **Who:** `check.py`, the self-check inside each board, `uixmap-reviewer`, and helpers if present.
+- **Who:** `check.py`, the self-check inside each board, `uixmap-reviewer` for the content, `uixmap-style-reviewer` for the pictures, and helpers if present.
 - **Steps:** `gates.md`.
 - **Pass** means no error from `check.py` and no open critical or high finding.
 - **Stops when something fails.** Show what failed. Never call a skipped check a pass: write "not checked" and the reason.
@@ -152,7 +152,7 @@ What it means:
 | Missing | What happens |
 |---|---|
 | Python | Stop. Explain how to install it. There is no other way in this version |
-| abofles | The plugin's seven agents do all the work. Lost: choosing a model for each task, special reviewers, a cost receipt. The result file is the same |
+| abofles | The plugin's eight agents do all the work. Lost: choosing a model for each task, special reviewers, a cost receipt. The result file is the same |
 | Better Design | The plugin's own method and checks are enough. Lost: outside design system examples and outside checks. The result file is the same, with the line "not checked" |
 | Browser tool | The reviewer reads the board's code and does not see it drawn. The board says "nobody has recorded a check yet" until a person looks at this build and the check is saved |
 | Agents | One board as an artifact, and a list of what was skipped |

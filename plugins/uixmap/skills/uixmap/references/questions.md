@@ -102,7 +102,7 @@ Turn it into a value only when the meaning is certain:
 
 A text answers only its own question. It is never an approval of a file or a board, and never a yes to publish, install, connect or open issues.
 
-Check what the user gives: a logo, a colour, a font, an icon set. If it does not fit, say why and offer another. If the user still wants it, follow the exceptions section of `project-rules.md`.
+Check what the user gives: a logo, a colour, a font, an icon set. A font file: `glyphs.py about --font <file>` tells its licence and its digits, and `glyphs.py check` its letters. Say it now, not when the design system is drawn. If it does not fit, say why and offer another. If the user still wants it, follow the exceptions section of `project-rules.md`.
 
 ## Small boards in the middle of the work
 

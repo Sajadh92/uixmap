@@ -34,7 +34,8 @@ import uixlib
 
 SCRIPT_GATES = ("build", "check", "baseboards", "tokens", "rules", "backend")
 MAIN_REVIEWERS = ("uixmap-reviewer", "abofles-uiux")        # one of them must have reviewed this build
-REVIEWERS = MAIN_REVIEWERS + ("abofles-qa", "better-design", "analyst-backend")
+LOOK_REVIEWERS = ("uixmap-style-reviewer", "abofles-uiux")   # and one of them must have been asked about the look
+REVIEWERS = MAIN_REVIEWERS + ("uixmap-style-reviewer", "abofles-qa", "better-design", "uixmap-backend")
 LEVELS = ("critical", "high", "medium", "low")
 SERIOUS = LEVELS[:2]
 NAME = re.compile(r"[a-z][a-z0-9-]*")
@@ -422,6 +423,9 @@ def _judge(record, changed, shown):
         gaps.append("the sources changed after the last build")
     if not any(name in by and by[name]["status"] == "done" for name in MAIN_REVIEWERS):
         gaps.append("no complete review of this build by %s" % " or ".join(MAIN_REVIEWERS))
+    # A look that could not be judged, because no picture could be taken, is said under "not checked" and stops nothing.
+    if not any(name in by for name in LOOK_REVIEWERS):
+        gaps.append("no review of the look of this build by %s" % " or ".join(LOOK_REVIEWERS))
     gaps += ["the review of %s cannot be read" % r["by"] for r in record["unreadable"]]
     gaps += ["script gate %s was not run on this build" % n for n in SCRIPT_GATES if scripts[n] == "not checked"]
     record.update(not_checked=missing, open=count, result="fail" if fails else "incomplete" if gaps else "pass",

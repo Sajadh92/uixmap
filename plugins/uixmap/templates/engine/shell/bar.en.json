@@ -40,7 +40,7 @@
   "stale.engine": "engine changed",
   "stale.base": "base changed",
   "stale.rule": "rule changed",
-  "check.ok": "Self-check: 0 issues",
+  "check.ok": "Measures only, not a review: 0 issues",
   "check.issues": "{n} issues",
   "check.frames": "{n} frames",
   "check.copy": "Copy result",

@@ -48,3 +48,8 @@
 .t-system-tag{padding:0 8px;border:1px dashed var(--wb-edge);border-radius:999px;font-size:.875rem;font-weight:400}
 .t-system-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:8px 16px;font-size:.875rem}
 .t-system-facts dt{color:var(--wb-muted)}
+.t-system-idea{max-inline-size:75ch;font-size:1.25rem;font-weight:600;line-height:1.5}
+.t-system-laws{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;padding:0;list-style:none;counter-reset:law}
+.t-system-look > .t-system-facts{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));font-size:1rem}
+.t-system-laws li{counter-increment:law;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;font-size:1rem;line-height:1.6}
+.t-system-laws li::before{content:counter(law);display:grid;place-items:center;inline-size:28px;block-size:28px;border-radius:50%;background:var(--wb-on);color:var(--wb-on-fg);font-size:.875rem;font-weight:600}

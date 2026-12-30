@@ -1,6 +1,6 @@
 # DynamicWhere.ex sources
 
-Read this in stage 4 when `project.query` is `dynamicwhere` or `contract`, or when the backend is C#. It is the `SOURCES` file of the agent `uixmap-opportunity`.
+Read this in stage 4 when `project.query` is `dynamicwhere` or `contract`, or when the backend is C#. It is the `SOURCES` file of the agent `uixmap-backend`.
 
 Give the agent `MODE: map`. For a backend that is not C#, a second run has `MODE: contract`.
 

@@ -53,7 +53,7 @@ gates.py budget check --board <board>
 
 Exit code 3: start no agent, tell the user the numbers, and stop. Only the user raises a limit. With no limit it passes.
 
-Then send the agent `uixmap:uixmap-designer`. Its prompt starts with these lines. `BOARD` is always there, because the cost of a run is counted by it:
+Then send the agent `uixmap:uixmap-designer`. For a board that shows shared parts (design system, header, menu, messages and states, components) send `uixmap:uixmap-stylist` instead, with the same lines and two more: `MODE: parts` and `HOW: <full path of uixmap-designer.md>`. The prompt starts with these lines. `BOARD` is always there, because the cost of a run is counted by it:
 
 ```
 BOARD: <id>
@@ -82,7 +82,7 @@ The designer reads no engine file and no script. What it could not find stands u
 Handle the designer's `REQUESTS` yourself, one by one:
 
 - `strings`: add the text in every chosen language, all in one go: `scaffold.py texts --from <file>`, JSON in the form `{"<key>":{"<lang>":"<text>"}}`. A text that is there already changes only with `--replace`.
-- `component`: add or change the shared component, or an icon of the sprite (`../uixmap/references/components.md`). Never leave a private copy in a page.
+- `component`: the page waits. Add the part to `parts.json`, let `uixmap-stylist` draw it with every state (`MODE: parts`), build and look at the components board, then send the designer on (`../uixmap/references/parts.md`). An icon goes in the sprite. Never leave a private copy in a page.
 - `project-rule`: follow `project-rules.md`. No reason or no source means no rule.
 - `status`: change `boards.json`.
 - A need of a screen that has no gap yet: `../uixmap/references/backend.md`, section 3.
@@ -93,7 +93,7 @@ Compare `decisions.json` with RULES. A rule with a mark `x` (core, safety, WCAG)
 
 1. `build.py build --board <board>`
 2. `check.py --board <board>`
-3. `baseboards.py` with `check --board <board>`: open items of the cover file, starters that were not redesigned, missing accessibility. B01, B10 and B16 (the full text) are warnings on a draft and errors once the board is `proposed`.
+3. `baseboards.py` with `check --board <board>`: open items of the cover file, starters that were not redesigned, missing accessibility. B01, B10, B16 (the full text), B17 and B18 (the parts) are warnings on a draft and errors once the board is `proposed`.
 4. Tokens, rules and backend. Then save the exit codes of the six gates. Write the real codes, and leave out what you did not run:
 
 ```
@@ -112,7 +112,7 @@ Nobody else can look at the drawn board, so do it now, after the last build: ope
 
 Ask the limit again (step 4). Then send `uixmap:uixmap-reviewer` with `BOARD`, `FOLDER`, `DIST` (the built file), `RULES` (the same file as for the designer, and `decisions.json`), `OPPORTUNITIES` (the map and the designer's answers, or none), `SOURCE` (the same as for the designer), `GATES` (`../uixmap/references/gates.md`, and a file with the output of step 6) and `SEEN` (the folder `seen` and the `<id>` of this build, or none). If abofles is installed, its UI and QA reviewers may work beside it.
 
-On the design system and components boards also run `look.py signs`, and give its output to the reviewer. Three signs or more: compare with the chosen look before you show the board.
+**The look is judged apart.** Send `uixmap:uixmap-style-reviewer` beside it, with `BOARD`, `SEEN`, `STYLE` (`look/look.json` and the pictures of the chosen direction), `FAMILY` (the newest pictures of the design system and components boards), `LOOK` (`../uixmap/references/look.md`), `SIGNS` (the output of `look.py signs`) and `NOTES` (what the owner said before about how things look: `rules.py note list`). Its `<by>` is `uixmap-style-reviewer`. A fault in a shared part goes to the stylist, not to this board.
 
 Save each reply unchanged, then ask for the result. `<by>` is the name of the reviewer, `uixmap-reviewer` for ours. `<hash>` is `build:` from `gates.py collect --board <board>`, taken before you send the reviewer (`gates.md`, section 4). A reply that is not saved goes back to its reviewer: never repair it yourself.
 
@@ -124,7 +124,7 @@ gates.py check --board <board>
 
 `check` exits 0 only when the board passes. `incomplete` means that something was not run on this build. A missing helper is written as not checked. It fails nothing and passes nothing.
 
-`VERDICT: fail` goes back to step 4 with the findings. If the same finding comes back a second time, stop and show it to the user. If nobody saw the board in a browser, say so.
+`VERDICT: fail` goes back to step 4 with the findings of both reviewers together. **Two rounds at most**, then show the board to the user with what is still open, in plain words. If the same finding comes back a second time, stop at once and show it. If nobody saw the board in a browser, say so.
 
 ## 8. Show and stop
 
@@ -138,7 +138,7 @@ After their message:
 - **It is a yes, in any wording:** `build.py approve --shown`. It saves the board and its new rules together and sets the status in `boards.json` too. Build again, tell the user in one line what was approved and when, and tell them if it notes a base board that is not approved yet.
 - **It is not clear:** run the same command as a plain command of its own. The user is asked once in a window. "Continue" and "do not ask me" approve nothing.
 - **It is about UIX-Map itself** (its bar, its questions, its own pages), not about their design: `rules.py note add --about uixmap --words "<exact words>"`, and tell them the number it gives. It makes no project rule.
-- **It has notes:** save the exact words with `rules.py note add`, then follow the user note section of `project-rules.md`. A note that is right and holds in more places becomes a project rule. Then go back to step 4.
+- **It has notes:** save the exact words with `rules.py note add`, then follow the user note section of `project-rules.md`. A note that is right and holds in more places becomes a project rule. **One note is enough:** before you change anything, find every part and every board with the same fault, correct them together, and tell the user which ones. Then go back to step 4.
 
 ## Changing an approved board
 

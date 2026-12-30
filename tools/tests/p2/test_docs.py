@@ -22,18 +22,20 @@ AGENT_TOOLS = {
     "uixmap-reader": ("Read, Grep, Glob, Write", "sonnet"),
     "uixmap-coverage": ("Read, Grep, Glob, Write", "sonnet"),
     "uixmap-analyst": ("Read, Grep, Glob, Write", "inherit"),
-    "uixmap-opportunity": ("Read, Grep, Glob, WebFetch, Write", "sonnet"),
+    "uixmap-backend": ("Read, Grep, Glob, WebFetch, Write", "inherit"),
     "uixmap-designer": ("Read, Grep, Glob, Write, Edit", "inherit"),
     "uixmap-reviewer": ("Read, Grep, Glob", "sonnet"),
+    "uixmap-style-reviewer": ("Read, Grep, Glob", "inherit"),
     "uixmap-stylist": ("Read, Grep, Glob, Write, Edit", "inherit"),
 }
 REPLY_KEYS = {
     "uixmap-reader": ("STATUS", "REPORT", "READ", "NEEDS"),
     "uixmap-coverage": ("STATUS", "REPORT", "COVERED", "GAPS", "VERDICT"),
     "uixmap-analyst": ("STATUS", "WROTE", "INTERFACE", "KNOWN", "SCREENS", "NOTES"),
-    "uixmap-opportunity": ("STATUS", "REPORT", "FEATURES", "NOT READ"),
+    "uixmap-backend": ("STATUS", "REPORT", "FEATURES", "NOT READ"),
     "uixmap-designer": ("STATUS", "BOARD", "WROTE", "RULES", "REQUESTS", "NOT DONE"),
     "uixmap-reviewer": ("STATUS", "BOARD", "SEEN IN BROWSER", "FINDINGS", "VERDICT"),
+    "uixmap-style-reviewer": ("STATUS", "BOARD", "SEEN IN BROWSER", "FINDINGS", "VERDICT"),
     "uixmap-stylist": ("STATUS", "WROTE", "DIRECTIONS", "STRONGEST", "FONTS", "NEEDS"),
 }
 # Commands promised by the P1, P2 and P3 plans.
@@ -48,9 +50,9 @@ COMMANDS = {
     "check.py": set(),
     "library.py": {"list", "get"},
     "look.py": {"check", "build", "choose", "signs"},
-    "glyphs.py": {"check"},
+    "glyphs.py": {"check", "about"},
     "rules.py": {"match", "show", "conflicts", "decide", "rule", "note", "waiver", "spec", "trace", "check"},
-    "baseboards.py": {"list", "plan", "init", "starter", "check", "report"},
+    "baseboards.py": {"list", "plan", "init", "starter", "check", "report", "parts"},
     "export.py": {"i18n", "pdf"},
     "backend.py": {"compile", "collect", "cover", "check", "contract", "opportunities", "gap", "issues"},
     "gates.py": {"scripts", "collect", "check", "finding", "status", "cost", "budget", "review"},
@@ -151,7 +153,7 @@ class Skills(unittest.TestCase):
 
     def test_named_agents_exist(self):
         for path in p2_docs():
-            for agent in set(re.findall(r"\buixmap:(uixmap-[a-z]+)", read(path))):
+            for agent in set(re.findall(r"\buixmap:(uixmap-[a-z-]+[a-z])", read(path))):
                 with self.subTest(path=path.name, agent=agent):
                     self.assertTrue((AGENTS / (agent + ".md")).is_file())
 

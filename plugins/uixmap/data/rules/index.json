@@ -1,13 +1,13 @@
 {
  "version": "2026-12-28",
  "source_date": "2026-12-28",
- "hash": "7fd6f0566109658531eb34966a981ef64cf3b1a505b16b3ac4f9453053901847",
+ "hash": "d50c62886682ab18ac9486fdd901c67b852b2a19fa187ddd2eed1f6667378de4",
  "counts": {
-  "rules": 672,
+  "rules": 673,
   "groups": 21,
-  "core": 31,
+  "core": 32,
   "guard": 18,
-  "always": 43,
+  "always": 44,
   "with_when": 115
  },
  "facets": [
@@ -123,8 +123,8 @@
    "en": "States and feedback",
    "ar": "الحالات والردود على المستخدم",
    "file": "ST.json",
-   "rules": 67,
-   "bytes": 50971
+   "rules": 68,
+   "bytes": 52501
   },
   {
    "id": "FM",
@@ -559,6 +559,7 @@
   {"id":"ST67","g":"ST","level":"recommended","guard":false,"about":{"part":["status","form"]},"when":{"net":["offline"]},"suits":{"job":["enter"],"screen":["phone"],"stakes":["costly"]},"h":"df58cca75d36"},
   {"id":"ST68","g":"ST","level":"recommended","guard":false,"about":{"part":["message","overlay"]},"when":{},"suits":{"host":["app-mobile","web"],"habit":["rare"],"pull":["choice"]},"h":"a46dbc10b1f5"},
   {"id":"ST69","g":"ST","level":"recommended","guard":false,"about":{"part":["status","form"],"job":["enter","plan"]},"when":{},"suits":{"net":["weak"],"shape":["grid"],"stakes":["costly"]},"h":"fcb49d1dc113"},
+  {"id":"ST70","g":"ST","level":"core","guard":false,"x":"core","about":{"part":["message","status"]},"when":{},"suits":{},"h":"b0d7b03a3669"},
   {"id":"FM1","g":"FM","level":"core","guard":false,"x":"core","about":{"part":["field","access"]},"when":{},"suits":{"job":["enter","signin"],"habit":["rare"],"lang":["multilang"]},"h":"271cd4926371"},
   {"id":"FM2","g":"FM","level":"recommended","guard":false,"about":{"part":["field"]},"when":{},"suits":{"job":["enter","signin"],"pull":["errand"],"habit":["rare"]},"h":"7fb28c794d2f"},
   {"id":"FM3","g":"FM","level":"recommended","guard":false,"x":"wcag","about":{"part":["form","message","access"]},"when":{},"suits":{"job":["enter"],"screen":["phone"],"volume":["many"],"habit":["regular"]},"h":"2bcdb9f53b2e"},

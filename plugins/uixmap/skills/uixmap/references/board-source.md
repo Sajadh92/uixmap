@@ -45,7 +45,8 @@ It draws the token files, so most of the work is there. A designer sends each ch
 - **Name.** Each value is `{"$value": ...}`, and may have a `"$why"`. The path is the name of the variable, with `-` for the dot: `bg.raised` is `--bg-raised`, `space.4` is `--space-4`, `type.size.md` is `--type-size-md`. Only small letters, digits and `-`.
 - **Pairs.** `pairs` in `semantic.json` says which two colours meet: `min` 4.5 for text, 3 for large text, borders, fills and the focus ring. Only a pair is measured. The check asks for a pair for each `text`, `action`, `link` and status text. For any new surface, such as a hover or a raised one, **you** add a pair for every text, link, border and ring that can stand on it. Nothing reports a forgotten one.
 - **Less motion** and text at 200% are made by the build. You write no token for them.
-- **`sections`** picks the parts of the board, in order. Empty means all, but `DS-10` only when the project has no components board, because the components have their own: `DS-01` ramps, `DS-02` colours by job, `DS-03` type, `DS-04` space, `DS-05` corners and borders, `DS-06` shadows, `DS-07` motion, `DS-08` base layer, `DS-09` touch size, `DS-10` components, `DS-11` icons.
+- **Fonts.** `fonts` in `type.json`, one row for each file and weight: `{"family":"Cairo","weight":400,"langs":["ar"],"file":"vendor/fonts/Cairo-Regular.woff2","license":"OFL"}`. `family` also stands in the `family` list of its languages, `weight` is a value of `weight`. An open licence goes inside the boards (`OFL`, `Apache`, `MIT`, `CC0`, `UFL`). Any other word keeps the file out, and the board shows the installed font: `look.md` has the check and the local preview.
+- **`sections`** picks the parts of the board, in order. Empty means all, but `DS-10` only when the project has no components board, because the components have their own: `DS-00` the chosen style and its laws (always first), `DS-01` ramps, `DS-02` colours by job, `DS-03` type, `DS-04` space, `DS-05` corners and borders, `DS-06` shadows, `DS-07` motion, `DS-08` base layer, `DS-09` touch size, `DS-10` components, `DS-11` icons.
 - **Components** are drawn with each variant and each state of `meta.json`. `sample` in `meta.json` gives the props for this drawing.
 - **`shell/base.css`** styles the bare elements, with tokens only. Its own classes start with `b-`. What must be in it: C10 in section 8.
 
@@ -177,7 +178,7 @@ Then `build.py build --all` and `check.py`.
 | C03 | One copy of each part | Do not style a `c-` class outside its component. Make the same block in two pages a component |
 | C04 | Names with a prefix | `p-`, `t-`, `c-`, `b-` and the own name. `is-...` only beside an own class. An own variable starts with `--_` |
 | C05 | Every key in every language, no empty text, all six data sets | Add the text or the set. A warning: a key nobody uses, a key that code puts together, a name with no other language |
-| C06 | A font file has all letters of its languages | Another font, or `langs` in `type.json` says which languages it serves |
+| C06 | A font file has all letters of its languages | Another font, or `langs` in `type.json` says which languages it serves. Warnings: the file names another licence, or its digits need `lining-nums` too |
 | C07 | Same colour names in all themes, and each pair reaches its `min` | Change the reference, not the `min`. Colours that look alike are a warning: add an icon and text |
 | C08 | Each screen has states, with `loading`, `empty`, `error` | Draw it, or a reason of 10 letters or more in `notApplicable` |
 | C09 | A rule has `why` and `source` | A `type` `file`, `page` or `user`, with its `ref`. A rule on a board also has `try` |

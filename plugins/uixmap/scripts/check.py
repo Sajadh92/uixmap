@@ -928,6 +928,26 @@ def c06(ctx):
             if result["result"] == "missing" and result["unjoined"]:
                 found.append(ctx.error("C06", rel, line, "Font \"%s\" lacks joined forms for \"%s\": %s"
                                        % (name, lang, _code_points(result["unjoined"]))))
+        found += _font_itself(ctx, rel, line, font)
+    return found
+
+
+def _font_itself(ctx, rel, line, font):
+    """What the file says about its licence, and whether its digits stand in columns the way the CSS asks."""
+    name, found = font["file"], []
+    said = glyphs.about(ctx.project.path(*name.split("/")))
+    if "problem" in said:
+        return found
+    if said["licence"]["result"] == "closed" and re.match(r"(?i)\s*(?:SIL )?(?:OFL|Open Font|Apache|MIT|CC0)", str(font.get("license") or "")):
+        found.append(ctx.warning("C06", rel, line, "Font \"%s\" is written down as \"%s\", but the file says: %s"
+                                 % (name, font["license"], said["licence"]["says"][:120])))
+    row = said["digits"].get("0-9")
+    asked = [f for f in uixlib.iter_source_files(ctx.project, (".css",)) if "tabular-nums" in ctx.text(f)] if row and row["result"] in ("css", "no") else []
+    wrong = [f for f in asked if row["result"] == "no" or "lining-nums" in row["css"] and "lining-nums" not in ctx.text(f)]
+    if wrong:
+        found.append(ctx.warning("C06", rel, line, "The digits of \"%s\" %s: %s" % (
+            name, "never stand in columns, also not with tabular-nums. Take another font for amounts" if row["result"] == "no"
+            else "need \"%s\". With tabular-nums alone they go up and down" % row["css"], ", ".join(wrong[:5]))))
     return found
 
 

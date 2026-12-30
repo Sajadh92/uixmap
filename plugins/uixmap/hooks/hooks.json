@@ -53,7 +53,7 @@
     ],
     "SubagentStop": [
       {
-        "matcher": "uixmap-designer$",
+        "matcher": "uixmap-(designer|stylist)$",
         "hooks": [
           {
             "type": "command",

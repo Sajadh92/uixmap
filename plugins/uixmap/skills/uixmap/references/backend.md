@@ -8,8 +8,8 @@ Agents read and write lines. `backend.py` numbers, checks and renders them. You 
 
 | File | Who writes it |
 |---|---|
-| `api-map.lines.md`, `screens.lines.md`, `gaps.lines.md` | `uixmap-analyst`, mode `backend` |
-| `opportunities.md`, `dynamicwhere-contract.md` | `uixmap-opportunity` |
+| `api-map.lines.md`, `screens.lines.md`, `gaps.lines.md` | `uixmap-backend`, mode `link` |
+| `opportunities.md`, `dynamicwhere-contract.md` | `uixmap-backend`, modes `map` and `contract` |
 | `api-map.json`, `gaps.json`, `matrix.json`, `GAPS.md` | `backend.py` |
 | `CONTRACT.md` | `backend.py contract`, only when there is no backend |
 | `issues.json`, `issue-bodies/`, `issues.log.json` | `backend.py issues ...` |
@@ -28,7 +28,7 @@ A file that was read in part is not read. Send a reader for the rest before the 
 
 ## 3. The three lines files
 
-First send `uixmap:uixmap-opportunity` when `dynamicwhere.md` asks for it. Then send `uixmap:uixmap-analyst` with `MODE: backend`. One agent for all interfaces, because the files are shared.
+First send `uixmap:uixmap-backend` with `MODE: map` when `dynamicwhere.md` asks for it. Then send it again with `MODE: link`. One agent for all interfaces, because the files are shared.
 
 Fields are divided by ` | `. The number of fields is fixed, and an empty one is `-`. Evidence has the forms of `reading.md`.
 

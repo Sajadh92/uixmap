@@ -131,10 +131,10 @@ class Fonts(Case):
         result = self.check(font([ALEF, BEH], tables={"morx": b"\0" * 8}))     # a letter that is not there is certain
         self.assertEqual((result["result"], result["missing"], result["unjoined"]), ("missing", [REH], []))
 
-    def test_woff2_is_not_checked(self):
+    def test_a_broken_woff2_is_not_checked(self):
         result = self.check(b"wOF2" + b"\0" * 60)
         self.assertEqual(result["result"], "not checked")
-        self.assertIn("WOFF2", result["reason"])
+        self.assertIn("damaged", result["reason"])
 
     def test_woff_reads_like_the_ttf(self):
         for forms in (FORMS, dict(FORMS, medi=[REH])):

@@ -28,7 +28,7 @@ MARKER = ".uixmap.json"
 LOCK_SECONDS = 120
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _WRITTEN_TOP = ("dist", ".dirty")       # folders in which scripts also delete files
-_SKIP_TOP = {"dist", "_engine", ".dirty", "vendor", "brand", "understanding", "backend", "look"}
+_SKIP_TOP = {"dist", "_engine", ".dirty", "vendor", "brand", "understanding", "backend", "look", "reviews", "preview"}
 
 
 class NoProject(Exception):
@@ -185,6 +185,28 @@ def data_dir():
     """Engine data: the pinned copy beside this file, else the plugin data folder."""
     pinned = os.path.join(_HERE, "data")
     return pinned if os.path.isdir(pinned) else os.path.join(os.path.dirname(_HERE), "data")
+
+
+# ---------------------------------------------------------------- the chosen look
+
+def _directions(data):
+    given = data.get("directions") if isinstance(data, dict) else None
+    return [d for d in given if isinstance(d, dict) and isinstance(d.get("id"), str) and d["id"].strip()] if isinstance(given, list) else []
+
+
+def look_seal(data, wanted, mix, page):
+    """The choice holds for what was shown: the direction, those a part is taken from, and the page that draws them."""
+    names = {wanted} | {v for v in (mix if isinstance(mix, dict) else {}).values() if isinstance(v, str)}
+    shown = [[d for d in _directions(data) if d["id"] in names], page]
+    return sha256_bytes(json.dumps(shown, ensure_ascii=False, sort_keys=True).encode("utf-8"))[:16]
+
+
+def look_chosen(data, page):
+    """The direction of look/look.json that the owner chose, or None when there is none or it changed since."""
+    choice = data.get("choice") if isinstance(data, dict) else None
+    choice = choice if isinstance(choice, dict) else {}
+    one = next((d for d in _directions(data) if d["id"] == choice.get("direction")), None)
+    return one if one and choice.get("sha") == look_seal(data, one["id"], choice.get("mix"), page) else None
 
 
 # ---------------------------------------------------------------- files and hashes

@@ -379,6 +379,7 @@ class Content:
         self.stress = {lang: self._json("data/fixtures/stress.%s.json" % lang) for lang in source.langs}
         self.devices, self.roles = self._devices_and_roles()
         self.rules, self.rules_spec = self._rules()
+        self.held = []              # fonts that stay out: (family, file, type, the rule that stands in the page instead)
         self.fonts, self.font_rows = self._fonts()
         self.gaps = self._gaps() if self.kind in ("screens", "backend") else None
         self.sprite = self._text("brand/icons/sprite.svg")
@@ -609,6 +610,8 @@ class Content:
                 names = ["%s %s" % (family, name), "%s-%s" % (family.replace(" ", ""), name), family]
                 out.append('@font-face{font-family:"%s";font-weight:%d;src:%s}'
                            % (family, weight, ",".join('local("%s")' % n for n in names)))
+                if mime:
+                    self.held.append((family, rel, mime, out[-1]))
                 continue
             if not mime or not self.reader.exists(rel):
                 self._fault("tokens/type.json", 'Font file "%s" does not exist or is not TTF, OTF, WOFF or WOFF2.' % rel)
@@ -756,7 +759,20 @@ class Content:
                 for name in own.get("components") or []:
                     if isinstance(name, str) and name in usage and board["id"] not in usage[name]:
                         usage[name].append(board["id"])
-        return {"usage": usage}
+        return {"usage": usage, "look": None if self.id.endswith("-components") else self._look_card()}
+
+    def _look_card(self):
+        """What the design system board tells about the look that the owner chose, or None."""
+        data, page = self._peek("look/look.json"), "look/directions.html"
+        self.around.update((page, page + "/?"))
+        one = uixlib.look_chosen(data, self.reader.bytes(page).decode("utf-8-sig", "replace") if self.reader.exists(page) else "")
+        if not one:
+            return None
+        near = one.get("near") if isinstance(one.get("near"), dict) else {}
+        style = near.get("style")
+        return {"name": one.get("name") or {}, "idea": one.get("idea") or "", "remember": one.get("remember") or "",
+                "laws": [law for law in one.get("laws") or [] if law] if isinstance(one.get("laws"), list) else [],
+                "near": style if isinstance(style, str) and style != "none" else "", "different": near.get("different") or ""}
 
     def _native(self, meta):
         """Native names of a component on the platforms of this board."""
@@ -907,6 +923,8 @@ class Content:
             shown = self.extra["backend"]
             parts["backend"] = {"source": shown["source"], "mode": shown["mode"], "rows": shown["rows"], "screens": shown["screens"],
                                 "gaps": [{k: v for k, v in gap.items() if k != "issue"} for gap in shown["gaps"]]}
+        if self.extra.get("look"):
+            parts["tokens/look"] = self.extra["look"]
         mapping = {rel: sha for rel, sha in self.reader.inputs.items()
                    if rel not in parts and rel not in self.around
                    and not rel.startswith(("rules/", "understanding/", "shell/bar.", "_engine/assets/shell/bar."))}
@@ -2028,6 +2046,48 @@ def _run(project, only, every, dirty_only, discard_edits):
                        refused, findings, report, "", any(s["blocking"] for s in states.values()), states, tuple(notes))
 
 
+PREVIEW = "preview"
+ONLY_HERE = {"en": "Only on this computer. Nobody has confirmed the licence of %s, so this file must not be shared or put online.",
+             "ar": "على هذا الجهاز فقط. لم يؤكد أحد رخصة %s، فلا تشارك هذا الملف ولا تضعه على الإنترنت."}
+
+
+def preview(project, name):
+    """(path, families): the built board once more with the fonts that stay out of it, so that the owner sees what they choose.
+
+    It stands in a folder of its own that git ignores. No other command reads it, and it is never in dist/."""
+    source = Source(project)
+    board = next((b for b in source.boards if b["id"] == name), None)
+    if not board:
+        raise BuildError("There is no board %s" % name)
+    try:
+        with open(project.path("dist", uixlib.board_file(board)), encoding="utf-8") as fh:
+            text = fh.read()
+    except FileNotFoundError:
+        raise BuildError("The board %s is not built yet. Run build.py build --board %s" % (name, name)) from None
+    held, seen = Content(project, source, board, uixlib.Reader(project), []).held, []
+    for family, rel, mime, rule in held:
+        if not os.path.isfile(project.path(*rel.split("/"))):
+            continue
+        with open(project.path(*rel.split("/")), "rb") as fh:
+            raw = base64.b64encode(fh.read()).decode("ascii")
+        own = rule[:rule.index("src:")] + 'font-display:block;src:url(data:%s;base64,%s) format("%s")}' % (mime[0], raw, mime[1])
+        for old, new in ((uixlib.script_json(rule)[1:-1], uixlib.script_json(own)[1:-1]), (rule, own)):
+            if old in text:
+                text, seen = text.replace(old, new), seen + [family]
+    seen = list(dict.fromkeys(seen))
+    if not seen:
+        raise BuildError("Every font of this board is inside it already, or its file is not there: there is nothing to preview")
+    lang = source.config["project"].get("barLang")
+    note = '<p dir="auto" style="position:fixed;inset:auto 0 0;z-index:99;margin:0;padding:10px 16px;background:#7a1f1f;color:#fff;' \
+           'font:600 15px/1.5 system-ui;text-align:center">%s</p>' % html.escape(ONLY_HERE.get(lang, ONLY_HERE["en"]) % ", ".join(seen))
+    at = text.rfind("</body>")
+    text = text[:at] + note + text[at:] if at >= 0 else text + note
+    uixlib.write_text(project.path(PREVIEW, ".gitignore"), "*\n")
+    path = project.path(PREVIEW, uixlib.board_file(board))
+    uixlib.write_text(path, text)
+    return path, seen
+
+
 class _Outline:
     """The few fields board_state needs from a board that was not read again."""
 
@@ -2136,7 +2196,9 @@ def main(argv=None):
     what.add_argument("--id", help="understanding/<interface> or a board id")
     three.add_argument("--words", help="the user's own sentence, unchanged; only needed where the hooks do not run")
     four = commands.add_parser("undo", help="take back what the last reply approved")
-    for command in (one, two, three, four):
+    five = commands.add_parser("preview", help="one board with a font that nobody has cleared yet, only for this computer")
+    five.add_argument("--board", required=True, metavar="ID")
+    for command in (one, two, three, four, five):
         command.add_argument("--project", metavar="DIR")
         command.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
@@ -2165,6 +2227,11 @@ def main(argv=None):
                 _say("note: it is built on boards that are not approved yet: %s. A change there sends it back to review." % ", ".join(waiting))
             if entry["kind"] == "board" and not args.json:
                 _say("Build again to show it on the boards")
+            return 0
+        if args.command == "preview":
+            path, families = preview(project, args.board)
+            _say(json.dumps({"file": path, "fonts": families}, ensure_ascii=False) if args.json else
+                 "wrote %s with %s. Only for this computer: never share it or put it online" % (path, ", ".join(families)))
             return 0
         if args.command == "status":
             found = status(project)

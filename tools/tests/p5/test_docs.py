@@ -20,8 +20,9 @@ REFS = os.path.join(h.PLUGIN, "skills", "uixmap", "references")
 AGENTS = os.path.join(h.PLUGIN, "agents")
 PATHS = dict({n: os.path.join(REFS, n + ".md") for n in ("backend", "gates", "dynamicwhere", "pipeline")},
              board=os.path.join(h.PLUGIN, "skills", "uixmap-board", "SKILL.md"),
-             **{n: os.path.join(AGENTS, "uixmap-%s.md" % n) for n in ("analyst", "opportunity", "designer", "reviewer")})
-TOOLS = {"analyst": "Read, Grep, Glob, Write", "opportunity": "Read, Grep, Glob, WebFetch, Write",
+             **{n: os.path.join(AGENTS, "uixmap-%s.md" % n) for n in ("analyst", "designer", "reviewer")},
+             specialist=os.path.join(AGENTS, "uixmap-backend.md"))
+TOOLS = {"analyst": "Read, Grep, Glob, Write", "specialist": "Read, Grep, Glob, WebFetch, Write",
          "designer": "Read, Grep, Glob, Write, Edit", "reviewer": "Read, Grep, Glob"}
 
 
@@ -139,7 +140,7 @@ class CommandTest(unittest.TestCase):
 
 class ContractTest(unittest.TestCase):
     def test_the_line_formats_are_the_ones_the_script_reads(self):
-        for doc in ("analyst", "backend"):
+        for doc in ("specialist", "backend"):
             taught = {block.split("\n")[0]: block.split("\n")[1] for block in blocks(text_of(doc)) if block.startswith("# uixmap-")}
             for name, (head, count) in backend.HEADS.items():
                 with self.subTest(doc=doc, file=name):
@@ -148,16 +149,16 @@ class ContractTest(unittest.TestCase):
                     self.assertTrue(backend.ROWS[name]([cell.strip() for cell in sample(taught[head])[2:].split(" | ")]))
 
     def test_the_opportunity_format_is_the_one_the_script_reads(self):
-        for doc in ("opportunity", "dynamicwhere"):
+        for doc in ("specialist", "dynamicwhere"):
             line = next(l for l in text_of(doc).split("\n") if l.startswith("`- <feature>"))
             cells = line.strip("`").split(" | ")
             self.assertEqual([len(cells)] + [cells[i].split(":")[0] for i in (2, 3, 5)], [6, "useful", "screen", "upgrade"])
             self.assertIn("SECTIONS READ: <n> of <m>\nNOT READ: <list or none>", text_of(doc))
 
     def test_modes_are_named(self):
-        self.assertRegex(text_of("analyst"), r"MODE: [^\n]*\bbackend\b")
-        self.assertIn("MODE: map | contract", text_of("opportunity"))
-        self.assertIn("`MODE: backend`", text_of("backend"))
+        self.assertRegex(text_of("analyst"), r"MODE: understanding \| proposals \| parts")
+        self.assertIn("MODE: map | contract | link", text_of("specialist"))
+        self.assertIn("`MODE: link`", text_of("backend"))
         self.assertIn("`MODE: contract`", text_of("dynamicwhere"))
 
     def test_status_words_and_findings_are_all_explained(self):
