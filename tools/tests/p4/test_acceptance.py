@@ -59,7 +59,7 @@ class Dashboard(unittest.TestCase):
     def test_every_board_builds(self):
         code, out, err = self.built
         self.assertEqual(code, 0, out + err)
-        made = sorted(n for n in os.listdir(self.project.path("dist")) if n.endswith(".html"))
+        made = sorted(n for n in os.listdir(self.project.path("dist")) if n.endswith(".html") and not n.startswith("start--"))
         self.assertEqual(made, sorted(os.path.basename(self.page(self.project, b["id"])) for b in self.boards))
         self.assertEqual(len(made), 12)
         for board in self.boards:

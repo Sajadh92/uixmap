@@ -265,7 +265,7 @@ def bad_tags(vocabulary, facet, tags):
 FILE_LINE_RE = re.compile(r"^(.+):(\d+)(?:-(\d+))?$")
 FORM_RE = re.compile(r"^(user|answer|image|figma|web|config|claude):\s*(.*)$", re.S)
 # "check" finds its own two messages by these words.
-LEFT_OPEN = "the user left it open (auto)"
+LEFT_OPEN = "the user left our proposal as it was"
 NOT_BESIDE = "claude: stands only beside"
 
 
@@ -321,7 +321,7 @@ class Evidence:
         return self._lines[path]
 
     def _answers(self):
-        """{question id: True when the user left it open with "auto"}. The newest board of a set decides."""
+        """{question id: True when the user left our proposal as it was, or "auto" on an old page}. The newest board of a set decides."""
         if self._answered is None:
             newest = {}
             folder = os.path.join(self.project.design, "understanding", "answers")
@@ -333,7 +333,8 @@ class Evidence:
                         if isinstance(entry, dict) and entry.get("status") not in ("unanswered", "not_asked", None):
                             place = (key, str(data.get("set")))
                             if rev >= newest.get(place, (0, None))[0]:
-                                newest[place] = (rev, entry.get("options") == ["auto"])
+                                left = entry.get("options") == ["auto"] or key.startswith("T-") and entry.get("status") == "accepted"
+                                newest[place] = (rev, left)
             self._answered = {}
             for (key, _), (_, left) in newest.items():
                 self._answered[key] = left and self._answered.get(key, True)
@@ -385,7 +386,7 @@ class Evidence:
                          "\"answer:%s; <path>:<line>\". The project holds none: \"answer:%s; claude: <reason>\", which means "
                          "chosen by Claude, not confirmed" % (left[0], LEFT_OPEN, left[0], left[0]))
         if not set(left) & set(asked) and any(form and form.group(1) == "claude" for form in forms):
-            found.append("%s %s, and only when the user left that one open (auto)"
+            found.append("%s %s, and only when the user left the proposal there as it was"
                          % (NOT_BESIDE, " or ".join("answer:" + qid for qid in asked) or "a question T-<facet>@<interface>, not here"))
         return [problem for problem in found if problem]
 

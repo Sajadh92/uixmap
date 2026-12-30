@@ -1,0 +1,102 @@
+/* A page of the start of a project. Plain DOM only, so no text of the project can become markup. */
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); }, root = document.documentElement, look = window.UIXLOOK, el = look.el;
+  var data = JSON.parse($('doc-data').textContent), row = data.row;
+  var WORDS = {
+    en: { home: 'All boards', theme: 'Theme', light: 'Light', dark: 'Dark', all: 'All', clear: 'Clear', show: 'Show only', shown: '{n} of {m}', powered: 'Powered by', unknown: 'Not known yet', open: 'Not answered', proposed: 'Waiting for your answer',
+      st: { todo: 'Not started', wip: 'Draft', proposed: 'Waiting for your answer', approved: 'Approved', stale: 'Needs review' } },
+    ar: { home: 'كل اللوحات', theme: 'المظهر', light: 'فاتح', dark: 'داكن', all: 'الكل', clear: 'مسح', show: 'عرض', shown: '{n} من {m}', powered: 'صُنع بواسطة', unknown: 'لا نعرفه بعد', open: 'بلا جواب', proposed: 'تنتظر جوابك',
+      st: { todo: 'لم تبدأ', wip: 'مسودة', proposed: 'تنتظر جوابك', approved: 'معتمدة', stale: 'تحتاج مراجعة' } }
+  }, w = WORDS[data.lang];
+
+  function nice(text) {
+    var at = new Date(String(text).length === 10 ? text + 'T00:00:00' : text);
+    if (!text || isNaN(at)) return String(text || '');
+    var day = new Intl.DateTimeFormat('en-GB').format(at);
+    return String(text).length === 10 ? day : day + ' ' + new Intl.DateTimeFormat(data.lang === 'ar' ? 'ar-u-nu-latn' : 'en-US', { hour: 'numeric', minute: '2-digit' }).format(at);
+  }
+  /* A name between ` marks is a name of the code. */
+  function words(text, tag) {
+    return el(tag || 'span', { dir: 'auto' }, String(text).split(/`([^`]+)`/).map(function (part, i) { return i % 2 ? el('code', { class: 'uix-in', dir: 'ltr', text: part }) : part; }));
+  }
+  function codes(list) { return [].concat(list || []).filter(Boolean).map(function (one) { return el('span', { class: 'uix-code', dir: 'ltr', text: one }); }); }
+  function tag(name) { return name ? el('span', { class: 'uix-st', 'data-st': 'proposed', text: w[name] || name }) : null; }
+  function cell(one) {
+    if (typeof one === 'string') return [words(one)];
+    if (one.time !== undefined) return [el('time', { class: 'uix-num', datetime: one.time, text: nice(one.time) })];
+    return [one.text ? words(one.text) : null, one.note ? el('small', { class: 'uix-quiet uix-line', text: one.note }) : null, tag(one.tag)].concat(codes(one.code));
+  }
+  function table(given) {
+    return el('div', { class: 'uix-table' }, [el('table', {}, [el('thead', {}, [el('tr', {}, given.heads.map(function (text) { return el('th', { scope: 'col', text: text }); }))]),
+      el('tbody', {}, given.rows.map(function (cells) { return el('tr', {}, cells.map(function (one, at) { return el(at ? 'td' : 'th', at ? { 'data-l': given.heads[at] } : { scope: 'row' }, cell(one)); })); }))])]);
+  }
+  function card(one) {
+    return el('article', { class: 'uix-card', id: one.id }, [el('header', {}, [el('i', { text: one.code }), words(one.title, 'h3')]), el('div', { class: 'uix-body' }, [words(one.text, 'p'), one.tag ? el('p', {}, [tag(one.tag)]) : null]),
+      el('dl', {}, one.facts.filter(function (fact) { return fact[1]; }).map(function (fact) { return el('div', {}, [el('dt', { text: fact[0] }), words(fact[1], 'dd')]); }))]);
+  }
+  function section(one) {
+    var wide = !one.items || one.items.length > 5;
+    var frame = one.frame ? el('iframe', { title: one.title, sandbox: 'allow-scripts', srcdoc: one.frame }) : null;
+    return el('section', { class: 'uix-sec', id: 's-' + one.id, 'data-wide': wide }, [el('header', {}, [el('div', {}, [words(one.title, 'h2'), one.note ? words(one.note, 'p') : null])]),
+      one.text ? el('p', { class: 'uix-none', text: one.text }) : null,
+      one.items ? el('ul', { class: 'uix-lines' }, one.items.map(function (item) { return el('li', {}, [words(item.text), item.tag ? ' ' : null, tag(item.tag)].concat(codes(item.code))); })) : null,
+      one.cards ? el('div', { class: 'uix-cards' }, one.cards.map(card)) : null, one.table ? table(one.table) : null, frame]);
+  }
+
+  var KEY = 'uixmap:' + data.name + ':page', theme = null;
+  try { theme = localStorage.getItem(KEY); } catch (error) { /* the system decides */ }
+  if (theme !== 'light' && theme !== 'dark') theme = window.matchMedia && matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
+  function themes() {
+    var seg = el('div', { class: 'seg' }, ['light', 'dark'].map(function (name) {
+      var one = el('button', { type: 'button', 'data-name': name, text: w[name] });
+      one.addEventListener('click', function () { theme = name; try { localStorage.setItem(KEY, name); } catch (error) { /* only this visit */ } paint(); });
+      return one;
+    }));
+    function paint() {
+      root.setAttribute('data-ui', theme);
+      Array.prototype.forEach.call(seg.children, function (one) { one.setAttribute('aria-pressed', String(one.dataset.name === theme)); });
+    }
+    paint();
+    return el('div', { class: 'uix-own' }, [el('div', { class: 'grp', role: 'group', 'aria-label': w.theme }, [el('span', { text: w.theme }), seg])]);
+  }
+
+  root.lang = data.lang; root.dir = data.dir;
+  document.title = row.title + ' · ' + data.name;
+  $('top').replaceChildren(el('div', { class: 'uix-nav' }, [el('a', { class: 'uix-home', href: 'index.html' }, [look.icon('back'), el('span', { text: w.home })])]),
+    el('div', { class: 'uix-who' }, [el('span', { class: 'uix-project' }, [words(data.name, 'b')]), words(row.title, 'strong'), w.st[row.effective] ? el('span', { class: 'uix-st', 'data-st': row.effective, text: w.st[row.effective] }) : null,
+      row.at ? el('time', { class: 'uix-quiet uix-num', datetime: row.at, text: nice(row.at) }) : null]), themes());
+  var boxes = data.sections.map(section), chosen = [];
+  $('main').replaceChildren(look.head({ part: 'start', title: row.title, line: row.line, figures: data.figures }), el('div', { class: 'uix-doc-row' }, boxes));
+  /* Two short lists beside each other. One that is left alone takes the whole line, so no side stays empty. */
+  function pair(shown) {
+    var side = 0;
+    shown.forEach(function (box, i) {
+      var one = data.sections[boxes.indexOf(box)], full = !one.items || one.items.length > 5, next = shown[i + 1], after = next && data.sections[boxes.indexOf(next)];
+      side = full ? 0 : side + 1;
+      var alone = side === 1 && (!next || !after.items || after.items.length > 5);
+      box.toggleAttribute('data-wide', full || alone);
+      if (alone || side === 2) side = 0;
+    });
+  }
+  if (boxes.length > 2) {
+    $('ctl').replaceChildren(look.chips(data.sections.map(function (one) { return { id: one.id, label: one.title, n: (one.items || one.cards || (one.table || {}).rows || []).length || undefined }; }),
+      { all: w.all, clear: w.clear, name: w.show, count: function (n, m) { return w.shown.replace('{n}', n).replace('{m}', m); } }, chosen, function () {
+        boxes.forEach(function (box, i) { box.hidden = chosen.length > 0 && chosen.indexOf(data.sections[i].id) === -1; });
+        var shown = boxes.filter(function (box) { return !box.hidden; });
+        pair(shown);
+        look.layAll(document);
+        return [shown.length, boxes.length];
+      }));
+  } else { $('ctl').hidden = true; pair(boxes); }
+  $('foot').replaceChildren(el('p', {}, [el('i', { class: 'uix-mapmark', 'aria-hidden': 'true' }), w.powered + ' ', el('a', { href: 'https://uixmap.com/', target: '_blank', rel: 'noopener', dir: 'ltr', text: 'UIX-Map' })]));
+  function stick() {
+    var high = $('wb').getBoundingClientRect().height, on = window.innerWidth > 1000 && high < window.innerHeight * 0.26;
+    $('wb').toggleAttribute('data-stick', on);
+    root.style.setProperty('--_bar', (on ? Math.round(high) : 0) + 'px');
+  }
+  look.layAll(document);
+  stick();
+  window.addEventListener('resize', stick);
+})();

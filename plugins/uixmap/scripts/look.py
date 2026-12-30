@@ -20,7 +20,7 @@ import consent
 import uixlib
 from uixlib import Finding
 
-JSON, PAGE, OUT = "look/look.json", "look/directions.html", "dist/look.html"
+JSON, PAGE, OUT, DRAFT = "look/look.json", "look/directions.html", "dist/look.html", "look/draft.html"
 AXES = ("type", "colour", "shape", "depth", "layout", "picture", "controls", "motion")
 PARTS = ("screen", "button", "field", "error", "search", "select", "checkbox", "radio", "switch", "number",
          "slider", "date", "file", "tabs", "steps", "status", "message")
@@ -429,6 +429,20 @@ def choose(project, wanted, words, mix):
     return data.get("choice") or data["asked"]
 
 
+def draft(project):
+    """Findings D01 to D03 for look/draft.html: the one screen that is drawn before any look is chosen."""
+    source, page, found = text(project, DRAFT), Page(), []
+    if not source.strip():
+        return [Finding("D01", "error", DRAFT, 0, "There is no draft. uixmap-stylist writes it with MODE: draft.", "")]
+    page.feed(source)
+    for part in ("<title", "viewport"):
+        if part not in source.lower():
+            found.append(Finding("D02", "error", DRAFT, 0, "The page has no %s. It must be a complete page of its own." % part.strip("<"), ""))
+    for line, link in page.loads:
+        found.append(Finding("D03", "error", DRAFT, line, "The page loads \"%s\". Only Google Fonts may come from the network here." % link[:80], ""))
+    return found
+
+
 def build(project):
     broken = [f for f in check(project) if f.level == "error"]
     if not broken:
@@ -448,6 +462,7 @@ def main(argv=None):
     one.add_argument("--direction", required=True, metavar="ID")
     one.add_argument("--words", help="the owner's sentence, unchanged; only needed where the hooks do not run")
     one.add_argument("--mix", action="append", default=[], metavar="PART=ID", help="a part taken from another direction")
+    commands.add_parser("draft", parents=[common], help="check look/draft.html, the first screen; the next build shows it on the index")
     commands.add_parser("signs", parents=[common], help="measured signs of a dated look in tokens and components")
     args = parser.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
@@ -468,7 +483,7 @@ def main(argv=None):
             lines = seen + ["%d signs. %s" % (len(seen), "Together they read as a dated look: compare with the chosen direction."
                                               if many else "A person must still look at the board.")]
         else:
-            found = build(project) if args.command == "build" else check(project)
+            found = {"build": build, "draft": draft}.get(args.command, check)(project)
             errors = sum(f.level == "error" for f in found)
             shown = {"errors": errors, "warnings": len(found) - errors, "findings": [f._asdict() for f in found]}
             code = 1 if errors else 0

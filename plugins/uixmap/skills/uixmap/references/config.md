@@ -25,7 +25,7 @@ The first two layers are worked out from the answers. A facet with no answer yet
 | Field | Meaning |
 |---|---|
 | `value` | An option key, a list of keys, or `custom` with `detail` |
-| `source` | `user`: chosen or typed. `auto`: a proposal that was accepted. `detected`: clear from the project, not asked |
+| `source` | `user`: chosen or typed. `auto`: our proposal, left as it was. `detected`: clear from the project, not asked |
 | `q` | The question it came from |
 | `evidence` | Where the project shows it |
 | `said` | The user's words, unchanged |
@@ -34,7 +34,7 @@ The first two layers are worked out from the answers. A facet with no answer yet
 
 `answers.unanswered` lists questions with no answer. `answers.pending` lists free text that is not a value yet. Nothing is filled in silently. If a board needs a missing answer, ask it.
 
-Keys for the project: `logo`, `colour`, `fonts`, `icons`, `themes`, `languages`, `backend_access`, `ideal`, `query`, `design_system`, `rules_review`, `better_design`, `abofles`, `bar_language`, `publish`.
+Keys for the project: `styles` (up to three that the user likes), `logo`, `colour`, `fonts`, `icons`, `themes`, `languages`, `backend_access`, `ideal`, `query`, `design_system`, `rules_review`, `better_design`, `abofles`, `bar_language`, `publish`.
 
 Keys for each interface: `style`, `density`, `screens`, `platform`, `tech`, `views`, `motion`, and `languages` when one interface differs.
 
@@ -89,7 +89,7 @@ The script prints it. This table helps you explain it.
 | `backend_access`, `ideal`, `query` | any | backend map | all | screen boards |
 | `design_system` | any | tokens | all | all |
 | `bar_language` | any | build | all | none |
-| `rules_review`, helpers, `publish` | any | nothing | nothing | none |
+| `styles`, `rules_review`, helpers, `publish` | any | nothing | nothing | none |
 
 After a new `style`, also ask whether the chosen look still fits (`look.md`): the look is not changed by itself.
 

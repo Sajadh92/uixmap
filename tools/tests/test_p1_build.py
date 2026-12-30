@@ -60,7 +60,7 @@ class BuildCase(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.engine = os.path.join(self.tmp, "engine")
         os.makedirs(os.path.join(self.engine, "data"))
-        for name in ("build", "uixlib", "understanding", "consent", "owner"):
+        for name in ("build", "uixlib", "understanding", "consent", "owner", "start"):
             shutil.copy(h.script(name), self.engine)
         h.stand_in_assets(self.engine)
         os.makedirs(os.path.join(self.tmp, "data"))       # understanding.py looks for the tags beside its folder
@@ -380,12 +380,12 @@ class ApprovalTest(BuildCase):
         h.edit_json(self.path("board.config.json"), lambda c: c.update(demo=False))
         out = self.text(code=4)
         self.assertIn('refused    app/10-sample     (understanding of "app" is not approved)', out)
-        self.assertEqual(self.pages(), {})
+        self.assertEqual(list(self.pages()), ["index.html"])        # it shows the start of the project, so it never waits
         self.real_project()
         self.build()
-        self.assertEqual(len(self.pages()), 3)
+        self.assertEqual(len([name for name in self.pages() if not name.startswith("start--")]), 3)
         self.put("understanding/app.md", "# App 2\n")
-        self.assertEqual(len(self.build(code=4)["refused"]), 3)
+        self.assertEqual(len(self.build(code=4)["refused"]), 2)
 
     def test_approve_refusals(self):
         self.assertIn("A demo project has nothing to approve", self.text("approve", "--id", "app/10-sample", "--words", "app/10-sample yes", code=2))

@@ -153,10 +153,10 @@ They are built and checked by the tests of the plugin. In an empty folder:
 
 ```
 scaffold.py init --project . --demo --langs en
-scaffold.py board --id shared/01-logo --title "Logo" --kind brand --add
-scaffold.py board --id app/07-texts --title "Texts" --kind texts --needs shared/02-design-system --add
-scaffold.py board --id app/08-flows --title "Journeys" --kind flows --needs app/10-sample --add
-scaffold.py board --id shared/90-backend --title "Backend" --kind backend --add
+scaffold.py board --id shared/01-logo --title "Logo" --purpose "The mark in every place" --kind brand --add
+scaffold.py board --id app/07-texts --title "Texts" --purpose "Every text of the product" --kind texts --needs shared/02-design-system --add
+scaffold.py board --id app/08-flows --title "Journeys" --purpose "The main work, step by step" --kind flows --needs app/10-sample --add
+scaffold.py board --id shared/90-backend --title "Backend" --purpose "What serves each part, and what is missing" --kind backend --add
 ```
 
 Write the files above. Merge into a `board.json`, a token file or a text file that exists. Add to `data/strings.en.json`:

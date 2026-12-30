@@ -21,7 +21,8 @@ import tokens
 import uixlib
 from understanding import SCREEN_FACETS, UserError, bad_tags, load_tags, write_lock
 
-ENGINE_SCRIPTS = ("uixlib", "colour", "tokens", "build", "check", "glyphs", "rules")
+ENGINE_SCRIPTS = ("uixlib", "colour", "tokens", "build", "check", "glyphs", "rules", "start", "understanding")
+PICTURES = "styles/"      # pictures of the questions page, which only the plugin itself makes
 KINDS = ("index", "system", "brand", "texts", "flows", "backend", "screens")
 THEMES = {"light": "Light", "dark": "Dark", "dim": "Dim"}
 LANGS = {"en": "English", "ar": "العربية", "ckb": "کوردی", "kmr": "Kurdî", "fa": "فارسی", "he": "עברית", "ur": "اردو",
@@ -56,10 +57,12 @@ def _files(base):
                 yield os.path.relpath(path, base).replace(os.sep, "/")
 
 
-def _copy_tree(source, target):
-    """Copy the bytes of every file of source into target. Returns the relative paths."""
+def _copy_tree(source, target, without=None):
+    """Copy the bytes of every file of source into target, but not the folder `without`. Returns the relative paths."""
     done = []
     for rel in _files(source):
+        if without and rel.startswith(without):
+            continue
         path = os.path.join(target, *rel.split("/"))
         os.makedirs(os.path.dirname(path), exist_ok=True)
         shutil.copyfile(os.path.join(source, *rel.split("/")), path)
@@ -293,7 +296,7 @@ def install_engine(project, upgrade=False):
             source = os.path.join(_HERE, name + ".py")
             if os.path.isfile(source):
                 shutil.copyfile(source, os.path.join(new, name + ".py"))
-        _copy_tree(uixlib.data_dir(), os.path.join(new, "data"))
+        _copy_tree(uixlib.data_dir(), os.path.join(new, "data"), without=PICTURES)
         _copy_tree(uixlib.assets_dir(), os.path.join(new, "assets"))
         files = {rel: uixlib.sha256_file(os.path.join(new, *rel.split("/"))) for rel in _files(new)}
         uixlib.write_json(os.path.join(new, "engine.lock.json"),
@@ -408,6 +411,27 @@ def _board_file(entry, profile=None):
             "summary": [], "log": [], "seen": None}
 
 
+def _said(project, row):
+    """What the map says about a board before it is drawn: its purpose, and both in the other languages."""
+    if not isinstance(row.get("purpose"), str) or not row["purpose"].strip():
+        raise UsageError("\"%s\" has no purpose. Write one line that tells the owner what this board is for: \"purpose\"." % row.get("id"))
+    out = {"purpose": " ".join(row["purpose"].split())}
+    for key in ("titles", "purposes"):
+        more = row.get(key) or {}
+        if not isinstance(more, dict) or not all(isinstance(text, str) and text.strip() for text in more.values()):
+            raise UsageError("\"%s\" must be an object: {\"<language>\": \"<text>\"}." % key)
+        out[key] = more
+    return {key: value for key, value in out.items() if value}
+
+
+def _unsaid(project, entries):
+    """A note for every language of the project in which the map cannot name a new board."""
+    langs = [row.get("id") for row in _rows(project, "board.config.json", "langs")[1]][1:]
+    gaps = {lang: [e["id"] for e in entries if not all(e.get(key, {}).get(lang) for key in ("titles", "purposes"))] for lang in langs}
+    return ["note: no title or purpose in \"%s\" for %s. Add \"titles\" and \"purposes\" in boards.json." % (lang, ", ".join(ids))
+            for lang, ids in gaps.items() if ids]
+
+
 def new_board(project, id, title, kind="screens", needs=(), profile=None):
     """Write boards/<id>/board.json for a new board. boards.json is not edited. Returns the written paths."""
     return _save(project, {_board_rel(id): _board_file(board_entry(project, id, title, kind, needs), profile)})
@@ -430,21 +454,21 @@ def _place(boards, entry):
 def add_boards(project, rows):
     """Make every board of a list, or none: board.json of each one, and their entries in boards.json. Returns (paths, entries).
 
-    A row has "id" and "title", and may have "kind", "needs" (boards that are there or stand earlier in the list) and
-    "profile". A board.json that is there already is kept. The caller holds the write lock from the first look at
+    A row has "id", "title" and "purpose", and may have "titles", "purposes", "kind", "needs" (boards that are there or
+    stand earlier in the list) and "profile". The index is there from the start, so its row is passed over. A board.json that is there already is kept. The caller holds the write lock from the first look at
     boards.json, or a board of another process gets lost.
     """
     if not isinstance(rows, list) or not rows:
-        raise UsageError("Give a JSON list of boards, for example [{\"id\": \"app/10-orders\", \"title\": \"Orders\"}].")
+        raise UsageError("Give a JSON list of boards, for example [{\"id\": \"app/10-orders\", \"title\": \"Orders\", \"purpose\": \"Every order of today, and what to do next\"}].")
     data, boards = _rows(project, "boards.json", "boards")
     files, entries = {}, []
     for at, row in enumerate(rows, 1):
         try:
             if not isinstance(row, dict):
-                raise UsageError("A board is an object with \"id\" and \"title\".")
-            extra = sorted(set(row) - {"id", "title", "kind", "needs", "profile"})
+                raise UsageError("A board is an object with \"id\", \"title\" and \"purpose\".")
+            extra = sorted(set(row) - {"id", "title", "titles", "purpose", "purposes", "kind", "needs", "profile"})
             if extra:
-                raise UsageError("Unknown key \"%s\". A board has: id, title, kind, needs, profile." % extra[0])
+                raise UsageError("Unknown key \"%s\". A board has: id, title, titles, purpose, purposes, kind, needs, profile." % extra[0])
             for key in ("id", "title"):
                 if not isinstance(row.get(key), str):
                     raise UsageError("\"%s\" must be a text." % key)
@@ -453,9 +477,12 @@ def add_boards(project, rows):
                 raise UsageError("\"needs\" must be a list of board ids.")
             if not isinstance(kind, str):
                 raise UsageError("\"kind\" must be a text.")
+            if kind == "index" and any(one.get("id") == id and one.get("kind") == kind for one in boards):
+                continue
             ready = _has_board(project, id)
             entry = board_entry(project, id, row["title"], kind, needs, ready, boards)
             profile = read_profile(project, row["profile"]) if "profile" in row else None
+            entry.update(_said(project, row))
             if not ready:
                 files[_board_rel(id)] = _board_file(entry, profile)
             elif profile:
@@ -744,6 +771,17 @@ def _open_facets(profile):
     return ["unknown: %s" % ", ".join(names)] if names else []
 
 
+def _pairs(given):
+    """{"ar": "text"} of --title-in ar="text"."""
+    out = {}
+    for one in given or []:
+        lang, mark, text = one.partition("=")
+        if not mark or not lang.strip():
+            raise UsageError("Write the language before the text, for example ar=\"...\".")
+        out[lang.strip()] = text.strip()
+    return out
+
+
 def _change(project, args, given):
     if args.command == "engine":
         written = install_engine(project, args.upgrade)
@@ -757,17 +795,20 @@ def _change(project, args, given):
         return result, _counted(result)
     if args.command == "boards":
         written, entries = add_boards(project, given)
-        return {"wrote": written, "entries": entries}, ["wrote " + rel for rel in written]
+        return {"wrote": written, "entries": entries}, ["wrote " + rel for rel in written] + _unsaid(project, entries)
     if args.command == "profile":
         written, profile = set_profile(project, args.board, given)
         return {"wrote": written, "profile": profile}, (["wrote " + rel for rel in written] or ["nothing to change"]) + _open_facets(profile)
     needs = [n.strip() for n in args.needs.split(",") if n.strip()]
-    row = dict({"id": args.id, "title": args.title, "kind": args.kind, "needs": needs}, **({"profile": given} if args.source_file else {}))
+    row = dict({"id": args.id, "title": args.title, "kind": args.kind, "needs": needs, "purpose": args.purpose,
+                "titles": _pairs(args.title_in), "purposes": _pairs(args.purpose_in)}, **({"profile": given} if args.source_file else {}))
     if args.add:
-        written, (entry,) = add_boards(project, [row])
-        return {"wrote": written, "entry": entry}, ["wrote " + rel for rel in written] + (_open_facets(given) if args.source_file else [])
+        written, entries = add_boards(project, [row])
+        return {"wrote": written, "entry": (entries or [None])[0]}, (["wrote " + rel for rel in written] if entries else ["the index is there already"]) \
+            + _unsaid(project, entries) + (_open_facets(given) if args.source_file else [])
     profile = read_profile(project, given) if args.source_file else None
     entry = board_entry(project, args.id, args.title, args.kind, needs)
+    entry.update(_said(project, row))
     written = new_board(project, args.id, args.title, args.kind, needs, profile)
     return {"wrote": written, "entry": entry}, ["wrote " + written[0]] + (_open_facets(profile) if profile else []) \
         + ["Add this to boards.json:", json.dumps(entry, ensure_ascii=False)]
@@ -789,13 +830,16 @@ def main(argv=None):
     board = commands.add_parser("board", help="start a new board")
     board.add_argument("--id", required=True, help="<interface>/<NN-slug>")
     board.add_argument("--title", required=True)
+    board.add_argument("--purpose", help="one line for the owner: what this board is for")
+    board.add_argument("--title-in", action="append", metavar="LANG=TEXT", help="the title in another language of the project; can be repeated")
+    board.add_argument("--purpose-in", action="append", metavar="LANG=TEXT", help="the purpose in another language; can be repeated")
     board.add_argument("--kind", default="screens", help=", ".join(KINDS))
     board.add_argument("--needs", default="", help="board ids, separated by commas")
     board.add_argument("--add", action="store_true", help="write the entry into boards.json too (without it, the entry is only printed)")
     board.add_argument("--profile", dest="source_file", metavar="FILE|-", help="the profile as JSON: {facet: [tags] or \"unknown\"}")
     boards = commands.add_parser("boards", help="start many boards in one call, all or none, with their entries in boards.json")
     boards.add_argument("--from", dest="source_file", metavar="FILE|-", required=True,
-                        help="a JSON list; each board has id, title, and if needed kind, needs, profile")
+                        help="a JSON list; each board has id, title, purpose, and if needed titles, purposes, kind, needs, profile")
     profile = commands.add_parser("profile", help="change the profile of a board that exists")
     profile.add_argument("--board", required=True, metavar="ID")
     profile.add_argument("--from", dest="source_file", metavar="FILE|-", required=True,

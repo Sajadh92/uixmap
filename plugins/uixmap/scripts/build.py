@@ -3,7 +3,8 @@
 
     build.py build   [--project DIR] [--all] [--board ID ...] [--dirty] [--discard-edits] [--json] [--quiet]
     build.py status  [--project DIR] [--json]
-    build.py approve --id ID --words "SENTENCE" [--project DIR]
+    build.py approve --shown [--project DIR]
+    build.py open    [--page FILE] [--project DIR]
 
 Exit codes: 0 ok, 1 error findings, 2 usage or bad source file, 3 another build is running,
 4 a board was refused because the understanding of its interface is not approved.
@@ -23,6 +24,7 @@ import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import xml.etree.ElementTree
 from typing import NamedTuple
@@ -41,6 +43,7 @@ for _folder in reversed(_script_dirs()):
         sys.path.remove(_folder)
     sys.path.insert(0, _folder)
 
+import start
 import uixlib
 from uixlib import Finding
 
@@ -64,7 +67,7 @@ PLATFORMS = (("react-native", ("react native", "react-native", "expo")), ("flutt
              ("web", ("web", "vue", "nuxt", "react", "next", "angular", "svelte", "astro", "html", "blazor", "razor")))
 TOKEN_SOURCES = tuple("tokens/%s.json" % n for n in ("primitives", "semantic", "type", "space", "motion"))
 TOKEN_FILES = ("tokens/tokens.css", "tokens/tokens.lock.json")
-ENGINE_SCRIPTS = ("uixlib", "colour", "tokens", "build", "check", "glyphs", "rules")
+ENGINE_SCRIPTS = ("uixlib", "colour", "tokens", "build", "check", "glyphs", "rules", "start", "understanding")
 SIZE_WARNING, SIZE_ERROR = 2 * 1024 * 1024, 5 * 1024 * 1024
 FONT_TYPES = {".ttf": ("font/ttf", "truetype"), ".otf": ("font/otf", "opentype"),
               ".woff": ("font/woff", "woff"), ".woff2": ("font/woff2", "woff2")}
@@ -88,7 +91,7 @@ SHAPES = {
                   "a11y": {"keys": OBJECTS}, "dir": {"mirrors": WORDS, "fixed": WORDS}},
     "type.json": {"family": {}, "weight": {}, "fonts": [{"file": "text", "license": "text", "langs": WORDS}]},
     "interfaces.json": {"interfaces": [{"devices": WORDS, "roles": OBJECTS}]},
-    "boards.json": {"boards": [{"titles": {}, "needs": WORDS}]},
+    "boards.json": {"boards": [{"titles": {}, "purpose": "text", "purposes": {}, "needs": WORDS}]},
     "matrix.json": {"counts": {}, "rows": OBJECTS, "screens": OBJECTS},
     "gaps.json": {"gaps": [{"fields": OBJECTS, "where": OBJECTS, "boards": WORDS}]},
     "api-map.json": {"endpoints": [{"list": WORDS}]}, "issues.json": {"issues": OBJECTS}, "issues.log.json": {"issues": OBJECTS},
@@ -245,7 +248,7 @@ def approvals_of(project):
 
 def not_approved(project, source, board, approvals):
     """Interfaces of this board whose understanding has no valid approval."""
-    if source.demo:
+    if source.demo or board["kind"] == "index":         # the index shows the start of the project, so it is there before any yes
         return []
     own = source.interface(board)
     if own:
@@ -283,7 +286,7 @@ def engine_hash():
             files[name + ".py"] = uixlib.sha256_file(path)
     for top, base in (("assets", uixlib.assets_dir()), ("data", uixlib.data_dir())):
         for folder, dirs, names in os.walk(base):
-            dirs[:] = [d for d in dirs if not d.startswith(".") and d != "__pycache__"]
+            dirs[:] = [d for d in dirs if not d.startswith(".") and d != "__pycache__" and not (top == "data" and d == "styles")]
             for name in names:
                 if not name.startswith("."):
                     path = os.path.join(folder, name)
@@ -1239,8 +1242,8 @@ def render(content, state):
     return "<!doctype html>\n%s\n%s" % (HEADER, body)
 
 
-def board_state(source, content, entries, errors, dirty, report, totals=None):
-    """What a board shows about itself and the others: status, navigation, errors, last report."""
+def board_state(source, content, entries, errors, dirty, report, totals=None, first=()):
+    """What a board shows about itself and the others: status, navigation, errors, last report. first: the rows of start.py."""
     board, entry = content.board, entries[content.id]
 
     sides = {i["id"]: i for i in source.interfaces}
@@ -1252,7 +1255,7 @@ def board_state(source, content, entries, errors, dirty, report, totals=None):
                 "title": other.get("title") or other["id"], **translated(other, "titles"), "file": uixlib.board_file(other),
                 "kind": other["kind"], "interface": other["id"].split("/")[0], "interfaceName": side.get("name") or side.get("id"),
                 **({"interfaceNames": side["names"]} if translated(side, "names") else {}), "version": other.get("version", 1),
-                "effective": now.get("effective", other.get("status")), "stale": now.get("stale"), "at": now.get("at"), "line": now.get("line"),
+                "effective": now.get("effective", other.get("status")), "stale": now.get("stale"), "at": now.get("at"), "line": now.get("line"), "purpose": other.get("purpose"), **translated(other, "purposes"),
                 "errors": now.get("errors", 0), "dirty": other["id"] in dirty, "current": other["id"] == content.id}
     ordered = sorted((b for b in source.boards if b["kind"] != "index"), key=lambda b: (b["id"].split("/")[0] != "shared", b["id"]))
     index = next((b for b in source.boards if b["kind"] == "index"), None)
@@ -1264,7 +1267,7 @@ def board_state(source, content, entries, errors, dirty, report, totals=None):
                 "twin": {"title": twin.get("title") or twin["id"], **translated(twin, "titles"), "file": uixlib.board_file(twin)} if twin else None,
                 "boards": [row(b) for b in ordered]}}
     if content.kind == "index":
-        state["nav"]["totals"] = totals
+        state["nav"].update(totals=totals, first=list(first))
         state["report"] = {k: report.get(k) or [] for k in ("boards", "tokens", "stale")}
     return state
 
@@ -1934,7 +1937,9 @@ def _run(project, only, every, dirty_only, discard_edits):
     def errors_of(name):
         return [uixlib.format_finding(f) for f in findings if f.level == "error" and f.board in ("", name)]
 
-    found, totals = call_rules(project, "totals")[0] if index in touched else None, None
+    found, totals, first = call_rules(project, "totals")[0] if index in touched else None, None, []
+    if index in touched:
+        first = [row for row in start.write(project, found) if not (source.demo and row["effective"] == "todo")]
     if found and "library" in found:
         totals = {"library": found["library"], "applied": found["used"], "project": found["project"]}
 
@@ -1979,13 +1984,13 @@ def _run(project, only, every, dirty_only, discard_edits):
             entry, old = entries[name], manifest["boards"].get(name) or {}
             lines = errors_of(name)
             stand_in = contents.get(name) or _Outline(source.by_id[name], entry)
-            state = board_state(source, stand_in, entries, lines, still_dirty, report, totals)
+            state = board_state(source, stand_in, entries, lines, still_dirty, report, totals, first)
             entry["view"] = digest(state)
             if name in contents or entry["view"] != old.get("view"):
                 content = contents.get(name)
                 if not content:
                     content = contents[name] = Content(project, source, source.by_id[name], uixlib.Reader(project), [])
-                outputs[name] = render(content, board_state(source, content, entries, lines, still_dirty, report, totals)).encode("utf-8")
+                outputs[name] = render(content, board_state(source, content, entries, lines, still_dirty, report, totals, first)).encode("utf-8")
         if sized:
             break
         sized = True
@@ -2155,6 +2160,44 @@ def _summary(project, result):
     return out
 
 
+def open_command(path, system=sys.platform, find=shutil.which):
+    """The command that opens a page in Chrome on this computer, in the browser of the system when Chrome is not there, or None."""
+    if system == "darwin":
+        there = any(os.path.isdir(os.path.join(home, "Applications", "Google Chrome.app")) for home in ("/", os.path.expanduser("~")))
+        return ["open"] + (["-a", "Google Chrome"] if there else []) + [path]
+    if system.startswith("win"):
+        for base in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"):
+            chrome = os.path.join(os.environ.get(base) or "", "Google", "Chrome", "Application", "chrome.exe")
+            if os.environ.get(base) and os.path.isfile(chrome):
+                return [chrome, path]
+        return ["explorer", path]
+    if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        return None                     # no screen here, such as a machine in the cloud
+    name = next(filter(find, ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "xdg-open")), None)
+    return [name, path] if name else None
+
+
+def open_page(project, name, run=subprocess.Popen):
+    """Open a page of dist/ where the owner wants to see the boards. Returns the lines to say and the exit code."""
+    rel = os.path.normpath(name or "index.html")
+    path = project.path("dist", rel)
+    if rel.startswith("..") or os.path.isabs(rel) or not os.path.isfile(path):
+        raise BuildError("dist/ has no page \"%s\". Build first." % rel)
+    answers = uixlib.read_json(project.path("board.config.json")).get("answers") or {}
+    where = ((answers.get("project") or {}).get("publish") or {}).get("value")
+    if where == "artifact":
+        return ["The owner sees the boards in Claude. Update their private page, then give its link: references/share.md"], 0
+    asked = [] if where else ["note: nobody asked the owner yet where the boards should open. Ask in chat, then: boardconfig.py set --key publish"]
+    command = open_command(path)
+    if not command:
+        return asked + ["no browser can be opened here. Give the path: %s" % path], 0
+    try:
+        run(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+    except OSError as err:
+        return asked + ["the browser did not open (%s). Give the path: %s" % (err.strerror, path)], 0
+    return asked + ["opened %s" % path], 0
+
+
 def local_time(text):
     """A stored UTC time in the time of this computer, as people read it."""
     try:
@@ -2198,7 +2241,9 @@ def main(argv=None):
     four = commands.add_parser("undo", help="take back what the last reply approved")
     five = commands.add_parser("preview", help="one board with a font that nobody has cleared yet, only for this computer")
     five.add_argument("--board", required=True, metavar="ID")
-    for command in (one, two, three, four, five):
+    six = commands.add_parser("open", help="open the index, or one page, where the owner wants to see the boards")
+    six.add_argument("--page", metavar="FILE", help="a page of dist/ (default: index.html)")
+    for command in (one, two, three, four, five, six):
         command.add_argument("--project", metavar="DIR")
         command.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
@@ -2233,6 +2278,10 @@ def main(argv=None):
             _say(json.dumps({"file": path, "fonts": families}, ensure_ascii=False) if args.json else
                  "wrote %s with %s. Only for this computer: never share it or put it online" % (path, ", ".join(families)))
             return 0
+        if args.command == "open":
+            lines, code = open_page(project, args.page)
+            _say(json.dumps({"lines": lines}, ensure_ascii=False) if args.json else "\n".join(lines))
+            return code
         if args.command == "status":
             found = status(project)
             if args.json:

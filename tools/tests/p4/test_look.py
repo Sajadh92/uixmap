@@ -211,7 +211,7 @@ class Choice(LookCase):
     def test_the_design_system_board_tells_the_style(self):
         h.edit_json(self.project.path("board.config.json"), lambda c: c.update(demo=True))
         for name in ("02-design-system", "06-components"):
-            self.assertEqual(h.run("scaffold", "board", "--id", "shared/" + name, "--title", name, "--kind", "system", "--add", "--project", self.tmp)[0], 0)
+            self.assertEqual(h.run("scaffold", "board", "--id", "shared/" + name, "--title", name, "--kind", "system", "--purpose", "P", "--add", "--project", self.tmp)[0], 0)
 
         def built(name="02-design-system"):
             code, out, err = h.run("build", "build", "--project", self.tmp)
@@ -228,7 +228,7 @@ class Choice(LookCase):
         self.assertEqual(gallery, built("06-components"))
 
     def test_design_system_waits_for_it(self):
-        self.assertEqual(h.run("scaffold", "board", "--id", "shared/02-design-system", "--title", "Design system", "--kind", "system",
+        self.assertEqual(h.run("scaffold", "board", "--id", "shared/02-design-system", "--title", "Design system", "--kind", "system", "--purpose", "P",
                                "--add", "--project", self.tmp)[0], 0)
 
         def found():

@@ -49,7 +49,7 @@ class InitTest(ScaffoldCase):
         self.assertEqual(uixlib.read_json(os.path.join(self.tmp, ".uixmap.json")), {"v": 1, "root": "design"})
         files = [f for f in tree(project.design) if not f.startswith("_engine/")]
         self.assertEqual(files, sorted((
-            ".gitattributes", "approvals.json", "board.config.json", "boards.json", "interfaces.json",
+            ".gitattributes", "approvals.json", "board.config.json", "boards.json", "boards/shared/00-index/board.json", "interfaces.json",
             "brand/icons/README.md", "brand/icons/sprite.svg", "data/fixtures/stress.ar.json", "data/fixtures/stress.en.json", "data/strings.ar.json", "data/strings.en.json",
             "data/viewports.json", "rules/waivers.json", "shell/base.css", "shell/note.html", "tokens/motion.json",
             "tokens/primitives.json", "tokens/semantic.json", "tokens/space.json", "tokens/tokens.css",
@@ -264,11 +264,11 @@ class BoardTest(ScaffoldCase):
 
     def test_new_board(self):
         before = uixlib.sha256_file(self.p.path("boards.json"))
-        code, out, err = self.board("--id", "app/20-orders", "--title", "الطلبات", "--needs", "app/10-sample")
+        code, out, err = self.board("--id", "app/20-orders", "--title", "الطلبات", "--needs", "app/10-sample", "--purpose", "All of  them")
         self.assertEqual(code, 0, err)
         entry = json.loads(out.strip().split("\n")[-1])
         self.assertEqual(entry, {"id": "app/20-orders", "interface": "app", "kind": "screens", "title": "الطلبات",
-                                 "needs": ["app/10-sample"], "status": "todo", "version": 1, "twin": None})
+                                 "needs": ["app/10-sample"], "status": "todo", "version": 1, "twin": None, "purpose": "All of them"})
         board = uixlib.read_json(self.p.path("boards/app/20-orders/board.json"))
         self.assertEqual((board["id"], board["step"], board["title"], board["seen"]), ("app/20-orders", 20, "الطلبات", None))
         self.assertEqual(uixlib.sha256_file(self.p.path("boards.json")), before)
@@ -282,9 +282,9 @@ class BoardTest(ScaffoldCase):
             self.assertEqual(code, 3)
             self.assertIn("already used", err)
             self.assertFalse(os.path.exists(self.p.path("boards", *board.split("/"))))
-        self.assertEqual(self.board("--id", "shared/10-brand", "--title", "X", "--kind", "brand")[0], 0)
+        self.assertEqual(self.board("--id", "shared/10-brand", "--title", "X", "--purpose", "P", "--kind", "brand")[0], 0)
         self.assertEqual(self.board("--id", "shared/10-again", "--title", "X")[0], 3)       # the folder counts too
-        self.assertEqual(self.board("--id", "app/10-20-child", "--title", "X")[0], 0)
+        self.assertEqual(self.board("--id", "app/10-20-child", "--title", "X", "--purpose", "P")[0], 0)
 
     def test_bad_arguments(self):
         for args in (("--id", "app/5-x", "--title", "X"), ("--id", "nope/20-x", "--title", "X"),
@@ -336,7 +336,7 @@ class ProfileTest(ContentCase):
     BOARD = "boards/app/10-sample/board.json"
 
     def test_a_new_board_gets_its_profile(self):
-        out, _ = self.call("board", "--id", "app/20-orders", "--title", "Orders", "--profile", "-", "--add", data=self.GOOD)
+        out, _ = self.call("board", "--id", "app/20-orders", "--title", "Orders", "--purpose", "P", "--profile", "-", "--add", data=self.GOOD)
         self.assertEqual(self.json("boards/app/20-orders/board.json")["profile"],
                          {"part": ["list", "search"], "job": [], "stakes": "unknown", "shape": "unknown", "volume": "unknown"})
         self.assertIn("app/20-orders", [b["id"] for b in self.json("boards.json")["boards"]])
@@ -375,17 +375,19 @@ class ProfileTest(ContentCase):
 
 class BoardsTest(ContentCase):
     def rows(self):
-        return [{"id": "shared/02-design-system", "title": "Design system", "kind": "system"},
-                {"id": "app/30-order", "title": "الطلب", "needs": ["shared/02-design-system"], "profile": {"part": ["form"]}},
-                {"id": "app/20-orders", "title": "Orders", "needs": ["app/10-sample", "app/30-order"]}]
+        return [{"id": "shared/02-design-system", "title": "Design system", "purpose": "One", "titles": {"ar": "النظام"}, "kind": "system"},
+                {"id": "app/30-order", "title": "الطلب", "purpose": "Two", "purposes": {"ar": "اثنان"}, "needs": ["shared/02-design-system"], "profile": {"part": ["form"]}},
+                {"id": "app/20-orders", "title": "Orders", "purpose": "Three", "needs": ["app/10-sample", "app/30-order"]}]
 
     def test_one_call_gives_what_single_calls_give(self):
         twin = os.path.join(os.path.dirname(self.tmp), "twin")
         shutil.copytree(self.tmp, twin)
         out, _ = self.call("boards", "--from", self.file(self.rows()))
         for row in self.rows():
-            args = ["--id", row["id"], "--title", row["title"], "--kind", row.get("kind", "screens"), "--needs", ",".join(row.get("needs", []))]
+            args = ["--id", row["id"], "--title", row["title"], "--kind", row.get("kind", "screens"), "--purpose", row["purpose"], "--needs", ",".join(row.get("needs", []))]
             more = ["--profile", self.file(row["profile"])] if "profile" in row else []
+            for name in ("title", "purpose"):
+                more += ["--%s-in=%s=%s" % (name, lang, text) for lang, text in row.get(name + "s", {}).items()]
             self.assertEqual(h.run("scaffold", "board", "--add", *args, *more, "--project", twin)[0], 0)
         mine = self.p.design
         self.assertEqual([b["id"] for b in self.json("boards.json")["boards"]],
@@ -403,7 +405,8 @@ class BoardsTest(ContentCase):
                                  (dict(title="X"), 2, "id"), (dict(id="app/40-x", title="X", kind="page"), 2, "kind"), (dict(id="nope/40-x", title="X"), 2, "nope"),
                                  (dict(id="app/40-x", title="X", needs=["app/50-y"]), 2, "app/50-y"), (dict(id="app/40-x", title="X", needs="app/10-sample"), 2, "needs"),
                                  (dict(id="app/40-x", title="X", needs=["app/40-x"]), 2, "app/40-x"), (dict(id="app/40-x", title="X", status="approved"), 2, "status"),
-                                 (dict(id="app/40-x", title="X", profile={"part": ["lists"]}), 2, "lists"), ("app/40-x", 2, "object")):
+                                 (dict(id="app/40-x", title="X", profile={"part": ["lists"]}), 2, "lists"), (dict(id="app/40-x", title="X"), 2, "purpose"),
+                                 (dict(id="app/40-x", title="X", purpose="P", titles={"ar": " "}), 2, "titles"), ("app/40-x", 2, "object")):
             with self.subTest(bad=bad):
                 err = self.call("boards", "--from", "-", data=good + [bad], code=code)[1]
                 self.assertIn(words, err)
@@ -437,7 +440,7 @@ class BoardsTest(ContentCase):
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
         runs = []
         for at in range(2, 7):
-            rows = [{"id": "app/%d%d-b" % (at, n), "title": "B"} for n in range(3)]
+            rows = [{"id": "app/%d%d-b" % (at, n), "title": "B", "purpose": "P"} for n in range(3)]
             path = os.path.join(os.path.dirname(self.tmp), "rows%d.json" % at)
             uixlib.write_json(path, rows)
             runs.append(subprocess.Popen([sys.executable, h.script("scaffold"), "boards", "--from", path, "--project", self.tmp], env=env,

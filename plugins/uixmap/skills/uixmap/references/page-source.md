@@ -105,7 +105,7 @@ It is built and checked by the tests of the plugin. Try it in an empty folder:
 
 ```
 scaffold.py init --project . --demo --langs en
-scaffold.py board --id app/20-returns --title "Returns" --needs shared/02-design-system --add
+scaffold.py board --id app/20-returns --title "Returns" --purpose "What came back, and why" --needs shared/02-design-system --add
 ```
 
 `--add` writes the entry into `boards.json`. Now write these files. `board.json` exists already: change only these keys.

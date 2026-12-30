@@ -7,7 +7,8 @@
     back: 'M19 12H5M11 6l-6 6 6 6', next: 'M9 6l6 6-6 6', down: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', close: 'M6 6l12 12M18 6L6 18',
     set: 'M4 7h9M17 7h3M4 17h3M11 17h9M13 5v4M7 15v4', sun: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
     moon: 'M20 14A8 8 0 1110 4a6.5 6.5 0 0010 10z', turn: 'M4 4h9v7M4 4v9h5M11 13h9v7H11zM17 5a4 4 0 013 4', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z',
-    search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5', auto: 'M3 5h18v11H3zM9 20h6M12 16v4'
+    search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5', auto: 'M3 5h18v11H3zM9 20h6M12 16v4', check: 'M4 12.5l5 5L20 6.5', pen: 'M4 20l1-5L16 4l4 4L9 19zM13.5 6.5l4 4',
+    rule: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'
   };
 
   function el(tag, props, children) {
@@ -35,7 +36,7 @@
 
   /* The part of the map that a board belongs to. It gives the board its colour. */
   function partOf(board) {
-    if (['questions', 'understanding', 'backend', 'flows'].indexOf(board.kind) !== -1) return 'start';
+    if (['start', 'questions', 'understanding', 'backend', 'flows'].indexOf(board.kind) !== -1) return 'start';
     if (board.kind === 'system' && /-components$/.test(board.id)) return 'shared';
     if (board.kind === 'brand' || board.kind === 'system') return 'identity';
     return String(board.id).split('/')[0] === 'shared' ? 'shared' : 'pages';

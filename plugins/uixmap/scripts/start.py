@@ -1,0 +1,325 @@
+"""The pages of the start of a project: what was understood, what the owner chose, the rules, the questions and the drafts.
+
+They stand in dist/ beside the boards, wear the same look, and the index shows them from the first day. They are written
+again with every build of the index, from the same files that the scripts read, so nothing here is kept twice.
+
+    rows(project)   what the index shows of them
+    write(project)  writes the pages and returns the rows
+"""
+import sys
+
+sys.dont_write_bytecode = True
+
+import datetime
+import glob
+import os
+import re
+
+import understanding
+import uixlib
+
+ASKED_RE = re.compile(r"\b(?:T-[a-z]+|[A-Z][0-9]{1,2})(?:@[a-z][a-z0-9-]*)?(?![\w-])")
+WORDS = {
+    "en": {"understanding": "What we understood", "understanding_line": "Read it as the owner: what is right, what is wrong, what is missing.",
+           "questions": "Questions for you", "questions_line": "Every question has our choice already. Change what you do not like.",
+           "choices": "What you decided", "choices_line": "Every answer, who gave it, and everything you approved, with the time.",
+           "rules": "Rules of this design", "rules_line": "How many rules are used, the rules made for this project, and every exception.",
+           "draft": "First draft", "draft_line": "One screen, drawn early to see that we understood you. It is not approved, and nothing is built on it.",
+           "look": "The drawn looks", "look_line": "Different looks for your own product. Choose one, or mix them.",
+           "s_what": "What it is", "s_who": "Who uses it", "s_tasks": "The most important tasks", "s_device": "Device and conditions",
+           "s_mistake": "What a mistake costs", "s_data": "The data", "s_people": "People, roles and languages", "s_screens": "The screens",
+           "s_boards": "What you may not have thought of", "s_ask": "Still not known", "s_unread": "Not read, and why",
+           "profile": "How we describe it", "profile_line": "These words choose the rules that fit. Correct any that is wrong.",
+           "unknown": "Not known yet", "facet": "Question", "value": "Answer", "source": "Where it comes from", "none": "None of them",
+           "question": "Question", "answer": "Answer", "who": "Who decided", "said": "Your words, or the source", "user": "You", "auto": "Our proposal, you left it",
+           "detected": "Found in your project", "open": "Not answered", "pending": "Your words, not turned into a value yet",
+           "product": "The whole product", "approved": "What you approved", "approved_line": "Each yes belongs to exactly the version you saw.",
+           "what": "What", "when": "When", "nothing_approved": "Nothing is approved yet.", "f_screens": "screens", "f_unknown": "not known yet",
+           "f_answers": "answers", "f_own": "chosen by you", "f_open": "not answered", "f_approved": "approved", "f_library": "in the library",
+           "f_used": "used here", "f_project": "of this project", "f_exceptions": "exceptions", "own_rules": "Rules made for this project",
+           "own_rules_line": "They come from your notes and from the facts of your product.", "no_rules": "No rule of its own yet.",
+           "why": "Why", "example": "Example", "exceptions": "Exceptions", "exceptions_line": "Where the design goes against a rule, and who wanted it.",
+           "advice": "Our advice", "rule": "Rule", "by_board": "Rules on each board", "board": "Board", "used": "Used", "skipped": "Left out", "na": "Does not apply",
+           "notes": "Your notes", "note": "Note", "became": "What came of it", "no_exceptions": "No exception.", "proposed": "Waiting for your answer",
+           "wait": "Not decided yet"},
+    "ar": {"understanding": "ما فهمناه", "understanding_line": "اقرأه بعين صاحب المشروع: ما الصحيح، وما الخطأ، وما الناقص.",
+           "questions": "أسئلة لك", "questions_line": "كل سؤال مختار له جواب من عندنا. غيّر ما لا يعجبك.",
+           "choices": "ما قررته", "choices_line": "كل جواب ومن أعطاه، وكل ما اعتمدته مع الوقت.",
+           "rules": "قواعد هذا التصميم", "rules_line": "كم قاعدة مستخدمة، والقواعد التي كُتبت لهذا المشروع، وكل استثناء.",
+           "draft": "أول مسودة", "draft_line": "شاشة واحدة مرسومة مبكرا لنتأكد أننا فهمناك. ليست معتمدة، ولا يُبنى عليها شيء.",
+           "look": "الأشكال المرسومة", "look_line": "أشكال مختلفة لمنتجك أنت. اختر واحدا، أو اخلط بينها.",
+           "s_what": "ما هو", "s_who": "من يستخدمه", "s_tasks": "أهم المهام", "s_device": "الجهاز والظروف",
+           "s_mistake": "ماذا يكلف الخطأ", "s_data": "البيانات", "s_people": "الأشخاص والأدوار واللغات", "s_screens": "الشاشات",
+           "s_boards": "ما ربما لم تفكر فيه", "s_ask": "ما زلنا لا نعرفه", "s_unread": "ما لم نقرأه، والسبب",
+           "profile": "كيف نصفه", "profile_line": "هذه الكلمات تختار القواعد المناسبة. صحّح أي واحدة خاطئة.",
+           "unknown": "لا نعرفه بعد", "facet": "السؤال", "value": "الجواب", "source": "من أين عرفناه", "none": "لا شيء منها",
+           "question": "السؤال", "answer": "الجواب", "who": "من قرر", "said": "كلماتك أو المصدر", "user": "أنت", "auto": "اقتراحنا، وأنت تركته",
+           "detected": "موجود في مشروعك", "open": "بلا جواب", "pending": "كلماتك، ولم تصبح قيمة بعد",
+           "product": "المنتج كله", "approved": "ما اعتمدته", "approved_line": "كل موافقة تخص النسخة التي رأيتها بالضبط.",
+           "what": "ماذا", "when": "متى", "nothing_approved": "لم يُعتمد شيء بعد.", "f_screens": "شاشة", "f_unknown": "لا نعرفه بعد",
+           "f_answers": "جواب", "f_own": "اخترته أنت", "f_open": "بلا جواب", "f_approved": "معتمد", "f_library": "قواعد المكتبة",
+           "f_used": "مستخدمة هنا", "f_project": "خاصة بهذا المشروع", "f_exceptions": "استثناء", "own_rules": "قواعد كُتبت لهذا المشروع",
+           "own_rules_line": "تأتي من ملاحظاتك ومن حقائق منتجك.", "no_rules": "لا توجد قاعدة خاصة بعد.",
+           "why": "السبب", "example": "مثال", "exceptions": "الاستثناءات", "exceptions_line": "أين يخالف التصميم قاعدة، ومن أراد ذلك.",
+           "advice": "نصيحتنا", "rule": "القاعدة", "by_board": "القواعد في كل لوحة", "board": "اللوحة", "used": "مستخدمة", "skipped": "متروكة", "na": "لا تنطبق",
+           "notes": "ملاحظاتك", "note": "الملاحظة", "became": "ماذا نتج عنها", "no_exceptions": "لا يوجد استثناء.", "proposed": "تنتظر جوابك",
+           "wait": "لم تُقرر بعد"}}
+
+
+def _json(project, *parts):
+    """The object in a file of the project, or {} when it is not there or cannot be read."""
+    try:
+        data = uixlib.read_json(project.path(*parts))
+    except (OSError, uixlib.BadJson):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _list(value):
+    return [one for one in value if isinstance(one, dict)] if isinstance(value, list) else []
+
+
+def _text(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            return fh.read()
+    except OSError:
+        return ""
+
+
+def _when(path):
+    """The time a file was written, or None."""
+    if os.environ.get("UIXMAP_NOW"):
+        return uixlib.now_iso() if os.path.isfile(path) else None
+    try:
+        return datetime.datetime.fromtimestamp(int(os.path.getmtime(path)), datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    except OSError:
+        return None
+
+
+class Start:
+    """What the pages are made of, read once."""
+
+    def __init__(self, project):
+        self.project, self.config = project, _json(project, "board.config.json")
+        about = self.config.get("project") if isinstance(self.config.get("project"), dict) else {}
+        self.lang = about.get("barLang") or "en"
+        self.name = about.get("name") or about.get("id") or ""
+        self.say = WORDS.get(self.lang, WORDS["en"])
+        self.interfaces = [row for row in _list(_json(project, "interfaces.json").get("interfaces")) if isinstance(row.get("id"), str)]
+        self.approvals = _list(_json(project, "approvals.json").get("approvals"))
+        try:
+            sets = uixlib.read_json(os.path.join(uixlib.data_dir(), "questions.catalog.json"))["sets"]
+            self.questions = {one["code"]: one for questions in (sets["understanding"], sets["main"]) for one in questions}
+        except (OSError, KeyError, uixlib.BadJson):
+            self.questions = {}
+        self.boards = {row.get("id"): row for row in _list(_json(project, "boards.json").get("boards"))}
+
+    def side(self, id, lang=None):
+        row = next((one for one in self.interfaces if one["id"] == id), {})
+        return (row.get("names") or {}).get(lang or self.lang) or row.get("name") or id
+
+    def row(self, key, mark, title=None, id=None, state="info", at=None, file=None, side=None):
+        """One card of the index. state "info" is a page to read: nothing about it waits for a yes."""
+        titles = {lang: words[key] + (": " + self.side(side, lang) if side else "") for lang, words in WORDS.items()} if not title else {}
+        return {"id": "start/" + (id or key), "page": True, "mark": mark, "kind": "start", "step": 0, "interface": "start",
+                "title": title or titles.get(self.lang) or titles["en"], "titles": titles,
+                "line": self.say[key + "_line"], "lines": {lang: words[key + "_line"] for lang, words in WORDS.items()}, "effective": state, "stale": None, "at": at,
+                "file": file or "start--%s.html" % (id or key), "errors": 0, "dirty": False, "current": False, "version": 1}
+
+    def page(self, row, sections, figures=()):
+        return {"v": 1, "lang": self.lang if self.lang in WORDS else "en", "dir": uixlib.lang_dir(self.lang, {}), "name": self.name,
+                "row": row, "figures": [list(one) for one in figures], "sections": [one for one in sections if one]}
+
+    # ---------------------------------------------------------------- what was understood
+
+    def understood(self):
+        for side in self.interfaces:
+            path = self.project.path("understanding", side["id"] + ".md")
+            text = _text(path)
+            now = uixlib.understanding_hash(self.project, side["id"])
+            name = "understanding/" + side["id"]
+            mine = [one for one in self.approvals if one.get("id") == name]
+            if not text:
+                state, at = "todo", None
+            elif now and uixlib.approval(self.project, self.approvals, name, now):
+                state, at = "approved", mine[-1].get("at") or mine[-1].get("date")
+            else:
+                state, at = "stale" if mine else "proposed", _when(path)
+            row = self.row("understanding", "eye", None, "understanding-" + side["id"], state, at, side=side["id"] if len(self.interfaces) > 1 else None)
+            yield (row, self._understanding(row, side, text) if text else None)
+
+    def _understanding(self, row, side, text):
+        sections, unknown, screens = [], 0, 0
+        for name, _, lines in understanding.parse_understanding(text)[1]:
+            heads = [line.strip().lstrip("#").strip() for _, line in lines if line.lstrip().startswith("#")]
+            bullets, loose = understanding._bullets(lines)
+            items = [self._item(line.strip()) for number, line in lines if number in loose] + [self._item(body) for _, body in bullets]
+            for one in items if name == "ask" else ():            # the id of the question is for the scripts, not a word of the sentence
+                one["code"] = ASKED_RE.findall(one["text"]) + one.get("code", [])
+                one["text"] = ASKED_RE.sub("", one["text"]).strip(" `,:،؛-") or one["text"]
+            unknown += sum(one.get("tag") == "unknown" for one in items)
+            screens += len(items) if name == "screens" else 0
+            sections.append({"id": name, "title": heads[0] if heads else self.say.get("s_" + name, name), "items": items})
+        profile = _json(self.project, "understanding", side["id"] + ".profile.json")
+        return self.page(row, sections + [self._profile(profile)], [(screens, self.say["f_screens"]), (unknown, self.say["f_unknown"])])
+
+    def _item(self, body):
+        """A line of the file: its words, and where they come from."""
+        if understanding.UNKNOWN_RE.search(body):
+            return {"text": understanding.UNKNOWN_RE.sub("", body).strip(), "tag": "unknown"}
+        tail = understanding.CODE_TAIL_RE.search(body)
+        if not tail:
+            return {"text": body}
+        return {"text": body[:tail.start()].strip(), "code": [tail.group(1)] + re.findall(r"`([^`]+)`", tail.group(2))}
+
+    def tags(self):
+        try:
+            return understanding.load_tags(self.project.design)
+        except understanding.UserError:
+            return {}
+
+    def _profile(self, profile):
+        facets = profile.get("facets") if isinstance(profile.get("facets"), dict) else {}
+        vocabulary, rows = self.tags(), []
+        for facet, given in facets.items():
+            known = vocabulary.get(facet) or {}
+            labels = {tag["key"]: tag.get(self.lang) or tag.get("en") or tag["key"] for tag in known.get("tags", [])}
+            title = self._title(self.questions.get("T-" + facet), "T-" + facet)
+            if not isinstance(given, dict):
+                rows.append([title, {"tag": "unknown"}, ""])
+            else:
+                rows.append([title, ", ".join(labels.get(tag, tag) for tag in given.get("tags") or []) or self.say["none"], {"code": given.get("evidence") or ""}])
+        return rows and {"id": "profile", "title": self.say["profile"], "note": self.say["profile_line"],
+                         "table": {"heads": [self.say[k] for k in ("facet", "value", "source")], "rows": rows}} or None
+
+    # ---------------------------------------------------------------- questions that wait
+
+    def waiting(self):
+        """A page of questions stays on the index until its answers are saved."""
+        for path in sorted(glob.glob(os.path.join(glob.escape(self.project.path("understanding")), "questions*.json"))):
+            data = _json(self.project, "understanding", os.path.basename(path))
+            stem = os.path.basename(path)[:-len(".json")]
+            page = self.project.path("dist", stem + ".html")
+            saved = self.project.path("understanding", "answers", "%s-r%s.json" % (data.get("set"), data.get("rev")))
+            if os.path.isfile(page) and not os.path.isfile(saved):
+                yield self.row("questions", "set", data.get("title"), stem, "proposed", _when(page), stem + ".html"), None
+
+    # ---------------------------------------------------------------- what the owner decided
+
+    def decided(self):
+        answers = self.config.get("answers") if isinstance(self.config.get("answers"), dict) else {}
+        project = answers.get("project") if isinstance(answers.get("project"), dict) else {}
+        sides = answers.get("interfaces") if isinstance(answers.get("interfaces"), dict) else {}
+        groups = [("*", self.say["product"], project)] + [(name, self.side(name), one) for name, one in sides.items() if isinstance(one, dict)]
+        catalogue, by_code = {one["config"].rsplit(".", 1)[-1]: one for one in self.questions.values() if one.get("config")}, self.questions
+        order, sections, all_ = list(catalogue), [], []
+        for id, title, bucket in groups:
+            given = {key: one for key, one in bucket.items() if isinstance(one, dict) and "source" in one}
+            rows = [self._answer(catalogue.get(key), key, given[key]) for key in sorted(given, key=lambda k: order.index(k) if k in order else 99)]
+            all_ += given.values()
+            if rows:
+                sections.append({"id": "a-" + (id if id != "*" else "all"), "title": title,
+                                 "table": {"heads": [self.say[k] for k in ("question", "answer", "who", "said")], "rows": rows}})
+        waiting = [(qid, "") for qid in answers.get("unanswered") or []] + [(one.get("q"), one.get("text")) for one in _list(answers.get("pending"))]
+        if waiting:
+            rows = [[self._title(by_code.get(str(qid).split("@")[0]), str(qid)) + (" · " + self.side(str(qid).split("@")[1]) if "@" in str(qid) else ""),
+                     {"text": text, "note": self.say["pending"]} if text else {"tag": "open"}] for qid, text in waiting]
+            sections.append({"id": "open", "title": self.say["open"], "table": {"heads": [self.say["question"], self.say["answer"]], "rows": rows}})
+        newest = {one["id"]: one for one in self.approvals if isinstance(one.get("id"), str)}
+        yes = [[self._name(id), {"code": id}, {"time": one.get("at") or one.get("date") or ""}] for id, one in reversed(list(newest.items()))]
+        sections.append(dict({"id": "approved", "title": self.say["approved"], "note": self.say["approved_line"]},
+                             **({"table": {"heads": [self.say["what"], "ID", self.say["when"]], "rows": yes}} if yes else {"text": self.say["nothing_approved"]})))
+        times = [one.get("at") or one.get("date") for one in self.approvals] + [_when(p) for p in glob.glob(os.path.join(glob.escape(self.project.path("understanding", "answers")), "*.json"))]
+        row = self.row("choices", "check", state="info" if all_ or newest else "todo", at=max(filter(None, times), default=None))
+        return row, self.page(row, sections, [(len(all_), self.say["f_answers"]), (sum(one["source"] == "user" for one in all_), self.say["f_own"]),
+                                              (len(waiting), self.say["f_open"]), (len(newest), self.say["f_approved"])]) if all_ or newest else None
+
+    def _title(self, question, fallback):
+        title = (question or {}).get("title") or {}
+        facet = self.tags().get(fallback[2:].split("@")[0]) if fallback.startswith("T-") else None
+        return title.get(self.lang) or title.get("en") or (facet or {}).get("question") or fallback
+
+    def _answer(self, question, key, entry):
+        labels = {one["key"]: one["label"].get(self.lang) or one["label"].get("en") for one in (question or {}).get("options", [])}
+        values = entry.get("value") if isinstance(entry.get("value"), list) else [entry.get("value")]
+        detail = entry.get("detail")
+        shown = ", ".join(labels.get(one, str(one)) for one in values if one != "custom")
+        extra = ", ".join(str(one) for one in detail.values()) if isinstance(detail, dict) else ""
+        return [self._title(question, key), {"text": shown or extra, "code": extra if shown and extra else ""},
+                self.say.get(entry.get("source"), entry.get("source") or ""), entry.get("said") or {"code": entry.get("evidence") or ""}]
+
+    def _name(self, id):
+        if id.startswith("understanding/"):
+            return "%s: %s" % (self.say["understanding"], self.side(id.split("/", 1)[1]))
+        board = self.boards.get(id)
+        if board:
+            return (board.get("titles") or {}).get(self.lang) or board.get("title") or id
+        return self.say["rule"] if id.startswith("rule:") else self.say["exceptions"] if id.startswith("exception:") else id
+
+    # ---------------------------------------------------------------- rules
+
+    def ruled(self, totals):
+        """totals: what `rules.py totals` says, or None when no rule was looked at yet."""
+        given = totals or {}
+        own, waivers, notes = _list(given.get("project_rules")), _list(_json(self.project, "rules", "waivers.json").get("waivers")), _list(_json(self.project, "rules", "notes.json").get("notes"))
+        live = [one for one in waivers if one.get("status") != "closed"]
+        used = bool(given.get("used") or own or live or notes)
+        row = self.row("rules", "rule", state="info" if used else "todo")
+        if not used:
+            return row, None
+        cards = [{"id": one["id"], "code": one["id"], "title": one.get("name") or "", "tag": "proposed" if one.get("status") == "proposed" else None,
+                  "text": one.get("text") or "", "facts": [[self.say["why"], one.get("why") or ""]]} for one in own]
+        rows = [[", ".join(one.get("rules") or []) or one.get("check") or self.say["advice"], one.get("reason") or "", one.get("advice") or one.get("target") or "",
+                 self._name(one["where"]) if one.get("where") in self.boards else self.side(one["where"]) if one.get("where") else self.say["product"]] for one in live]
+        boards = [[self._name(one.get("board") or one.get("id") or ""), str(one.get("applied", "")), str(one.get("skipped", "")), str(one.get("na", "")), str(one.get("project", ""))]
+                  for one in _list(given.get("boards"))]
+        heard = [[one.get("words") or "", " ".join(filter(None, [one.get("ref"), one.get("explain")])) or self.say["wait"], {"time": one.get("date") or ""}] for one in notes]
+        sections = [
+            dict({"id": "own", "title": self.say["own_rules"], "note": self.say["own_rules_line"]}, **({"cards": cards} if cards else {"text": self.say["no_rules"]})),
+            dict({"id": "exceptions", "title": self.say["exceptions"], "note": self.say["exceptions_line"]},
+                 **({"table": {"heads": [self.say["rule"], self.say["why"], self.say["advice"], self.say["board"]], "rows": rows}} if rows else {"text": self.say["no_exceptions"]})),
+            boards and {"id": "boards", "title": self.say["by_board"], "table": {"heads": [self.say[k] for k in ("board", "used", "skipped", "na", "f_project")], "rows": boards}},
+            heard and {"id": "notes", "title": self.say["notes"], "table": {"heads": [self.say["note"], self.say["became"], self.say["when"]], "rows": heard}}]
+        return row, self.page(row, sections, [(given.get("library") or 0, self.say["f_library"]), (given.get("used") or 0, self.say["f_used"]),
+                                              (len(own), self.say["f_project"]), (len(live), self.say["f_exceptions"])])
+
+    # ---------------------------------------------------------------- what is drawn before the boards
+
+    def drawn(self):
+        choice = _json(self.project, "look", "look.json").get("choice")
+        choice = choice if isinstance(choice, dict) and choice.get("direction") else None
+        draft = self.project.path("look", "draft.html")
+        if os.path.isfile(draft) and not choice:            # the chosen look takes its place
+            row = dict(self.row("draft", "pen", state="wip", at=_when(draft)), counts=False)
+            yield row, self.page(row, [{"id": "draft", "title": self.say["draft"], "note": self.say["draft_line"], "frame": _text(draft)}])
+        page = self.project.path("dist", "look.html")
+        if os.path.isfile(page):
+            yield self.row("look", "pen", state="approved" if choice else "proposed", file="look.html",
+                           at=(choice.get("at") or choice.get("date")) if choice else _when(page)), None
+
+    def all(self, totals=None):
+        return list(self.understood()) + list(self.drawn()) + list(self.waiting()) + [self.decided(), self.ruled(totals)]
+
+
+def render(page):
+    shell = os.path.join(uixlib.assets_dir(), "shell")
+    ours = lambda *names: "\n".join(_text(os.path.join(shell, name)) for name in names)
+    fill = {"CSS": ours("look.css", "shell.css", "doc.css"), "LOOK": ours("look.js"), "PAGE": ours("doc.js"), "DATA": uixlib.script_json(page)}
+    return re.sub(r"__UIXDOC_(CSS|LOOK|PAGE|DATA)__", lambda m: fill[m.group(1)], ours("doc.html"))
+
+
+def write(project, totals=None):
+    """Write the pages whose content changed, take away those that have no source any more, and return the rows for the index."""
+    rows, kept = [], set()
+    for row, page in Start(project).all(totals):
+        rows.append(row)
+        if page:
+            kept.add(row["file"])
+            path, text = project.path("dist", row["file"]), render(page)
+            if _text(path) != text:
+                uixlib.write_text(path, text)
+    for path in glob.glob(os.path.join(glob.escape(project.path("dist")), "start--*.html")):
+        if os.path.basename(path) not in kept:
+            os.unlink(path)
+    return rows

@@ -92,7 +92,7 @@ SCHEMAS = {
         "interfaces": ANY, "answers": ANY},
     "interfaces.json": {"v": ANY, "interfaces": [{"id": ANY, "name": ANY, "names": ANY, "tech": ANY, "devices": ANY,
                                                   "roles": [_LABEL]}]},
-    "boards.json": {"v": ANY, "boards": [dict.fromkeys(("id", "interface", "kind", "title", "titles", "needs", "status",
+    "boards.json": {"v": ANY, "boards": [dict.fromkeys(("id", "interface", "kind", "title", "titles", "purpose", "purposes", "needs", "status",
                                                         "version", "twin"))]},
     "approvals.json": {"v": ANY, "approvals": [dict(dict.fromkeys(("id", "kind", "v", "sha256", "groups", "needs", "words",
                                                                    "at", "date")), said=_SAID)]},
@@ -819,6 +819,7 @@ def _names(ctx):
     for board in rows(ctx.json("boards.json").get("boards")):
         if board.get("status") != "retired":
             yield "boards.json", board.get("title"), board.get("titles")
+            yield "boards.json", board.get("purpose"), board.get("purposes")
     for board_id in ctx.board_ids:
         rel, own = "boards/%s/board.json" % board_id, ctx.board(board_id)
         for screen in rows(own.get("screens")):
@@ -847,7 +848,7 @@ def _missing_names(ctx):
         lost = list(dict.fromkeys(lost))
         yield ctx.warning("C05", rel, ctx.line(rel, lost[0]), "No name in \"%s\" for: %s%s. The plain name is shown there. Add "
                           "\"%s\"." % (lang, ", ".join(lost[:5]), " and %d more" % (len(lost) - 5) if len(lost) > 5 else "",
-                                       "titles" if rel == "boards.json" else "labels"))
+                                       "titles\" and \"purposes" if rel == "boards.json" else "labels"))
 
 
 def c05(ctx):

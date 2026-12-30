@@ -34,6 +34,8 @@
     var lang = host.data.project.barLang, words = WORDS[lang] || WORDS.en, form = new Intl.PluralRules(WORDS[lang] ? lang : 'en').select(n);
     return w(words['count_' + form] ? 'count_' + form : 'count_other', { n: n });
   }
+  /* A page to read has no status: nothing about it waits for a yes. */
+  function counted(list) { return list.filter(function (one) { return panel.status(one) !== 'info' && one.counts !== false; }); }
   function done(list) { return list.filter(function (one) { return panel.status(one) === 'approved'; }).length; }
   /* One pill is one board: full when it is approved, empty when it is not. Never half. */
   function pills(list) {
@@ -49,9 +51,9 @@
   function fold(part, groups) {
     var mine = groups.filter(function (one) { return one.part === part; }), all = [].concat.apply([], mine.map(function (one) { return one.boards; }));
     if (!all.length) return null;
-    var many = part === 'pages' && mine.length > 1;
-    return el('section', { class: 'uix-part', 'data-part': part, 'data-wide': part === 'pages' }, [look.wave(), el('h2', { text: panel.word(part) }), el('p', { text: w(part + 'T') }), many ? null : pills(all),
-      el('p', { class: 'uix-num', text: w('approved', { n: done(all), m: all.length }) }),
+    var many = part === 'pages' && mine.length > 1, seen = counted(all);
+    return el('section', { class: 'uix-part', 'data-part': part, 'data-wide': part === 'pages' }, [look.wave(), el('h2', { text: panel.word(part) }), el('p', { text: w(part + 'T') }), many || !seen.length ? null : pills(seen),
+      seen.length ? el('p', { class: 'uix-num', text: w('approved', { n: done(seen), m: seen.length }) }) : null,
       many ? el('div', { class: 'uix-sides' }, mine.map(function (one) {
         return el('a', { href: '#at-' + one.id }, [el('b', { dir: 'auto', text: one.title }), pills(one.boards), el('small', { class: 'uix-num', text: w('approved', { n: done(one.boards), m: one.boards.length }) })]);
       })) : el('a', { class: 'uix-jump', href: '#at-' + mine[0].id }, [w('see'), icon('down')])]);
@@ -59,13 +61,13 @@
   function pin(n) {
     var holder = document.createElement('template');
     holder.innerHTML = '<svg viewBox="0 0 38 46" aria-hidden="true"><path d="M19 1a17 17 0 0 0-17 17c0 12 17 27 17 27s17-15 17-27A17 17 0 0 0 19 1z"/></svg>';
-    return el('span', { class: 'uix-pin' }, [holder.content.firstChild, el('span', { text: n })]);
+    return el('span', { class: 'uix-pin' }, [holder.content.firstChild, n.nodeType ? n : el('span', { text: n })]);
   }
   function card(board) {
-    var now = panel.status(board), todo = now === 'todo', notes = [board.dirty && !todo ? w('dirty') : '', board.errors ? w('errors', { n: board.errors }) : ''].filter(Boolean);
-    return el(todo ? 'div' : 'a', { class: 'uix-board', href: todo ? null : board.file }, [pin(board.step),
-      el('span', {}, [el('b', { dir: 'auto', text: board.title }), board.line ? el('small', { dir: 'auto', text: board.line }) : null,
-        el('span', { class: 'uix-state' }, [panel.statusChip(board), !todo && board.at ? el('time', { class: 'uix-num', datetime: board.at, text: host.nice(board.at) }) : null]),
+    var now = panel.status(board), todo = now === 'todo', line = todo ? board.purpose || board.line : board.line || board.purpose, notes = [board.dirty && !todo ? w('dirty') : '', board.errors ? w('errors', { n: board.errors }) : ''].filter(Boolean);
+    return el(todo ? 'div' : 'a', { class: 'uix-board', href: todo ? null : board.file }, [pin(board.page ? icon(board.mark) : board.step),
+      el('span', {}, [el('b', { dir: 'auto', text: board.title }), line ? el('small', { dir: 'auto', text: line }) : null,
+        el('span', { class: 'uix-state' }, [now === 'info' ? null : panel.statusChip(board), !todo && board.at ? el('time', { class: 'uix-num', datetime: board.at, text: host.nice(board.at) }) : null]),
         notes.length ? el('small', { class: 'uix-bad', text: notes.join(' · ') }) : null]),
       todo ? null : el('span', { class: 'uix-arrow' }, [icon('next')])]);
   }
@@ -73,11 +75,12 @@
     return el('section', { class: 'uix-group', id: 'at-' + group.id, 'data-part': group.part }, [el('header', {}, [el(level, { dir: 'auto', text: group.title }), level === 'h2' ? el('p', { text: w(group.part + 'T') }) : el('small', { text: count(group.boards.length) })]),
       el('div', { class: 'uix-boards', 'data-even': wide ? 310 : null }, group.boards.map(card))]);
   }
-  /* The three first parts stand side by side; the pages follow, by interface. */
+  /* The start has a line of its own once it holds pages to read. The next parts stand side by side; the pages follow, by interface. */
   function drawGroups(box, groups) {
-    if (!groups.length) { box.replaceChildren(el('p', { class: 'uix-none', text: ((host.data.nav || {}).boards || []).length ? panel.word('none') : w('none') })); return; }
-    var base = groups.filter(function (one) { return one.part !== 'pages'; }), pages = groups.filter(function (one) { return one.part === 'pages'; });
-    box.replaceChildren(base.length ? el('div', { class: 'uix-base-row' }, base.map(function (one) { return block(one, 'h2', base.length === 1); })) : '');
+    if (!groups.length) { box.replaceChildren(el('p', { class: 'uix-none', text: panel.word('none') })); return; }
+    var first = groups.filter(function (one) { return one.part === 'start' && one.boards.some(function (board) { return board.page; }); }), base = groups.filter(function (one) { return one.part !== 'pages' && first.indexOf(one) === -1; }), pages = groups.filter(function (one) { return one.part === 'pages'; });
+    box.replaceChildren.apply(box, first.map(function (one) { return block(one, 'h2', true); }));
+    box.append(base.length ? el('div', { class: 'uix-base-row' }, base.map(function (one) { return block(one, 'h2', base.length === 1); })) : '');
     if (pages.length) {
       box.append(el('section', { class: 'uix-pages', 'data-part': 'pages', id: 'at-pages' }, [el('header', {}, [el('h2', { text: panel.word('pages') }), el('p', { text: w('pagesT') })])].concat(pages.map(function (one) { return block(one, 'h3', true); }))));
     }
@@ -122,14 +125,14 @@
 
   function show(given) {
     host = given;
-    var data = host.data, boards = (data.nav || {}).boards || [], groups = panel.groups(boards), list = el('div', { id: 'uix-groups' });
+    var data = host.data, boards = (data.nav || {}).boards || [], every = ((data.nav || {}).first || []).concat(boards), groups = panel.groups(every), list = el('div', { id: 'uix-groups' });
     document.getElementById('stage').hidden = true;
     document.getElementById('uix-skip').setAttribute('href', '#spec');
     document.getElementById('uix-head').replaceChildren(
       el('header', { class: 'uix-intro' }, [el('div', {}, [el('h1', { dir: 'auto', text: data.project.name }), el('p', { dir: 'auto', text: (data.summary || [])[0] || w('lead') }), data.project.demo ? el('p', { text: w('demoNote') }) : null]), figures(boards)]),
       el('div', { class: 'uix-map' }, PARTS.map(function (part) { return fold(part, groups); })));
     var spec = document.getElementById('spec');
-    spec.replaceChildren(panel.finder(state, function (left) { drawGroups(list, left); }), list,
+    spec.replaceChildren(panel.finder(state, function (left) { drawGroups(list, left); }, every), list,
       el('section', { class: 'uix-sec uix-help' }, [el('div', {}, [el('h2', { text: w('legend') }), el('dl', {}, STATUSES.map(function (id) {
         return el('div', {}, [el('dt', {}, [el('span', { class: 'uix-st', 'data-st': id, text: host.bar('status.' + id) })]), el('dd', { text: w(id === 'approved' ? 'approvedL' : id) })]);
       }))]), el('div', {}, [el('h2', { text: w('how') }), el('ol', {}, (WORDS[data.project.barLang] || WORDS.en).steps.map(function (text) { return el('li', { text: text }); }))])]),

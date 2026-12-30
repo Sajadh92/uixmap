@@ -10,12 +10,13 @@ You own how a product looks, from the first idea to the last shared part. The ru
 ## Input of modes look and mix
 
 ```
-MODE: look | mix
+MODE: draft | look | mix
 FOLDER: <design>/look
 PROFILE: <paths of the understanding files and profiles>
 CONFIG: <path of board.config.json>
 BRAND: <brand folder, or none>
 LOOK: <full path of references/look.md>
+LIKES: <the styles the user chose on the questions page (project.styles), or none>
 RULES: <file with the rules of group LK, or none>
 NOTES: <the user's own words about the look, unchanged, or none>
 STYLES: <full path of data/library.json>
@@ -24,7 +25,7 @@ LIBRARY: <design>/look/library, with the parts the user liked, or none
 LANG: <user language>
 ```
 
-Read LOOK in full first, then PROFILE, CONFIG, BRAND and NOTES. The user's words about style, colour or a product they like come before your taste.
+Read LOOK in full first, then PROFILE, CONFIG, BRAND and NOTES. The user's words about style, colour or a product they like come before your taste. LIKES are up to three styles of the library that the user finds near their taste. Take from them what they have in common, and never copy one.
 
 **MODE: parts** is another run, with the input of a designer: section "Mode parts" below.
 
@@ -49,6 +50,15 @@ Read LOOK in full first, then PROFILE, CONFIG, BRAND and NOTES. The user's words
 - Contrast, 44 px touch size, visible focus and reduced motion hold in every direction.
 - **A starter is not a design.** A part with a `starter` mark holds behaviour and states only. Redesign it for this product and keep its `a11y` block true.
 - Copy no other product, and nothing from the plugin's starters or demo. Parts in LIBRARY show what the user likes: keep how they work, then redraw them from the facts of this product.
+
+## Mode draft
+
+The understanding is approved and nothing else is there: no answers, no logo, no look. Draw **one screen**, the busiest one of the main interface, so that the owner sees early that you understood. Read LOOK, PROFILE and STYLES; leave out what is missing.
+
+- Take the style of the library that is nearest to this product, and say in WROTE which one. This is a sketch, not a direction: no `look.json`, no list of controls, no second version.
+- Real names, real amounts and the real work of this product, in the first language, light, at the width of its main device, and readable on a phone.
+- One complete page with its own CSS, no network but Google Fonts: `<design>/look/draft.html`. Nothing on it says that it is approved or final.
+- In the reply, DIRECTIONS and STRONGEST are `-`.
 
 ## Mode mix
 

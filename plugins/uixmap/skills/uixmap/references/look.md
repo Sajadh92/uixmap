@@ -9,13 +9,22 @@ The plugin has **no look of its own**. It has rules for a good one (group `LK`),
 1. **Send `uixmap-stylist`** when the understanding, the answers (style, colour, fonts, themes, languages) and the logo board are there. It writes `look/look.json` and `look/directions.html`.
 2. **Check.** `look.py check`. Send errors back to the stylist.
 3. **Look at the page yourself**, in light and dark, in each language, and on a phone width. Ask the five questions below. A weak direction goes back; do not show it only to have three.
-4. **Build.** `look.py build` writes `dist/look.html`. Give the path. When `project.publish` allows it, also as a private page (`share.md`).
+4. **Build.** `look.py build` writes `dist/look.html`, and `build.py build` puts it on the index. Open it where the user chose: `build.py open --page look.html` (`share.md`).
 5. **Stop.** The user takes one direction, or asks for a mix: "number 2, with the buttons of number 1". A note such as "none of them, warmer" goes back to step 1 with their exact words.
 6. **Save the choice.** `look.py choose --direction <id>`. The user's reply must say which direction, by its name or number; the script reads it from the record (`--words` only where no hook ran). A later change to the page or to one of these directions ends the choice: show it again.
    **A mix is drawn before it is chosen.** With `--mix button=<id>`, one for each part from another direction, the command only notes the wish. Send `uixmap-stylist` with `MODE: mix`: it draws the mix as one direction more. Show it, and save the yes to it like any other. Nobody approves what they have not seen.
 7. **Then the design system.** `uixmap-stylist` with `MODE: parts` turns the chosen direction into tokens and components. Its laws become project rules, and the design system board begins with the style. `baseboards.py check` reports B15 on a design system with no chosen look.
 
 "Do not ask me": choose the strongest direction for this product, say which and why, and go on. Do not run `look.py choose` for them. B15 then stays a warning, and the look is shown again with the design system board.
+
+## The first draft
+
+One screen, drawn right after the understanding is approved, while the user answers the questions. It shows early that you understood, before any time goes into the look. It is not a direction and nothing is built on it.
+
+1. Send `uixmap-stylist` with `MODE: draft`. It draws the busiest screen of the main interface, near one style of the library, and writes `look/draft.html`.
+2. `look.py draft` checks it. Send errors back.
+3. `build.py build` puts it on the index, marked as a draft. Say in one line that it is a draft and not approved, and that the real looks come after the answers.
+4. What the user says about it is a note for the look (NOTES). It never needs a yes. When a look is chosen, the draft leaves the index.
 
 ## Where a look comes from
 

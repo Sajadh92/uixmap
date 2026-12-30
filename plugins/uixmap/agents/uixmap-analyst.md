@@ -54,14 +54,17 @@ Every value comes from a report line, an answer (`answer:<ID>`) or the user's wo
 The understanding is approved. Do not touch the `.md` or the profile. Write `proposals.json`:
 
 ```json
-{"v":1,"proposals":[{"q":"A3@merchant","recommended":["medium"],"auto":["medium"],"why":"...","evidence":"...",
- "preselect":true,"detected":false,"tags_always":{}}]}
+{"v":1,"proposals":[{"q":"A3@merchant","recommended":["medium"],"why":"...","evidence":"...",
+ "detected":false,"tags_always":{}},
+ {"q":"A5","recommended":["paper"],"candidates":["paper","fine","swiss"],"why":"...","evidence":"..."},
+ {"q":"B2","recommended":[],"text":"The green of the logo, #0a7d4f","why":"...","evidence":"..."}]}
 ```
 
 - `why` is in LANG and speaks about this product, its users and its devices.
+- **Every question gets a real proposal**, for each interface: the option you would choose for this product, or `text` when it needs words. Never "auto", never "it depends". It is chosen already on the page, so a user who changes nothing gets a good project.
+- A5 is taste: `candidates` holds the three styles of the catalogue that are nearest to this product, `recommended` the first of them. Three different directions, not three of one family.
 - `detected:true` only when the project leaves no doubt. Then the question is not asked.
-- `preselect:true` only when the proposal is clear and a wrong choice is cheap.
-- A choice that changes something outside the project (install, connect, publish, open issues) is never preselected and never the target of `auto`.
+- A choice that changes something outside the project (install, connect, publish, open issues) is never `recommended`. Say in `why` what you advise.
 - Style and density are directions. Do not propose pixel numbers here.
 
 ## Mode parts

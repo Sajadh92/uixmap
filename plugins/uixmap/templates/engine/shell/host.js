@@ -81,7 +81,7 @@
     board = data.board || {};
     (function rename(value) {
       if (!value || typeof value !== 'object') return;
-      ['title', 'label', 'name', 'interfaceName', 'line'].forEach(function (key) {
+      ['title', 'label', 'name', 'interfaceName', 'line', 'purpose'].forEach(function (key) {
         var own = value[key + 's'] && value[key + 's'][lang];
         if (typeof own === 'string' && own.trim()) value[key] = own;
       });
@@ -396,7 +396,7 @@
     box.setAttribute('aria-label', word('note'));
     box.innerHTML = data.note || '';
     Array.prototype.forEach.call(box.children, function (one) { if (!one.dir) one.dir = 'auto'; });
-    box.hidden = !String(data.note || '').trim();
+    box.hidden = INDEX || !String(data.note || '').trim();
   }
 
   /* ---------------------------------------------------------------- stage and frames */

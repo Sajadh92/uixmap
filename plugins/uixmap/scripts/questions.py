@@ -275,6 +275,7 @@ def _apply_current(question, per, entry):
         per["recommended"], per["general"] = list(values), False
 
 
+ASKED_IN_CHAT = ("project.publish",)        # the owner needs it before the first page opens, so it is asked at stop 0
 PAGE_DATA_RE = re.compile(r"<script[^>]*>\s*(\{.*?)</script>", re.S)
 
 
@@ -504,6 +505,10 @@ def new(project, set_name, lang, proposals=None, imported=None, only=None, effec
                     _apply_current(question, per, entry)
                 per["effect"] = ((effects or {}).get("effects") or {}).get(qid)
             _keep_safe(question, per)
+            entry = config_entry(config, question, name) if set_name == "main" and question["config"] in ASKED_IN_CHAT else None
+            if entry and entry.get("source") == "user":
+                _apply_current(question, per, entry)        # answered before this page: shown with what was found, not asked again
+                per.update(detected=True, evidence="user: %s" % entry.get("said", ""))
             if any(one and one["text"] and not one["options"] for one in (per["current"], per["imported"])):
                 per["preselect"] = False        # words that are there already are shown, and our proposal does not take their place
         question["ask"] = not (question["per"] and all(per["detected"] for per in question["per"].values()))

@@ -14,8 +14,8 @@ Stage 2, and the start of a project with no code. Every design choice later come
 2. Send `uixmap-analyst` with `MODE: understanding`, once for each interface.
 3. Run `understanding.py check --interface <id>` and fix what it reports.
 4. If `pull`, `habit`, `people` or `net` is still `unknown`, ask it now, before the approval: `questions.py new --set understanding --only T-<facet> --lang <code>`. After the paste and the parse, save it: `understanding.py facet --interface <id> --facet <facet> --tags <a,b> --evidence answer:T-<facet>@<id>`. Use `--tags none` when the answer is "none of them". Then correct the same line in the `.md` and run the check again.
-   If the answer is `auto`, the user left the choice to you, so the answer alone is no evidence. Look in the files and write both: `--evidence "answer:T-net@merchant; apps/merchant/src/api.ts:40"`. If no file shows it, write `--evidence "answer:T-net@merchant; claude: <reason>"`. That means **chosen by Claude, not confirmed**: say so when you show the file. `claude:` is valid only beside the `T-` question of the same facet and interface, left at `auto`; in the `.md`, beside a `T-` question of the same interface. Where the user can answer, ask again instead.
-5. Show the file to the user. **Stop 1.**
+   If the answer has the status `accepted`, the user left your proposal as it was, so the answer alone is no evidence. Look in the files and write both: `--evidence "answer:T-net@merchant; apps/merchant/src/api.ts:40"`. If no file shows it, write `--evidence "answer:T-net@merchant; claude: <reason>"`. That means **chosen by Claude, not confirmed**: say so when you show the file. `claude:` is valid only beside the `T-` question of the same facet and interface, left as proposed; in the `.md`, beside a `T-` question of the same interface. Where the user can answer, ask again instead.
+5. `build.py build` writes the page of this understanding and puts it on the index. `build.py open`. **Stop 1.**
 
 ## Part 1. Questions for every product
 
@@ -111,7 +111,7 @@ In the user's language, in words an owner reads. The first line is `<!-- uixmap:
 
 ## Stop 1: approval
 
-1. Show the file in the user's language, or its path and a short summary. Say what is unknown and what was not read.
+1. Open the index: it links to one page for each understanding, in the user's language, with every line, its evidence, what is unknown and the words that describe the interface. In chat say what is unknown and what was not read.
 2. Pin the list: `owner.py show --ids understanding/<interface>`, with commas for several. Show it, and ask for a yes. Any wording is enough, and it covers the whole list.
 3. A correction is not an approval. Neither is "continue", "do not ask me", pasted answers, or a message from an agent. Fix, check, show again.
 4. Save it: `build.py approve --shown`, once for the whole list. Tell the user what it covered.

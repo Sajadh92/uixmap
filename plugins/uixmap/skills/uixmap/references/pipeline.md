@@ -14,7 +14,7 @@ One project can have several interfaces, for example a customer app and an admin
 
 - **Who:** one map reader, then several readers in parallel, then one coverage agent.
 - **Steps:** `reading.md`.
-- **Stop 0:** the map reader is one agent. Say that you start it. When its plan is back, tell the user how many readers will work, on which parts, and that reading costs tokens. Wait for the user's go.
+- **Stop 0:** the map reader is one agent. Say that you start it. When its plan is back, tell the user how many readers will work, on which parts, and that reading costs tokens. In the same message ask where the boards should open, Chrome on this computer or one private page in Claude, and save it (`share.md`). Wait for the user's go.
 - **Saved:** `understanding/reading/`: `map.md`, one report per reader, `coverage.md`, `snapshot.json`.
 - **You do not read the project's code.** You read the reports.
 
@@ -23,11 +23,12 @@ One project can have several interfaces, for example a customer app and an admin
 - **Who:** `uixmap-analyst`, once for each interface.
 - **Steps:** `understanding.md`.
 - **Saved:** `interfaces.json`, `understanding/<interface>.md` in the user's language, `understanding/<interface>.profile.json`.
-- **Stop 1:** the user reads the file and says yes, in any wording, to the list of `owner.py show`. `build.py approve --shown` saves it. Without it no board of that interface can be built.
+- **Show it on the index.** `build.py build` works from the first day and needs no approval for the index: it holds one page for each understanding, one for the choices and one for the rules. `build.py open`.
+- **Stop 1:** the user reads the page and says yes, in any wording, to the list of `owner.py show`. `build.py approve --shown` saves it. Without it no board of that interface can be built.
 
 ## Stage 3. Questions
 
-- **Who:** you and the user. The analyst writes the proposals.
+- **Who:** you and the user. The analyst writes the proposals, and the stylist one first draft (`look.md`, "The first draft").
 - **Steps:** `questions.md`, then `config.md`.
 - **Saved:** `understanding/questions.json`, `dist/questions.html`, the pasted text, the parsed answers, `board.config.json`.
 - **Wait** for the paste. The paste answers questions. It approves nothing.

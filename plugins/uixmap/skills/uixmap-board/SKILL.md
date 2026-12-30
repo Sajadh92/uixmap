@@ -15,7 +15,7 @@ Scripts are in `${CLAUDE_PLUGIN_ROOT}/scripts`. A short name such as `build.py s
 
 1. No `.uixmap.json`: stop. Send the user to the `uixmap` skill.
 2. Look for the board in `<design>/boards.json` by id, title or screen.
-3. Not there: propose an id, a title, a place in the tree and what it needs. Then stop and wait for the user's answer. After a yes, run `scaffold.py board --id <interface>/<NN-slug> --title "<title>" --kind screens --needs <ids> --add`. It writes `board.json` and the entry in `boards.json`. For several boards at once: `scaffold.py boards --from <file>`, a JSON list with `id`, `title`, `kind`, `needs` and `profile`. A number is never used twice, even after a board is retired.
+3. Not there: propose an id, a title, a place in the tree and what it needs. Then stop and wait for the user's answer. After a yes, run `scaffold.py board --id <interface>/<NN-slug> --title "<title>" --purpose "<one line for the owner>" --kind screens --needs <ids> --add`. It writes `board.json` and the entry in `boards.json`. For several boards at once: `scaffold.py boards --from <file>`, a JSON list with `id`, `title`, `purpose`, `kind`, `needs` and `profile`. A number is never used twice, even after a board is retired.
 
 ## 2. Gate
 

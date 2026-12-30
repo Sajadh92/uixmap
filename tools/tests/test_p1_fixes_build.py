@@ -71,7 +71,7 @@ class NewBoardTest(FixCase):
 
 class AddBoardTest(FixCase):
     def add(self, id, *more, code=0):
-        got, out, err = h.run("scaffold", "board", "--id", id, "--title", "T", "--add", *more, "--project", self.project.root)
+        got, out, err = h.run("scaffold", "board", "--id", id, "--title", "T", "--purpose", "P", "--add", *more, "--project", self.project.root)
         self.assertEqual(got, code, out + err)
         return out + err
 
@@ -106,14 +106,14 @@ class AddBoardTest(FixCase):
     def test_boards_added_at_the_same_time_are_all_kept(self):
         for turn in range(6):
             ids = ["app/%d-t" % (20 + turn * 5 + n) for n in range(5)]
-            done = self.together([("scaffold", "board", "--id", id, "--title", "T", "--add") for id in ids])
+            done = self.together([("scaffold", "board", "--id", id, "--title", "T", "--purpose", "P", "--add") for id in ids])
             self.assertEqual([code for code, _ in done], [0] * 5, done)
             self.assertEqual(set(ids) - set(self.ids()), set(), "turn %d" % turn)
         self.assertEqual([i for i in os.listdir(self.path("understanding")) if "lock" in i], [])
 
     def test_one_number_is_given_once(self):
         for turn in range(4):
-            done = self.together([("scaffold", "board", "--id", "app/%d-%s" % (20 + turn, name), "--title", "T") for name in "abcde"])
+            done = self.together([("scaffold", "board", "--id", "app/%d-%s" % (20 + turn, name), "--title", "T", "--purpose", "P") for name in "abcde"])
             self.assertEqual(sorted(code for code, _ in done), [0, 3, 3, 3, 3], done)
 
     def test_a_wrong_shape_names_the_file_and_the_key(self):
@@ -128,7 +128,7 @@ class AddBoardTest(FixCase):
             uixlib.write_json(self.path(rel), value)
             for more in ((), ("--add",)):
                 with self.subTest(rel=rel, value=value, more=more):
-                    code, out, err = h.run("scaffold", "board", "--id", "app/20-b", "--title", "T", *more, "--project", self.project.root)
+                    code, out, err = h.run("scaffold", "board", "--id", "app/20-b", "--title", "T", "--purpose", "P", *more, "--project", self.project.root)
                     self.assertEqual((code, err.count("\n")), (2, 1), err)
                     self.assertIn(rel, err)
                     self.assertIn(words, err)
@@ -137,7 +137,7 @@ class AddBoardTest(FixCase):
             uixlib.write_json(self.path("boards.json"), boards)
             uixlib.write_json(self.path("interfaces.json"), sides)
             os.unlink(self.path(rel))
-            code, out, err = h.run("scaffold", "board", "--id", "app/20-b", "--title", "T", "--project", self.project.root)
+            code, out, err = h.run("scaffold", "board", "--id", "app/20-b", "--title", "T", "--purpose", "P", "--project", self.project.root)
             self.assertEqual((code, err.count("\n")), (2, 1), err)
             self.assertIn(rel, err)
 

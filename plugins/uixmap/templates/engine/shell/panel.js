@@ -31,7 +31,7 @@
   /* [{part, id, title, boards}]: the four parts of the map, the pages by interface, every board by its number. */
   function groups(list) {
     var found = {}, order = [];
-    list.slice().sort(function (a, b) { return a.step - b.step || (a.id < b.id ? -1 : 1); }).forEach(function (board) {
+    list.slice().sort(function (a, b) { return a.page || b.page ? (b.page ? 1 : 0) - (a.page ? 1 : 0) || list.indexOf(a) - list.indexOf(b) : a.step - b.step || (a.id < b.id ? -1 : 1); }).forEach(function (board) {
       var part = look.partOf(board), id = part === 'pages' ? 'pages-' + board.interface : part;
       if (!found[id]) {
         found[id] = { part: part, id: id, title: part === 'pages' ? board.interfaceName || board.interface : w(part), boards: [] };
@@ -46,13 +46,13 @@
     return String(text).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u0655\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/[ىی]/g, 'ي').replace(/ک/g, 'ك');
   }
   function hit(board, text) {
-    var names = [board.step, board.title, board.id, board.interfaceName, board.line].concat(Object.keys(board.titles || {}).map(function (lang) { return board.titles[lang]; }));
+    var names = [board.step, board.title, board.id, board.interfaceName, board.line, board.purpose].concat(Object.keys(board.titles || {}).map(function (lang) { return board.titles[lang]; }));
     var hay = flat(names.filter(Boolean).join(' '));
     return flat(text).split(/\s+/).every(function (one) { return hay.indexOf(one) !== -1; });
   }
-  /* Search and statuses in one row. draw(groups) gets what is left; it is called again on every change. */
-  function finder(state, draw) {
-    var boards = (data().nav || {}).boards || [], input = el('input', { type: 'search', placeholder: w('find'), 'aria-label': w('find'), autocomplete: 'off', spellcheck: 'false' });
+  /* Search and statuses in one row, over the given boards or all of them. draw(groups) gets what is left; it is called again on every change. */
+  function finder(state, draw, given) {
+    var boards = given || (data().nav || {}).boards || [], input = el('input', { type: 'search', placeholder: w('find'), 'aria-label': w('find'), autocomplete: 'off', spellcheck: 'false' });
     input.value = state.text;
     var rows = STATUSES.map(function (id) { return { id: id, st: id, label: host().bar('status.' + id), n: boards.filter(function (one) { return status(one) === id; }).length }; });
     rows = rows.filter(function (row) { return row.n; });

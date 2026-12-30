@@ -265,7 +265,7 @@ class AcceptanceTest(Demo):
         self.assertIn("A demo project has nothing to approve", self.approve("understanding/app", "app is right", code=2))
         self.real_project()
         self.assertIn("refused", self.tool("build", code=4))
-        self.assertEqual([n for n in os.listdir(self.path("dist")) if n.endswith(".html")], [])
+        self.assertEqual([n for n in os.listdir(self.path("dist")) if n.endswith(".html") and n != "index.html" and not n.startswith("start--")], [])
         self.approve("understanding/app", "Yes, go on", code=2)
         for words in ("Yes, the app is right", "موافق على تطبيق تجريبي"):
             self.approve("understanding/app", words)
