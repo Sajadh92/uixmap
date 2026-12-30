@@ -1,4 +1,4 @@
-"""Colour maths of the uixmap engine: OKLCH, contrast, ramps, status colours and the action colour.
+"""Colour maths of the UIX-Map engine: OKLCH, contrast, ramps, status colours and the action colour.
 
 Every input and output is an 8-bit colour ("#rrggbb" or four ints). Numbers that are a matter of
 taste come from data/colour-defaults.json. A target that cannot be met raises ColourError.

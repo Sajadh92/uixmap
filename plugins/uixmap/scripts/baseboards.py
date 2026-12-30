@@ -803,7 +803,7 @@ def run(args):
     count = {"errors": errors, "warnings": len(found) - errors}
     lines = [uixlib.format_finding(f) for f in found]
     return 1 if errors else 0, dict(count, findings=[f._asdict() for f in found]), \
-        lines + ["uixmap base boards: %(errors)d errors, %(warnings)d warnings" % count]
+        lines + ["UIX-Map base boards: %(errors)d errors, %(warnings)d warnings" % count]
 
 
 def make_parser():
@@ -843,7 +843,7 @@ def main(argv=None):
         print(err, file=sys.stderr)
         return 3
     except (UsageError, uixlib.NoProject, uixlib.BadJson, OSError, ValueError) as err:
-        print("uixmap base boards: %s" % err, file=sys.stderr)
+        print("UIX-Map base boards: %s" % err, file=sys.stderr)
         return 2
     print(json.dumps(shown, ensure_ascii=False) if args.json else "\n".join(lines))
     return code

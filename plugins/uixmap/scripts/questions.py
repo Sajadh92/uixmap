@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""uixmap questions: make, check, build and read back a questions board.
+"""UIX-Map questions: make, check, build and read back a questions board.
 
 The parser reads ids and option keys, never labels, and it never guesses: whatever is not
 clear becomes a named problem and is not applied.

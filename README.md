@@ -1,10 +1,10 @@
-<p align="center"><a href="https://uixmap.com"><img src="site/app/brand/icon.png" width="128" alt="The uixmap mark: the letters U, I and X on a folded map"></a></p>
+<p align="center"><a href="https://uixmap.com"><img src="site/app/brand/icon.png" width="128" alt="The UIX-Map mark: the letters U, I and X on a folded map"></a></p>
 
-# uixmap: UI/UX Design Boards
+# UIX-Map: UI/UX Design Boards
 
 **Your whole design, drawn before the code.**
 
-uixmap is a free plugin for [Claude Code](https://claude.com/claude-code). It studies your product first, asks what it does not know, then designs every page as a board: one HTML file that lives in your project and opens without a network. Each board shows the design in every language, theme, size and state you chose.
+UIX-Map is a free plugin for [Claude Code](https://claude.com/claude-code). It studies your product first, asks what it does not know, then designs every page as a board: one HTML file that lives in your project and opens without a network. Each board shows the design in every language, theme, size and state you chose.
 
 **Website: [uixmap.com](https://uixmap.com)** · [The library](https://uixmap.com/#/library) · [Read about the plugin](plugins/uixmap/README.md) · [Add a style](CONTRIBUTING.md)
 
@@ -28,7 +28,7 @@ Then open your project and say what you want:
 
 ## Why
 
-Ask a tool for a screen, and you get everybody's screen. Then each page is made alone, and no two agree. uixmap works the other way round:
+Ask a tool for a screen, and you get everybody's screen. Then each page is made alone, and no two agree. UIX-Map works the other way round:
 
 1. **It understands first.** Agents read your project, or ask you when there is no code yet. Each fact names its file and line, and you approve the facts before any design.
 2. **It asks once.** The open questions come on one page, each with a proposal and its reason.

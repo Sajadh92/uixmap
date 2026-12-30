@@ -78,9 +78,9 @@ def write(out, page, site, wanted, more=()):
 /llms.txt
   Content-Type: text/plain; charset=utf-8
 """ % policy, encoding="utf-8")
-    (out / "404.html").write_text("""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Not found | uixmap</title>
+    (out / "404.html").write_text("""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Not found | UIX-Map</title>
 <style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;font:18px/1.6 system-ui,sans-serif;background:light-dark(#fbfaff,#0b0720);color:light-dark(#160f3d,#f3f0ff)}h1,p{margin:0}h1{font-size:30px;line-height:1.3}a{color:inherit;font-weight:700;padding:12px;display:inline-block}</style>
-<img src="/icon.png" width="112" height="112" alt="uixmap"><h1>This page is not on the map</h1><p lang="ar" dir="rtl">هذه الصفحة غير موجودة</p><a href="/">uixmap.com</a></html>
+<img src="/icon.png" width="112" height="112" alt="UIX-Map"><h1>This page is not on the map</h1><p lang="ar" dir="rtl">هذه الصفحة غير موجودة</p><a href="/">uixmap.com</a></html>
 """, encoding="utf-8")
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">%s</urlset>\n' % "".join("<url><loc>%s%s</loc></url>" % (site, path) for path in ["/", *more]), encoding="utf-8")
     (out / "robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n" % site, encoding="utf-8")

@@ -16,6 +16,6 @@ body:
     validations: {required: true}
   - type: input
     id: version
-    attributes: {label: "Versions", description: "uixmap, Claude Code, system and browser"}
+    attributes: {label: "Versions", description: "UIX-Map, Claude Code, system and browser"}
   - type: markdown
     attributes: {value: "Do not paste private code, keys or names of customers: everybody can read this page."}

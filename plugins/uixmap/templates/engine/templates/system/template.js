@@ -1,4 +1,4 @@
-/* uixmap design system: every token and shared component, drawn from the same source the boards use. */
+/* UIX-Map design system: every token and shared component, drawn from the same source the boards use. */
 (function () {
   'use strict';
 

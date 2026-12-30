@@ -1,4 +1,4 @@
-"""Shared base of the uixmap engine: project lookup, files, hashes, CSS and JS scanning, approvals.
+"""Shared base of the UIX-Map engine: project lookup, files, hashes, CSS and JS scanning, approvals.
 
 Python 3.9 standard library only. The other scripts import their common parts from here.
 """
@@ -52,7 +52,7 @@ class UnsafePath(BadJson, ValueError):
     """
 
     def __init__(self, path):
-        super().__init__(path, 1, "This is a link. uixmap does not write through links. "
+        super().__init__(path, 1, "This is a link. UIX-Map does not write through links. "
                                   "Replace it with a real file or folder.")
 
 
@@ -882,8 +882,8 @@ def consented(approved):
 def changed_group(entry, sha, groups):
     """The first group of files that is not what was approved, or None. The tool around the design does not count.
 
-    An entry from before 0.2 has the whole engine in "engine", with the bar and the pages of uixmap itself, so there that
-    group cannot tell whether the design changed. A new version of uixmap is no reason to ask for every approval again.
+    An entry from before 0.2 has the whole engine in "engine", with the bar and the pages of UIX-Map itself, so there that
+    group cannot tell whether the design changed. A new version of UIX-Map is no reason to ask for every approval again.
     """
     if entry.get("sha256") == sha:
         return None

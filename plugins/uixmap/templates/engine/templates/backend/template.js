@@ -1,4 +1,4 @@
-/* uixmap backend: what the design needs from the server, element by element, and what is missing there.
+/* UIX-Map backend: what the design needs from the server, element by element, and what is missing there.
    Everything comes from the files that backend.py compiles. */
 (function () {
   'use strict';

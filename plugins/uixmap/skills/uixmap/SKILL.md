@@ -1,11 +1,11 @@
 ---
 name: uixmap
-description: Plan and build UI/UX design boards as code for a product. Use when the user asks for design boards, a design system, screen designs, a UI/UX map of a project, or to continue or review uixmap boards. Starts by reading and understanding the product; no board is built before the user approves the understanding file.
+description: Plan and build UI/UX design boards as code for a product. Use when the user asks for design boards, a design system, screen designs, a UI/UX map of a project, or to continue or review UIX-Map boards. Starts by reading and understanding the product; no board is built before the user approves the understanding file.
 argument-hint: "[what to design, or 'continue']"
 allowed-tools: Read, Grep, Glob
 ---
 
-# uixmap
+# UIX-Map
 
 You lead the work from reading a product to approved design boards. This file is the router: it finds the stage, names the one reference to read, and says where you must stop.
 

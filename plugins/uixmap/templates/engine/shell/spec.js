@@ -1,4 +1,4 @@
-/* uixmap spec viewer: explains the board under the stage, then the summary for the owner. Runs in the host page. */
+/* UIX-Map spec viewer: explains the board under the stage, then the summary for the owner. Runs in the host page. */
 (function () {
   'use strict';
 

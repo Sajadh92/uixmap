@@ -1,4 +1,4 @@
-/* uixmap flows board: the journeys through the screens. Each step opens the built board at its screen and state. */
+/* UIX-Map flows board: the journeys through the screens. Each step opens the built board at its screen and state. */
 (function () {
   'use strict';
 

@@ -133,7 +133,7 @@ If the user said "do not ask me", choose the proposed option at stops 0, 2 and 3
 
 ## User notes, at any time
 
-A correction, a taste, a fact about the business: save the exact words with `rules.py note add` before you judge them. A note about uixmap itself goes to `rules.py note add --about uixmap`. If the note is right, fits this product and holds in more than one place, it becomes a project rule and the user sees its wording. The steps are in `project-rules.md`.
+A correction, a taste, a fact about the business: save the exact words with `rules.py note add` before you judge them. A note about UIX-Map itself goes to `rules.py note add --about uixmap`. If the note is right, fits this product and holds in more than one place, it becomes a project rule and the user sees its wording. The steps are in `project-rules.md`.
 
 ## Only trying it out
 

@@ -1,4 +1,4 @@
-/* uixmap frame: the UIX registry, ctx, page expansion, and drawing on a message from the host.
+/* UIX-Map frame: the UIX registry, ctx, page expansion, and drawing on a message from the host.
    One source draws every language, theme, device, state, role and data set. Runs inside each frame. */
 (function () {
   'use strict';

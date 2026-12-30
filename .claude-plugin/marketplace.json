@@ -4,7 +4,7 @@
     "name": "Jamkhana LLC",
     "url": "https://jamkhana.com"
   },
-  "description": "uixmap: UI/UX design boards for Claude Code.",
+  "description": "UIX-Map: UI/UX design boards for Claude Code.",
   "plugins": [
     {
       "name": "uixmap",

@@ -1,4 +1,4 @@
-/* uixmap index: the map of all boards, what each status means, and what the last build changed. */
+/* UIX-Map index: the map of all boards, what each status means, and what the last build changed. */
 (function () {
   'use strict';
 

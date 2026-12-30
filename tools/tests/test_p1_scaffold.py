@@ -90,7 +90,7 @@ class InitTest(ScaffoldCase):
         uixlib.write_text(os.path.join(self.tmp, "design", "mine.txt"), "mine")
         code, _, err = self.init()
         self.assertEqual(code, 3)
-        self.assertEqual(err.strip(), 'Folder "design" exists and is not a uixmap project. Pick another name with --root.')
+        self.assertEqual(err.strip(), 'Folder "design" exists and is not a UIX-Map project. Pick another name with --root.')
         self.assertEqual(tree(self.tmp), ["design/mine.txt"])
 
     def test_existing_project_is_not_touched(self):
@@ -99,7 +99,7 @@ class InitTest(ScaffoldCase):
         before = {f: uixlib.sha256_file(os.path.join(self.tmp, f)) for f in tree(self.tmp)}
         for args in ((), ("--root", "other")):
             code, _, err = self.init(*args)
-            self.assertEqual((code, err.strip()), (3, "Already a uixmap project."))
+            self.assertEqual((code, err.strip()), (3, "Already a UIX-Map project."))
         self.assertEqual({f: uixlib.sha256_file(os.path.join(self.tmp, f)) for f in tree(self.tmp)}, before)
 
     def test_config_without_a_marker_is_a_project(self):

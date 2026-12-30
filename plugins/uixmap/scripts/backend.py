@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""uixmap backend: what the backend serves, what is missing, and the list of issues the user said yes to.
+"""UIX-Map backend: what the backend serves, what is missing, and the list of issues the user said yes to.
 
 Agents read the backend and write the *.lines.md files. This script compiles those lines, collects
 the elements of the boards, checks them and renders the hand-over files. It never opens the network

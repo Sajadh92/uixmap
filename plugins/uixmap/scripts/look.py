@@ -310,7 +310,7 @@ def choose(project, wanted, words, mix):
     if state == owner.YES:
         words = row.get("text") or ""
     elif words is None:
-        raise UsageError("--words needs the owner's sentence, because no reply is on record here: the hooks of uixmap did not run.")
+        raise UsageError("--words needs the owner's sentence, because no reply is on record here: the hooks of UIX-Map did not run.")
     data = data_of(project)
     all_of = directions(data)
     one = next((d for d in all_of if d["id"] == wanted), None)
@@ -435,7 +435,7 @@ def main(argv=None):
             code = 1 if errors else 0
             lines = [uixlib.format_finding(f) for f in found]
             lines.append("wrote %s" % OUT if args.command == "build" and not errors
-                         else "uixmap look: %(errors)d errors, %(warnings)d warnings" % shown)
+                         else "UIX-Map look: %(errors)d errors, %(warnings)d warnings" % shown)
     except Refused as err:
         print(err, file=sys.stderr)
         return 3

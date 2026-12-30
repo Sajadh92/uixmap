@@ -434,7 +434,7 @@ class RealBuild(unittest.TestCase):
             before = h.run("check", "--project", tmp)
             folder = project.path("reviews/app--10-sample/seen")
             os.makedirs(folder)
-            report = "uixmap self-check \u00b7 %s \u00b7 build %s \u00b7 2026-01-01\ntotal: 0 issues, 4 of 4 frames answered\n" \
+            report = "UIX-Map self-check \u00b7 %s \u00b7 build %s \u00b7 2026-01-01\ntotal: 0 issues, 4 of 4 frames answered\n" \
                 "not measured: 0" % (BOARD, built)
             uixlib.write_text(os.path.join(folder, built[:12] + ".txt"), report)
             with open(os.path.join(folder, built[:12] + ".list.png"), "wb") as fh:

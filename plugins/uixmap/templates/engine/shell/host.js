@@ -1,4 +1,4 @@
-/* uixmap host: state, storage, review bar, stage, scaling, messages, copy, check all.
+/* UIX-Map host: state, storage, review bar, stage, scaling, messages, copy, check all.
    A classic script. spec.js follows in the same script element, so the start waits for the document. */
 (function () {
   'use strict';
@@ -552,7 +552,7 @@
   }
   /* Plain English lines: the text is pasted into the chat and read by the agent. */
   function report() {
-    var out = ['uixmap self-check · ' + board.id + ' · build ' + data.build + ' · ' + today()];
+    var out = ['UIX-Map self-check · ' + board.id + ' · build ' + data.build + ' · ' + today()];
     var found = [], unmeasured = 0, answered = 0, ids = Object.keys(frames);
     ids.forEach(function (id) {
       if (!results[id]) return;

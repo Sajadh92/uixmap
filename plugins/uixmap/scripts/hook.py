@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""The Claude Code hooks of uixmap: hook.py pre | post | stop | session | prompt | cost, with the hook JSON on stdin.
+"""The Claude Code hooks of UIX-Map: hook.py pre | post | stop | session | prompt | cost, with the hook JSON on stdin.
 
 Hooks warn, mark boards dirty and ask. They keep what the owner was shown and answered (owner.py), so that a plain yes is
 enough and no window has to ask again. They never write boards.json, never use the network and never run
-code from the project. They fail open: outside a uixmap project, and on any error, the answer is exit 0
+code from the project. They fail open: outside a UIX-Map project, and on any error, the answer is exit 0
 with no output. Python 3.9 standard library only.
 """
 import sys
@@ -198,7 +198,7 @@ def on_pre(data, project):
             owner.shown_now(project, data.get("session_id"))
         return None
     if _touches_log(project, data):
-        return _decide("deny", "This is the record of what the owner answered. Only the hooks of uixmap write it. owner.py said tells "
+        return _decide("deny", "This is the record of what the owner answered. Only the hooks of UIX-Map write it. owner.py said tells "
                        "whether the last reply approves the list, and owner.py clear deletes it when the owner asks for that.")
     if data.get("tool_name") == "Bash":
         command = _table(data.get("tool_input")).get("command")
@@ -907,7 +907,7 @@ def on_post(data, project):
             links = mark_dirty(project, boards_for_path(project, rel), session)
     if not links:
         return None
-    return _context("PostToolUse", "uixmap does not write through links, so these changes are not marked: %s. Replace "
+    return _context("PostToolUse", "UIX-Map does not write through links, so these changes are not marked: %s. Replace "
                     "the link with a real file or folder." % _names(links))
 
 
@@ -1105,13 +1105,13 @@ def _board_lines(project):
             dirty.append(name)
     lines = []
     if waiting:
-        lines.append("uixmap: %d %s for approval: %s." % (len(waiting), "board waits" if len(waiting) == 1 else
+        lines.append("UIX-Map: %d %s for approval: %s." % (len(waiting), "board waits" if len(waiting) == 1 else
                                                           "boards wait", _names(waiting)))
     if review:
-        lines.append("uixmap: %d %s review: %s." % (len(review), "board needs" if len(review) == 1 else "boards need",
+        lines.append("UIX-Map: %d %s review: %s." % (len(review), "board needs" if len(review) == 1 else "boards need",
                                                     _names(review)))
     if dirty:
-        lines.append("uixmap: %d %s unbuilt changes: %s." % (len(dirty), "board has" if len(dirty) == 1 else
+        lines.append("UIX-Map: %d %s unbuilt changes: %s." % (len(dirty), "board has" if len(dirty) == 1 else
                                                              "boards have", _names(dirty)))
     return lines
 
@@ -1125,7 +1125,7 @@ def _understanding_lines(project):
     data = json.loads(done.stdout.decode("utf-8"))
     rows = data.get("interfaces", data) if isinstance(data, dict) else {}
     waiting = [name for name, word in rows.items() if word in ("unapproved", "changed")]
-    return ["uixmap: the understanding of %s waits for approval." % _names(waiting)] if waiting else []
+    return ["UIX-Map: the understanding of %s waits for approval." % _names(waiting)] if waiting else []
 
 
 def on_session(data, project):
@@ -1139,7 +1139,7 @@ def on_session(data, project):
 # ---------------------------------------------------------------- cost
 
 def on_cost(data, project):
-    """One line in costs/ledger.jsonl for the uixmap agent that stopped. It never blocks and says nothing."""
+    """One line in costs/ledger.jsonl for the UIX-Map agent that stopped. It never blocks and says nothing."""
     import gates
     gates.cost_event(data, project)
 

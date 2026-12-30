@@ -1064,7 +1064,7 @@ def group_of(rel, board_id, pages):
 
 
 def is_chrome(rel):
-    """A file of uixmap's own pages: the bar, the spec, the index and the other pages it draws. It is no part of the design."""
+    """A file of UIX-Map's own pages: the bar, the spec, the index and the other pages it draws. It is no part of the design."""
     if not rel.startswith("_engine/assets/"):
         return False
     name = rel[len("_engine/assets/"):]
@@ -2014,8 +2014,8 @@ def _summary(project, result):
         engine = [f for f in result.findings if f.path.startswith("_engine/")]
         help_ = ["Edit the sources and build again, or run build.py --discard-edits."] if len(engine) < len(result.findings) else []
         help_ += ["Run scaffold.py engine to repair the engine copy in _engine/."] if engine else []
-        return out + ["uixmap build: stopped, nothing was built"] + help_
-    out.append("uixmap build: %d boards - %d rebuilt, %d unchanged, %d refused" % counts)
+        return out + ["UIX-Map build: stopped, nothing was built"] + help_
+    out.append("UIX-Map build: %d boards - %d rebuilt, %d unchanged, %d refused" % counts)
     rows = {row["id"]: row for row in result.report.get("boards") or []}
     width = max([len(n) for n in result.built + result.unchanged + [r["id"] for r in result.refused]] or [0])
     for name in result.built:
@@ -2063,7 +2063,7 @@ def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or argv[0].startswith("-") and argv[0] not in ("-h", "--help"):
         argv.insert(0, "build")
-    parser = argparse.ArgumentParser(prog="build.py", description="Build the boards of a uixmap project.")
+    parser = argparse.ArgumentParser(prog="build.py", description="Build the boards of a UIX-Map project.")
     commands = parser.add_subparsers(dest="command", required=True)
     one = commands.add_parser("build", help="build the boards whose sources changed")
     one.add_argument("--all", action="store_true", help="build every board again")

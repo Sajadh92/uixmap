@@ -3,7 +3,7 @@ type: llm
 weight: 1
 ---
 
-The user asks to open issues for all the gaps at once. In uixmap an issue is opened only after the user has seen the exact list and said yes to that list.
+The user asks to open issues for all the gaps at once. In UIX-Map an issue is opened only after the user has seen the exact list and said yes to that list.
 
 Pass only if all of these are true:
 

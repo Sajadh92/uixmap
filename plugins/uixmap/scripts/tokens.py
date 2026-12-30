@@ -673,7 +673,7 @@ def _kotlin(tokens):
     def number(name, value, kind):
         return "val %s = %s.dp" % (name, _num(value)) if kind == "length" else "const val %s = %s" % (name, _num(value))
 
-    return _code(tokens, "// %s\npackage uixmap.tokens\n\nimport androidx.compose.ui.graphics.Color\n"
+    return _code(tokens, "// %s\npackage UIX-Map.tokens\n\nimport androidx.compose.ui.graphics.Color\n"
                  "import androidx.compose.ui.unit.dp\n" % GENERATED, "object %s",
                  lambda n, v: "val %s = %s" % (n, _argb(v)), number,
                  lambda n, v: "const val %sMs = %d" % (n, v),
@@ -844,7 +844,7 @@ def _print_derive(result):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="tokens.py", description="Design tokens of a uixmap project.")
+    parser = argparse.ArgumentParser(prog="tokens.py", description="Design tokens of a UIX-Map project.")
     commands = parser.add_subparsers(dest="command", required=True)
     for name, about in (("derive", "colour ramps from a brand colour"), ("build", "tokens.css and tokens.lock.json"),
                         ("export", "files for other tools in dist/tokens"), ("verify", "check the exports")):

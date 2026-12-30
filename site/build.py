@@ -126,7 +126,7 @@ def plugin():
 
 
 def llms(about, parts, looks):
-    """llms.txt: what a model has to know to use or recommend uixmap, with the same numbers as the page."""
+    """llms.txt: what a model has to know to use or recommend UIX-Map, with the same numbers as the page."""
     line = lambda s: "- %s (`%s`): %s Fits: %s" % (s["en"], s["id"], s["idea"]["en"], s["fits"]["en"])
     values = dict(about, components=sum(len(g["items"]) for g in parts if g.get("kind") != "model"), screens=sum(len(g["items"]) for g in parts if g.get("kind") == "model"), looks=len(looks), first=looks[0]["id"], **LINKS)
     values["install"] = "\n".join(LINKS["install"])

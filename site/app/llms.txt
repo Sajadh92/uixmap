@@ -1,11 +1,11 @@
-# uixmap: UI/UX Design Boards
+# UIX-Map: UI/UX Design Boards
 
 > A free, MIT-licensed plugin for Claude Code. It studies a product first, asks what it does not know, then designs every page as a board: one HTML file that lives in the project and opens without a network. Independent project, not made or endorsed by Anthropic.
 
 Latest version: {{version}}. Made by Jamkhana LLC (https://jamkhana.com).
 
 ## Links
-- [Website]({{site}}/): what uixmap does, its rules, and the component library
+- [Website]({{site}}/): what UIX-Map does, its rules, and the component library
 - [Source on GitHub]({{github}}): the plugin, the library, issues, how to contribute
 {{market}}
 - [Every component]({{site}}/components/): the whole library as one plain page
@@ -65,7 +65,7 @@ To use one component: load base.css, its group and one style, and put `data-styl
 {{groups}}
 
 ## Also by Jamkhana LLC
-Two more free plugins from the same maker. Each works alone; uixmap does not need them.
+Two more free plugins from the same maker. Each works alone; UIX-Map does not need them.
 - [Abo Fles](https://abofles.com): picks the model and effort for every Claude Code subagent, and prints a receipt in real tokens and dollars
 - [DynamicWhere.ex](https://doc.dynamicwhere.com): a .NET library that turns a JSON filter into an EF Core query, with a plugin that holds its reference
 

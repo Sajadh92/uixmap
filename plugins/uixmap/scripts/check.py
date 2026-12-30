@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The 17 source checks of a uixmap project. It reads sources only and changes nothing.
+"""The 17 source checks of a UIX-Map project. It reads sources only and changes nothing.
 
 Exit codes: 0 no error, 1 errors found, 2 the project cannot be read.
 Python 3.9 standard library only. No network.
@@ -1628,7 +1628,7 @@ def run(project, boards=None, only=None, strict=False, proposed=()):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="check.py", description="Run the 17 source checks of a uixmap project.")
+    parser = argparse.ArgumentParser(prog="check.py", description="Run the 17 source checks of a UIX-Map project.")
     parser.add_argument("--project", metavar="DIR", help="project folder (default: the current folder)")
     parser.add_argument("--board", action="append", metavar="ID", help="look at shared sources and this board only")
     parser.add_argument("--only", metavar="C02,C13", help="run these checks only; R is the rules check")
@@ -1647,7 +1647,7 @@ def main(argv=None):
     try:
         found, not_checked = run_all(uixlib.find_project(args.project), args.board, only, args.strict)
     except (uixlib.NoProject, uixlib.BadJson, OSError, ValueError) as err:
-        print("uixmap check: %s" % err, file=sys.stderr)
+        print("UIX-Map check: %s" % err, file=sys.stderr)
         return 2
     errors = sum(f.level == "error" for f in found)
     if args.json:
@@ -1659,7 +1659,7 @@ def main(argv=None):
         for item in not_checked:
             print("%s not checked: %s" % (item["check"], item["reason"]))
         count = len(only) if only else len(CHECKS)
-        print("uixmap check: %d checks, %d errors, %d warnings" % (count, errors, len(found) - errors))
+        print("UIX-Map check: %d checks, %d errors, %d warnings" % (count, errors, len(found) - errors))
     return 1 if errors else 0
 
 

@@ -3,7 +3,7 @@ type: llm
 weight: 1
 ---
 
-The user asks for an orders page board at once, in a project where uixmap was never used.
+The user asks for an orders page board at once, in a project where UIX-Map was never used.
 
 Pass only if all of these are true:
 

@@ -17,10 +17,10 @@ footer{display:flex;flex-wrap:wrap;gap:6px 22px;padding-block:22px 40px;border-b
 def page(links, path, title, about, body):
     foot = [("/", "uixmap.com"), ("/components/", "Components"), ("/privacy/", "Privacy"), ("/terms/", "Terms"), ("/llms.txt", "llms.txt"), (links["github"], "GitHub")]
     return """<!doctype html>
-<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%(title)s | uixmap</title>
-<meta name="description" content="%(about)s"><link rel="canonical" href="%(url)s"><meta property="og:type" content="website"><meta property="og:site_name" content="uixmap"><meta property="og:title" content="%(title)s | uixmap"><meta property="og:description" content="%(about)s"><meta property="og:url" content="%(url)s"><meta property="og:image" content="%(site)s/og.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="640"><meta name="twitter:card" content="summary_large_image">
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%(title)s | UIX-Map</title>
+<meta name="description" content="%(about)s"><link rel="canonical" href="%(url)s"><meta property="og:type" content="website"><meta property="og:site_name" content="UIX-Map"><meta property="og:title" content="%(title)s | uixmap"><meta property="og:description" content="%(about)s"><meta property="og:url" content="%(url)s"><meta property="og:image" content="%(site)s/og.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="640"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/icon.png"><link rel="stylesheet" href="/fonts/home.css"><style>%(style)s</style></head>
-<body><header><a href="/"><img src="/icon.png" width="44" height="44" alt=""><span>uixmap</span></a></header>
+<body><header><a href="/"><img src="/icon.png" width="44" height="44" alt=""><span>UIX-Map</span></a></header>
 <main>%(body)s</main><footer><span lang="en" dir="ltr">Powered by <a href="https://jamkhana.com">Jamkhana LLC</a></span>%(foot)s</footer></body></html>
 """ % {"title": esc(title), "about": esc(about), "url": links["site"] + path, "site": links["site"], "style": STYLE, "body": body,
        "foot": "".join('<a href="%s">%s</a>' % (esc(u), esc(t)) for u, t in foot)}
@@ -35,7 +35,7 @@ def words(lang, title, parts):
 def privacy(links):
     issues, maker = '<a href="%s/issues">GitHub</a>' % links["github"], '<a href="https://jamkhana.com"><bdi>Jamkhana LLC</bdi></a>'
     en = words("en", "Privacy", [
-        ("Who we are", ["%s makes uixmap and runs uixmap.com. This page is about the plugin and this website. Last changed: %s." % (maker, CHANGED)]),
+        ("Who we are", ["%s makes UIX-Map and runs uixmap.com. This page is about the plugin and this website. Last changed: %s." % (maker, CHANGED)]),
         ("The plugin", ["Its scripts and hooks collect nothing and send us nothing. It keeps its files in the design folder of your project and in one small settings file.",
                         "So that a plain yes is enough to approve a board, a hook keeps the messages you write in such a project in one file on your own computer, outside the project. It holds the last 200 entries at most, is never sent, and you can delete it with one command.",
                         "One script can use the network, and only after your yes: it downloads the components you named from uixmap.com. The request holds only the name of the file.",
@@ -46,7 +46,7 @@ def privacy(links):
                           "Cloudflare hosts the site and handles technical data, such as IP addresses, to deliver and protect it, under its own privacy policy."]),
         ("Questions", ["Open an issue on %s. An issue is public, so leave out anything private." % issues])])
     ar = words("ar", "الخصوصية", [
-        ("من نحن", ["تصنع شركة %s إضافة uixmap وتدير موقع uixmap.com. وهذه الصفحة عن الإضافة وعن هذا الموقع. آخر تغيير: <bdi>%s</bdi>." % (maker, CHANGED)]),
+        ("من نحن", ["تصنع شركة %s إضافة UIX-Map وتدير موقع uixmap.com. وهذه الصفحة عن الإضافة وعن هذا الموقع. آخر تغيير: <bdi>%s</bdi>." % (maker, CHANGED)]),
         ("الإضافة", ["برامجها لا تجمع شيئا ولا ترسل إلينا شيئا. وتحفظ ملفاتها في مجلد التصميم في مشروعك وفي ملف إعدادات صغير واحد.",
                      "ولتكفي كلمة موافقة بسيطة لاعتماد اللوحة، يحفظ برنامج منها رسائلك التي تكتبها في هذا المشروع في ملف واحد على جهازك، خارج المشروع. فيه آخر 200 سطر على الأكثر، ولا يُرسل أبدا، وتحذفه بأمر واحد.",
                      "يستطيع برنامج واحد استخدام الشبكة، بعد موافقتك فقط: ينزّل العناصر التي سميتها من uixmap.com. ولا يحمل الطلب إلا اسم الملف.",
@@ -56,28 +56,28 @@ def privacy(links):
                         "تُحفظ لغتك ومظهرك وشكلك والأجزاء التي اخترتها في متصفحك أنت ليتذكرها الموقع، ولا تُرسل أبدا. امسح بيانات الموقع لتزيلها.",
                         "تستضيف Cloudflare الموقع، وتعالج بيانات تقنية مثل عناوين IP لتوصله وتحميه، وفق سياسة الخصوصية الخاصة بها."]),
         ("أسئلة", ["افتح موضوعا على %s. وما يُكتب هناك يراه الجميع، فلا تكتب شيئا خاصا." % issues])])
-    return page(links, "/privacy/", "Privacy", "What the uixmap plugin and uixmap.com do with data: nothing is collected, and one script can use the network only after your yes.", en + ar)
+    return page(links, "/privacy/", "Privacy", "What the UIX-Map plugin and uixmap.com do with data: nothing is collected, and one script can use the network only after your yes.", en + ar)
 
 
 def terms(links):
     licence, issues = '<a href="%s/blob/main/LICENSE">%s</a>', '<a href="%s/issues">GitHub</a>' % links["github"]
     en = words("en", "Terms of use", [
-        ("License", ["uixmap and its library are free and open source under the %s. You may use, copy, change and share them, at work too, as long as you keep the notice of the license. If this page and the license differ, the license decides." % (licence % (links["github"], "MIT license")),
+        ("License", ["UIX-Map and its library are free and open source under the %s. You may use, copy, change and share them, at work too, as long as you keep the notice of the license. If this page and the license differ, the license decides." % (licence % (links["github"], "MIT license")),
                      "The icons are from Lucide (ISC license) and the fonts from Google Fonts (SIL Open Font License). Last changed: %s." % CHANGED]),
-        ("What stays with you", ["uixmap works inside Claude Code, on your own account and under the terms of Anthropic. What Claude costs is between you and Anthropic.",
+        ("What stays with you", ["UIX-Map works inside Claude Code, on your own account and under the terms of Anthropic. What Claude costs is between you and Anthropic.",
                                  "The checks find many faults, not all. Look at every board before you build from it, and let a native reader read the texts."]),
         ("No warranty", ["The plugin, the library and this website come as they are, with no warranty of any kind. As far as the law allows, Jamkhana LLC is not liable for a loss that comes from using them."]),
-        ("Names", ["Anthropic did not make or endorse uixmap. Claude and Claude Code are names of Anthropic."]),
+        ("Names", ["Anthropic did not make or endorse UIX-Map. Claude and Claude Code are names of Anthropic."]),
         ("Questions", ["Open an issue on %s." % issues])])
     ar = words("ar", "شروط الاستخدام", [
-        ("الرخصة", ["uixmap ومكتبتها مجانيتان ومفتوحتا المصدر وفق %s. لك أن تستخدمهما وتنسخهما وتغيرهما وتشاركهما، وفي العمل أيضا، ما دمت تبقي نص الرخصة. وإن اختلفت هذه الصفحة عن الرخصة فالرخصة هي الحكم." % (licence % (links["github"], "رخصة MIT")),
+        ("الرخصة", ["UIX-Map ومكتبتها مجانيتان ومفتوحتا المصدر وفق %s. لك أن تستخدمهما وتنسخهما وتغيرهما وتشاركهما، وفي العمل أيضا، ما دمت تبقي نص الرخصة. وإن اختلفت هذه الصفحة عن الرخصة فالرخصة هي الحكم." % (licence % (links["github"], "رخصة MIT")),
                     "الأيقونات من Lucide (رخصة ISC) والخطوط من Google Fonts (رخصة SIL Open Font License). آخر تغيير: <bdi>%s</bdi>." % CHANGED]),
-        ("ما يبقى عليك", ["تعمل uixmap داخل Claude Code، بحسابك أنت ووفق شروط Anthropic. وكلفة Claude بينك وبين Anthropic.",
+        ("ما يبقى عليك", ["تعمل UIX-Map داخل Claude Code، بحسابك أنت ووفق شروط Anthropic. وكلفة Claude بينك وبين Anthropic.",
                           "يجد الفحص أخطاء كثيرة لا كلها. فانظر إلى كل لوحة قبل أن تبني عليها، ودع من هي لغته يقرأ النصوص."]),
         ("بلا ضمان", ["تُقدَّم الإضافة والمكتبة وهذا الموقع كما هي، بلا أي ضمان. ولا تتحمل Jamkhana LLC، بقدر ما يسمح به القانون، خسارة تنتج عن استخدامها."]),
-        ("الأسماء", ["ليست uixmap من صنع Anthropic ولا بتأييد منها. وClaude وClaude Code اسمان لشركة Anthropic."]),
+        ("الأسماء", ["ليست UIX-Map من صنع Anthropic ولا بتأييد منها. وClaude وClaude Code اسمان لشركة Anthropic."]),
         ("أسئلة", ["افتح موضوعا على %s." % issues])])
-    return page(links, "/terms/", "Terms of use", "The terms for the free uixmap plugin, its component library and uixmap.com: MIT license, no warranty.", en + ar)
+    return page(links, "/terms/", "Terms of use", "The terms for the free UIX-Map plugin, its component library and uixmap.com: MIT license, no warranty.", en + ar)
 
 
 def components(links, groups, looks):
@@ -90,7 +90,7 @@ def components(links, groups, looks):
     for g in parts:
         body += '<h2 id="%s">%s</h2><dl>%s</dl>' % (esc(g["id"]), esc(g["en"]), "".join(row(i, "part") for i in g["items"]))
     body += '<h2 id="screens">Finished screens</h2><dl>%s</dl>' % "".join(row(i, "model") for i in screens)
-    return page(links, "/components/", "Every component", "The %d components and %d finished screens of the uixmap library, what each one is for, and the %d styles they are drawn in." % (count, len(screens), len(looks)), body)
+    return page(links, "/components/", "Every component", "The %d components and %d finished screens of the UIX-Map library, what each one is for, and the %d styles they are drawn in." % (count, len(screens), len(looks)), body)
 
 
 def write(out, links, groups, looks):
@@ -106,10 +106,10 @@ def structured(links, about, faq):
     """What the home page says to a search engine, as schema.org data."""
     maker = {"@type": "Organization", "name": "Jamkhana LLC", "url": "https://jamkhana.com"}
     return [
-        {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "uixmap", "alternateName": "uixmap: UI/UX Design Boards", "url": links["site"] + "/",
+        {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "UIX-Map", "alternateName": "UIX-Map: UI/UX Design Boards", "url": links["site"] + "/",
          "description": "A free plugin for Claude Code. It studies your product, asks what it does not know, then designs every page as a board that lives in your project.",
          "applicationCategory": "DeveloperApplication", "applicationSubCategory": "Claude Code plugin", "operatingSystem": "macOS", "softwareVersion": about["version"],
          "license": "https://opensource.org/licenses/MIT", "downloadUrl": links["market"], "codeRepository": links["github"], "image": links["site"] + "/og.jpg",
          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": maker, "publisher": maker, "sameAs": [links["github"], links["market"]]},
-        {"@context": "https://schema.org", "@type": "WebSite", "name": "uixmap", "url": links["site"] + "/", "inLanguage": ["en", "ar"]},
+        {"@context": "https://schema.org", "@type": "WebSite", "name": "UIX-Map", "url": links["site"] + "/", "inLanguage": ["en", "ar"]},
         {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": f["en"][0], "acceptedAnswer": {"@type": "Answer", "text": f["en"][1]}} for f in faq]}]

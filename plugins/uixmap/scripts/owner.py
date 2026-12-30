@@ -179,7 +179,7 @@ def standing(project, session=None):
     """(verdict, items) for the list that stood before the last reply: the things of it that the reply covers."""
     rows, at = last(project, session)
     if at is None:
-        return Verdict(OFF, "no reply of the owner is on record here, because the hooks of uixmap did not run"), []
+        return Verdict(OFF, "no reply of the owner is on record here, because the hooks of UIX-Map did not run"), []
     listed = _listed(rows, at)
     if not listed:
         return Verdict(UNLISTED, "nothing was on a list before this reply. Run owner.py show, show it, and ask", rows[at]), []
@@ -195,7 +195,7 @@ def verdict(project, wanted, session=None):
     """May these things be approved now? wanted: {id: sha now}."""
     rows, at = last(project, session)
     if at is None:
-        return Verdict(OFF, "no reply of the owner is on record here, because the hooks of uixmap did not run")
+        return Verdict(OFF, "no reply of the owner is on record here, because the hooks of UIX-Map did not run")
     said = rows[at]
     if any(r.get("k") == "undo" for r in rows[at:]):
         return Verdict(NO, "this reply was taken back; ask again", said)

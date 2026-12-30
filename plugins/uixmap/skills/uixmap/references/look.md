@@ -41,7 +41,7 @@ Three directions are three different answers, not one answer in three colours. T
 
 One axis is the bold one: the thing people remember. The others support it.
 
-**Do not repeat yourself.** Write down the first look that comes to mind for this kind of product, and do not draw it. If you know an earlier uixmap project of this user, open its `look/look.json` and stay away from it on at least five axes, unless the same brand is wanted. Nothing in this plugin's starters, its demo or the library is a look to copy.
+**Do not repeat yourself.** Write down the first look that comes to mind for this kind of product, and do not draw it. If you know an earlier UIX-Map project of this user, open its `look/look.json` and stay away from it on at least five axes, unless the same brand is wanted. Nothing in this plugin's starters, its demo or the library is a look to copy.
 
 ## The library, as a start
 

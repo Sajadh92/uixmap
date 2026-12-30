@@ -42,7 +42,7 @@ RULE_ID = re.compile(r"[A-Z][A-Z0-9-]*[0-9]+")
 HEADER = re.compile(r"# uixmap-review v1 by=(\S+) build=([0-9a-f]+) date=\d{4}-\d\d-\d\d\s*")
 ORIGINAL = "--- original ---"       # below it stands the helper's own text, which is not read
 
-REPORT_HEAD = re.compile(r"uixmap self-check\s+\S+\s+(\S+)\s+\S+\s+build\s+([0-9a-f]+)\s")      # "Copy result" of a board
+REPORT_HEAD = re.compile(r"(?:uixmap|UIX-Map) self-check\s+\S+\s+(\S+)\s+\S+\s+build\s+([0-9a-f]+)\s")      # "Copy result" of a board
 REPORT_TOTAL = re.compile(r"^total: (\d+) issues, (\d+) of (\d+) frames answered\s*$", re.M)
 REPORT_OPEN = re.compile(r"^not measured: (\d+)\s*$", re.M)
 REPORT_BYTES, PICTURES = 4 * 1024 * 1024, (".png", ".jpg", ".jpeg", ".webp")
@@ -636,7 +636,7 @@ def read_transcript(path):
 
 
 def cost_event(data, project):
-    """Write one ledger line for the uixmap agent that just stopped. data: the JSON of a SubagentStop hook.
+    """Write one ledger line for the UIX-Map agent that just stopped. data: the JSON of a SubagentStop hook.
 
     Returns None. It may raise; the hook swallows that. An agent of another plugin is not counted, and a
     transcript that is named but not there writes nothing.
@@ -658,7 +658,7 @@ def cost_event(data, project):
 
 
 def cmd_cost_hook(args):
-    """The same as a command. Like every hook of uixmap: silent, and exit 0 whatever happens."""
+    """The same as a command. Like every hook of UIX-Map: silent, and exit 0 whatever happens."""
     try:
         data = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
         cost_event(data, uixlib.find_project(args.project or os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd")))
@@ -672,7 +672,7 @@ def cmd_cost_add(args, project):
     if not NAME.fullmatch(args.agent.rsplit(":", 1)[-1]):
         raise GateError("--agent is the name of an agent, such as uiux.")
     if args.agent.rsplit(":", 1)[-1].startswith("uixmap-"):
-        raise GateError("The hook counts the uixmap agents. Adding %s here would count it twice." % args.agent)
+        raise GateError("The hook counts the UIX-Map agents. Adding %s here would count it twice." % args.agent)
     row = {"session": None, "run": None, "agent": args.agent, "board": args.board, "model": args.model,
            "tokens": {"in": args.tokens_in, "out": args.tokens_out, "cache_read": 0, "cache_write": 0},
            "source": args.source}

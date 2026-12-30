@@ -1,4 +1,4 @@
-# Add something to uixmap
+# Add something to UIX-Map
 
 The most useful gift is **a new style for the library**. This page says when we take one. Read it before you draw: a style that keeps these conditions can be merged as it is, and one that does not is closed with the number of the condition.
 

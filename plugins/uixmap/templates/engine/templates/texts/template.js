@@ -1,4 +1,4 @@
-/* uixmap texts board: every text in every language, with its variables, its length and the parts that use it. */
+/* UIX-Map texts board: every text in every language, with its variables, its length and the parts that use it. */
 (function () {
   'use strict';
 

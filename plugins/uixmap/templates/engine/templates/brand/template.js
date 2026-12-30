@@ -1,4 +1,4 @@
-/* uixmap brand board: the story of the logo, its versions, and the places that are ready for it. Drawn from brand.json. */
+/* UIX-Map brand board: the story of the logo, its versions, and the places that are ready for it. Drawn from brand.json. */
 (function () {
   'use strict';
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""uixmap answers: keep board.config.json, and say what a changed answer does to the boards.
+"""UIX-Map answers: keep board.config.json, and say what a changed answer does to the boards.
 
 Everything except the answers themselves (facets, languages, themes, devices) is worked out
 again from the answers on every write. This script never writes boards.json or approvals.json.
@@ -78,7 +78,7 @@ def _versioned(path):
     if not isinstance(version, int) or version < 1:
         raise UserError("%s has no valid \"v\"" % path)
     if version > VERSION:
-        raise UserError("%s was written by a newer uixmap (format %d); update the plugin" % (path, version))
+        raise UserError("%s was written by a newer UIX-Map (format %d); update the plugin" % (path, version))
     for step in MIGRATIONS[version - 1:]:
         config = step(config)
     return config, version != VERSION

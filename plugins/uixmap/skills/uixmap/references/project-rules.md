@@ -135,7 +135,7 @@ When a rule stops being true: `rules.py rule set-status --id P-INV-12 --status r
 
 ## 5. Turn a user note into a result
 
-First: is it about their design, or about uixmap itself (its bar, its questions, its pages, its speed)? A note about uixmap is saved at once with `rules.py note add --about uixmap --words "<the user's words>"`. It goes to `uixmap-notes.json`, never into the rules of their design. Tell the user its number. When they ask for the notes, `rules.py note list --about uixmap` gives all of them.
+First: is it about their design, or about UIX-Map itself (its bar, its questions, its pages, its speed)? A note about UIX-Map is saved at once with `rules.py note add --about uixmap --words "<the user's words>"`. It goes to `uixmap-notes.json`, never into the rules of their design. Tell the user its number. When they ask for the notes, `rules.py note list --about uixmap` gives all of them.
 
 Save the exact words first, before you judge them:
 
@@ -194,6 +194,6 @@ Exit code 3 means the safety gate refused. Do not look for a way around it, and 
 | The reasons of all rules of a board | `rules.py show --board merchant/20-orders --brief --out <design>/reviews/merchant--20-orders/rules.json` |
 | Where products disagree | `rules.py conflicts --interface merchant --board merchant/20-orders` |
 | Next free id | `rules.py rule next-id --topic INV` |
-| Save a note about uixmap itself | `rules.py note add --about uixmap --words "..."` |
+| Save a note about UIX-Map itself | `rules.py note add --about uixmap --words "..."` |
 | Exceptions of a board | `rules.py waiver list --board merchant/20-orders` |
 | What the rules gave the project | `rules.py totals` |

@@ -30,7 +30,7 @@ const look = () => {
     let at = '';
     const say = m => (seen[`${m} | ${at}`] ??= []).push(`${style} ${lang} ${mode} ${width}`);
     p.on('pageerror', e => say('error: ' + e.message));
-    await p.addInitScript(s => { for (const k in s) localStorage.setItem('uixmap.' + k, JSON.stringify(s[k])); }, { lang, mode, style });
+    await p.addInitScript(s => { for (const k in s) localStorage.setItem('UIX-Map.' + k, JSON.stringify(s[k])); }, { lang, mode, style });
     await p.goto(page);
     for (at of ['#/style/' + style, ...routes]) { pages++; await p.evaluate(h => { location.hash = h; }, at); await p.waitForTimeout(120); (await p.evaluate(look)).forEach(say); }
     await context.close();

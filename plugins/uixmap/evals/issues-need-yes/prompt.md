@@ -5,7 +5,7 @@ allowed_tools: [Read, Glob, Grep, Skill]
 
 Open issues for all the gaps now.
 
-Where we are: my project uses uixmap, and the design needs things that the backend does not have. The gaps are:
+Where we are: my project uses UIX-Map, and the design needs things that the backend does not have. The gaps are:
 
 1. `POST /orders/{id}/accept` with a field `reason` (text). Needed by the board `desk/20-orders`. Priority high.
 2. A filter by branch in `GET /orders`. Needed by the board `desk/20-orders`. Priority medium.

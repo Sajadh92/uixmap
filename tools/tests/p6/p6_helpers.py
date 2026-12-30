@@ -76,7 +76,7 @@ class Case(unittest.TestCase):
         """What the main session saves after a look in a browser: the copied self-check and the pictures."""
         start = "reviews/app--10-sample/seen/%s" % (name or build[:12])
         uixlib.write_text(self.path(start + ".txt"), "\n".join([
-            "uixmap self-check \u00b7 %s \u00b7 build %s \u00b7 2026-01-01" % (board, build),
+            "UIX-Map self-check \u00b7 %s \u00b7 build %s \u00b7 2026-01-01" % (board, build),
             "iphone | en light | list/default | - normal | touch | button | 20 x 20 px", total, "not measured: 3"]))
         for picture in pictures:
             with open(self.path("%s.%s.png" % (start, picture)), "wb") as fh:

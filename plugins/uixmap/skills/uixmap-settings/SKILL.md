@@ -1,6 +1,6 @@
 ---
 name: uixmap-settings
-description: Change an answer in a uixmap project (colour, fonts, languages, themes, screen sizes, style, density, backend choices, helpers) and show what the change does to the boards. Use when the user wants to change a setting or asks what a change would affect.
+description: Change an answer in a UIX-Map project (colour, fonts, languages, themes, screen sizes, style, density, backend choices, helpers) and show what the change does to the boards. Use when the user wants to change a setting or asks what a change would affect.
 argument-hint: "[what to change]"
 allowed-tools: Read, Grep, Glob
 ---

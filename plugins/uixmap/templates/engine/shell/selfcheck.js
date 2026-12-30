@@ -1,4 +1,4 @@
-/* uixmap self-check: five measures of what is really drawn. Runs inside each frame, in unscaled pixels. */
+/* UIX-Map self-check: five measures of what is really drawn. Runs inside each frame, in unscaled pixels. */
 (function () {
   'use strict';
 

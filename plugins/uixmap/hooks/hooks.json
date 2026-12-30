@@ -1,5 +1,5 @@
 {
-  "description": "uixmap: keep the owner's replies for approvals, mark changed boards, build and check before the agent stops.",
+  "description": "UIX-Map: keep the owner's replies for approvals, mark changed boards, build and check before the agent stops.",
   "hooks": {
     "UserPromptSubmit": [
       {

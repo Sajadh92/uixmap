@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""uixmap understanding: evidence, reading reports, understanding files, approval status.
+"""UIX-Map understanding: evidence, reading reports, understanding files, approval status.
 
 Agents read the project and write the reports; this script only checks what they wrote.
 It never takes a meaning out of a project file, and it never writes approvals.json.
@@ -207,7 +207,7 @@ def find_project(project=None, design=None):
         found = _read_marker(folder)
         if found:
             return Project(folder, found)
-    raise UserError("no .uixmap.json here or above %s; this is not a uixmap project yet "
+    raise UserError("no .uixmap.json here or above %s; this is not a UIX-Map project yet "
                     "(start it with scaffold.py init)" % os.path.abspath(start))
 
 
@@ -593,7 +593,7 @@ def _engine():
     try:
         import uixlib
     except ImportError:
-        raise UserError("scripts/uixlib.py is missing; install the uixmap plugin again")
+        raise UserError("scripts/uixlib.py is missing; install the UIX-Map plugin again")
     return uixlib
 
 

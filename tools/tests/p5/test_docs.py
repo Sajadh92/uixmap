@@ -133,7 +133,7 @@ class CommandTest(unittest.TestCase):
         for name in ("board", "gates"):
             line = next(rest for script, rest in commands(text_of(name)) if script == "gates.py" and rest.startswith("scripts --board"))
             self.assertEqual(re.findall(r"--set ([a-z]+)=", line), list(gates.SCRIPT_GATES), name)
-        self.assertLessEqual(set(re.findall(r"`((?:abofles|uixmap|better)-[a-z]+)`", text_of("gates")))
+        self.assertLessEqual(set(re.findall(r"`((?:abofles|UIX-Map|better)-[a-z]+)`", text_of("gates")))
                              - {"uixmap-analyst"}, set(gates.REVIEWERS))
 
 

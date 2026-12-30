@@ -1,4 +1,4 @@
-"""Make a uixmap project, install the engine copy in it, and add boards, profiles, texts and icons to it.
+"""Make a UIX-Map project, install the engine copy in it, and add boards, profiles, texts and icons to it.
 
 A new project is made in a temp folder first and moved into place at the end. The other commands check
 everything before the first write. So a failed command leaves nothing behind.
@@ -223,9 +223,9 @@ def init(folder, root="design", id=None, name=None, langs=None, themes=None, bra
     target = os.path.join(folder, *root.split("/"))
     marker = os.path.join(folder, uixlib.MARKER)
     if os.path.exists(marker) or os.path.isfile(os.path.join(target, "board.config.json")):
-        raise Refused("Already a uixmap project.")
+        raise Refused("Already a UIX-Map project.")
     if os.path.lexists(target):
-        raise Refused("Folder \"%s\" exists and is not a uixmap project. Pick another name with --root." % root)
+        raise Refused("Folder \"%s\" exists and is not a UIX-Map project. Pick another name with --root." % root)
 
     stage = tempfile.mkdtemp(prefix=".uixmap-", dir=folder)
     try:
@@ -774,7 +774,7 @@ def _change(project, args, given):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="scaffold.py", description="Start a uixmap project, its engine and its boards.")
+    parser = argparse.ArgumentParser(prog="scaffold.py", description="Start a UIX-Map project, its engine and its boards.")
     commands = parser.add_subparsers(dest="command", required=True)
     make = commands.add_parser("init", help="make a new project")
     make.add_argument("--root", default="design", help="name of the design folder (default: design)")

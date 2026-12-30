@@ -121,7 +121,7 @@ def not_a_yes(words, need_yes, broken=None):
     try:
         import consent
     except ImportError:
-        raise Fail("E_INSTALL", "scripts/consent.py is missing, so no approval can be stored.", "Install the uixmap plugin again.")
+        raise Fail("E_INSTALL", "scripts/consent.py is missing, so no approval can be stored.", "Install the UIX-Map plugin again.")
     return consent.problem(words, need_yes=need_yes) if broken is None else consent.exception_problem(words, broken)
 
 
@@ -675,7 +675,7 @@ class Project:
         return self.rows("rules/notes.json", "notes")
 
     def tool_notes(self):
-        """What the owner says about uixmap itself. Never part of the design, so it stands outside rules/."""
+        """What the owner says about UIX-Map itself. Never part of the design, so it stands outside rules/."""
         return self.rows(TOOL_NOTES, "notes")
 
     def lock(self):
@@ -1704,7 +1704,7 @@ def cmd_note_add(args):
         note = {"id": next_id("U", notes), "words": args.words, "date": args.date, "at": now_iso(), "board": args.board}
         notes.append(note)
         project.save(TOOL_NOTES)
-        return dict(note, tell="Your note about uixmap is saved as %s in %s, %d in all." % (note["id"], TOOL_NOTES, len(notes)))
+        return dict(note, tell="Your note about UIX-Map is saved as %s in %s, %d in all." % (note["id"], TOOL_NOTES, len(notes)))
     notes = project.notes()
     note = {"id": next_id("N", notes), "words": args.words, "date": args.date, "board": args.board,
             "interface": args.interface or (project.board_interface(args.board) if args.board else None),
@@ -2409,7 +2409,7 @@ def build_parser():
     one.add_argument("--date")
     one.add_argument("--board", metavar="BOARD_ID")
     one.add_argument("--interface", metavar="ID")
-    one.add_argument("--about", choices=("design", "uixmap"), default="design", help="uixmap: a note about this plugin, kept in its own file")
+    one.add_argument("--about", choices=("design", "uixmap"), default="design", help="UIX-Map: a note about this plugin, kept in its own file")
     one = add(note, "resolve", cmd_note_resolve, "Say what came out of a note.", writes=True)
     one.add_argument("--id", required=True)
     one.add_argument("--outcome", required=True, choices=OUTCOMES)

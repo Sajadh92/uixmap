@@ -1,10 +1,10 @@
-# uixmap: UI/UX Design Boards
+# UIX-Map: UI/UX Design Boards
 
 Powered by [Jamkhana LLC](https://jamkhana.com)
 
 **Claude studies your product first, then designs it as boards that live in your repository as code.**
 
-uixmap makes the design of a whole product: brand, design system, menus, page boards, texts and flows. Each board is one HTML file. It opens in a browser without a network, and shows the design in every language, theme, screen size and state you chose. Colours, type and spacing come from one set of token files, so one change reaches every board.
+UIX-Map makes the design of a whole product: brand, design system, menus, page boards, texts and flows. Each board is one HTML file. It opens in a browser without a network, and shows the design in every language, theme, screen size and state you chose. Colours, type and spacing come from one set of token files, so one change reaches every board.
 
 ## Who it is for
 
@@ -23,7 +23,7 @@ Or add it from [its page on Claude Marketplace](https://claude.ai/plugins/id/5e2
 ## Try it
 
 - "Make the design boards for this project."
-- "Continue the uixmap boards."
+- "Continue the UIX-Map boards."
 - "Build the login board."
 - "Change the main colour to #0b6e4f and show me what it affects."
 
@@ -52,7 +52,7 @@ Or call a skill by name: `/uixmap:uixmap`, `/uixmap:uixmap-board`, `/uixmap:uixm
 
 - **Runs:** Python 3.9 or newer, standard library only. If Python is missing, the hooks do nothing and the boards cannot be built. The PDF export starts a browser you already have. The token check uses Node, Swift, Dart or Kotlin tools only if they are installed.
 - **Permission:** the scripts run as `python3` commands, so Claude Code may ask you before each one. To allow only the scripts of this plugin, add one rule with `/permissions`, with your own home folder: `Bash(python3 "/Users/you/.claude/plugins/cache/anthropic-plugin-directory/uixmap-ui-ux-design-boards/*)`. When you try the plugin from a folder with `--plugin-dir`, write that folder instead: `Bash(python3 "/path/to/uixmap/*)`. Inside a settings file, write each `"` of the rule as `\"`. When your reply is not a clear yes, a hook still asks you once in a window.
-- **Hooks:** they work only in a project that has a uixmap design folder. They mark changed boards, build and check them when Claude stops, and check that an approval of the understanding, a board, a rule, an exception or an issue list rests on a yes that you wrote. This guards against accidents. It is not a security boundary.
+- **Hooks:** they work only in a project that has a UIX-Map design folder. They mark changed boards, build and check them when Claude stops, and check that an approval of the understanding, a board, a rule, an exception or an issue list rests on a yes that you wrote. This guards against accidents. It is not a security boundary.
 - **Your replies:** so that a plain "ok" is enough, a hook keeps the messages you write in such a project, and the list you were shown, in one file on your computer: `~/.claude/uixmap/owner-<number>.jsonl`. It holds the last 200 entries at most, 400 KB, and up to 4,000 letters of each message, and only your user account can read it. It is never sent anywhere and stands outside your project, so it does not get into your repository. An approval in the project holds a fingerprint and the time, not your words. To delete it, ask Claude or run `owner.py clear`.
 - **Changes:** files in the design folder of your project, a small `.uixmap.json` at its root, and the folder you name for an export. The hooks and the build refuse to write through links that lead outside it.
 - **Sends:** the scripts and hooks collect no data. One script can use the network: `library.py`, and only after your yes. It downloads the components you named from uixmap.com, and its request holds only the name of the file. Every other script and hook makes no network request. The plugin needs no account or key. Claude itself may open official pages: to check a library, a font, an icon set or a native name, and the DynamicWhere.ex reference when a project uses that library or its ideas. Such a request holds only the address of the page. As in any Claude session, what Claude reads goes to your model provider.
@@ -75,7 +75,7 @@ This is our own promotion: we, [Jamkhana LLC](https://jamkhana.com), make these 
 - **[Abo Fles](https://abofles.com)** picks the model and effort for every Claude Code subagent, and ends the task with a receipt in real tokens and dollars. For anyone who runs agents. [On Claude Marketplace](https://claude.com/marketplace/plugins/abo-fles)
 - **[DynamicWhere.ex](https://doc.dynamicwhere.com)** is a .NET library that turns a JSON filter into an Entity Framework Core query, and its plugin gives Claude the full reference. For ASP.NET Core and EF Core projects. [On Claude Marketplace](https://claude.com/marketplace/plugins/dynamicwhere-ex)
 
-If Abo Fles is installed, uixmap can use its reviewers. If your product uses DynamicWhere.ex, uixmap can show which of its features fit your screens.
+If Abo Fles is installed, UIX-Map can use its reviewers. If your product uses DynamicWhere.ex, UIX-Map can show which of its features fit your screens.
 
 ## Credits
 

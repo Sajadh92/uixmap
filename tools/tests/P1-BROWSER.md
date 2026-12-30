@@ -79,7 +79,7 @@ Set the value back to `en` and build again.
 |---|---|---|
 | F1 | Look at the badge on the index and on the sample board | "1 frame" and "4 frames", in Arabic "إطار واحد" and "4 إطارات" |
 | F2 | Data Long, then Very many, in each language | "0 issues" in the badge and on each frame. With Very many the badge also says how many controls were not measured, because they are below the visible part |
-| F3 | Press Copy result and paste into a text editor | The button says "Copied" for 2 seconds. The text starts with `uixmap self-check`, the board id, the build and the date, and ends with totals |
+| F3 | Press Copy result and paste into a text editor | The button says "Copied" for 2 seconds. The text starts with `UIX-Map self-check`, the board id, the build and the date, and ends with totals |
 | F4 | Block the clipboard for the page and press Copy result | The text is copied another way, or a box "Select and copy" opens with the text selected |
 | F5 | Choose Arabic, Dark, Empty. Press Check all | The button shows progress and can stop the run. At the end the view is Arabic, Dark, Empty again |
 | F6 | Read the line next to the buttons after F5 | Issues, combinations checked, and combinations skipped by the limit (200 and 88 for the demo) |

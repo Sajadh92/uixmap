@@ -565,7 +565,7 @@ class RunAndCli(Case):
     def test_text_output_and_exit_codes(self):
         code, out, err = self.cli()
         self.assertEqual((code, err), (0, ""))
-        self.assertTrue(out.endswith("uixmap check: 17 checks, 0 errors, 1 warnings\n"))
+        self.assertTrue(out.endswith("UIX-Map check: 17 checks, 0 errors, 1 warnings\n"))
         self.assertIn("R:W_UNDECIDED warning", out)
         self.css(".p-sample-list b{color:red}")
         code, out, _ = self.cli()
