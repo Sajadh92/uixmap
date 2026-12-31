@@ -25,8 +25,8 @@
     var target = function (place) {
       var to = targets[place.board], screen = to && find(to.screens, place.screen), state = screen && find(screen.states, place.state);
       var hash = screen ? '#s=' + encodeURIComponent(screen.id) + (state ? '&st=' + encodeURIComponent(state.id) : '') : '';
-      return { file: to ? to.file + hash : '', board: ctx.name(to || { id: place.board }), screen: screen ? ctx.name(screen) : place.screen || '',
-        state: state ? ctx.name(state) : place.state || '', wrong: !to || Boolean(place.screen && !screen) || Boolean(place.state && !state) };
+      return { file: to ? to.file + hash : '', board: ctx.name(to || { id: place.board }, speak.lang), screen: screen ? ctx.name(screen, speak.lang) : place.screen || '',
+        state: state ? ctx.name(state, speak.lang) : place.state || '', wrong: !to || Boolean(place.screen && !screen) || Boolean(place.state && !state) };
     };
     var link = function (file, inside) { return html`<a class="uix-go t-flows-open" href="${file}" target="_top">${inside}</a>`; };
 
@@ -47,7 +47,7 @@
     };
     var journey = function (flow) {
       var steps = flow.steps || [];
-      return html`        <p class="t-flows-facts">${flow.goal ? html`<span>${w('goal', '')}${say(flow.goal)}</span>` : ''}${flow.role ? html`<span>${w('role', '')}${ctx.name(find(given.roles, flow.role) || { id: flow.role })}</span>` : ''}<span>${w('steps', steps.length)}</span></p>
+      return html`        <p class="t-flows-facts">${flow.goal ? html`<span>${w('goal', '')}${say(flow.goal)}</span>` : ''}${flow.role ? html`<span>${w('role', '')}${ctx.name(find(given.roles, flow.role) || { id: flow.role }, speak.lang)}</span>` : ''}<span>${w('steps', steps.length)}</span></p>
         <ol data-even="250">${steps.map(function (one, at) { return step(flow, one, at); })}</ol>`;
     };
 

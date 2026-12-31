@@ -4,7 +4,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var look = window.UIXLOOK, el = look.el, icon = look.icon;
-  var STATUSES = ['proposed', 'stale', 'wip', 'approved', 'todo', 'retired'], PARTS = ['start', 'identity', 'shared', 'pages'];
+  var STATUSES = ['proposed', 'stale', 'wip', 'approved', 'info', 'todo', 'retired'], PARTS = ['start', 'identity', 'shared', 'pages'];
   var WORDS = {
     en: { title: 'Board settings', close: 'Close', lead: 'They apply to every board and are kept. They never change your design.', boards: 'The boards', lang: 'Language', theme: 'Theme',
       light: 'Light', dark: 'Dark', devices: 'Devices', devicesLead: 'Their order, and the model every board starts with. Drag by the dots or anywhere on the row, or use the arrows.',
@@ -28,10 +28,12 @@
 
   function status(board) { return host().statusOf(board).effective; }
   function statusChip(board) { return el('span', { class: 'uix-st', 'data-st': status(board), text: host().statusLabel(host().statusOf(board)) }); }
-  /* [{part, id, title, boards}]: the four parts of the map, the pages by interface, every board by its number. */
+  /* What waits for a yes, or has one. A page that is only read is on every list, and is counted nowhere as open. */
+  function asked(list) { return list.filter(function (one) { return status(one) !== 'info'; }); }
+  /* [{part, id, title, boards}]: the four parts of the map, the pages by interface, every board by its number, which the build gave in this order. */
   function groups(list) {
     var found = {}, order = [];
-    list.slice().sort(function (a, b) { return a.page || b.page ? (b.page ? 1 : 0) - (a.page ? 1 : 0) || list.indexOf(a) - list.indexOf(b) : a.step - b.step || (a.id < b.id ? -1 : 1); }).forEach(function (board) {
+    list.slice().sort(function (a, b) { return a.step - b.step; }).forEach(function (board) {
       var part = look.partOf(board), id = part === 'pages' ? 'pages-' + board.interface : part;
       if (!found[id]) {
         found[id] = { part: part, id: id, title: part === 'pages' ? board.interfaceName || board.interface : w(part), boards: [] };
@@ -59,8 +61,7 @@
     var run = function () {
       var left = boards.filter(function (one) { return (!state.on.length || state.on.indexOf(status(one)) !== -1) && (!state.text.trim() || hit(one, state.text.trim())); });
       draw(groups(left));
-      var counted = function (one) { return status(one) !== 'info'; };
-      return [left.filter(counted).length, boards.filter(counted).length];
+      return [left.length, boards.length];
     };
     var bar = look.chips(rows, { pin: state === list ? null : 'pin', all: w('all'), clear: w('clear'), name: w('statuses'), count: function (n, m) { return n === m ? w('every') : w('shown', { n: n, m: m }); } }, state.on, run);
     input.addEventListener('input', function () { state.text = input.value; bar.redraw(); });
@@ -85,8 +86,8 @@
   }
   /* A group is one box and never splits. Its name and what is approved in it stand in the border, as in the groups of the header. */
   function section(group, all) {
-    var whole = all.filter(function (one) { return one.id === group.id; })[0].boards, done = whole.filter(function (one) { return status(one) === 'approved'; }).length;
-    return el('section', { 'data-part': group.part }, [el('h3', { dir: 'auto' }, [el('span', { title: group.title, text: group.title }), el('small', { title: w('approved', { n: done, m: whole.length }) }, [el('bdi', { dir: 'ltr', 'aria-hidden': 'true', text: done + '/' + whole.length }), el('span', { class: 'uix-vh', text: w('approved', { n: done, m: whole.length }) })])]),
+    var whole = all.filter(function (one) { return one.id === group.id; })[0].boards, need = asked(whole), done = need.filter(function (one) { return status(one) === 'approved'; }).length;
+    return el('section', { 'data-part': group.part }, [el('h3', {}, [el('span', { dir: 'auto', title: group.title, text: group.title }), el('small', { title: w('approved', { n: done, m: need.length }) }, [el('bdi', { dir: 'ltr', 'aria-hidden': 'true', text: done + '/' + need.length }), el('span', { class: 'uix-vh', text: w('approved', { n: done, m: need.length }) })])]),
       el('div', {}, group.boards.map(row))]);
   }
   /* The boxes fill the columns in their order, and the columns are as short as they can be. */
@@ -275,5 +276,5 @@
   }, true);
   window.addEventListener('resize', function () { if (list.open) drawList(); });
 
-  window.UIXPANEL = { draw: function () { drawPanel(); if (list.open) drawList(); }, open: function () { return opened || list.open; }, finder: finder, groups: groups, status: status, statusChip: statusChip, word: w };
+  window.UIXPANEL = { draw: function () { drawPanel(); if (list.open) drawList(); }, open: function () { return opened || list.open; }, finder: finder, groups: groups, asked: asked, status: status, statusChip: statusChip, word: w };
 })();

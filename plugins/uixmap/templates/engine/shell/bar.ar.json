@@ -33,6 +33,7 @@
   "status.proposed": "تنتظر موافقتك",
   "status.approved": "معتمدة",
   "status.stale": "تحتاج مراجعة",
+  "status.info": "للقراءة",
   "status.retired": "لم تعد مستخدمة",
   "stale.own": "تغيرت بعد الاعتماد",
   "stale.shared": "تغير جزء مشترك",

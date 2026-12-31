@@ -26,6 +26,7 @@
   UIX.template('texts', function (page, ctx) {
     var data = UIX.data, given = data.texts || {}, strings = data.strings || {}, langs = data.langs || [], html = UIX.html;
     var speak = window.UIXPAGE.speak(WORDS, ctx), w = speak.w;
+    var boxed = function (body) { return html`<div class="uix-card">${body}</div>`; };
     var limits = given.limits || {}, never = given.never || [], groups = given.groups || [];
     var length = function (text) { return Array.from(text).length; };
     var code = function (text) { return html`<span class="t-texts-code" dir="ltr">${text}</span>`; };
@@ -65,7 +66,7 @@
     var rest = every.filter(function (key) { return !taken[key]; });
     if (rest.length) parts.push({ title: w(groups.length ? 'other' : 'title'), keys: rest });
     if (parts.length) blocks.push({ id: 'groups', title: w('parts'), note: w('partsT'), n: parts.length, body: html`<div class="uix-cards">${parts.map(group)}</div>` });
-    if (Object.keys(limits).length) blocks.push({ id: 'limits', title: w('limits'), note: w('limitsT'), n: Object.keys(limits).length, body: room() });
+    if (Object.keys(limits).length) blocks.push({ id: 'limits', title: w('limits'), note: w('limitsT'), n: Object.keys(limits).length, body: boxed(room()) });
 
     /* How each language speaks: the card that the writer follows and the reviewer checks against. */
     var voice = given.voice || {}, list = function (rows, draw) { return (rows || []).length ? html`<ul class="t-texts-never">${rows.map(function (one) { return html`<li>${draw(one)}</li>`; })}</ul>` : ''; };
@@ -98,12 +99,12 @@
         })}</span></li>`;
       })}</ul>`;
     };
-    blocks.push({ id: 'never', title: w('never'), note: never.length ? w('neverT') : '', body: neverList() });
-    blocks.push({ id: 'numbers', title: w('numbers'), note: w('numbersT'), body: numbers() });
-    blocks.push({ id: 'files', title: w('files'), note: w('filesT'), body: html`<ul class="t-texts-never">${FORMATS.map(function (one) { return html`<li>${code(one[0])} ${w(one[1])}</li>`; })}</ul>` });
+    blocks.push({ id: 'never', title: w('never'), note: never.length ? w('neverT') : '', body: boxed(neverList()) });
+    blocks.push({ id: 'numbers', title: w('numbers'), note: w('numbersT'), short: true, body: boxed(numbers()) });
+    blocks.push({ id: 'files', title: w('files'), note: w('filesT'), short: true, body: boxed(html`<ul class="t-texts-lines">${FORMATS.map(function (one) { return html`<li class="t-texts-line">${code(one[0])}<span>${w(one[1])}</span></li>`; })}</ul>`) });
 
     return window.UIXPAGE.page({ kind: 'texts', say: speak, lead: html`${w('lead')} <b>${every.length ? html`${w('texts', every.length)}, ${w('languages', langs.length)}` : w('none')}</b>`, blocks: blocks.map(function (one) {
-      return { id: one.id, title: one.title, lead: one.note, n: one.n, body: one.body };
+      return { id: one.id, title: one.title, lead: one.note, n: one.n, short: one.short, body: one.body };
     }) });
   });
 })();

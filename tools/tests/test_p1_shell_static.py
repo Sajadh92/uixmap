@@ -29,7 +29,7 @@ OWN_LINKS = re.compile(r"'https://uixmap\.com/'")
 BAR_KEYS = set("""grp.lang grp.theme grp.dev grp.scr grp.st grp.role grp.data grp.rules grp.motion grp.text grp.vision
 theme.system dev.all data.normal data.long data.big data.empty data.one data.many motion.full motion.reduce text.100
 text.200 vision.none vision.protan vision.deutan vision.tritan vision.achroma status.todo status.wip status.proposed
-status.approved status.stale status.retired stale.own stale.shared stale.tokens stale.engine stale.base stale.rule
+status.approved status.stale status.retired status.info stale.own stale.shared stale.tokens stale.engine stale.base stale.rule
 check.ok check.issues check.frames check.copy check.copied check.all check.unseen check.unmeasured check.select
 banner.draft nav.index nav.twin meta.demo step print print.unsigned sign.name sign.date font.withheld native.unchecked
 starter.unchanged""".split())

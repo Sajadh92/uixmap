@@ -1,3 +1,4 @@
+/*uix-font*/
 /* The look of UIX-Map itself: colours, page head, chips, cards, tables and status words. The board page uses it, and so do
    the pages that UIX-Map draws inside a frame (logo, design system, texts, journeys, backend).
    The colours of UIX-Map live only in the blocks below. They never come from the project, and the project never takes them. */
@@ -21,7 +22,7 @@
 .uix-ui [data-part="shared"]{--_a:#8a18ce;--_b:#b012a8;--_t:var(--wb-shared)}
 .uix-ui [data-part="pages"]{--_a:#c40f6f;--_b:#c23a08;--_t:var(--wb-pages)}
 
-.uix-ui{margin:0;background:var(--wb-bg);color:var(--wb-fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;font-weight:400;
+.uix-ui{margin:0;background:var(--wb-bg);color:var(--wb-fg);font:16px/1.65 "UIX Sans",system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;font-weight:400;
   accent-color:var(--wb-on);caret-color:var(--wb-focus);scrollbar-color:var(--wb-edge) transparent;scrollbar-width:thin;cursor:default}
 .uix-ui *,.uix-ui *::before,.uix-ui *::after{box-sizing:border-box}
 .uix-ui [hidden]{display:none!important}
@@ -93,7 +94,7 @@
 .uix-ui .uix-chips [data-st="proposed"]{--_k:var(--wb-warn)}
 .uix-ui .uix-chips [data-st="stale"]{--_k:var(--_no)}
 .uix-ui .uix-chips [data-st="wip"]{--_k:var(--_do)}
-.uix-ui .uix-chips :is([data-st="todo"],[data-st="retired"]){--_k:var(--wb-muted)}
+.uix-ui .uix-chips :is([data-st="todo"],[data-st="retired"],[data-st="info"]){--_k:var(--wb-muted)}
 .uix-ui .uix-chips button[aria-pressed="true"]{border-color:var(--_k);background:color-mix(in srgb,var(--_k) 13%,var(--wb-card));box-shadow:inset 0 0 0 .75px var(--_k)}
 .uix-chips button[aria-pressed="true"]::after{content:"";position:absolute;inset-block-start:-5px;inset-inline-end:-4px;box-sizing:border-box;inline-size:15px;block-size:15px;border:2px solid var(--wb-soft);border-radius:50%;background:var(--_k)}
 .uix-chips button[aria-pressed="true"]::before{content:"";position:absolute;z-index:1;inset-block-start:-1.5px;inset-inline-end:1.5px;box-sizing:border-box;inline-size:4px;block-size:7px;border:solid var(--wb-card);border-width:0 1.7px 1.7px 0;rotate:42deg}
@@ -181,7 +182,7 @@
 .uix-st{display:inline-flex;align-items:center;gap:6px;padding:1px 10px;border-radius:99px;background:var(--wb-soft);color:var(--wb-muted);font-size:13px;font-weight:500;line-height:1.6;white-space:nowrap}
 .uix-st::before{content:"";flex:none;inline-size:7px;block-size:7px;border-radius:50%;background:currentcolor}
 /* The status as a mark: a colour, and a form that can be told without the colour. One definition for the circles (menu, filters, key) and the pins (map).
-   Full: approved. Full with a ring: waits for you. A thick edge: look again. A thin edge: in work. Dashes: not started. */
+   Full: approved. Full with a ring: waits for you. A thick edge: look again. A thin edge: in work. Dashes: not started. Grey and full: only to read. */
 .uix-ui{--_go:#167a4a;--_go-on:#ffffff;--_ask:#ffc638;--_ask-on:#2f2000;--_no:#c9203d;--_do:#2b5fe0}
 :root[data-ui="dark"] .uix-ui{--_go:#62d79a;--_go-on:#06251a;--_no:#ff7488;--_do:#8fb0ff}
 .uix-ring,.uix-pin{--_in:transparent;--_edge:var(--wb-edge);--_w:1.5px;--_dash:none;color:var(--wb-fg)}
@@ -199,7 +200,7 @@
 .uix-pin path + path{display:none;stroke:none}
 .uix-pin[data-st="proposed"] path:first-child{fill:none}
 .uix-pin[data-st="proposed"] path + path{display:block}
-[data-st="info"]:is(.uix-ring,.uix-pin){--_in:var(--_a);--_edge:var(--_a);color:#ffffff}
+[data-st="info"]:is(.uix-ring,.uix-pin){--_in:var(--wb-muted);--_edge:var(--wb-muted);color:var(--wb-card)}
 .uix-pin > :not(svg:first-child){position:relative}
 .uix-pin > span{background:var(--_in)}
 .uix-pin > .uix-ic{inline-size:20px;block-size:20px;margin-block-start:1px}

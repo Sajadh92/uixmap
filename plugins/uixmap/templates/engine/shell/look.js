@@ -57,8 +57,9 @@
     return svg;
   }
 
-  /* The part of the map that a board belongs to. It gives the board its colour. */
+  /* The part of the map that a board belongs to. It gives the board its colour. The build says it for every board of the list. */
   function partOf(board) {
+    if (board.part) return board.part;
     if (['start', 'questions', 'understanding', 'backend', 'flows'].indexOf(board.kind) !== -1) return 'start';
     if (board.kind === 'system' && /-components$/.test(board.id)) return 'shared';
     if (board.kind === 'brand' || board.kind === 'system') return 'identity';
@@ -73,6 +74,54 @@
     var name = given.project ? el('h1', { class: 'uix-name', title: given.title }, [words]) : given.more ? el('button', { type: 'button', class: 'uix-more', id: 'uix-more', 'aria-expanded': 'false', 'aria-controls': 'uix-menu', title: given.more.title }, [words, el('span', { class: 'uix-vh', text: given.more.said }), icon('down')])
       : el('span', { class: 'uix-name', title: given.title }, [words]);
     return el('div', { class: 'uix-lead' }, [el('div', { class: 'uix-nav' }, [back, name]), given.gear]);
+  }
+  /* What stands at the same place on every page of UIX-Map, with its words. */
+  var SAME = {
+    en: { settings: 'Board settings', menu: 'Open the list of boards', nav: 'All boards', powered: 'Powered by', site: 'Website', library: 'Component library', style: 'Style of this project: {n}', foot: 'About UIX-Map', version: 'Version', next: 'Next board' },
+    ar: { settings: 'إعدادات اللوحات', menu: 'افتح قائمة اللوحات', nav: 'كل اللوحات', powered: 'صُنع بواسطة', site: 'الموقع', library: 'مكتبة المكونات', style: 'ستايل هذا المشروع: {n}', foot: 'عن UIX-Map', version: 'النسخة', next: 'اللوحة التالية' }
+  };
+  function same(lang) { return SAME[lang] || SAME.en; }
+  function gear(lang) { return el('button', { type: 'button', class: 'uix-gear', id: 'uix-gear', 'aria-expanded': 'false', 'aria-controls': 'uix-set' }, [icon('set'), el('span', { text: same(lang).settings })]); }
+  function foot(box, lang, style) {
+    var w = same(lang), out = function (text, to) { return el('a', { href: 'https://uixmap.com/' + to, target: '_blank', rel: 'noopener', text: text }); };
+    box.setAttribute('aria-label', w.foot);
+    box.replaceChildren(el('p', {}, [el('i', { class: 'uix-mapmark', 'aria-hidden': 'true' }), w.powered + ' ', el('a', { href: 'https://uixmap.com/', target: '_blank', rel: 'noopener', dir: 'ltr', text: 'UIX-Map' })]),
+      el('nav', {}, [out(w.site, ''), out(w.library, 'components/'), style ? el('span', { class: 'uix-quiet' }, [w.style.replace('{n}', function () { return style; })]) : null]));
+  }
+  /* The time as people write it: day and month, then the hour. The year only when it is another one. */
+  function nice(text, lang) {
+    var at = text && new Date(String(text).length === 10 ? text + 'T00:00' : text);
+    if (!at || isNaN(at)) return text || '';
+    var given = { day: 'numeric', month: 'numeric' };
+    if (at.getFullYear() !== new Date().getFullYear()) given.year = 'numeric';
+    var day = new Intl.DateTimeFormat('en-GB', given).format(at);
+    if (String(text).length === 10) return day;
+    return day + ' ' + new Intl.DateTimeFormat(lang === 'ar' ? 'ar-u-nu-latn' : 'en-US', { hour: 'numeric', minute: '2-digit' }).format(at);
+  }
+  /* A name that is written in two languages at once ("متجر | Store"): the part in this language. Any other name as it is. */
+  function only(name, lang) {
+    var parts = String(name).split(/\s*[|·]\s*|\s+\/\s+/).filter(Boolean), right = /^(ar|ckb|fa|ur)/.test(lang), mine = parts.filter(function (one) { return /[\u0600-\u06ff]/.test(one) === right; });
+    return parts.length === 2 && mine.length === 1 ? mine[0] : name;
+  }
+  /* Every name in the language of the reader: the one written for it, else the part of the name that is in it. */
+  function rename(value, lang) {
+    if (!value || typeof value !== 'object') return;
+    ['title', 'label', 'name', 'interfaceName', 'line', 'purpose'].forEach(function (key) {
+      var own = value[key + 's'] && value[key + 's'][lang];
+      if (typeof own === 'string' && own.trim()) value[key] = own;
+      else if (typeof value[key] === 'string' && key !== 'line' && key !== 'purpose') value[key] = only(value[key], lang);
+    });
+    Object.keys(value).forEach(function (key) { rename(value[key], lang); });
+  }
+  /* The list of all boards: the pages of the start first. Two shared parts with one name say whose they are. */
+  function gather(nav) {
+    var all = (nav.first || []).concat(nav.boards || []);
+    all.forEach(function (one) {
+      if (one.part === 'shared' && all.some(function (two) { return two !== one && two.part === 'shared' && two.title === one.title; })) one.name = one.title + ' · ' + one.interfaceName;
+    });
+    all.forEach(function (one) { if (one.name) one.title = one.name; });
+    nav.boards = all;
+    return all;
   }
   /* The eight longest names, one below the other: the widest of them gives the box its width on every page. */
   function longest(names) { return names.map(String).sort(function (a, b) { return b.length - a.length; }).slice(0, 8).join('\n'); }
@@ -212,5 +261,5 @@
     panel.style.transition = '';
   }
 
-  window.UIXLOOK = { el: el, from: from, lead: lead, longest: longest, notice: notice, mark: mark, icon: icon, wave: wave, head: head, chips: chips, partOf: partOf, lay: lay, layAll: layAll };
+  window.UIXLOOK = { el: el, from: from, lead: lead, longest: longest, same: same, gear: gear, foot: foot, nice: nice, rename: rename, gather: gather, notice: notice, mark: mark, icon: icon, wave: wave, head: head, chips: chips, partOf: partOf, lay: lay, layAll: layAll };
 })();

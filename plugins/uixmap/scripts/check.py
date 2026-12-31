@@ -102,7 +102,7 @@ SCHEMAS = {
     "data/viewports.json": {"v": ANY, "devices": [dict.fromkeys(("id", "label", "w", "h", "touch", "touchMin",
                                                                  "group"))]},
     "data/voice.json": {"v": ANY, "langs": ANY}, "data/text-codes.json": {"v": ANY, "codes": ANY}, "versions.json": {"v": ANY, "boards": ANY},
-    "upgrade.json": dict.fromkeys(("v", "from", "to", "at", "rules", "later")),
+    "upgrade.json": dict.fromkeys(("v", "from", "to", "at", "rules", "later", "open", "seen", "postponed", "finished")),
     "rules/waivers.json": {"v": ANY, "waivers": [_WAIVER]},
     "rules/retired.json": {"v": ANY, "ids": ANY},
     "tokens/primitives.json": {"v": ANY, "color": ANY},

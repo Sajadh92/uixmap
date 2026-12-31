@@ -27,7 +27,7 @@ class ShellObeysTheRules(unittest.TestCase):
     def test_every_rule_named_here_exists(self):
         with open(os.path.join(ROOT, "data", "rules", "index.json"), encoding="utf-8") as fh:
             known = {one["id"] for one in json.load(fh)["rules"]}
-        self.assertEqual(set(), {"ST10", "ST49", "LY45", "AC52", "CL27", "CL10", "DT1", "DT42", "LK13", "BD39", "BD41", "BD45", "BD46", "BD47", "NV36"} - known)
+        self.assertEqual(set(), {"ST10", "ST49", "LY45", "AC52", "CL27", "CL10", "DT1", "DT42", "LK13", "BD39", "BD41", "BD45", "BD46", "BD47", "BD48", "BD49", "BD50", "NV36"} - known)
 
     def test_st10_a_message_stands_at_the_top_centre(self):
         news = block(".uix-news")
@@ -95,7 +95,7 @@ class ShellObeysTheRules(unittest.TestCase):
             self.assertNotRegex(SCRIPTS[name], r"class: 'uix-(?:pin|ring)'")
 
     def test_cl27_each_status_has_a_form_and_a_key(self):
-        for status in ("todo", "wip", "stale", "proposed", "approved", "retired"):
+        for status in ("todo", "wip", "stale", "proposed", "approved", "retired", "info"):
             self.assertRegex(LOOK, r'\[data-st="%s"\]:is\(\.uix-ring,\.uix-pin\)' % status)
         self.assertIn("'uix-key'", SCRIPTS["panel.js"])
 
@@ -122,6 +122,35 @@ class ShellObeysTheRules(unittest.TestCase):
     def test_bd41_a_group_in_the_menu_never_splits(self):
         self.assertNotRegex(block(".uix-cols"), r"columns:\s*\d")
         self.assertIn("border:1px solid", block(".uix-cols section"))
+
+    def test_bd48_one_row_of_numbers_one_list_and_one_count(self):
+        self.assertIn("function oneRow(", SCRIPTS["selfcheck.js"])
+        for name in ("map.js", "panel.js"):
+            self.assertIn("asked(", SCRIPTS[name], "one meaning of the count of approvals")
+        self.assertIn("panel.asked(", SCRIPTS["map.js"])
+        for name in ("host.js", "doc.js"):
+            self.assertIn("look.foot(", SCRIPTS[name], name)
+
+    def test_bd48_the_pages_of_the_start_are_measured_and_have_the_font_of_the_boards(self):
+        with open(os.path.join(ROOT, "scripts", "start.py"), encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertRegex(text, r'"CSS": ours\("font\.css", "look\.css"')
+        self.assertIn('ours("selfcheck.js", "doc.js")', text)
+        self.assertIn("UIXCHECK.measure", SCRIPTS["doc.js"])
+
+    def test_bd49_nothing_empty_is_drawn(self):
+        self.assertIn("function blank(", SCRIPTS["selfcheck.js"])
+        self.assertIn("'data-wide': many", SCRIPTS["map.js"], "the map has a second side only when something stands on it")
+
+    def test_bd49_the_logo_stands_above_its_words(self):
+        with open(os.path.join(SHELL, "..", "templates", "brand", "template.js"), encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertRegex(text, r"tools: html`\$\{gallery\}")
+        self.assertNotIn("lead: w('lead')", text)
+
+    def test_bd50_a_wall_and_words_that_stick_together_are_reported(self):
+        for word in ("'wall'", "'stuck'", "'number'"):
+            self.assertIn(word, SCRIPTS["selfcheck.js"])
 
 
 if __name__ == "__main__":

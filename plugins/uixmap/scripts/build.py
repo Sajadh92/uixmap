@@ -393,7 +393,7 @@ class Content:
         self.data = self._data()
         self.frame = self._frame()
         self.shell = {name: asset(reader, "shell/" + name) for name in (
-            "board.html", "frame.html", "look.css", "shell.css", "filters.svg", "look.js", "devices.js", "host.js", "big.js", "texts.js", "spec.js", "panel.js",
+            "board.html", "frame.html", "font.css", "look.css", "shell.css", "filters.svg", "look.js", "devices.js", "host.js", "big.js", "texts.js", "spec.js", "panel.js",
             "map.js", "frame.js", "selfcheck.js", "spot.js", "pages.js")}
         self.css = [self._text("tokens/tokens.css"), self._text("shell/base.css")]
         self.css += [self.shell["look.css"]] if self.kind in ENGINE_KINDS else []
@@ -915,7 +915,8 @@ class Content:
             frame["tokens"] = {k: self.lock.get(k) or {} for k in ("colors", "primitives", "numbers")}
             frame["tokens"].update(pairs=self.lock.get("pairs") or [], collisions=derive.get("collisions") or [],
                                    button=derive.get("button") or "", buttons=derive.get("buttons") or [],
-                                   roles=sorted(set(re.findall(r"\{color\.([^.{}]+)\.", json.dumps(self._json("tokens/semantic.json"))))))
+                                   roles=sorted(set(re.findall(r"\{color\.([^.{}]+)\.", json.dumps(self._json("tokens/semantic.json"))))),
+                                   used=sorted(set(re.findall(r"\{(color\.[^{}]+)\}", json.dumps(self._json("tokens/semantic.json"))))))
             frame["icons"] = sprite_icons(self.sprite)
             frame["components"] = [dict(row, dir=c["meta"].get("dir"), sample=c["meta"].get("sample"))
                                    for row, c in zip(self.data["spec"]["components"], self.components)]
@@ -1272,10 +1273,44 @@ def render(content, state):
     text = fill(shell["board.html"], {
         "TITLE": esc("%s · %s" % (name_in(data["board"], data["project"]["barLang"]), data["project"]["name"])),
         "BARLANG": esc(data["project"]["barLang"]), "BARDIR": data["project"]["barDir"],
-        "SHELL_CSS": inline_css(shell["look.css"], shell["shell.css"]), "FILTERS": shell["filters.svg"],
+        "SHELL_CSS": inline_css(shell["font.css"], shell["look.css"], shell["shell.css"]), "FILTERS": shell["filters.svg"],
         "DATA": uixlib.script_json(data), "HOST_JS": inline_js(*(shell[n] for n in ("look.js", "selfcheck.js", "devices.js", "host.js", "big.js", "texts.js", "spec.js", "panel.js", "map.js")))})
     body = re.sub(r"\A\s*<!doctype html>\s*", "", text, flags=re.I)
     return "<!doctype html>\n%s\n%s" % (HEADER, body)
+
+
+PARTS = ("start", "identity", "shared", "pages")
+SHARED_UP_TO = 7                    # base boards 03 to 07 (header, menu, messages, components, texts) are shared parts, also when they belong to one interface
+
+
+def part_of(board):
+    """The part of the map that a board belongs to: PARTS."""
+    side, slug = board["id"].split("/", 1)
+    number = int((re.match(r"\d+", slug) or ["99"])[0])
+    if board["kind"] in ("questions", "understanding", "backend", "flows"):
+        return "start"
+    if board["kind"] in ("brand", "system") and not slug.endswith("-components"):
+        return "identity"
+    return "shared" if side == "shared" or board["kind"] in ("system", "texts") or number <= SHARED_UP_TO else "pages"
+
+
+def in_order(source):
+    """The boards as every list shows them: by part, by interface, then 20 before 20-01 before 20-13."""
+    sides = ["shared"] + [i["id"] for i in source.interfaces]
+
+    def key(board):
+        side, slug = board["id"].split("/", 1)
+        head = re.match(r"\d+(?:-\d+)*", slug)
+        numbers = [int(n) for n in head[0].split("-")] if head else [9999]
+        side = sides.index(side) if side in sides else len(sides)
+        part = part_of(board)
+        return (PARTS.index(part),) + ((side, numbers) if part == "pages" else (numbers, side)) + (slug,)
+    return sorted((b for b in source.boards if b["kind"] != "index"), key=key)
+
+
+def numbers_of(source, first=()):
+    """{id: number}: 1 to the last with no gap, the pages of the start first. The owner reads and says these; the ids keep theirs."""
+    return {id: n for n, id in enumerate([row["id"] for row in first] + [b["id"] for b in in_order(source)], 1)}
 
 
 def board_state(source, content, entries, errors, dirty, report, totals=None, first=()):
@@ -1286,14 +1321,13 @@ def board_state(source, content, entries, errors, dirty, report, totals=None, fi
 
     def row(other):
         now, side = entries.get(other["id"], {}), sides.get(other["id"].split("/")[0]) or {}
-        number = re.match(r"\d+", other["id"].split("/")[1])
-        return {"id": other["id"], "step": now.get("step", int(number[0]) if number else 0),
+        return {"id": other["id"], "step": numbers[other["id"]], "part": part_of(other),
                 "title": other.get("title") or other["id"], **translated(other, "titles"), "file": uixlib.board_file(other),
                 "kind": other["kind"], "interface": other["id"].split("/")[0], "interfaceName": side.get("name") or side.get("id"),
                 **({"interfaceNames": side["names"]} if translated(side, "names") else {}), "version": now.get("version") or other.get("version", 1),
                 "effective": now.get("effective", other.get("status")), "stale": now.get("stale"), "at": now.get("at"), "line": now.get("line"), "purpose": other.get("purpose"), **translated(other, "purposes"),
                 "errors": now.get("errors", 0), "dirty": other["id"] in dirty, "current": other["id"] == content.id}
-    ordered = sorted((b for b in source.boards if b["kind"] != "index"), key=lambda b: (b["id"].split("/")[0] != "shared", b["id"]))
+    ordered, numbers = in_order(source), numbers_of(source, first)
     index = next((b for b in source.boards if b["kind"] == "index"), None)
     twin = source.by_id.get(board.get("twin"))
     state = {
@@ -1301,7 +1335,7 @@ def board_state(source, content, entries, errors, dirty, report, totals=None, fi
         "errors": errors, "report": None, "frame": {},
         "nav": {"index": uixlib.board_file(index) if index else None,
                 "twin": {"title": twin.get("title") or twin["id"], **translated(twin, "titles"), "file": uixlib.board_file(twin)} if twin else None,
-                "boards": [row(b) for b in ordered]}}
+                "boards": [row(b) for b in ordered], "first": [dict(one, step=numbers[one["id"]]) for one in first]}}
     drawn = start.origin_of(source.project, content.id)
     if drawn:
         state["nav"]["sketch"] = drawn
@@ -1309,7 +1343,7 @@ def board_state(source, content, entries, errors, dirty, report, totals=None, fi
         state["texts"] = [{"id": b["id"], "texts": entries[b["id"]]["texts"]} for b in ordered
                           if b["kind"] != "texts" and b.get("status") != "retired" and entries.get(b["id"], {}).get("texts")]
     if content.kind == "index":
-        state["nav"].update(totals=totals, first=list(first))
+        state["nav"].update(totals=totals)
         state["report"] = {k: report.get(k) or [] for k in ("boards", "tokens", "stale")}
     return state
 
@@ -1405,7 +1439,7 @@ def marker_path(project, board_id):
 def status(project):
     """Status of every board. Builds and writes nothing.
 
-    {"v", "demo", "boards": [{"id", "title", "kind", "file", "status", "effective", "stale", "dirty", "errors"}]}
+    {"v", "demo", "boards": [{"id", "no" (the number that the owner sees and says), "title", "kind", "file", "status", "effective", "stale", "dirty", "errors"}]}
     dirty: the sources changed after the last build, or the board was never built.
     errors: from the last build.
     """
@@ -1428,7 +1462,7 @@ def status(project):
         now = entries[board["id"]]
         now["needs"], now["steady"] = _base_boards(source, board, entries, approvals)
         effective, stale = with_rules(board, now, approvals, old_rules)
-        rows.append({"id": board["id"], "title": board.get("title") or board["id"], "kind": board["kind"],
+        rows.append({"id": board["id"], "no": (manifest["boards"].get(board["id"]) or {}).get("no"), "title": board.get("title") or board["id"], "kind": board["kind"],
                      "file": uixlib.board_file(board), "status": board.get("status"), "effective": effective,
                      "stale": stale, "dirty": now["dirty"], "errors": now["errors"]})
     return {"v": 1, "demo": source.demo, "boards": rows}
@@ -1991,9 +2025,11 @@ def _run(project, only, every, dirty_only, discard_edits):
     def errors_of(name):
         return [uixlib.format_finding(f) for f in findings if f.level == "error" and uixlib.concerns(f, source.by_id.get(name) or {"id": name})]
 
-    found, totals, first = call_rules(project, "totals")[0] if index in touched else None, None, []
-    if index in touched:
-        first = [row for row in start.write(project, found) if not (source.demo and row["effective"] == "todo")]
+    found, totals = call_rules(project, "totals")[0] if index in touched else None, None
+    first = [row for row in start.rows(project, found) if not (source.demo and row["effective"] == "todo")]
+    shown = numbers_of(source, first)
+    for name, entry in entries.items():
+        entry["no"] = shown.get(name)
     if found and "library" in found:
         totals = {"library": found["library"], "applied": found["used"], "project": found["project"]}
 
@@ -2076,6 +2112,11 @@ def _run(project, only, every, dirty_only, discard_edits):
         files[rel].update(sha256=uixlib.sha256_file(path), bytes=os.path.getsize(path))
 
     # Write to disk. The pending list tells the next build which files are ours if this one is cut off.
+    if index in touched:                # the start last, so that its links and its list of boards are those of this build
+        cover = contents.get(index) or Content(project, source, source.by_id[index], uixlib.Reader(project), [])
+        after = lambda: start.write(project, cover.data, board_state(source, cover, entries, [], still_dirty, report, totals, first)["nav"], found)
+    else:
+        after = lambda: None
     if outputs or removed:
         uixlib.write_json(project.path(PENDING), {"dist/" + entries[n]["file"]: entries[n]["output_sha256"] for n in outputs})
     for name, raw in outputs.items():
@@ -2094,6 +2135,7 @@ def _run(project, only, every, dirty_only, discard_edits):
         "tokens": _read_lock(project).get("hash"), "files": files, "boards": entries})
     if os.path.exists(project.path(PENDING)):
         os.unlink(project.path(PENDING))
+    after()
     for name in scope:
         if name in markers and not entries[name]["errors"]:
             _clear_marker(marker_path(project, name), markers[name])
@@ -2343,10 +2385,12 @@ def main(argv=None):
                 _say(json.dumps(found, ensure_ascii=False))
             else:
                 for row in found["boards"]:
-                    text = "%s: %s" % (row["id"], row["effective"])
+                    text = "%s%s: %s" % ("%2d  " % row["no"] if row["no"] else "    ", row["id"], row["effective"])
                     text += " (%s)" % _stale_text(row["stale"]) if row["stale"] else ""
                     text += ", errors: %d" % row["errors"] if row["errors"] else ""
                     _say(text + (", not built since the last change" if row["dirty"] else ""))
+                if uixlib.upgrade_of(project).get("open"):
+                    _say("The upgrade from %s is not finished. What is left: upgrade.py list" % uixlib.upgrade_of(project).get("from"))
             return 0
         result = run_build(project, args.board, args.all, args.dirty, args.discard_edits)
     except uixlib.LockHeld as err:

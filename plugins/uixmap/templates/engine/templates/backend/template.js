@@ -66,7 +66,7 @@
     var fact = function (key, value) { return filled(value) ? html`<span class="t-backend-fact"><span class="t-backend-quiet">${w(key)}:</span> ${value}</span>` : ''; };
     var place = function (id) {
       var row = boards[id];
-      return row ? html`<a href="${row.file}" target="_top">${ctx.name(row)}</a>` : code(id);
+      return row ? html`<a href="${row.file}" target="_top">${ctx.name(row, speak.lang)}</a>` : code(id);
     };
 
     var rows = given.rows || [], early = given.screens || [], every = rows.concat(early), gaps = given.gaps || [], none = given.source === 'none';

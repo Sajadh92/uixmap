@@ -33,6 +33,7 @@
   "status.proposed": "Waiting for you",
   "status.approved": "Approved",
   "status.stale": "Needs another look",
+  "status.info": "To read",
   "status.retired": "Retired",
   "stale.own": "changed after approval",
   "stale.shared": "shared part changed",

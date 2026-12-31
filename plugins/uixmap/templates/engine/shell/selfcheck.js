@@ -369,6 +369,36 @@
       if (Object.keys(rows).length === 1 && one.box.width - (end - first) > 24) out.add('bar', one.node, 'is wider than its choices');
     });
   }
+  /* Every page of a project is one numbered row (BD48): 1 to the last with no jump, the same row in the menu of every page, and one count of what is approved. */
+  function oneRow(out) {
+    var data = (window.UIXHOST || {}).data, nav = data && data.nav;
+    if (!nav) return;
+    var all = (nav.first || []).concat(nav.boards || []).filter(function (one, at, list) { return list.map(function (row) { return row.id; }).indexOf(one.id) === at && one.kind !== 'index' && one.effective !== 'retired'; });
+    var steps = all.map(function (one) { return Number(one.step); }).sort(function (a, b) { return a - b; });
+    steps.some(function (step, at) { if (step !== at + 1) out.add('number', document.querySelector('.uix-lead') || document.body, 'the numbers of the pages jump: ' + (at + 1) + ' is missing'); return step !== at + 1; });
+    var menu = document.getElementById('uix-menu');
+    if (menu && !menu.hidden && !menu.querySelector('input[type="search"]:not(:placeholder-shown),[data-id][aria-pressed="true"]:not([data-id=""])') && menu.querySelectorAll('.uix-row').length < all.length) out.add('number', menu, 'the menu shows ' + menu.querySelectorAll('.uix-row').length + ' of ' + all.length + ' pages');
+  }
+  /* Two facts beside each other need a gap (LK13). One piece of text longer than WALL is a wall: it needs parts with titles (BD50). A long number does not fit a small circle. */
+  var WALL = 700, GAP = 3;
+  function stuck(texts, styleOf, out) {
+    texts.forEach(function (node) {
+      if (node.localName === 'p' && node.textContent.trim().length > WALL) out.add('wall', node, 'one piece of ' + node.textContent.trim().length + ' letters, needs parts with a title each');
+      if (node.matches('.uix-ring,.uix-pin span') && rows(node).length > 1) out.add('number', node, 'the number breaks into lines');
+      var next = node.nextElementSibling;
+      if (!next || texts.indexOf(next) === -1 || inSentence(node, styleOf(node)) || node.matches('td,th,bdi') || next.matches('bdi') || /\s$/.test(node.textContent) || node.nextSibling && node.nextSibling.nodeType === 3) return;
+      var a = rows(node).pop(), b = rows(next)[0];
+      if (a && b && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > Math.min(a.bottom - a.top, b.bottom - b.top) / 2 && Math.max(b.left - a.right, a.left - b.right) < GAP) out.add('stuck', next, 'stands ' + Math.max(0, Math.round(Math.max(b.left - a.right, a.left - b.right))) + ' px from the words before it');
+    });
+  }
+  /* A box with a border or a colour of its own and nothing in it (BD49). A drawing, a bar and a swatch say what they are with aria-hidden or a picture. */
+  function blank(nodes, styleOf, out) {
+    nodes.forEach(function (node) {
+      if (node.children.length || node.textContent.trim() || !node.matches('div,section,article,li,ul,p') || within(node, '[aria-hidden="true"],[data-picture],[role]')) return;
+      var box = node.getBoundingClientRect(), style = styleOf(node);
+      if (box.width > 160 && box.height > 28 && (style.borderTopWidth !== '0px' || !/^rgba\(0, 0, 0, 0\)$/.test(style.backgroundColor))) out.add('empty', node, 'a box with nothing in it');
+    });
+  }
   /* What a button opens stands on the side of that button (NV36). A part as wide as most of the window has no side. */
   function sides(nodes, out) {
     var page = window.innerWidth;
@@ -411,6 +441,9 @@
     oneSided(nodes, styleOf, out);
     evenOf(nodes, styleOf, out);
     barOf(out);
+    oneRow(out);
+    stuck(texts, styleOf, out);
+    blank(nodes, styleOf, out);
     var heads = document.querySelectorAll('h1');
     if (heads.length !== 1) out.add('order', heads[1] || document.body, 'the page has ' + heads.length + ' main headings, it needs one');
   }

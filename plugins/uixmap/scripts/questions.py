@@ -715,7 +715,7 @@ def build_html(data, template, **more):
     for char in "<>&\u2028\u2029":
         text = text.replace(char, "\\u%04x" % ord(char))
     ours = lambda *names: "\n".join(base.read_text(os.path.join(SHELL, name)) for name in names)
-    fill = {"data": text, "css": ours("look.css", "shell.css"), "look": ours("look.js")}
+    fill = {"data": text, "css": ours("font.css", "look.css", "shell.css"), "look": ours("look.js")}
     return re.sub("|".join(map(re.escape, PLACES)), lambda match: fill[PLACES[match.group(0)]], template)
 
 

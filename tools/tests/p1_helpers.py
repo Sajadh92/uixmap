@@ -301,6 +301,7 @@ def stand_in_assets(tmp):
             "<script>__UIX_PARTS_JS__</script></body></html>\n",
         "shell/shell.css": ".uix-host{margin:0}\n",
         "shell/look.css": ".uix-ui{margin:0}\n",
+        "shell/font.css": "",
         "shell/filters.svg": '<svg xmlns="http://www.w3.org/2000/svg" hidden></svg>\n',
         "shell/bar.en.json": '{"step":"Step"}\n',
         "shell/bar.ar.json": '{"step":"خطوة"}\n'}

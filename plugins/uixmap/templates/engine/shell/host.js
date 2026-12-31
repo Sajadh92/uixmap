@@ -20,33 +20,35 @@
   var WORDS = {
     en: { controls: 'Choices for the design', skip: 'Skip to the design', note: 'Project note', running: 'Self-check is running', stop: 'Stop ({n} of {m})', why: 'Why:', tryIt: 'Try:',
       page: 'Page', gone: '{n} more are in the build report.', combos: 'Combinations checked: {n}', changed: 'Last change',
-      skipped: 'Combinations skipped by the limit: {n}', silent: 'Frames that gave no answer in time: {n}', nav: 'All boards', menu: 'Open the list of boards', settings: 'Board settings',
+      skipped: 'Combinations skipped by the limit: {n}', silent: 'Frames that gave no answer in time: {n}',
       issues_one: '1 issue', frames_one: '1 frame', size: 'Size', fit: 'Fit', real: '100%', grow: 'Expand', shut: 'This role does not open this screen', light: 'Light', dark: 'Dark', model: 'Device model', turn: 'Turn the device', keys: 'Show the keyboard', room: 'page {n}', roomT: 'What the system and the browser leave free for the page', shownAt: '{n}% of its real size',
       f_scr_one: 'screen', f_scr_other: 'screens', f_st_one: 'state', f_st_other: 'states', f_dev_one: 'device', f_dev_other: 'devices', f_role_one: 'role', f_role_other: 'roles',
       f_part_one: 'component', f_part_other: 'components', f_rule_one: 'rule applied', f_rule_other: 'rules applied', f_lang_one: 'language', f_lang_other: 'languages',
-      next: 'Next board', twin: 'The same page on the other side', sketch: 'From your sketch', moved: 'Beside the original', powered: 'Powered by', site: 'Website', library: 'Component library', style: 'Style of this project: {n}', foot: 'About UIX-Map',
+      twin: 'The same page on the other side', sketch: 'From your sketch', moved: 'Beside the original',
       back: 'Back to the board', drawing: 'Drawing {n} of {m} frames', left: 'Frames left out by the limit: {n}', status: 'Status', build: 'Build', project: 'Project', board: 'Board',
-      version: 'Version', sign: 'Sign-off', signature: 'Signature', shown: 'Shown here', toText: 'Back to the text', unmark: 'Remove the border', nowhere: 'This part is not on the screen now' },
+      sign: 'Sign-off', signature: 'Signature', shown: 'Shown here', toText: 'Back to the text', unmark: 'Remove the border', nowhere: 'This part is not on the screen now' },
     ar: { controls: 'خيارات التصميم', skip: 'انتقل إلى التصميم', note: 'ملاحظة المشروع', running: 'الفحص الذاتي يعمل', stop: 'إيقاف ({n} من {m})', why: 'السبب:', tryIt: 'جرّب:',
       page: 'الصفحة', gone: 'الباقي ({n}) موجود في تقرير البناء.', combos: 'التركيبات المفحوصة: {n}', changed: 'آخر تغيير',
-      skipped: 'تركيبات تركها الحد الأعلى: {n}', silent: 'إطارات لم ترد في الوقت: {n}', nav: 'كل اللوحات', menu: 'افتح قائمة اللوحات', settings: 'إعدادات اللوحات',
+      skipped: 'تركيبات تركها الحد الأعلى: {n}', silent: 'إطارات لم ترد في الوقت: {n}',
       issues_one: 'مشكلة واحدة', issues_two: 'مشكلتان', issues_few: '{n} مشاكل', issues_many: '{n} مشكلة',
       frames_one: 'إطار واحد', frames_two: 'إطاران', frames_few: '{n} إطارات', frames_many: '{n} إطارا',
       size: 'الحجم', fit: 'ملائم', real: '100%', grow: 'وسّع العرض', shut: 'هذا الدور لا يفتح هذه الشاشة', light: 'فاتح', dark: 'داكن', model: 'نوع الجهاز', turn: 'أدر الجهاز', keys: 'أظهر لوحة المفاتيح', room: 'الصفحة {n}', roomT: 'ما يتركه النظام والمتصفح للصفحة', shownAt: '{n}% من حجمه الحقيقي',
       f_scr_one: 'شاشة', f_scr_few: 'شاشات', f_scr_other: 'شاشة', f_st_one: 'حالة', f_st_few: 'حالات', f_st_other: 'حالة', f_dev_one: 'جهاز', f_dev_few: 'أجهزة', f_dev_other: 'جهازا',
       f_role_one: 'دور', f_role_few: 'أدوار', f_role_other: 'دورا', f_part_one: 'مكون', f_part_few: 'مكونات', f_part_other: 'مكونا',
       f_rule_one: 'قاعدة مطبقة', f_rule_few: 'قواعد مطبقة', f_rule_other: 'قاعدة مطبقة', f_lang_one: 'لغة', f_lang_few: 'لغات', f_lang_other: 'لغة',
-      next: 'اللوحة التالية', twin: 'الصفحة نفسها في الجهة الأخرى', sketch: 'من رسمتك', moved: 'بجانب الأصل', powered: 'صُنع بواسطة', site: 'الموقع', library: 'مكتبة المكونات', style: 'ستايل هذا المشروع: {n}', foot: 'عن UIX-Map',
+      twin: 'الصفحة نفسها في الجهة الأخرى', sketch: 'من رسمتك', moved: 'بجانب الأصل',
       back: 'ارجع إلى اللوحة', drawing: 'يُرسم الإطار {n} من {m}', left: 'إطارات تركها الحد الأعلى: {n}', status: 'الحالة', build: 'البناء', project: 'المشروع', board: 'اللوحة',
-      version: 'النسخة', sign: 'الاعتماد', signature: 'التوقيع', shown: 'المعروض هنا', toText: 'ارجع إلى الشرح', unmark: 'أزل الإطار', nowhere: 'هذا الجزء ليس على الشاشة الآن' }
+      sign: 'الاعتماد', signature: 'التوقيع', shown: 'المعروض هنا', toText: 'ارجع إلى الشرح', unmark: 'أزل الإطار', nowhere: 'هذا الجزء ليس على الشاشة الآن' }
   };
   var words = WORDS.en;
 
   function fill(text, vars) {
     return String(text).replace(/\{(\w+)\}/g, function (all, name) { return vars && name in vars ? vars[name] : all; });
   }
+  /* The font of UIX-Map stands in the page once. A frame that wears our look gets it from here. */
+  function frameDoc() { var FONT = ((document.querySelector('style') || {}).textContent || '').split('/*uix-font-end*/')[0]; return data.frameDoc.replace('/*uix-font*/', function () { return FONT.indexOf('@font-face') === -1 ? '' : FONT; }); }
   function bar(key, vars) { var text = (data.bar || {})[key]; return fill(text === undefined ? key : text, vars); }
-  function word(key, vars) { return fill(words[key] || WORDS.en[key], vars); }
+  function word(key, vars) { return fill(words[key] || WORDS.en[key] || look.same(data.project.barLang)[key], vars); }
   /* A number with its noun. bar.<lang>.json holds the general form; the forms for one, two and a few are here. */
   var known, plural;
   function speak() {
@@ -79,14 +81,10 @@
     data.project.barLang = lang;
     data.project.barDir = lang === first ? data.project.barDir : /^(ar|ckb|fa|he|ur|ps|sd|ug|yi|dv)\b/.test(lang) ? 'rtl' : 'ltr';
     board = data.board || {};
-    (function rename(value) {
-      if (!value || typeof value !== 'object') return;
-      ['title', 'label', 'name', 'interfaceName', 'line', 'purpose'].forEach(function (key) {
-        var own = value[key + 's'] && value[key + 's'][lang];
-        if (typeof own === 'string' && own.trim()) value[key] = own;
-      });
-      Object.keys(value).forEach(function (key) { rename(value[key]); });
-    })([board, data.nav, data.screens, data.axes, (data.spec || {}).contents]);
+    [data.project, board, data.nav, data.screens, data.axes, (data.spec || {}).contents].forEach(function (one) { look.rename(one, lang); });
+    /* The number of a board is its place in the list, so it is the same here, in the list and on the index. */
+    var mine = look.gather(data.nav || {}).filter(function (one) { return one.current; })[0];
+    if (mine) { board.step = mine.step; board.part = mine.part; board.title = mine.title; }
     (data.axes || []).forEach(function (axis) {
       if (axis.id !== 'role' && axis.id !== 'data') return;
       axis.label = bar('grp.' + axis.id);
@@ -373,16 +371,54 @@
   }
   function statusOf(entry) { return { effective: entry.effective || entry.status || 'todo', stale: entry.stale }; }
   function wasSeen() { return Boolean(board.seen && board.seen.build && board.seen.build === data.build); }
-  /* The time as people write it: day and month, then the hour. The year only when it is another one. */
-  function nice(text) {
-    var at = text && new Date(String(text).length === 10 ? text + 'T00:00' : text);
-    if (!at || isNaN(at)) return text || '';
-    var lang = data.project.barLang, given = { day: 'numeric', month: 'numeric' };
-    if (at.getFullYear() !== new Date().getFullYear()) given.year = 'numeric';
-    var day = new Intl.DateTimeFormat('en-GB', given).format(at);
-    if (String(text).length === 10) return day;
-    return day + ' ' + new Intl.DateTimeFormat(lang === 'ar' ? 'ar-u-nu-latn' : 'en-US', { hour: 'numeric', minute: '2-digit' }).format(at);
+  function nice(text) { return look.nice(text, data.project.barLang); }
+  function logo() {
+    var mark = data.project.logo, box = el('span', { class: 'uix-logo', 'aria-hidden': 'true' });
+    if (!mark) return null;
+    if (mark.svg) box.innerHTML = mark.svg; else box.append(el('img', { alt: '', srcset: mark.uri + ' 1x' }));
+    return box;
   }
+  function header() {
+    var nav = data.nav || {}, now = statusOf(board), at = board.at || board.changed;
+    var own = $('uix-own'), ctl = $('uix-ctl'), key = [document.documentElement.clientWidth, document.fonts ? document.fonts.status : '', data.project.barLang].join();
+    if (packed.key === key) return;
+    line.forEach(function (node) { ctl.append(node); });
+    ctl.hidden = false;
+    var seen = line.filter(function (node) { return !node.hidden; }), style = getComputedStyle(ctl), gap = parseFloat(style.columnGap) || 0;
+    var room = ctl.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    var up = Array.prototype.filter.call(own.children, function (node) { return !node.hidden; }).map(wide);
+    var down = seen.map(function (node) { return longest(ctl, node); }), size = function (node) { return down[seen.indexOf(node)]; };
+    var order = filled(up, down, line.slice(0, steady).filter(function (node) { return !node.hidden; }).length, room, gap);
+    var plain = climb(up, down, room, gap), full = climb(up, order.map(function (place) { return down[place]; }), room, gap);
+    var ready = full.lines < plain.lines ? order.map(function (place) { return seen[place]; }) : seen, n = Math.min(full.lines, plain.lines) === plain.lines ? plain.n : full.n, at = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.uix-break'), function (node) { node.remove(); });
+    ready.forEach(function (node, place) {
+      node.dataset.most = size(node);
+      if (place < n) { own.append(node); return; }
+      /* A group that needs a new line at its longest starts there always, so it does not jump when the step changes. */
+      if (at && at + gap + size(node) > room) { ctl.append(el('i', { class: 'uix-break' })); at = 0; }
+      at += (at ? gap : 0) + size(node);
+      ctl.append(node);
+    });
+    packed.key = key;
+  }
+  function ruleText() {
+    var line = $('uix-rule'), rule = rules.filter(function (one) { return one.id === S.rule; })[0];
+    line.hidden = !rule;
+    if (!rule) return;
+    line.replaceChildren(el('b', { class: 'uix-code', text: rule.id }), ' ', el('span', { dir: 'auto', text: rule.text || '' }));
+    if (rule.why) line.append(' ', el('span', { dir: 'auto', text: word('why') + ' ' + rule.why }));
+    if (rule.try) line.append(' ', el('span', { dir: 'auto', text: word('tryIt') + ' ' + rule.try }));
+  }
+
+  function staleReason(stale) { return stale && typeof stale === 'object' ? stale.reason : stale; }
+  function statusLabel(entry) {
+    var text = bar('status.' + entry.effective), reason = entry.effective === 'stale' && staleReason(entry.stale);
+    return reason ? text + ' (' + bar('stale.' + reason) + ')' : text;
+  }
+  function statusOf(entry) { return { effective: entry.effective || entry.status || 'todo', stale: entry.stale }; }
+  function wasSeen() { return Boolean(board.seen && board.seen.build && board.seen.build === data.build); }
+  function nice(text) { return look.nice(text, data.project.barLang); }
   function logo() {
     var mark = data.project.logo, box = el('span', { class: 'uix-logo', 'aria-hidden': 'true' });
     if (!mark) return null;
@@ -395,7 +431,7 @@
     var own = $('uix-own') || el('div', { class: 'uix-own', id: 'uix-own' });
     var full = board.step + ' ' + board.title, said = statusLabel(now) + (at ? ', ' + nice(at) : '');
     $('uix-top').replaceChildren(look.lead({ wide: look.longest((nav.boards || []).concat([board]).map(function (one) { return one.title; })), title: INDEX ? data.project.name : board.title, project: INDEX,
-      mark: INDEX ? logo() : look.mark(now.effective, board.step), back: INDEX || !nav.index ? null : [nav.index, word('nav')], more: { title: full + ' (' + said + '). ' + word('menu'), said: said + '. ' + word('menu') }, gear: gear }),
+      mark: INDEX ? logo() : look.mark(now.effective, board.step), back: INDEX || !nav.index ? null : [nav.index, word('nav')], more: { title: full + ' (' + said + '). ' + word('menu'), said: said + '. ' + word('menu') }, gear: look.gear(data.project.barLang) }),
     INDEX ? el('div', { class: 'uix-about', id: 'uix-about' }) : own);
     $('uix-ctl').setAttribute('aria-label', word('controls'));
   }
@@ -433,12 +469,7 @@
     if (INDEX) return;
     $('uix-head').replaceChildren(look.head({ part: look.partOf(board), title: board.title, line: window.UIXSPEC.intro(data) || (data.summary || [])[0], figures: figures(), link: related(), facts: stamp() }));
   }
-  function footer() {
-    var out = function (text, to) { return el('a', { href: 'https://uixmap.com/' + to, target: '_blank', rel: 'noopener', text: text }); };
-    $('uix-foot').setAttribute('aria-label', word('foot'));
-    $('uix-foot').replaceChildren(el('p', {}, [el('i', { class: 'uix-mapmark', 'aria-hidden': 'true' }), word('powered') + ' ', el('a', { href: 'https://uixmap.com/', target: '_blank', rel: 'noopener', dir: 'ltr', text: 'UIX-Map' })]),
-      el('nav', {}, [out(word('site'), ''), out(word('library'), 'components/'), data.project.style ? el('span', { class: 'uix-quiet' }, [word('style', { n: data.project.style })]) : null]));
-  }
+  function footer() { look.foot($('uix-foot'), data.project.barLang, data.project.style); }
   /* The header stays in sight only where it leaves enough room for the design. */
   function stick() {
     var wrap = $('wb'), high = wrap.getBoundingClientRect().height, on = window.innerWidth > 1000 && high < window.innerHeight * 0.26;
@@ -484,7 +515,7 @@
   function banner() {
     var errors = data.errors || [], box = $('uix-banner');
     if (!errors.length) return;
-    var list = el('ul');
+    var list = el('ul', { dir: 'ltr' });
     errors.slice(0, MAX_ISSUES_SHOWN).forEach(function (line) { list.append(el('li', { dir: 'ltr', text: line })); });
     box.replaceChildren(el('p', { text: bar('banner.draft', { n: errors.length }) }), list);
     if (errors.length > MAX_ISSUES_SHOWN) box.append(el('p', { text: word('gone', { n: errors.length - MAX_ISSUES_SHOWN }) }));
@@ -590,7 +621,7 @@
     captions();
     fit();
     /* The document goes in after the element is in the page. */
-    Object.keys(frames).forEach(function (id) { frames[id].iframe.srcdoc = data.frameDoc; });
+    Object.keys(frames).forEach(function (id) { frames[id].iframe.srcdoc = frameDoc(); });
   }
   /* The devices stand whole on the board, in rows that fill its width. A row takes one more device while all of them stay big
      enough to read. The page scrolls up and down only. */
@@ -614,7 +645,7 @@
     if (frames[id]) return;
     $('stage').append(deviceBlock(device0(id)));
     captions();
-    frames[id].iframe.srcdoc = data.frameDoc;
+    frames[id].iframe.srcdoc = frameDoc();
   }
   function settle() {
     var wanted = shownDevices().map(function (one) { return one.id; });
@@ -1194,7 +1225,7 @@
       }
     };
     timer = setTimeout(finish, list.length ? 4000 + 250 * list.length : 300);
-    list.forEach(function (one) { one.iframe.srcdoc = data.frameDoc; });
+    list.forEach(function (one) { one.iframe.srcdoc = frameDoc(); });
     window.scrollTo(0, 0);
     back.focus({ preventScroll: true });
   }
@@ -1285,7 +1316,7 @@
   }
 
   window.UIXHOST = { S: S, set: set, render: render, report: report, get data() { return data; }, tool: tool, setTool: setTool, toolTheme: toolTheme, see: see, whereTexts: whereTexts, copyText: copyText,
-    statusOf: statusOf, statusLabel: statusLabel, nice: nice, bar: bar, print: printBoard, devices: function () { return ordered(); },
+    review: REVIEW, statusOf: statusOf, statusLabel: statusLabel, nice: nice, bar: bar, print: printBoard, devices: function () { return ordered(); },
     /* for the big view */
     frames: function () { return frames; }, device: device0, real: real, lay: lay, widthOf: widthOf, isMonitor: isMonitor, EDGE: EDGE, tools: tools, ensure: ensure, settle: settle, placeSpot: placeSpot, choices: controls, refocus: keepFocus };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

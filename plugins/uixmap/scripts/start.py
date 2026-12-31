@@ -3,8 +3,8 @@
 They stand in dist/ beside the boards, wear the same look, and the index shows them from the first day. They are written
 again with every build of the index, from the same files that the scripts read, so nothing here is kept twice.
 
-    rows(project)   what the index shows of them
-    write(project)  writes the pages and returns the rows
+    rows(project)                 what the index and the list of boards show of them
+    write(project, shell, nav)    writes the pages. shell: the data of a board page, nav: the list of all boards
 """
 import sys
 
@@ -27,6 +27,9 @@ WORDS = {
            "rules": "Rules of this design", "rules_line": "How many rules are used, the rules made for this project, and every exception.",
            "draft": "First draft", "draft_line": "One screen, drawn early to see that we understood you. It is not approved, and nothing is built on it.",
            "look": "The drawn looks", "look_line": "Different looks for your own product. Choose one, or mix them.",
+           "lk_all": "The looks in short", "lk_all_line": "What each one says about the product, and what people remember of it.", "lk_drawn": "The same screen in each look", "lk_drawn_line": "A real screen of your product, drawn once for each look.",
+           "lk_remember": "What stays in mind", "lk_from": "Comes from", "lk_laws": "Its laws", "lk_mix": "Mixed from", "chosen": "You chose this one", "f_looks": "looks",
+           "v_auto": "We choose", "v_current": "As it is now", "v_yes": "Yes", "v_no": "No", "v_none": "None", "v_all": "All", "v_custom": "Your own", "v_new": "New", "v_keep": "Keep it", "v_later": "Later",
            "sketch": "Your sketch", "sketch_line": "What we read in your drawing, and the two drawings that came out of it.", "read": "What we read", "read_line": "Each number is a part of your drawing. Correct what is wrong before anything is drawn.",
            "reads": "It says: {t}", "unsure": "Not sure", "sk_flow": "What happens", "sk_ask": "We could not see", "sk_said": "Your words", "sk_close": "Close to your sketch", "sk_better": "Improved", "sk_drawn": "The two drawings", "sk_drawn_line": "Take one, or say what to mix from the other.", "changed": "What changed", "taken": "You chose this one", "f_parts": "parts",
            "moved": "Your design, moved here", "moved_line": "What we found in the design you had, where each thing goes, and each new board beside its original.", "mv_items": "Everything we found", "mv_thing": "What", "mv_to": "Goes to", "mv_how": "How", "mv_ask": "Questions about it",
@@ -55,6 +58,9 @@ WORDS = {
            "rules": "قواعد هذا التصميم", "rules_line": "كم قاعدة مستخدمة، والقواعد التي كُتبت لهذا المشروع، وكل استثناء.",
            "draft": "أول مسودة", "draft_line": "شاشة واحدة مرسومة مبكرا لنتأكد أننا فهمناك. ليست معتمدة، ولا يُبنى عليها شيء.",
            "look": "الأشكال المرسومة", "look_line": "أشكال مختلفة لمنتجك أنت. اختر واحدا، أو اخلط بينها.",
+           "lk_all": "الأشكال باختصار", "lk_all_line": "ماذا يقول كل شكل عن المنتج، وما الذي يبقى منه في الذاكرة.", "lk_drawn": "الشاشة نفسها بكل شكل", "lk_drawn_line": "شاشة حقيقية من منتجك، مرسومة مرة لكل شكل.",
+           "lk_remember": "ما يبقى في الذاكرة", "lk_from": "مأخوذ من", "lk_laws": "قوانينه", "lk_mix": "خليط من", "chosen": "اخترت هذا", "f_looks": "أشكال",
+           "v_auto": "نختار نحن", "v_current": "كما هو الآن", "v_yes": "نعم", "v_no": "لا", "v_none": "لا شيء", "v_all": "الكل", "v_custom": "شيء خاص بك", "v_new": "جديد", "v_keep": "نُبقيه", "v_later": "لاحقا",
            "sketch": "رسمتك", "sketch_line": "ما قرأناه في رسمتك، والرسمان اللذان خرجا منها.", "read": "ما قرأناه", "read_line": "كل رقم جزء من رسمتك. صحّح الخطأ قبل أن نرسم أي شيء.",
            "reads": "مكتوب فيه: {t}", "unsure": "غير متأكدين", "sk_flow": "ماذا يحدث", "sk_ask": "ما لم نستطع رؤيته", "sk_said": "كلماتك", "sk_close": "قريب من رسمتك", "sk_better": "محسّن", "sk_drawn": "الرسمان", "sk_drawn_line": "خذ واحدا، أو قل ما الذي تأخذه من الآخر.", "changed": "ما الذي تغير", "taken": "اخترت هذا", "f_parts": "أجزاء",
            "moved": "تصميمك المنقول", "moved_line": "ما وجدناه في تصميمك السابق، وأين يذهب كل شيء، وكل لوحة جديدة بجانب أصلها.", "mv_items": "كل ما وجدناه", "mv_thing": "الشيء", "mv_to": "يذهب إلى", "mv_how": "كيف", "mv_ask": "أسئلة عنه",
@@ -110,6 +116,13 @@ def _when(path):
         return None
 
 
+def only(name, lang):
+    """A name that is written in two languages at once ("متجر | Store"): the part in this language. Any other name as it is. look.js does the same."""
+    parts = [one.strip() for one in re.split(r"\s*[|·]\s*|\s+/\s+", name)] if isinstance(name, str) else []
+    mine = [one for one in parts if one and bool(re.search("[\u0600-\u06ff]", one)) == (lang in ("ar", "ckb", "fa", "ur"))]
+    return mine[0] if len(parts) == 2 and len(mine) == 1 else name
+
+
 def origin_of(project, board):
     """The page of the drawing, or of the finished design, that a board came from."""
     for path in sorted(glob.glob(os.path.join(glob.escape(project.path("migration")), "*", "source.json"))):
@@ -132,11 +145,10 @@ def _anchor(board):
 class Start:
     """What the pages are made of, read once."""
 
-    def __init__(self, project):
+    def __init__(self, project, lang=None):
         self.project, self.config = project, _json(project, "board.config.json")
         about = self.config.get("project") if isinstance(self.config.get("project"), dict) else {}
-        self.lang = about.get("barLang") or "en"
-        self.name = about.get("name") or about.get("id") or ""
+        self.lang = lang or about.get("barLang") or "en"
         self.say = WORDS.get(self.lang, WORDS["en"])
         self.interfaces = [row for row in _list(_json(project, "interfaces.json").get("interfaces")) if isinstance(row.get("id"), str)]
         self.approvals = _list(_json(project, "approvals.json").get("approvals"))
@@ -146,27 +158,21 @@ class Start:
         except (OSError, KeyError, uixlib.BadJson):
             self.questions = {}
         self.boards = {row.get("id"): row for row in _list(_json(project, "boards.json").get("boards"))}
-        self.id = about.get("id") or ""
-        self.wide = {}                      # the longest names of the boards give the first box of the header its width, in the language of the boards
-        for lang in WORDS:
-            names = [str((row.get("titles") or {}).get(lang) or row.get("title") or row.get("id")) for row in self.boards.values()]
-            self.wide[lang] = "\n".join(sorted(names, key=len, reverse=True)[:8])
 
     def side(self, id, lang=None):
         row = next((one for one in self.interfaces if one["id"] == id), {})
-        return (row.get("names") or {}).get(lang or self.lang) or row.get("name") or id
+        return (row.get("names") or {}).get(lang or self.lang) or only(row.get("name"), lang or self.lang) or id
 
-    def row(self, key, mark, title=None, id=None, state="info", at=None, file=None, side=None):
+    def row(self, key, title=None, id=None, state="info", at=None, file=None, side=None):
         """One card of the index. state "info" is a page to read: nothing about it waits for a yes."""
         titles = {lang: words[key] + (": " + self.side(side, lang) if side else "") for lang, words in WORDS.items()} if not title else {}
-        return {"id": "start/" + (id or key), "page": True, "mark": mark, "kind": "start", "step": 0, "interface": "start",
+        return {"id": "start/" + (id or key), "page": True, "part": "start", "kind": "start", "interface": "start",
                 "title": title or titles.get(self.lang) or titles["en"], "titles": titles,
                 "line": self.say[key + "_line"], "lines": {lang: words[key + "_line"] for lang, words in WORDS.items()}, "effective": state, "stale": None, "at": at,
                 "file": file or "start--%s.html" % (id or key), "errors": 0, "dirty": False, "current": False, "version": 1}
 
     def page(self, row, sections, figures=()):
-        return {"v": 1, "lang": self.lang if self.lang in WORDS else "en", "dir": uixlib.lang_dir(self.lang, {}), "name": self.name, "id": self.id, "wide": self.wide,
-                "row": row, "figures": [list(one) for one in figures], "sections": [one for one in sections if one]}
+        return {"figures": [list(one) for one in figures], "sections": [one for one in sections if one]}
 
     # ---------------------------------------------------------------- what was understood
 
@@ -183,7 +189,7 @@ class Start:
                 state, at = "approved", mine[-1].get("at") or mine[-1].get("date")
             else:
                 state, at = "stale" if mine else "proposed", _when(path)
-            row = self.row("understanding", "eye", None, "understanding-" + side["id"], state, at, side=side["id"] if len(self.interfaces) > 1 else None)
+            row = self.row("understanding", None, "understanding-" + side["id"], state, at, side=side["id"] if len(self.interfaces) > 1 else None)
             yield (row, self._understanding(row, side, text) if text else None)
 
     def _understanding(self, row, side, text):
@@ -240,7 +246,7 @@ class Start:
             page = self.project.path("dist", stem + ".html")
             saved = self.project.path("understanding", "answers", "%s-r%s.json" % (data.get("set"), data.get("rev")))
             if os.path.isfile(page) and not os.path.isfile(saved):
-                yield self.row("questions", "set", data.get("title"), stem, "proposed", _when(page), stem + ".html"), None
+                yield self.row("questions", data.get("title"), stem, "proposed", _when(page), stem + ".html"), None
 
     # ---------------------------------------------------------------- what the owner decided
 
@@ -264,13 +270,13 @@ class Start:
                      {"text": text, "note": self.say["pending"]} if text else {"tag": "open"}] for qid, text in waiting]
             sections.append({"id": "open", "title": self.say["open"], "table": {"heads": [self.say["question"], self.say["answer"]], "rows": rows}})
         newest = {one["id"]: one for one in self.approvals if isinstance(one.get("id"), str)}
-        yes = [[self._name(id), {"code": id}, {"time": one.get("at") or one.get("date") or ""}] for id, one in reversed(list(newest.items()))]
+        yes = [[self._name(id), "`%s`" % id, {"time": one.get("at") or one.get("date") or ""}] for id, one in reversed(list(newest.items()))]
         sections.append(dict({"id": "approved", "title": self.say["approved"], "note": self.say["approved_line"]},
                              **({"table": {"heads": [self.say["what"], "ID", self.say["when"]], "rows": yes}} if yes else {"text": self.say["nothing_approved"]})))
         times = [one.get("at") or one.get("date") for one in self.approvals] + [_when(p) for p in glob.glob(os.path.join(glob.escape(self.project.path("understanding", "answers")), "*.json"))]
-        row = self.row("choices", "check", state="info" if all_ or newest else "todo", at=max(filter(None, times), default=None))
-        return row, self.page(row, sections, [(len(all_), self.say["f_answers"]), (sum(one["source"] == "user" for one in all_), self.say["f_own"]),
-                                              (len(waiting), self.say["f_open"]), (len(newest), self.say["f_approved"])]) if all_ or newest else None
+        row = self.row("choices", state="info" if all_ or newest else "todo", at=max(filter(None, times), default=None))
+        asked = [(len(all_), self.say["f_answers"]), (sum(one["source"] == "user" for one in all_), self.say["f_own"]), (len(waiting), self.say["f_open"])]
+        return row, self.page(row, sections, (asked if all_ or waiting else []) + [(len(newest), self.say["f_approved"])]) if all_ or newest else None
 
     def _title(self, question, fallback):
         title = (question or {}).get("title") or {}
@@ -281,7 +287,7 @@ class Start:
         labels = {one["key"]: one["label"].get(self.lang) or one["label"].get("en") for one in (question or {}).get("options", [])}
         values = entry.get("value") if isinstance(entry.get("value"), list) else [entry.get("value")]
         detail = entry.get("detail")
-        shown = ", ".join(labels.get(one, str(one)) for one in values if one != "custom")
+        shown = ", ".join(labels.get(one) or self.say.get("v_%s" % one) or str(one).replace("_", " ") for one in values if one != "custom")
         extra = ", ".join(str(one) for one in detail.values()) if isinstance(detail, dict) else ""
         return [self._title(question, key), {"text": shown or extra, "code": extra if shown and extra else ""},
                 self.say.get(entry.get("source"), entry.get("source") or ""), entry.get("said") or {"code": entry.get("evidence") or ""}]
@@ -308,7 +314,7 @@ class Start:
         own, waivers, notes = _list(given.get("project_rules")), _list(_json(self.project, "rules", "waivers.json").get("waivers")), _list(_json(self.project, "rules", "notes.json").get("notes"))
         live = [one for one in waivers if one.get("status") != "closed"]
         used = bool(given.get("used") or own or live or notes)
-        row = self.row("rules", "rule", state="info" if used else "todo")
+        row = self.row("rules", state="info" if used else "todo")
         if not used:
             return row, None
         cards = [{"id": one["id"], "code": one["id"], "title": one.get("name") or "", "tag": "proposed" if one.get("status") == "proposed" else None,
@@ -338,12 +344,29 @@ class Start:
         choice = choice if isinstance(choice, dict) and choice.get("direction") else None
         draft = self.project.path("look", "draft.html")
         if os.path.isfile(draft) and not choice:            # the chosen look takes its place
-            row = dict(self.row("draft", "pen", state="wip", at=_when(draft)), counts=False)
+            row = self.row("draft", state="wip", at=_when(draft))
             yield row, self.page(row, [{"id": "draft", "title": self.say["draft"], "plain": True, "frame": _text(draft)}])
         page = self.project.path("dist", "look.html")
         if os.path.isfile(page):
-            yield self.row("look", "pen", state="approved" if choice else "proposed", file="look.html",
-                           at=(choice.get("at") or choice.get("date")) if choice else _when(page)), None
+            row = self.row("look", state="approved" if choice else "proposed", at=(choice.get("at") or choice.get("date")) if choice else _when(page))
+            yield row, self._looks(row, _json(self.project, "look", "look.json"), choice or {}, _text(page))
+
+    def said(self, value):
+        """A text in one language, or the one of this page out of several."""
+        return value if isinstance(value, str) else value.get(self.lang) or value.get("en") or next((one for one in value.values() if one), "") if isinstance(value, dict) else ""
+
+    def _looks(self, row, data, choice, drawn):
+        """What each look says, then the page that draws them all."""
+        cards, names = [], {one["id"]: self.said(one.get("name")) or one["id"] for one in _list(data.get("directions")) if one.get("id")}
+        for one in _list(data.get("directions")):
+            if one.get("id") in names:
+                laws = one["laws"] if isinstance(one.get("laws"), list) else []
+                mix = [names.get(name, str(name)) for name in one.get("mix_of") or []] if isinstance(one.get("mix_of"), list) else []
+                cards.append({"id": one["id"], "code": str(len(cards) + 1), "title": names[one["id"]], "text": self.said(one.get("idea")), "tag": "chosen" if one["id"] == choice.get("direction") else None,
+                              "facts": [[self.say["lk_remember"], self.said(one.get("remember"))], [self.say["lk_laws"], " ".join(filter(None, map(self.said, laws)))], [self.say["lk_mix"], ", ".join(mix)]]})
+        words = [{"id": "words", "title": self.say["sk_said"], "items": [{"text": choice["words"]}]}] if choice.get("words") else []
+        return self.page(row, [cards and {"id": "looks", "title": self.say["lk_all"], "note": self.say["lk_all_line"], "cards": cards}] + words +
+                         [{"id": "drawn", "title": self.say["lk_drawn"], "note": self.say["lk_drawn_line"], "frame": drawn}], [(len(cards), self.say["f_looks"])])
 
     def sketched(self):
         """Each drawing of the owner: the picture with its numbers, then the two drawings beside it."""
@@ -376,10 +399,10 @@ class Start:
                                            "frame": _text(os.path.join(folder, name + ".html"))} for name, one in shown]},
                                      **({"table": {"heads": [self.say["changed"], self.say["why"]], "rows": changes}} if changes else {})))
             state = "approved" if choice else "proposed" if reading else "wip"
-            row = self.row("sketch", "pen", id="sketch-" + id, state=state, at=choice.get("at") or data.get("at"))
+            row = self.row("sketch", id="sketch-" + id, state=state, at=choice.get("at") or data.get("at"))
             row["title"] = "%s: %s" % (self.say["sketch"], data.get("title") or id)
             row["titles"] = {lang: "%s: %s" % (words["sketch"], data.get("title") or id) for lang, words in WORDS.items()}
-            yield dict(row, counts=False), self.page(row, sections, [(len(parts), self.say["f_parts"]), (sum(one.get("sure") is not True for one in parts), self.say["f_unsure"])])
+            yield row, self.page(row, sections, [(len(parts), self.say["f_parts"]), (sum(one.get("sure") is not True for one in parts), self.say["f_unsure"])])
 
     def moved(self):
         """Each finished design that came in: what was found in it, where it goes, and each board beside its original."""
@@ -417,10 +440,10 @@ class Start:
             if looks:
                 sections.append({"id": "look", "title": self.say["mv_look"], "table": {"heads": [self.say[k] for k in ("mv_was", "mv_use", "mv_token")], "rows": looks}})
             state = "approved" if boards and done == len(boards) else "wip" if data.get("confirmed") else "proposed"
-            row = self.row("moved", "pen", id="moved-" + id, state=state, at=(data.get("confirmed") or {}).get("at") or data.get("at"))
+            row = self.row("moved", id="moved-" + id, state=state, at=(data.get("confirmed") or {}).get("at") or data.get("at"))
             row["title"] = "%s: %s" % (self.say["moved"], data.get("title") or id)
             row["titles"] = {lang: "%s: %s" % (words["moved"], data.get("title") or id) for lang, words in WORDS.items()}
-            yield dict(row, counts=False), self.page(row, sections, [(len(items), self.say["f_things"]), (len(boards), self.say["boards"]), (done, self.say["f_approved"]),
+            yield row, self.page(row, sections, [(len(items), self.say["f_things"]), (len(boards), self.say["boards"]), (done, self.say["f_approved"]),
                                                                      (len(unknown), self.say["f_unknown"]), (len(better), self.say["f_better"])])
 
     def _to(self, item):
@@ -445,24 +468,45 @@ class Start:
         return list(self.understood()) + list(self.drawn()) + list(self.sketched()) + list(self.moved()) + list(self.waiting()) + [self.decided(), self.ruled(totals)]
 
 
-def render(page):
-    shell = os.path.join(uixlib.assets_dir(), "shell")
-    ours = lambda *names: "\n".join(_text(os.path.join(shell, name)) for name in names)
-    fill = {"CSS": ours("look.css", "shell.css", "doc.css"), "LOOK": ours("look.js"), "PAGE": ours("doc.js"), "DATA": uixlib.script_json(page)}
+MEDIA = ("uri", "frame")            # pictures and drawn pages: large, and the same in both languages
+
+
+def render(row, shell, nav, pages):
+    """One page of the start. pages: {language: {"figures", "sections"}}."""
+    media = []
+
+    def lift(value):
+        if isinstance(value, dict):
+            return {key: _keep(media, one) if key in MEDIA and isinstance(one, str) else lift(one) for key, one in value.items()}
+        return [lift(one) for one in value] if isinstance(value, list) else value
+    mine = lambda one: dict(one, current=one["id"] == row["id"])
+    data = {"v": 1, "project": shell["project"], "bar": shell["bar"], "bars": shell["bars"], "devices": shell["devices"], "row": row["id"],
+            "nav": dict(nav, first=[mine(one) for one in nav["first"]], boards=[mine(one) for one in nav["boards"]]), "pages": lift(pages), "media": media}
+    folder = os.path.join(uixlib.assets_dir(), "shell")
+    ours = lambda *names: "\n".join(_text(os.path.join(folder, name)) for name in names)
+    fill = {"CSS": ours("font.css", "look.css", "shell.css", "doc.css"), "LOOK": ours("look.js", "devices.js", "panel.js"), "PAGE": ours("selfcheck.js", "doc.js"), "DATA": uixlib.script_json(data)}
     return re.sub(r"__UIXDOC_(CSS|LOOK|PAGE|DATA)__", lambda m: fill[m.group(1)], ours("doc.html"))
 
 
-def write(project, totals=None):
-    """Write the pages whose content changed, take away those that have no source any more, and return the rows for the index."""
-    rows, kept = [], set()
-    for row, page in Start(project).all(totals):
-        rows.append(row)
+def _keep(media, text):
+    if text not in media:
+        media.append(text)
+    return media.index(text)
+
+
+def rows(project, totals=None):
+    return [row for row, _ in Start(project).all(totals)]
+
+
+def write(project, shell, nav, totals=None):
+    """Write the pages whose content changed, and take away those that have no source any more."""
+    kept, spoken = set(), {lang: {row["id"]: (row, page) for row, page in Start(project, lang).all(totals)} for lang in WORDS}
+    for id, (row, page) in spoken["en"].items():
         if page:
             kept.add(row["file"])
-            path, text = project.path("dist", row["file"]), render(page)
+            path, text = project.path("dist", row["file"]), render(row, shell, nav, {lang: spoken[lang][id][1] for lang in WORDS})
             if _text(path) != text:
                 uixlib.write_text(path, text)
     for path in glob.glob(os.path.join(glob.escape(project.path("dist")), "start--*.html")):
         if os.path.basename(path) not in kept:
             os.unlink(path)
-    return rows

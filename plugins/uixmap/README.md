@@ -61,7 +61,7 @@ Or call a skill by name: `/uixmap:uixmap`, `/uixmap:uixmap-board`, `/uixmap:uixm
 | Part | What it does |
 | --- | --- |
 | 3 skills, 11 agents | Plan, read, move a finished design in, draw the look, design, write the words in the dialect you chose, review, change a setting |
-| 680 design rules, 167 page and component recipes | Matched to your product by its users, tasks and risks. In English and Arabic |
+| 683 design rules, 167 page and component recipes | Matched to your product by its users, tasks and risks. In English and Arabic |
 | 20 starter components, 3 starter pages | Working keyboard use, right to left and dark theme. They must be redesigned for your product |
 | Exports | Tokens for CSS, Tailwind, Dart, Swift, Kotlin and JSON. Texts for developers. PDF of a board |
 
@@ -85,6 +85,7 @@ Or call a skill by name: `/uixmap:uixmap`, `/uixmap:uixmap-board`, `/uixmap:uixm
 - Arabic and Kurdish texts need a native reader before release.
 - It is tested on macOS. Windows and Linux are not tested yet.
 - The design folder itself cannot be a link to another place.
+- The boards carry their own font, made from IBM Plex Sans Arabic and named UIX Sans, so a board looks the same on every computer. The font is under the SIL Open Font License 1.1; its text is in `templates/engine/shell/font-license.txt`. It is only for the frame around your design, never for the design itself.
 - Font and icon suggestions are not licence advice. Check each licence before you use one. A font with no confirmed licence stays out of the boards; `build.py preview` shows it in a file for your computer only.
 - The bars of phones and browsers are drawn at their usual sizes. A real phone may differ by some pixels.
 

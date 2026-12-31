@@ -1,9 +1,18 @@
 #!/usr/bin/env python3
-"""Bring a project of an older UIX-Map to this version: upgrade.py try | run | list | undo.
+"""Bring a project of an older UIX-Map to this version: upgrade.py try | run | list | seen | later | finish | undo.
+
+An upgrade has three steps, and this script does only the first one by itself:
+  1. the engine and the pages around the design (run)
+  2. the content: what the older version wrote is put in order, and what it never asked for is written (list, later)
+  3. every page is opened in a browser and looked at (seen)
+Until all three are done the upgrade is open. Every answer of this script and of `build.py status` says so.
 
 try     does the whole upgrade in a copy that is thrown away, and says what would happen. The project is not touched.
 run     keeps a copy of the project first, then does it. Nothing that was designed or written is changed.
-list    what each board still lacks under the rules of this version.
+list    what is left of steps 2 and 3, for the project and for each board.
+seen    these pages were opened and looked at (id, or "index"). A page that is built again after that has to be looked at again.
+later   the owner does not want one part of step 2 now. Needs their words.
+finish  closes the upgrade. Refuses while something is left.
 undo    puts back the copy that `run` kept.
 
 A board that the owner approved stays approved: its design did not change. What only this version asks for is kept in
@@ -97,7 +106,7 @@ def bring(project):
         changed[row["id"]] = {"h": row["new_h"], "boards": row["boards"]}
     earlier = uixlib.upgrade_of(project)
     uixlib.write_json(project.path(uixlib.UPGRADE), {
-        "v": 1, "from": old["version"] or "unknown", "to": uixlib.ENGINE_VERSION, "at": uixlib.now_iso(), "rules": dict(earlier.get("rules") or {}, **changed),
+        "v": 1, "open": True, "seen": {}, "postponed": {}, "from": old["version"] or "unknown", "to": uixlib.ENGINE_VERSION, "at": uixlib.now_iso(), "rules": dict(earlier.get("rules") or {}, **changed),
         "later": (earlier.get("later") or []) + [{"check": f.check, "path": f.path, "board": f.board, "message": f.message} for f in fresh]})
     carried = _carry(project, old["approved"], old["version"])
     build.run_build(project, all=True, discard_edits=True)
@@ -120,6 +129,7 @@ def left(project):
     tree = [b for b in uixlib.read_json(project.path("boards.json")).get("boards") or [] if b.get("status") != "retired" and b.get("kind") != "index"]
     found = check.run(project)
     later = {(row["check"], row["path"], row["message"]) for row in uixlib.upgrade_of(project).get("later") or []}
+    postponed = uixlib.upgrade_of(project).get("postponed") or {}
     boards, undrawn = {}, [b["id"] for b in tree if b.get("status") == "todo"]
     tree = [b for b in tree if b["id"] not in undrawn]          # what was never drawn lacks everything, so nothing can be said of it
     for board in tree:
@@ -134,6 +144,7 @@ def left(project):
     drawn = len(os.listdir(project.path("components"))) if os.path.isdir(project.path("components")) else 0
     if not os.path.isfile(project.path("components", "parts.json")) and not os.path.isfile(project.path("parts.json")):
         whole.append({"what": "parts", "say": "No list of the parts that this product needs%s. Guide: parts.md" % (", only the %d that are drawn" % drawn if drawn else "")})
+    whole += _words(project, tree)
     interfaces = uixlib.read_json(project.path("interfaces.json")).get("interfaces") or []
     if any(not i.get("runs") for i in interfaces):
         whole.append({"what": "runs", "say": "Not said for each interface: is it opened in a browser, installed on the home screen, or an app of a store (`runs`). It decides the bars around a phone. Propose what the understanding says, for a web product \"browser\", and ask for a yes. Guide: understanding.md"})
@@ -142,11 +153,129 @@ def left(project):
     texts = [b["id"] for b in tree if not any(os.path.isfile(project.path("boards", *(b["id"].split("/") + ["text.%s.md" % lang]))) for lang in ("ar", "en"))]
     if texts:
         whole.append({"what": "text", "say": "Drawn boards with no full text for the reader and for the one who builds: %d of %d. Guide: full-text.md" % (len(texts), len(tree)), "boards": texts})
+    for code, what, say in (("R:E_UNDECIDED", "rules", "Drawn boards with safety or access rules that have no decision: %d of %d. Decide each one, and draw what it asks for. Guide: board-source.md"),
+                            ("C18", "keys", "Drawn boards with texts on the page that have no key and no code: %d of %d. Without a code the owner cannot name a text. Guide: texts.md")):
+        mine = [id for id in boards if boards[id].get(code)]
+        if mine:
+            whole.append({"what": what, "say": say % (len(mine), len(tree)), "boards": mine})
+    whole = [dict(one, later=postponed[one["what"]]) if one["what"] in postponed else one for one in whole]
     rules = {}
     for id, row in (uixlib.upgrade_of(project).get("rules") or {}).items():
         for board in row.get("boards") or []:
             rules.setdefault(board, []).append(id)
-    return {"project": whole, "boards": boards, "undrawn": undrawn, "rules": rules}
+    return {"project": whole, "boards": boards, "undrawn": undrawn, "rules": rules, "look": unseen(project), "open": is_open(project)}
+
+
+LONG = 300          # letters in one piece. More than this is a wall on a card.
+
+
+def _arabic(text):
+    letters = [c for c in text if c.isalpha()]
+    return bool(letters) and sum("\u0600" <= c <= "\u06ff" for c in letters) * 2 > len(letters)
+
+
+def _words(project, tree):
+    """What the older version wrote that does not fit the new pages: one language only, or everything in one piece."""
+    try:
+        arabic = uixlib.read_json(project.path("board.config.json"))["project"].get("barLang", "en") == "ar"
+    except (OSError, KeyError, uixlib.BadJson):
+        return []
+    other, long = [], []
+    for board in tree:
+        folder = project.path("boards", *board["id"].split("/"))
+        try:
+            own = uixlib.read_json(os.path.join(folder, "board.json"))
+        except (OSError, uixlib.BadJson):
+            own = {}
+        said = [line for line in own.get("summary") or [] if isinstance(line, str)]
+        if any(_arabic(text) != arabic for text in [str(board.get("purpose") or "")] + said if any(c.isalpha() for c in text)):
+            other.append(board["id"])
+        try:
+            brand = uixlib.read_json(os.path.join(folder, "brand.json"))
+            said += [str((brand.get("story") or {}).get("text") or "")] + [str(one.get("text") or "") for one in brand.get("sections") or []]
+        except (OSError, uixlib.BadJson, AttributeError):
+            pass
+        if any(len(text) > LONG for text in said):
+            long.append(board["id"])
+    out = []
+    if other:
+        out.append({"what": "words", "boards": other, "say": "Boards whose short lines (`purpose`, `summary`) are not in the language that the boards speak: %d of %d. "
+                    "The writer says them again in that language. The meaning stays. Guide: board-source.md" % (len(other), len(tree))})
+    if long:
+        out.append({"what": "long", "boards": long, "say": "Boards with a long text in one piece: %d. Cut it into parts with a title each, in `sections` of brand.json or in "
+                    "text.<lang>.md. Every sentence stays. Guide: full-text.md" % len(long)})
+    return out
+
+
+# ---------------------------------------------------------------- the three steps
+
+def is_open(project):
+    data = uixlib.upgrade_of(project)
+    return bool(data) and "open" in data and bool(data["open"])
+
+
+def pages(project):
+    """{id: what was built last} of every page of the project that a reader can open."""
+    import build
+    manifest = build.read_manifest(project)
+    out = {"index": "built"}
+    undrawn = {b["id"] for b in uixlib.read_json(project.path("boards.json")).get("boards") or [] if b.get("status") == "todo"}
+    out.update({id: row.get("hash") or "" for id, row in (manifest.get("boards") or {}).items() if id not in undrawn and os.path.isfile(project.path("dist", id.replace("/", "--") + ".html"))})
+    out.update({name[:-5].replace("--", "/", 1): "built" for name in sorted(os.listdir(project.path("dist"))) if name.startswith("start--") and name.endswith(".html")} if os.path.isdir(project.path("dist")) else {})
+    return out
+
+
+def unseen(project):
+    seen = uixlib.upgrade_of(project).get("seen") or {}
+    return [id for id, made in pages(project).items() if seen.get(id) != made] if is_open(project) else []
+
+
+def _save(project, **more):
+    data = uixlib.upgrade_of(project)
+    if not data:
+        raise UpgradeError("This project was never upgraded, so there is nothing to write down.")
+    data.update(more)
+    uixlib.write_json(project.path(uixlib.UPGRADE), data)
+
+
+def seen(project, ids):
+    known = pages(project)
+    wrong = [id for id in ids if id not in known]
+    if wrong:
+        raise UpgradeError("No such page: %s. Known: %s" % (", ".join(wrong), ", ".join(known)))
+    _save(project, seen=dict(uixlib.upgrade_of(project).get("seen") or {}, **{id: known[id] for id in ids}))
+    return {"look": unseen(project)}
+
+
+def later(project, what, words):
+    asked = [one["what"] for one in left(project)["project"]]
+    if what not in asked:
+        raise UpgradeError('"%s" is not left to do. Left: %s' % (what, ", ".join(asked) or "nothing"))
+    if not (words or "").strip():
+        raise UpgradeError("--words needs what the owner said. Without their word nothing is put off.")
+    _save(project, postponed=dict(uixlib.upgrade_of(project).get("postponed") or {}, **{what: words.strip()}))
+    return {"later": what}
+
+
+def finish(project):
+    rest = left(project)
+    waits = [one["what"] for one in rest["project"] if not one.get("later")]
+    if waits or rest["look"]:
+        raise UpgradeError("The upgrade is not finished. Content: %s. Pages that nobody looked at: %s" % (", ".join(waits) or "done", ", ".join(rest["look"]) or "none"))
+    _save(project, open=False, finished=uixlib.now_iso())
+    return {"finished": True, "later": [one["what"] for one in rest["project"]]}
+
+
+def where(rest):
+    """The three steps in words, so that nobody takes the first one for the whole."""
+    waits, put_off = [one["what"] for one in rest["project"] if not one.get("later")], [one["what"] for one in rest["project"] if one.get("later")]
+    if not rest["open"]:
+        return ["The upgrade is finished." + (" Put off by the owner: %s" % ", ".join(put_off) if put_off else "")] if put_off else []
+    return ["THE UPGRADE IS NOT FINISHED. Do not tell the owner that it is.",
+            "  step 1, engine and pages: done",
+            "  step 2, the content: %s" % ("%d things are left: %s" % (len(waits), ", ".join(waits)) if waits else "done") + (". Put off by the owner: %s" % ", ".join(put_off) if put_off else ""),
+            "  step 3, look at every page in a browser: %s" % ("%d pages are left: %s" % (len(rest["look"]), ", ".join(rest["look"])) if rest["look"] else "done"),
+            "  Go on with step 2 now, in this same work. Guide: upgrade.md" if waits else "  Go on with step 3 now." if rest["look"] else "  Now: upgrade.py finish, and show the owner the index."]
 
 
 def _uses(project, board, path):
@@ -161,7 +290,9 @@ def _uses(project, board, path):
 
 
 def told(rest):
-    lines = ["For the whole project:"] + ["  - " + one["say"] for one in rest["project"]] if rest["project"] else []
+    lines = where(rest)
+    if rest["project"]:
+        lines += ["For the whole project:"] + ["  - %s: %s%s" % (one["what"], one["say"], " PUT OFF: \"%s\"" % one["later"] if one.get("later") else "") for one in rest["project"]]
     if rest["project"]:
         lines.append("  The guides are in references/ of the plugin, not in the project.")
     import check
@@ -170,7 +301,7 @@ def told(rest):
         parts = ["%d %s" % (n, titles.get(c, c)) for c, n in sorted(mine.items())]
         if rest["rules"].get(id):
             parts.append("rules that say it better now, nothing to do: %s" % ", ".join(sorted(rest["rules"][id])))
-        lines.append("%s: %s" % (id, "; ".join(parts) or "nothing is missing"))
+        lines.append("%s: %s" % (id, "; ".join(parts) or "nothing of its own is missing"))
     if rest["undrawn"]:
         lines.append("not drawn yet, so nothing to bring up: %s" % ", ".join(rest["undrawn"]))
     return lines
@@ -256,7 +387,7 @@ def undo(project):
 # ---------------------------------------------------------------- command line
 
 def lines_of(data, tried):
-    out = ["%s: %s to %s, %d boards" % ("Tried in a copy, nothing was changed" if tried else "Upgraded", data["from"], data["to"], data["boards"])]
+    out = ["%s: %s to %s, %d boards" % ("Tried in a copy, nothing was changed" if tried else "Step 1 of 3 is done", data["from"], data["to"], data["boards"])]
     out.append("approvals: %d of %d stay" % (data["kept"], data["approved"]) if data["asked"] else "approvals: the engine in the project gave no answer, so each approved board has to be looked at")
     out += ["  %s waits for a new yes (%s)" % (one["id"], one["why"]) for one in data["lost"]]
     if data["waiting"]:
@@ -268,7 +399,7 @@ def lines_of(data, tried):
     out += ["  " + line for line in data["errors"][:20]]
     if data.get("backup"):
         out.append("the project as it was: %s" % data["backup"])
-    return out + told(data["left"])
+    return out + (told(data["left"])[len(where(data["left"])):] if tried else told(data["left"]))
 
 
 def main(argv=None):
@@ -277,8 +408,14 @@ def main(argv=None):
     common.add_argument("--json", action="store_true")
     parser = argparse.ArgumentParser(prog="upgrade.py", description="Bring a project of an older UIX-Map to this version.")
     commands = parser.add_subparsers(dest="command", required=True)
-    for name, said in (("try", "do it in a copy and say what would happen"), ("run", "keep a copy, then do it"), ("list", "what each board still lacks"), ("undo", "put back the copy that was kept")):
-        commands.add_parser(name, parents=[common], help=said)
+    for name, said in (("try", "do it in a copy and say what would happen"), ("run", "keep a copy, then do it"), ("list", "what is left of steps 2 and 3"),
+                       ("seen", "these pages were looked at in a browser"), ("later", "the owner puts off one part of step 2"), ("finish", "close the upgrade when nothing is left"), ("undo", "put back the copy that was kept")):
+        one = commands.add_parser(name, parents=[common], help=said)
+        if name == "seen":
+            one.add_argument("ids", nargs="+", metavar="ID")
+        elif name == "later":
+            one.add_argument("what")
+            one.add_argument("--words", required=True, help="what the owner said")
     args = parser.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -291,6 +428,15 @@ def main(argv=None):
         elif args.command == "run":
             data = run(project)
             lines = lines_of(data, False)
+        elif args.command == "seen":
+            data = seen(project, args.ids)
+            lines = ["written down. Pages still to look at: %s" % (", ".join(data["look"]) or "none")]
+        elif args.command == "later":
+            data = later(project, args.what, args.words)
+            lines = ["put off: %s" % args.what]
+        elif args.command == "finish":
+            data = finish(project)
+            lines = ["The upgrade is finished." + (" Put off by the owner: %s" % ", ".join(data["later"]) if data["later"] else "")]
         elif args.command == "undo":
             data = undo(project)
             lines = ["put back: %s" % data["restored"], "what was there until now: %s" % data["kept"], "Next: build.py build --all"]

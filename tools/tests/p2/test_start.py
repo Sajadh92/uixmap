@@ -65,6 +65,10 @@ class StartCase(unittest.TestCase):
         with open(self.project.path("dist", name), encoding="utf-8") as fh:
             return json.loads(re.search(r'id="doc-data">(.*?)</script>', fh.read(), re.S).group(1))
 
+    def spoken(self, name, lang="en"):
+        """What the page says in one language."""
+        return self.page(name)["pages"][lang]
+
     def rows(self):
         """The start rows that the built index holds."""
         result = build.run_build(self.project)
@@ -107,7 +111,7 @@ class Pages(StartCase):
     def test_the_understanding_in_full(self):
         self.understood()
         self.rows()
-        page = self.page("start--understanding-app.html")
+        page = self.spoken("start--understanding-app.html")
         parts = {one["id"]: one for one in page["sections"]}
         self.assertEqual(list(parts), ["what", "who", "device", "ask", "profile"])
         self.assertEqual(parts["what"]["items"], [{"text": "A counter for `seeds` </script><b>."}])
@@ -133,7 +137,7 @@ class Pages(StartCase):
             "colour": {"value": "custom", "detail": {"hex": "#0a7d4f"}, "source": "auto", "q": "B2", "rev": 1}},
             "interfaces": {}, "unanswered": ["T-net@app"], "pending": [{"q": "B3", "text": "something round"}]}))
         self.rows()
-        page = self.page("start--choices.html")
+        page = self.spoken("start--choices.html")
         rows = page["sections"][0]["table"]["rows"]
         self.assertEqual([[row[1]["text"], row[2], row[3]] for row in rows],
                          [["#0a7d4f", "Our proposal, you left it", {"code": ""}], ["Chrome, on this computer", "You", "in Chrome"]])
@@ -160,8 +164,21 @@ class Pages(StartCase):
     def test_a_page_without_a_source_goes_away(self):
         self.write("dist/start--understanding-old.html", "x")
         self.write("dist/other.html", "x")
-        start.write(self.project)
+        start.write(self.project, None, None)
         self.assertEqual([name for name in sorted(os.listdir(self.project.path("dist"))) if name.endswith(".html")], ["other.html"])
+
+    def test_every_page_is_one_row_of_numbers_with_the_same_list(self):
+        self.understood()
+        _, rows, data = self.rows()
+        row = data["nav"]["first"] + data["nav"]["boards"]
+        self.assertEqual([one["step"] for one in row], list(range(1, len(row) + 1)))
+        page = self.page("start--understanding-app.html")
+        self.assertEqual([one["id"] for one in page["nav"]["first"]], list(rows))
+        self.assertEqual([one["id"] for one in page["nav"]["first"] if one["current"]], ["start/understanding-app"])
+
+    def test_a_name_in_two_languages_shows_the_one_that_is_read(self):
+        name = "\u0645\u062a\u062c\u0631 | Store"
+        self.assertEqual((start.only(name, "en"), start.only(name, "ar"), start.only("A | B", "en"), start.only("Store", "ar")), ("Store", "\u0645\u062a\u062c\u0631", "A | B", "Store"))
 
     def test_both_languages_say_the_same(self):
         self.assertEqual(set(start.WORDS["en"]), set(start.WORDS["ar"]))
@@ -175,11 +192,11 @@ class Draft(StartCase):
         self.assertEqual([f.check for f in look.draft(self.project)], ["D02", "D03"])
         self.write("look/draft.html", '<!doctype html><title>x</title><meta name="viewport" content="width=device-width"><p>Hi')
         self.assertEqual(look.draft(self.project), [])
-        drawn = lambda: {row["id"]: (row["effective"], row.get("counts")) for row, _ in start.Start(self.project).drawn()}
-        self.assertEqual(drawn(), {"start/draft": ("wip", False)})
+        drawn = lambda: {row["id"]: row["effective"] for row, _ in start.Start(self.project).drawn()}
+        self.assertEqual(drawn(), {"start/draft": "wip"})
         self.write("look/look.json", {"v": 1, "choice": {"direction": "market", "at": "2026-05-01T10:00:00Z"}})
         self.write("dist/look.html", "x")
-        self.assertEqual(drawn(), {"start/look": ("approved", None)})
+        self.assertEqual(drawn(), {"start/look": "approved"})
 
 
 class WhereItOpens(StartCase):

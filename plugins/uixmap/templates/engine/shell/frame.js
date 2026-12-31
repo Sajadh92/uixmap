@@ -120,11 +120,12 @@
         return safe('<bdi class="b-n" dir="ltr">' + toHtml(text) + '</bdi>');
       },
       icon: function (id) { return safe('<svg class="b-ic" aria-hidden="true" focusable="false"><use href="#' + escape(id) + '"></use></svg>'); },
-      /* The name of a board, screen, state or role in the language of the page. Without it, the plain name. */
-      name: function (row) {
-        var own = (row.titles || row.labels || row.names || {})[given.lang], found = typeof own === 'string' && own.trim();
+      /* The name of a board, screen, state or role in the language of the page, or in "lang" for the words of the board itself. Without it, the plain name. */
+      name: function (row, lang) {
+        lang = lang || given.lang;
+        var own = (row.titles || row.labels || row.names || {})[lang], found = typeof own === 'string' && own.trim();
         var plain = [row.title, row.label, row.name, row.id].filter(Boolean)[0];
-        return safe(found ? '<bdi lang="' + escape(given.lang) + '">' + escape(own) + '</bdi>' : '<bdi>' + escape(plain === undefined ? '' : plain) + '</bdi>');
+        return safe(found ? '<bdi lang="' + escape(lang) + '">' + escape(own) + '</bdi>' : '<bdi>' + escape(plain === undefined ? '' : plain) + '</bdi>');
       },
       is: function () { return Array.prototype.indexOf.call(arguments, given.state) !== -1; },
       can: function () { return Array.prototype.indexOf.call(arguments, given.role) !== -1; }

@@ -3,14 +3,14 @@
   'use strict';
 
   var look = window.UIXLOOK, el = look.el, icon = look.icon, panel = window.UIXPANEL;
-  var STATUSES = ['proposed', 'stale', 'wip', 'approved', 'todo', 'retired'], PARTS = ['start', 'identity', 'shared', 'pages'];
+  var STATUSES = ['proposed', 'stale', 'wip', 'approved', 'info', 'todo', 'retired'], PARTS = ['start', 'identity', 'shared', 'pages'];
   var WORDS = {
     en: { lead: 'The map of the whole design. Every card opens one board.', demoNote: 'This is a demo project. Nothing here can be approved.', of: '{n} of {m}', approvedBoards: 'boards approved', applied: 'UIX-Map rules applied', own: 'project rules',
       view: 'Show as', cards: 'Cards', compact: 'Compact', table: 'Table', number: 'Number', holds: 'What it holds', status: 'Status', date: 'Date and time',
       startT: 'What we understood and what you decided', identityT: 'Logo, colours and font', sharedT: 'Parts that repeat on every page', pagesT: 'Each page on its own board, by interface', approved: '{n} of {m} approved', see: 'See the boards',
       count_one: '1 board', count_other: '{n} boards', none: 'No boards yet.', filled: 'approved', open: 'not approved yet', legend: 'What each status means',
       todo: 'Planned. Nothing is drawn yet.', wip: 'A draft. It can change at any time.', proposed: 'Ready, and waiting for your answer.', approvedL: 'You approved exactly this version.',
-      stale: 'Something changed after your approval. Look at it again.', retired: 'No longer in use. Its number is never given to another board.',
+      stale: 'Something changed after your approval. Look at it again.', retired: 'No longer in use.', info: 'A page to read. Nothing in it waits for a yes.',
       how: 'How to review a board', steps: ['Open a board. The header changes the screen, the state and the device.', 'Read the text under the design. It says why each thing looks and works the way it does, and shows it on the screen.',
         'Write in the chat what should change, or say that you approve.'],
       report: 'What the last build did', noReport: 'There is no earlier build to compare with.', nothing: 'No board changed.', board: 'Board', did: 'What happened', why: 'Why', screens: 'Screens', all: 'all',
@@ -21,7 +21,7 @@
       startT: 'ما فهمناه وما قررته أنت', identityT: 'الشعار والألوان والخط', sharedT: 'أجزاء تتكرر في كل صفحة', pagesT: 'لكل صفحة لوحة، مرتبة حسب الواجهة', approved: 'اعتُمد {n} من {m}', see: 'شاهد اللوحات',
       count_one: 'لوحة واحدة', count_two: 'لوحتان', count_few: '{n} لوحات', count_other: '{n} لوحة', none: 'لا توجد لوحات بعد.', filled: 'معتمدة', open: 'لم تُعتمد بعد', legend: 'معنى كل حالة',
       todo: 'مخطط لها، ولم يُرسم شيء بعد.', wip: 'مسودة، ويمكن أن تتغير في أي وقت.', proposed: 'جاهزة وتنتظر جوابك.', approvedL: 'أنت اعتمدت هذه النسخة بالضبط.',
-      stale: 'تغير شيء بعد اعتمادك. انظر إليها مرة ثانية.', retired: 'لم تعد مستخدمة، ورقمها لا يُعطى للوحة أخرى.',
+      stale: 'تغير شيء بعد اعتمادك. انظر إليها مرة ثانية.', retired: 'لم تعد مستخدمة.', info: 'صفحة للقراءة، ولا شيء فيها ينتظر موافقة.',
       how: 'كيف تراجع لوحة', steps: ['افتح اللوحة. من رأس الصفحة تغير الشاشة والحالة والجهاز.', 'اقرأ الشرح تحت التصميم. يقول لماذا كل شيء بهذا الشكل وكيف يعمل، ويدلك على مكانه في الشاشة.', 'اكتب في المحادثة ما الذي يتغير، أو قل إنك موافق.'],
       report: 'ماذا فعل آخر بناء', noReport: 'لا يوجد بناء سابق للمقارنة.', nothing: 'لم تتغير أي لوحة.', board: 'اللوحة', did: 'ماذا حدث', why: 'السبب', screens: 'الشاشات', all: 'كلها',
       tokens: 'القيم الجديدة في التصميم', name: 'الاسم', theme: 'المظهر', from: 'قبل', to: 'الآن', fresh: 'أسماء جديدة: {n}', gone: 'أسماء محذوفة: {n}', dirty: 'تغيرت ولم تُبن بعد', errors: 'الأخطاء: {n}',
@@ -36,8 +36,6 @@
     var lang = host.data.project.barLang, words = WORDS[lang] || WORDS.en, form = new Intl.PluralRules(WORDS[lang] ? lang : 'en').select(n);
     return w(words['count_' + form] ? 'count_' + form : 'count_other', { n: n });
   }
-  /* A page to read has no status: nothing about it waits for a yes. */
-  function counted(list) { return list.filter(function (one) { return panel.status(one) !== 'info' && one.counts !== false; }); }
   function done(list) { return list.filter(function (one) { return panel.status(one) === 'approved'; }).length; }
   /* One pill is one board: full when it is approved, empty when it is not. Never half. */
   function pills(list) {
@@ -45,16 +43,17 @@
   }
 
   function figures(boards) {
-    var totals = (host.data.nav || {}).totals || {}, rows = [[w('of', { n: done(boards), m: boards.length }), w('approvedBoards')]];
+    var totals = (host.data.nav || {}).totals || {}, need = panel.asked(boards), rows = [[w('of', { n: done(need), m: need.length }), w('approvedBoards')]];
     if (totals.library) rows.push([w('of', { n: totals.applied, m: totals.library }), w('applied'), 'start--rules.html']);
     if (totals.project) rows.push([totals.project, w('own'), 'start--rules.html']);
     return el('ul', { class: 'uix-sums' }, rows.map(function (row) { var both = [el('b', { text: row[0] }), el('span', { text: row[1] })]; return el('li', {}, row[2] ? [el('a', { href: row[2] }, both)] : both); }));
   }
+  /* A part has two sides only when each side has something on it: the pages of several interfaces. */
   function fold(part, groups, from) {
     var mine = groups.filter(function (one) { return one.part === part; }), all = [].concat.apply([], mine.map(function (one) { return one.boards; }));
     if (!all.length) return null;
-    var many = part === 'pages' && mine.length > 1, seen = counted(all);
-    return el('section', { class: 'uix-part', 'data-part': part, 'data-wide': part === 'pages' }, [look.wave(from, part === 'pages' ? 600 : 300), el('h2', { text: panel.word(part) }), el('p', { text: w(part + 'T') }), many || !seen.length ? null : pills(seen),
+    var many = part === 'pages' && mine.length > 1, seen = panel.asked(all);
+    return el('section', { class: 'uix-part', 'data-part': part, 'data-wide': many }, [look.wave(from, many ? 600 : 300), el('h2', { text: panel.word(part) }), el('p', { text: w(part + 'T') }), many || !seen.length ? null : pills(seen),
       seen.length ? el('p', { class: 'uix-num', text: w('approved', { n: done(seen), m: seen.length }) }) : null,
       many ? el('div', { class: 'uix-sides' }, mine.map(function (one) {
         return el('a', { href: '#at-' + one.id }, [el('b', { dir: 'auto', text: one.title }), pills(one.boards), el('small', { class: 'uix-num', text: w('approved', { n: done(one.boards), m: one.boards.length }) })]);
@@ -66,16 +65,16 @@
     /* Both sides carry something: what the board is at the start, how it stands and since when at the end. */
     return el(todo ? 'div' : 'a', { class: 'uix-board', href: todo ? null : board.file }, [el('span', {}, [number(board, now, 'pin'),
       el('span', {}, [el('b', { dir: 'auto', text: board.title }), line ? el('small', { dir: 'auto', text: line }) : null, notes.length ? el('small', { class: 'uix-bad', text: notes.join(' · ') }) : null]),
-      now === 'info' ? null : el('span', { class: 'uix-state' }, [panel.statusChip(board), since(board, todo)]),
+      el('span', { class: 'uix-state' }, [panel.statusChip(board), since(board, todo)]),
       todo ? null : el('span', { class: 'uix-arrow' }, [icon('next')])])]);
   }
-  function number(board, now, kind) { return look.mark(now, board.page ? icon(board.mark) : board.step, kind); }
+  function number(board, now, kind) { return look.mark(now, board.step, kind); }
   function when(board, todo) { return !todo && board.at ? el('time', { class: 'uix-num', datetime: board.at, text: host.nice(board.at) }) : null; }
   /* The version beside the time: both say which drawing this is. */
-  function since(board, todo) { return todo ? null : el('span', { class: 'uix-num uix-since' }, [el('span', { dir: 'ltr', text: 'v' + board.version }), when(board, todo)]); }
+  function since(board, todo) { return todo || !(board.version || board.at) ? null : el('span', { class: 'uix-num uix-since' }, [board.version ? el('span', { dir: 'ltr', text: 'v' + board.version }) : null, when(board, todo)]); }
   function short(board, now, todo) {
-    var word = now === 'info' ? '' : host.bar('status.' + now);
-    return el(todo ? 'div' : 'a', { class: 'uix-short', title: word || null, href: todo ? null : board.file }, [number(board, now), el('b', { dir: 'auto', text: board.title }), word ? el('span', { class: 'uix-vh', text: word }) : null, when(board, todo)]);
+    var word = host.bar('status.' + now);
+    return el(todo ? 'div' : 'a', { class: 'uix-short', title: word, href: todo ? null : board.file }, [number(board, now), el('b', { dir: 'auto', text: board.title }), el('span', { class: 'uix-vh', text: word }), when(board, todo)]);
   }
 
   /* ---------------------------------------------------------------- the three ways to show the boards */
@@ -103,10 +102,10 @@
     });
     var table = el('table', { class: 'uix-list' }, [el('thead', {}, [el('tr', {}, heads)])].concat(groups.map(function (group) {
       return el('tbody', { 'data-part': group.part }, [el('tr', { class: 'uix-band' }, [el('th', { scope: 'colgroup', colspan: 5, id: 'at-' + group.id }, [el('span', { dir: 'auto', text: group.title }), el('small', { text: count(group.boards.length) })])])].concat(sorted(group.boards).map(function (board) {
-        var now = panel.status(board), todo = now === 'todo', line = todo ? board.purpose || board.line : board.line || board.purpose, date = board.page ? when(board, todo) : since(board, todo);
+        var now = panel.status(board), todo = now === 'todo', line = todo ? board.purpose || board.line : board.line || board.purpose, date = since(board, todo);
         var notes = [board.dirty && !todo ? w('dirty') : '', board.errors ? w('errors', { n: board.errors }) : ''].filter(Boolean).join(' · ');
         return el('tr', {}, [el('td', {}, [number(board, now)]), el('th', { scope: 'row' }, [el(todo ? 'span' : 'a', { dir: 'auto', href: todo ? null : board.file, text: board.title }), line ? el('small', { class: 'uix-tight', dir: 'auto', text: line }) : null, notes ? el('small', { class: 'uix-bad', text: notes }) : null]),
-          el('td', {}, [el('span', { dir: 'auto', text: line || '' })]), el('td', {}, [now === 'info' ? null : panel.statusChip(board), date ? el('small', { class: 'uix-tight' }, [date.cloneNode(true)]) : null]), el('td', {}, [date])]);
+          el('td', {}, [el('span', { dir: 'auto', text: line || '' })]), el('td', {}, [panel.statusChip(board), date ? el('small', { class: 'uix-tight' }, [date.cloneNode(true)]) : null]), el('td', {}, [date])]);
       })));
     })));
     table.tHead.addEventListener('click', function (event) {
@@ -128,7 +127,10 @@
     if (shape === 'table') { listing(box, groups, function () { drawGroups(box, groups); }); return; }
     var first = groups.filter(function (one) { return one.part === 'start' && one.boards.some(function (board) { return board.page; }); }), base = groups.filter(function (one) { return one.part !== 'pages' && first.indexOf(one) === -1; }), pages = groups.filter(function (one) { return one.part === 'pages'; });
     box.replaceChildren.apply(box, first.map(function (one) { return block(one, 'h2', true); }));
-    box.append(base.length ? el('div', { class: 'uix-base-row' }, base.map(function (one) { return block(one, 'h2', base.length === 1); })) : '');
+    /* Side by side only when they are as long as each other. Else each has the whole line, so no side stays empty. */
+    var sizes = base.map(function (one) { return one.boards.length; }), level = Math.max.apply(null, sizes) - Math.min.apply(null, sizes) < 2;
+    if (base.length > 1 && level) box.append(el('div', { class: 'uix-base-row' }, base.map(function (one) { return block(one, 'h2', false); })));
+    else base.forEach(function (one) { box.append(block(one, 'h2', true)); });
     if (pages.length) {
       box.append(el('section', { class: 'uix-pages', 'data-part': 'pages', id: 'at-pages' }, [el('header', {}, [el('h2', { text: panel.word('pages') }), el('p', { text: w('pagesT') })])].concat(pages.map(function (one) { return block(one, 'h3', true); }))));
     }
@@ -174,20 +176,20 @@
   function show(given) {
     host = given;
     shape = host.tool.view;
-    var data = host.data, boards = (data.nav || {}).boards || [], every = ((data.nav || {}).first || []).concat(boards), groups = panel.groups(every), at = 0, list = el('div', { id: 'uix-groups' });
+    var data = host.data, boards = (data.nav || {}).boards || [], groups = panel.groups(boards), at = 0, list = el('div', { id: 'uix-groups' });
     document.getElementById('stage').hidden = true;
     document.getElementById('uix-skip').setAttribute('href', '#spec');
     /* The name of the project is in the first box, so it is not said again: what it is and how far it is stand beside it. */
     document.getElementById('uix-about').replaceChildren(el('div', {}, [el('p', { dir: 'auto', text: (data.summary || [])[0] || w('lead') }), data.project.demo ? el('p', { class: 'uix-quiet', text: w('demoNote') }) : null]), figures(boards));
     document.getElementById('uix-head').replaceChildren(
       el('div', { class: 'uix-map' }, PARTS.map(function (part) { var one = fold(part, groups, at); if (one) at += 300; return one; })));
-    var spec = document.getElementById('spec'), find = panel.finder(state, function (left) { drawGroups(list, left); }, every);
+    var spec = document.getElementById('spec'), find = panel.finder(state, function (left) { drawGroups(list, left); }, boards);
     find.append(shapes());
     spec.replaceChildren(find, list,
       el('section', { class: 'uix-sec uix-help' }, [el('div', {}, [el('h2', { text: w('legend') }), el('dl', {}, STATUSES.map(function (id) {
         return el('div', {}, [el('dt', {}, [el('span', { class: 'uix-st', 'data-st': id, text: host.bar('status.' + id) })]), el('dd', { text: w(id === 'approved' ? 'approvedL' : id) })]);
       }))]), el('div', {}, [el('h2', { text: w('how') }), el('ol', {}, (WORDS[data.project.barLang] || WORDS.en).steps.map(function (text) { return el('li', { text: text }); }))])]),
-      el('section', { class: 'uix-sec' }, report(boards)));
+      host.review ? el('section', { class: 'uix-sec' }, report(boards)) : '');
   }
 
   window.UIXMAP = { show: show };

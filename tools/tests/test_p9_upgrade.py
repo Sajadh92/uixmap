@@ -95,6 +95,29 @@ class Upgrade(unittest.TestCase):
         self.assertIn("voice", [one["what"] for one in left["project"]])
         self.assertEqual(left["boards"][BOARD]["C18"], 3)
 
+    def said(self, *args, code=0):
+        got, out, err = h.run("upgrade", *args, "--project", self.tmp)
+        self.assertEqual(got, code, out + err)
+        return out + err
+
+    def test_the_script_is_one_third_and_says_so(self):
+        text = self.said("run")
+        self.assertIn("NOT FINISHED", text)
+        rest = self.run_it("list")
+        names = [one["what"] for one in rest["project"]]
+        self.assertTrue(rest["open"] and names and "index" in rest["look"] and BOARD in rest["look"], rest)
+        self.said("finish", code=2)
+        self.said("later", names[0], "--words", " ", code=2)
+        for name in names:
+            self.said("later", name, "--words", "not now")
+        self.said("finish", code=2)                             # nobody looked at the pages yet
+        self.said("seen", "app/99-x", code=2)
+        self.said("seen", *rest["look"])
+        self.assertIn("finished", self.said("finish"))
+        self.assertNotIn("NOT FINISHED", self.said("list"))
+        got, out, err = h.run("check", "--project", self.tmp)
+        self.assertNotIn("upgrade.json", out + err)             # its own file is no fault on every board
+
     def test_going_back(self):
         before = self.files()
         self.run_it("run")
