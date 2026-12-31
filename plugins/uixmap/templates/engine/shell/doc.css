@@ -41,4 +41,7 @@
 .uix-compare p{margin:0;color:var(--wb-muted)}
 .uix-compare :is(.uix-photo,iframe){position:static;}
 .uix-compare .uix-photo{padding:0;border:0}
+@media (min-width:700px){.uix-compare[data-pairs]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.uix-compare[data-pairs] .uix-photo img{max-inline-size:100%;block-size:auto}
+.uix-code .uix-dot{display:inline-block;inline-size:1em;block-size:1em;margin-inline-end:6px;border:1px solid var(--wb-line);border-radius:4px;vertical-align:-.15em}
 @media (min-width:900px){.uix-compare[data-narrow]{grid-template-columns:repeat(3,minmax(0,1fr))}.uix-compare[data-narrow] iframe{block-size:min(780px,80vh)}}

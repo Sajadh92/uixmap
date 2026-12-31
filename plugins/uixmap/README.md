@@ -41,10 +41,18 @@ Or call a skill by name: `/uixmap:uixmap`, `/uixmap:uixmap-board`, `/uixmap:uixm
 6. **Check.** Scripts and the board itself measure contrast, missing texts, sizes, loose values, covered controls and states that look the same. One agent reviews the board against its rules, and another one judges only how it looks, from pictures.
 7. **You approve each board.** Any plain yes is enough. If its source changes later, the approval no longer counts.
 
+## Bring what you have
+
+- **A sketch.** Upload a photo of a drawing on paper. Claude says what it read in it, then draws it twice: close to yours, and improved.
+- **A finished design.** Boards made elsewhere, a product that runs or only its front-end code, a Figma file, or pictures. You see a list of everything that was found and where it goes. One board moves first, and you see it beside the original. The original is only read, and an improvement is a proposal until you say yes. Figma needs a Figma connector in Claude, or an export as pictures.
+- **A project of an older UIX-Map.** The upgrade is tried on a copy first, your approvals stay, and one command takes it back.
+
 ## What a board shows
 
 - **The index** lists every board with its number, purpose, status and the time of your yes. It also holds the pages of the start: what was understood, what you chose, the looks and the rules. It counts what the rules gave your project, for the whole project and for each board.
 - **Devices** have the real size of current models. A phone shows its status bar, the island, the bars of the browser, the home line and the keyboard, upright and turned, and your page gets the room between them.
+- **Any device opens large**, to press through the screen, zoom and turn it.
+- **Every text** has a short code. Take the texts of one board or of all as a CSV file, let a person correct them, and bring them back.
 - **The full text** under the screens says what each part is and why. Filters bring you to a topic, and "see it on the screen" draws a border around the exact part.
 - **The footer** says "Powered by UIX-Map" and links to the website and the component library. It is not an ad: it names the plugin that built the board. The links open only when you press them, and the board loads nothing.
 
@@ -52,7 +60,7 @@ Or call a skill by name: `/uixmap:uixmap`, `/uixmap:uixmap-board`, `/uixmap:uixm
 
 | Part | What it does |
 | --- | --- |
-| 3 skills, 10 agents | Plan, read, draw the look, design, write the words in the dialect you chose, review, change a setting |
+| 3 skills, 11 agents | Plan, read, move a finished design in, draw the look, design, write the words in the dialect you chose, review, change a setting |
 | 680 design rules, 167 page and component recipes | Matched to your product by its users, tasks and risks. In English and Arabic |
 | 20 starter components, 3 starter pages | Working keyboard use, right to left and dark theme. They must be redesigned for your product |
 | Exports | Tokens for CSS, Tailwind, Dart, Swift, Kotlin and JSON. Texts for developers. PDF of a board |
@@ -64,7 +72,7 @@ Or call a skill by name: `/uixmap:uixmap`, `/uixmap:uixmap-board`, `/uixmap:uixm
 - **Opens:** the first question is where your boards open: in your own browser, or on a private page. `build.py open` starts that browser with the index, and does nothing else.
 - **Hooks:** they work only in a project that has a UIX-Map design folder. They mark changed boards, build and check them when Claude stops, and check that an approval of the understanding, a board, a rule, an exception or an issue list rests on a yes that you wrote. This guards against accidents. It is not a security boundary.
 - **Your replies:** so that a plain "ok" is enough, a hook keeps the messages you write in such a project, and the list you were shown, in one file on your computer: `~/.claude/uixmap/owner-<number>.jsonl`. It holds the last 200 entries at most, 400 KB, and up to 4,000 letters of each message, and only your user account can read it. It is never sent anywhere and stands outside your project, so it does not get into your repository. An approval in the project holds a fingerprint and the time, not your words. To delete it, ask Claude or run `owner.py clear`.
-- **Reads outside:** a backend or another product in a folder beside your project is read only after you allow that folder (`scaffold.py source`). It is written in `.uixmap.json`, and nothing there is changed.
+- **Reads outside:** a backend, another product or a finished design in a folder beside your project is read only after you allow that folder (`scaffold.py source`). It is written in `.uixmap.json`, and nothing there is changed.
 - **Changes:** files in the design folder of your project, a small `.uixmap.json` at its root, and the folder you name for an export. The hooks and the build refuse to write through links that lead outside it.
 - **Sends:** the scripts and hooks collect no data. One script can use the network: `library.py`, and only after your yes. It downloads the components you named from uixmap.com, and its request holds only the name of the file. The plugin holds the names and uses of the library parts, not the parts. Every other script and hook makes no network request. The plugin needs no account or key. Claude itself may open official pages: to check a library, a font, an icon set or a native name, and the DynamicWhere.ex reference when a project uses that library or its ideas. Such a request holds only the address of the page. As in any Claude session, what Claude reads goes to your model provider.
 - **Private page:** if you say yes, Claude puts the boards on one private claude.ai page, so that you can open them on your phone. Only you see it until you share it yourself. The page with the drawn looks may load Google Fonts. Boards load nothing.

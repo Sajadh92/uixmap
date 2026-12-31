@@ -21,7 +21,7 @@
   function words(text, tag) {
     return el(tag || 'span', { dir: 'auto' }, String(text).split(/`([^`]+)`/).map(function (part, i) { return i % 2 ? el('code', { class: 'uix-in', dir: 'ltr', text: part }) : part; }));
   }
-  function codes(list) { return [].concat(list || []).filter(Boolean).map(function (one) { return el('span', { class: 'uix-code', dir: 'ltr', text: one }); }); }
+  function codes(list) { return [].concat(list || []).filter(Boolean).map(function (one) { return el('span', { class: 'uix-code', dir: 'ltr' }, [/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(one) ? el('i', { class: 'uix-dot', 'aria-hidden': 'true', style: 'background:' + one }) : null, one]); }); }
   function tag(name) { return name ? el('span', { class: 'uix-st', 'data-st': 'proposed', text: w[name] || name }) : null; }
   function cell(one) {
     if (typeof one === 'string') return [words(one)];
@@ -56,7 +56,7 @@
     var frame = one.frame ? inside(one) : null;
     if (one.compare) {
       return el('section', { class: 'uix-sec', id: 's-' + one.id, 'data-wide': true }, [el('header', {}, [el('div', {}, [words(one.title, 'h2'), one.note ? words(one.note, 'p') : null])]),
-        el('div', { class: 'uix-compare', 'data-narrow': Boolean(one.narrow) }, one.compare.map(function (each) {
+        el('div', { class: 'uix-compare', 'data-narrow': Boolean(one.narrow), 'data-pairs': Boolean(one.pairs) }, one.compare.map(function (each) {
           return el('article', { 'data-taken': Boolean(each.taken) }, [el('h3', {}, [each.title, each.taken ? el('em', { text: each.taken }) : null]), each.note ? words(each.note, 'p') : null, each.picture ? picture(each.picture) : inside(each)]);
         })), one.table ? table(one.table) : null]);
     }

@@ -81,6 +81,14 @@ class Directions(LookCase):
         self.save()
         self.assertIn("L02", self.codes())
 
+    def test_a_finished_design_keeps_its_one_look(self):
+        del self.data["directions"][1:]
+        self.data["kept"] = "old"
+        self.save(page(["market"]))
+        self.assertIn("L02", self.codes(), "the source it names is not there")
+        h.uixlib.write_json(self.project.path("migration", "old", "source.json"), {"v": 1, "id": "old"})
+        self.assertNotIn("L02", self.codes())
+
     def test_same_look_in_two_colours(self):
         axes = dict(self.data["directions"][0]["axes"], colour="blue", type="other", shape="other")
         self.data["directions"][1]["axes"] = axes

@@ -34,13 +34,14 @@ Ask a tool for a screen, and you get everybody's screen. Then each page is made 
 2. **It asks once.** The open questions come on one page, each with a proposal and its reason. Your first screen is drawn as a draft meanwhile.
 3. **You choose the look.** At least three are drawn on a real screen of your product.
 4. **One source.** Colours, type and spacing come from one set of files. Change one, and every board follows.
-5. **It checks itself.** Scripts measure contrast, missing texts and sizes, one agent reviews each board against its rules, and another judges how it looks. Nothing is approved in your name.
+5. **It takes what you have.** A rough sketch is drawn properly, twice. Boards made elsewhere, a product with only its code, or a Figma file move in as they are, and each new board stands beside its original.
+6. **It checks itself.** Scripts measure contrast, missing texts and sizes, one agent reviews each board against its rules, and another judges how it looks. Nothing is approved in your name.
 
 ## What is here
 
 | Folder | What it holds |
 | --- | --- |
-| [plugins/uixmap](plugins/uixmap) | The plugin: 3 skills, 10 agents, 680 design rules and 167 recipes, in English and Arabic |
+| [plugins/uixmap](plugins/uixmap) | The plugin: 3 skills, 11 agents, 680 design rules and 167 recipes, in English and Arabic |
 | [site/library](site/library) | The library: about 500 components and a set of finished screens, each one in every style, in Arabic and English, light and dark |
 | [site](site) | The website that shows the library. `python3 site/build.py` makes it |
 | [tools/tests](tools/tests) | The tests |

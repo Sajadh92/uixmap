@@ -20,6 +20,7 @@ RULES: <rules.json: every rule to decide, with its reason. The match output: wha
 RECIPES: <keys under `recipes` in RULES, or none>
 SOURCE: <board-source.md and full-text.md. For a board of screens also page-source.md>
 OPPORTUNITIES: <backend/opportunities.md, or none>
+ORIGINAL: <the items that move to this board from a finished design, their pictures, and migration.md, or none>
 LANG: <user language>
 ```
 
@@ -33,7 +34,8 @@ LANG: <user language>
 6. Read SOURCE before you write a file. For a board of kind `screens`: `page-source.md` in full, then sections 1 and 8 of `board-source.md`. For `system`, `brand`, `texts`, `flows` and `backend`: `board-source.md` in full. For every board with a full text also `full-text.md`. They hold the files, the keys, an example that works and the check codes. Do not invent a key, a marker or a prop.
    **Never open `_engine/*.py`, `_engine/**/*.js` or a `scripts/` folder**, also not with Grep. They are long, and they are not the instructions. If a fact is missing in SOURCE, do not guess: write it under NEEDS and go on with the rest. The props of a component are in the first line of its `component.js`.
 7. If OPPORTUNITIES is a file, read every line with `useful: yes`. Take those of this screen first, then ask of each other one if it helps here. Answer each in `opportunities.md` in FOLDER, one line: `- <feature> | used: <screen>:<state>` or `- <feature> | not used: <why, for this screen>`. What the project uses today is not a reason. A feature with `upgrade:` other than `no` is drawn as ideal, not as today.
-8. Ask what is missing: what does this screen need that nobody listed?
+8. If ORIGINAL is there, this screen was designed before and the owner wants it back **as it was**. Read its section "The rules and an old design". Open the source at each `where`. Keep the words, the order, the sizes, the states and the behaviour, and draw them with the tokens and the shared parts. Your own ideas go under NEEDS as proposals.
+9. Ask what is missing: what does this screen need that nobody listed?
 
 ## While you draw
 

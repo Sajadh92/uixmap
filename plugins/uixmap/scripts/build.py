@@ -1302,7 +1302,7 @@ def board_state(source, content, entries, errors, dirty, report, totals=None, fi
         "nav": {"index": uixlib.board_file(index) if index else None,
                 "twin": {"title": twin.get("title") or twin["id"], **translated(twin, "titles"), "file": uixlib.board_file(twin)} if twin else None,
                 "boards": [row(b) for b in ordered]}}
-    drawn = start.sketch_of(source.project, content.id)
+    drawn = start.origin_of(source.project, content.id)
     if drawn:
         state["nav"]["sketch"] = drawn
     if content.kind == "texts":         # which board shows which text, so that the table can be cut down to some boards

@@ -188,7 +188,9 @@ def check(project):
             if source not in {d["id"] for d in all_of} or source == name:
                 add("L10", "Direction \"%s\" is a mix of \"%s\", which is not there." % (name, source))
     own = [d for d in all_of if not d.get("mix_of")]
-    if len(own) < LEAST:
+    if data.get("kept") and not os.path.isfile(project.path("migration", str(data["kept"]), "source.json")):
+        add("L02", "\"kept\" names the source \"%s\", which is not there: migrate.py list." % data["kept"])
+    if len(own) < LEAST and not (data.get("kept") and own):          # a finished design keeps its look, so there is nothing to choose between
         add("L02", "%d directions. Draw at least %d, so that the owner compares and does not only nod." % (len(own), LEAST))
     for n, one in enumerate(all_of):
         for other in all_of[n + 1:]:
@@ -398,14 +400,17 @@ def choose(project, wanted, words, mix):
         return sure
 
     why = consent.problem(words, names=names_of(data, one), need_yes=False)
+    alone = bool(data.get("kept")) and len(all_of) == 1
+    if alone:
+        why = consent.problem(words, names=names_of(data, one), need_yes=True)
     if not why and refused(one):
         why = consent.NO
     if why:
         raise Refused("This is not a choice: %s. Ask the owner which direction they want." % why)
-    if not named(one):
+    if not alone and not named(one):
         raise Refused("The sentence does not name \"%s\", its name or its number %d. Ask the owner which direction they mean."
                       % (wanted, all_of.index(one) + 1))
-    if not taken():
+    if not alone and not taken():
         raise Refused("The sentence names \"%s\" but does not clearly choose it. Ask the owner, for example: \"I choose %s\"." % (wanted, wanted))
     parts = {}
     for entry in mix:

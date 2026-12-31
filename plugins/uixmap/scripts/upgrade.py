@@ -110,17 +110,18 @@ def bring(project):
 
 # ---------------------------------------------------------------- what is still missing
 
-SAYS = {"C18": "texts written on the page, with no key and no code", "C19": "a voice card: the dialect of each language", "R:E_UNDECIDED": "new rules with no decision",
-        "R:W_UNDECIDED": "rules with no decision", "R:E_PROFILE": "facts about the board that the rules ask for", "R:W_PROFILE": "facts about the board that the rules ask for"}
+SAYS = {"C18": "texts written on the page, with no key and no code", "C19": "a voice card: the dialect of each language", "R:E_UNDECIDED": "safety or access rules with no decision (needed)",
+        "R:W_UNDECIDED": "notes about other rules with no decision (advised)", "R:E_PROFILE": "facts about the board that the rules ask for", "R:W_PROFILE": "facts about the board that the rules ask for"}
 
 
 def left(project):
-    """{"project": [what the whole project lacks], "boards": {id: {check: count}}, "rules": {id: [rule whose words changed]}}."""
+    """{"project": [what the whole project lacks], "boards": {id: {check: count}}, "undrawn": [id], "rules": {id: [rule whose words changed]}}."""
     import check
     tree = [b for b in uixlib.read_json(project.path("boards.json")).get("boards") or [] if b.get("status") != "retired" and b.get("kind") != "index"]
     found = check.run(project)
     later = {(row["check"], row["path"], row["message"]) for row in uixlib.upgrade_of(project).get("later") or []}
-    boards = {}
+    boards, undrawn = {}, [b["id"] for b in tree if b.get("status") == "todo"]
+    tree = [b for b in tree if b["id"] not in undrawn]          # what was never drawn lacks everything, so nothing can be said of it
     for board in tree:
         mine = {}
         for f in found:
@@ -129,22 +130,23 @@ def left(project):
         boards[board["id"]] = mine
     whole = []
     if not os.path.isfile(project.path("data", "voice.json")):
-        whole.append({"what": "voice", "say": "No voice card: which dialect each language speaks. texts.md"})
+        whole.append({"what": "voice", "say": "No voice card yet: which dialect each language speaks. If the owner said it before (an answer, a project rule), carry it over and show it once. Guide: texts.md"})
+    drawn = len(os.listdir(project.path("components"))) if os.path.isdir(project.path("components")) else 0
     if not os.path.isfile(project.path("components", "parts.json")) and not os.path.isfile(project.path("parts.json")):
-        whole.append({"what": "parts", "say": "No list of the parts that this product needs. parts.md"})
+        whole.append({"what": "parts", "say": "No list of the parts that this product needs%s. Guide: parts.md" % (", only the %d that are drawn" % drawn if drawn else "")})
     interfaces = uixlib.read_json(project.path("interfaces.json")).get("interfaces") or []
     if any(not i.get("runs") for i in interfaces):
-        whole.append({"what": "runs", "say": "Not said for each interface: does it run in a browser, installed, or as an app (`runs`). It decides the bars around a phone. understanding.md"})
+        whole.append({"what": "runs", "say": "Not said for each interface: is it opened in a browser, installed on the home screen, or an app of a store (`runs`). It decides the bars around a phone. Propose what the understanding says, for a web product \"browser\", and ask for a yes. Guide: understanding.md"})
     if not os.path.isfile(project.path("look", "look.json")):
-        whole.append({"what": "look", "say": "The look was never drawn and chosen, so no law says how a new part looks. look.md"})
+        whole.append({"what": "look", "say": "The look was never drawn and chosen, so no law says how a new part looks. Guide: look.md"})
     texts = [b["id"] for b in tree if not any(os.path.isfile(project.path("boards", *(b["id"].split("/") + ["text.%s.md" % lang]))) for lang in ("ar", "en"))]
     if texts:
-        whole.append({"what": "text", "say": "Boards with no full text for the reader and for the one who builds: %d. full-text.md" % len(texts), "boards": texts})
+        whole.append({"what": "text", "say": "Drawn boards with no full text for the reader and for the one who builds: %d of %d. Guide: full-text.md" % (len(texts), len(tree)), "boards": texts})
     rules = {}
     for id, row in (uixlib.upgrade_of(project).get("rules") or {}).items():
         for board in row.get("boards") or []:
             rules.setdefault(board, []).append(id)
-    return {"project": whole, "boards": boards, "rules": rules}
+    return {"project": whole, "boards": boards, "undrawn": undrawn, "rules": rules}
 
 
 def _uses(project, board, path):
@@ -160,11 +162,17 @@ def _uses(project, board, path):
 
 def told(rest):
     lines = ["For the whole project:"] + ["  - " + one["say"] for one in rest["project"]] if rest["project"] else []
+    if rest["project"]:
+        lines.append("  The guides are in references/ of the plugin, not in the project.")
+    import check
+    titles = dict({code: "%s (%s)" % (title, code) for code, _, title in check.CHECKS}, **SAYS)
     for id, mine in rest["boards"].items():
-        parts = ["%d %s" % (n, SAYS[c]) if c in SAYS else "%d %s" % (n, c) for c, n in sorted(mine.items())]
+        parts = ["%d %s" % (n, titles.get(c, c)) for c, n in sorted(mine.items())]
         if rest["rules"].get(id):
-            parts.append("rules with better words now: %s" % ", ".join(sorted(rest["rules"][id])))
-        lines.append("%s: %s" % (id, "; ".join(parts) or "nothing"))
+            parts.append("rules that say it better now, nothing to do: %s" % ", ".join(sorted(rest["rules"][id])))
+        lines.append("%s: %s" % (id, "; ".join(parts) or "nothing is missing"))
+    if rest["undrawn"]:
+        lines.append("not drawn yet, so nothing to bring up: %s" % ", ".join(rest["undrawn"]))
     return lines
 
 

@@ -92,7 +92,7 @@ A part that this product does not need goes in `leave_out` with its reason. The 
    "axes":{"type":"...","colour":"...","shape":"...","depth":"...","layout":"...","picture":"...","controls":"...","motion":"..."}}]}
 ```
 
-`usual` is the look you decided not to draw. A text may be one string, or an object with a language each. A mix also has `"mix_of":["<id>","<id>"]`. `choice` and `asked` are written by `look.py choose` only.
+`usual` is the look you decided not to draw. A text may be one string, or an object with a language each. A mix also has `"mix_of":["<id>","<id>"]`. `choice` and `asked` are written by `look.py choose` only. When a finished design came in and its look stays, `"kept":"<source id>"` stands beside `directions`, and one direction is enough (`migration.md`).
 
 `look/directions.html` is one complete page with its own CSS and script. It may load Google Fonts and nothing else from the network. Boards themselves load nothing, so a font that is chosen here needs its file and its licence before board 02: ask the user before you download one.
 

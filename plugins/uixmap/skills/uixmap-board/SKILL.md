@@ -73,7 +73,7 @@ LANG: <user language>
 
 The answer E3 (`project.rules_review`) says which rules the designer lists for the owner in the summary, and you in step 8: `matched-only` the applied ones, `important` core, safety and those that shaped this board, `all-groups` every one, `core-safety` safety only. Conflicts are always listed, and every rule still needs its decision.
 
-Add the user's words about this board, unchanged. In a batch, start one designer for each board. Two designers never share a folder.
+Add the user's words about this board, unchanged. If `migrate.py list` moves something to this board, add `ORIGINAL`: the items from `source.json`, their pictures and the full path of `../uixmap/references/migration.md`. In a batch, start one designer for each board. Two designers never share a folder.
 
 The designer reads no engine file and no script. What it could not find stands under NEEDS: answer it from the references or with a command, and send it back with the answer. Never point an agent to `_engine/` or `scripts/`.
 

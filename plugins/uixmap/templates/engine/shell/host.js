@@ -24,7 +24,7 @@
       issues_one: '1 issue', frames_one: '1 frame', size: 'Size', fit: 'Fit', real: '100%', grow: 'Expand', shut: 'This role does not open this screen', light: 'Light', dark: 'Dark', model: 'Device model', turn: 'Turn the device', keys: 'Show the keyboard', room: 'page {n}', roomT: 'What the system and the browser leave free for the page', shownAt: '{n}% of its real size',
       f_scr_one: 'screen', f_scr_other: 'screens', f_st_one: 'state', f_st_other: 'states', f_dev_one: 'device', f_dev_other: 'devices', f_role_one: 'role', f_role_other: 'roles',
       f_part_one: 'component', f_part_other: 'components', f_rule_one: 'rule applied', f_rule_other: 'rules applied', f_lang_one: 'language', f_lang_other: 'languages',
-      next: 'Next board', twin: 'The same page on the other side', sketch: 'From your sketch', powered: 'Powered by', site: 'Website', library: 'Component library', style: 'Style of this project: {n}', foot: 'About UIX-Map',
+      next: 'Next board', twin: 'The same page on the other side', sketch: 'From your sketch', moved: 'Beside the original', powered: 'Powered by', site: 'Website', library: 'Component library', style: 'Style of this project: {n}', foot: 'About UIX-Map',
       back: 'Back to the board', drawing: 'Drawing {n} of {m} frames', left: 'Frames left out by the limit: {n}', status: 'Status', build: 'Build', project: 'Project', board: 'Board',
       version: 'Version', sign: 'Sign-off', signature: 'Signature', shown: 'Shown here', toText: 'Back to the text', unmark: 'Remove the border', nowhere: 'This part is not on the screen now' },
     ar: { controls: 'خيارات التصميم', skip: 'انتقل إلى التصميم', note: 'ملاحظة المشروع', running: 'الفحص الذاتي يعمل', stop: 'إيقاف ({n} من {m})', why: 'السبب:', tryIt: 'جرّب:',
@@ -36,7 +36,7 @@
       f_scr_one: 'شاشة', f_scr_few: 'شاشات', f_scr_other: 'شاشة', f_st_one: 'حالة', f_st_few: 'حالات', f_st_other: 'حالة', f_dev_one: 'جهاز', f_dev_few: 'أجهزة', f_dev_other: 'جهازا',
       f_role_one: 'دور', f_role_few: 'أدوار', f_role_other: 'دورا', f_part_one: 'مكون', f_part_few: 'مكونات', f_part_other: 'مكونا',
       f_rule_one: 'قاعدة مطبقة', f_rule_few: 'قواعد مطبقة', f_rule_other: 'قاعدة مطبقة', f_lang_one: 'لغة', f_lang_few: 'لغات', f_lang_other: 'لغة',
-      next: 'اللوحة التالية', twin: 'الصفحة نفسها في الجهة الأخرى', sketch: 'من رسمتك', powered: 'صُنع بواسطة', site: 'الموقع', library: 'مكتبة المكونات', style: 'ستايل هذا المشروع: {n}', foot: 'عن UIX-Map',
+      next: 'اللوحة التالية', twin: 'الصفحة نفسها في الجهة الأخرى', sketch: 'من رسمتك', moved: 'بجانب الأصل', powered: 'صُنع بواسطة', site: 'الموقع', library: 'مكتبة المكونات', style: 'ستايل هذا المشروع: {n}', foot: 'عن UIX-Map',
       back: 'ارجع إلى اللوحة', drawing: 'يُرسم الإطار {n} من {m}', left: 'إطارات تركها الحد الأعلى: {n}', status: 'الحالة', build: 'البناء', project: 'المشروع', board: 'اللوحة',
       version: 'النسخة', sign: 'الاعتماد', signature: 'التوقيع', shown: 'المعروض هنا', toText: 'ارجع إلى الشرح', unmark: 'أزل الإطار', nowhere: 'هذا الجزء ليس على الشاشة الآن' }
   };
@@ -427,7 +427,7 @@
   function stamp() {
     var now = statusOf(board), at = board.at || board.changed;
     return [el('span', { text: statusLabel(now) }), el('span', { class: 'uix-num', text: word('version') + ' ' + board.version }), at ? el('time', { class: 'uix-num', datetime: at, title: board.at ? null : word('changed'), text: nice(at) }) : null,
-      (data.nav || {}).sketch ? el('a', { href: data.nav.sketch.file, title: data.nav.sketch.title, text: word('sketch') }) : null, data.project.demo ? el('span', { text: bar('meta.demo') }) : null, REVIEW && !wasSeen() ? el('span', { text: bar('check.unseen') }) : null];
+      (data.nav || {}).sketch ? el('a', { href: data.nav.sketch.file, title: data.nav.sketch.title, text: word(data.nav.sketch.kind === 'moved' ? 'moved' : 'sketch') }) : null, data.project.demo ? el('span', { text: bar('meta.demo') }) : null, REVIEW && !wasSeen() ? el('span', { text: bar('check.unseen') }) : null];
   }
   function pageHead() {
     if (INDEX) return;

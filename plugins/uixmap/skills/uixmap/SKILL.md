@@ -44,7 +44,8 @@ Scripts are in `${CLAUDE_PLUGIN_ROOT}/scripts`. A short name such as `questions.
    - `boards.json` in stage 5. `scaffold.py board ... --add` writes the `board.json` of one board and its entry in `boards.json`. Without `--add` it only prints the entry, and the board does not exist for any script.
 4. Only when the user wants to try the plugin without approvals: `pipeline.md`, section "Only trying it out".
 5. Note which helpers this session has: abofles, Better Design, a browser tool. You need this in stages 3 and 9.
-6. First run: read [pipeline.md](references/pipeline.md).
+6. **The user has a finished design already** (boards made elsewhere, a product that runs or its code, Figma, pictures) and wants it here: [migration.md](references/migration.md). It moves as it is, and the original is only read.
+7. First run: read [pipeline.md](references/pipeline.md).
 
 ## Where to resume
 
@@ -52,6 +53,7 @@ Take the first line that is true:
 
 | What you find | Go to |
 |---|---|
+| `migration/` with a source that `migrate.py list` does not call done | [migration.md](references/migration.md) |
 | No source code in the project and no understanding file | "No code" below |
 | No `reading/coverage.md`, or its verdict is `gaps` | Stage 1 |
 | `understanding.py status` shows `unapproved` or `changed` for an interface the user wants | Stage 2 |
@@ -97,7 +99,7 @@ Skip stage 1. Write `interfaces.json` from the user's own words, because most qu
 
 ## Missing helpers
 
-The plugin works alone. Without abofles, Better Design or a browser tool, use the plugin's own ten agents and say what was not checked. Advise each helper once, on the questions page, or in chat for the browser tool. Never install or connect anything unless the user chose it.
+The plugin works alone. Without abofles, Better Design or a browser tool, use the plugin's own eleven agents and say what was not checked. Advise each helper once, on the questions page, or in chat for the browser tool. Never install or connect anything unless the user chose it.
 
 Agents are started by their plugin name, for example `uixmap:uixmap-reader`. On a surface with no agents, build one board as an artifact and say which steps were skipped.
 
@@ -114,6 +116,7 @@ Agents are started by their plugin name, for example `uixmap:uixmap-reader`. On 
 | `boards.json`, `boards/`, `pages/` | Board tree and board sources. How they are written: `references/page-source.md` for screens, `references/board-source.md` for the other kinds and the check codes |
 | `look/` | The drawn directions and the one the user chose |
 | `sketches/` | Ideas the user drew by hand, what was read in them, and the drawings that came out: [sketches.md](references/sketches.md), at any stage |
+| `migration/` | A design that came from elsewhere: the list of what is in it, pictures and comparisons |
 | `share.json` | The private page of the boards, when the user chose Claude |
 | `components/`, `brand/`, `data/`, `tokens/` | The shared parts, logo and icons, texts and sample data, design tokens. Codes of the texts, the table that travels as CSV and the dialect of each language: [texts.md](references/texts.md) |
 | `rules/` | Chosen rules, project rules, notes, exceptions |

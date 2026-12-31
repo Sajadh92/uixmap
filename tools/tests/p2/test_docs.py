@@ -29,6 +29,7 @@ AGENT_TOOLS = {
     "uixmap-stylist": ("Read, Grep, Glob, Write, Edit", "inherit"),
     "uixmap-writer": ("Read, Grep, Glob, Write, Edit", "inherit"),
     "uixmap-language-reviewer": ("Read, Grep, Glob", "inherit"),
+    "uixmap-migrator": ("Read, Grep, Glob, Write", "inherit"),
 }
 REPLY_KEYS = {
     "uixmap-reader": ("STATUS", "REPORT", "READ", "NEEDS"),
@@ -40,6 +41,7 @@ REPLY_KEYS = {
     "uixmap-style-reviewer": ("STATUS", "BOARD", "SEEN IN BROWSER", "FINDINGS", "VERDICT"),
     "uixmap-writer": ("STATUS", "WROTE", "CHANGED", "UNSURE", "NEEDS"),
     "uixmap-language-reviewer": ("STATUS", "BOARD", "SEEN IN BROWSER", "UNSURE", "FINDINGS", "VERDICT"),
+    "uixmap-migrator": ("STATUS", "WROTE", "ITEMS", "DIFFERENCES", "NOT SEEN", "NOTES"),
     "uixmap-stylist": ("STATUS", "WROTE", "DIRECTIONS", "STRONGEST", "FONTS", "NEEDS"),
 }
 # Commands promised by the P1, P2 and P3 plans.
@@ -62,6 +64,7 @@ COMMANDS = {
     "texts.py": {"list", "csv", "read", "apply", "rename"},
     "upgrade.py": {"try", "run", "list", "undo"},
     "sketch.py": {"add", "read", "confirm", "draft", "choose", "list"},
+    "migrate.py": {"add", "probe", "seen", "read", "found", "confirm", "next", "picture", "compare", "check", "list"},
     "gates.py": {"scripts", "collect", "check", "finding", "status", "cost", "budget", "review"},
 }
 

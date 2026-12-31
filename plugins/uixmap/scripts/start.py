@@ -28,7 +28,10 @@ WORDS = {
            "draft": "First draft", "draft_line": "One screen, drawn early to see that we understood you. It is not approved, and nothing is built on it.",
            "look": "The drawn looks", "look_line": "Different looks for your own product. Choose one, or mix them.",
            "sketch": "Your sketch", "sketch_line": "What we read in your drawing, and the two drawings that came out of it.", "read": "What we read", "read_line": "Each number is a part of your drawing. Correct what is wrong before anything is drawn.",
-           "reads": "It says: {t}", "unsure": "Not sure", "sk_flow": "What happens", "sk_ask": "We could not see", "sk_said": "Your words", "sk_close": "Close to your sketch", "sk_better": "Improved", "sk_drawn": "The two drawings", "sk_drawn_line": "Take one, or say what to mix from the other.", "changed": "What changed", "taken": "You chose this one", "f_parts": "parts", "f_unsure": "not sure",
+           "reads": "It says: {t}", "unsure": "Not sure", "sk_flow": "What happens", "sk_ask": "We could not see", "sk_said": "Your words", "sk_close": "Close to your sketch", "sk_better": "Improved", "sk_drawn": "The two drawings", "sk_drawn_line": "Take one, or say what to mix from the other.", "changed": "What changed", "taken": "You chose this one", "f_parts": "parts",
+           "moved": "Your design, moved here", "moved_line": "What we found in the design you had, where each thing goes, and each new board beside its original.", "mv_items": "Everything we found", "mv_thing": "What", "mv_to": "Goes to", "mv_how": "How", "mv_ask": "Questions about it",
+           "mv_move": "Moves as it is", "mv_merge": "Joined with another", "mv_leave": "Does not move", "mv_later": "Later", "mv_better": "What we would improve", "mv_better_line": "Nothing of this is done. Say which ones you want.", "mv_what": "Our proposal", "mv_must": "Important: some people can not use it as it is.",
+           "mv_look": "Colours, type and shapes", "mv_was": "In the original", "mv_use": "Used for", "mv_token": "Here", "mv_side_was": "Original", "mv_side_now": "New", "mv_same": "We compared both and found no difference.", "mv_fault": "Still to repair", "f_things": "things found", "f_better": "proposals", "f_unsure": "not sure",
            "s_what": "What it is", "s_who": "Who uses it", "s_tasks": "The most important tasks", "s_device": "Device and conditions",
            "s_mistake": "What a mistake costs", "s_data": "The data", "s_people": "People, roles and languages", "s_screens": "The screens",
            "s_boards": "What you may not have thought of", "s_ask": "Still not known", "s_unread": "Not read, and why",
@@ -53,7 +56,10 @@ WORDS = {
            "draft": "أول مسودة", "draft_line": "شاشة واحدة مرسومة مبكرا لنتأكد أننا فهمناك. ليست معتمدة، ولا يُبنى عليها شيء.",
            "look": "الأشكال المرسومة", "look_line": "أشكال مختلفة لمنتجك أنت. اختر واحدا، أو اخلط بينها.",
            "sketch": "رسمتك", "sketch_line": "ما قرأناه في رسمتك، والرسمان اللذان خرجا منها.", "read": "ما قرأناه", "read_line": "كل رقم جزء من رسمتك. صحّح الخطأ قبل أن نرسم أي شيء.",
-           "reads": "مكتوب فيه: {t}", "unsure": "غير متأكدين", "sk_flow": "ماذا يحدث", "sk_ask": "ما لم نستطع رؤيته", "sk_said": "كلماتك", "sk_close": "قريب من رسمتك", "sk_better": "محسّن", "sk_drawn": "الرسمان", "sk_drawn_line": "خذ واحدا، أو قل ما الذي تأخذه من الآخر.", "changed": "ما الذي تغير", "taken": "اخترت هذا", "f_parts": "أجزاء", "f_unsure": "غير متأكدين",
+           "reads": "مكتوب فيه: {t}", "unsure": "غير متأكدين", "sk_flow": "ماذا يحدث", "sk_ask": "ما لم نستطع رؤيته", "sk_said": "كلماتك", "sk_close": "قريب من رسمتك", "sk_better": "محسّن", "sk_drawn": "الرسمان", "sk_drawn_line": "خذ واحدا، أو قل ما الذي تأخذه من الآخر.", "changed": "ما الذي تغير", "taken": "اخترت هذا", "f_parts": "أجزاء",
+           "moved": "تصميمك المنقول", "moved_line": "ما وجدناه في تصميمك السابق، وأين يذهب كل شيء، وكل لوحة جديدة بجانب أصلها.", "mv_items": "كل ما وجدناه", "mv_thing": "الشيء", "mv_to": "يذهب إلى", "mv_how": "كيف", "mv_ask": "أسئلة عنه",
+           "mv_move": "ينتقل كما هو", "mv_merge": "يُدمج مع غيره", "mv_leave": "لا ينتقل", "mv_later": "لاحقا", "mv_better": "ما نقترح تحسينه", "mv_better_line": "لم ننفذ شيئا من هذا. قل لنا أيها تريد.", "mv_what": "اقتراحنا", "mv_must": "مهم: بعض الناس لا يستطيعون استخدامه كما هو.",
+           "mv_look": "الألوان والخطوط والأشكال", "mv_was": "في الأصل", "mv_use": "يُستخدم في", "mv_token": "هنا", "mv_side_was": "الأصل", "mv_side_now": "الجديد", "mv_same": "قارنا الاثنين ولم نجد فرقا.", "mv_fault": "ينتظر الإصلاح", "f_things": "وجدناه", "f_better": "اقتراحات", "f_unsure": "غير متأكدين",
            "s_what": "ما هو", "s_who": "من يستخدمه", "s_tasks": "أهم المهام", "s_device": "الجهاز والظروف",
            "s_mistake": "ماذا يكلف الخطأ", "s_data": "البيانات", "s_people": "الأشخاص والأدوار واللغات", "s_screens": "الشاشات",
            "s_boards": "ما ربما لم تفكر فيه", "s_ask": "ما زلنا لا نعرفه", "s_unread": "ما لم نقرأه، والسبب",
@@ -104,13 +110,23 @@ def _when(path):
         return None
 
 
-def sketch_of(project, board):
-    """The page of the drawing that a board came from."""
+def origin_of(project, board):
+    """The page of the drawing, or of the finished design, that a board came from."""
+    for path in sorted(glob.glob(os.path.join(glob.escape(project.path("migration")), "*", "source.json"))):
+        id = os.path.basename(os.path.dirname(path))
+        data = _json(project, "migration", id, "source.json")
+        items = (data.get("found") or {}).get("items")
+        if any(one.get("to") == board and one.get("move") in ("move", "merge") for one in _list(items)):
+            return {"file": "start--moved-%s.html#s-%s" % (id, _anchor(board)), "title": data.get("title") or id, "kind": "moved"}
     for path in sorted(glob.glob(os.path.join(glob.escape(project.path("sketches")), "*", "sketch.json"))):
         id = os.path.basename(os.path.dirname(path))
         data = _json(project, "sketches", id, "sketch.json")
         if data.get("board") == board and data.get("choice"):
-            return {"file": "start--sketch-%s.html" % id, "title": data.get("title") or id}
+            return {"file": "start--sketch-%s.html" % id, "title": data.get("title") or id, "kind": "sketch"}
+
+
+def _anchor(board):
+    return "b-" + board.replace("/", "--")
 
 
 class Start:
@@ -365,8 +381,68 @@ class Start:
             row["titles"] = {lang: "%s: %s" % (words["sketch"], data.get("title") or id) for lang, words in WORDS.items()}
             yield dict(row, counts=False), self.page(row, sections, [(len(parts), self.say["f_parts"]), (sum(one.get("sure") is not True for one in parts), self.say["f_unsure"])])
 
+    def moved(self):
+        """Each finished design that came in: what was found in it, where it goes, and each board beside its original."""
+        for path in sorted(glob.glob(os.path.join(glob.escape(self.project.path("migration")), "*", "source.json"))):
+            folder, id = os.path.dirname(path), os.path.basename(os.path.dirname(path))
+            data = _json(self.project, "migration", id, "source.json")
+            found = data.get("found") or {}
+            items, unknown, better = _list(found.get("items")), _list(found.get("unknown")), _list(found.get("better"))
+            if not items:
+                continue
+            names, done = {one["id"]: one.get("name") or one["id"] for one in items}, 0
+            sections = []
+            if unknown:
+                sections.append({"id": "ask", "title": self.say["mv_ask"], "table": {"heads": [self.say["mv_thing"], self.say["question"]],
+                                                                                              "rows": [[one.get("what") or "", one.get("ask") or ""] for one in unknown]}})
+            if better:
+                sections.append({"id": "better", "title": self.say["mv_better"], "note": self.say["mv_better_line"],
+                                 "table": {"heads": [self.say[k] for k in ("mv_thing", "mv_what", "why")], "rows": [
+                                     [names.get(one.get("item"), ""), one.get("what") or "", {"text": one.get("why") or "", "code": one.get("rule") or "", "note": self.say["mv_must"] if one.get("must") else None}] for one in sorted(better, key=lambda one: not one.get("must"))]}})
+            boards = list(dict.fromkeys(one["to"] for one in items if one.get("move") in ("move", "merge")))
+            for board in boards:
+                mine = [one for one in items if one.get("to") == board and one.get("move") in ("move", "merge")]
+                pairs = [cell for one in mine for cell in self._pair(folder, one, (data.get("pictures") or {}).get(one["id"]) or {})]
+                seen = _json(self.project, "migration", id, "compare", board.replace("/", "--") + ".json")
+                state = (self.boards.get(board) or {}).get("status")
+                done += state == "approved" and bool(seen) and not any(one.get("is") == "fault" for one in _list(seen.get("rows")))
+                if not pairs and not seen:
+                    continue
+                rows = [[names.get(one.get("item"), ""), one.get("what") or "", one.get("why") or self.say["mv_fault"]] for one in _list(seen.get("rows"))]
+                sections.append(dict({"id": _anchor(board), "title": self._name(board), "note": self.say["mv_same"] if seen and not rows else None, "compare": pairs, "pairs": True},
+                                     **({"table": {"heads": [self.say[k] for k in ("mv_thing", "changed", "why")], "rows": rows}} if rows else {})))
+            moves = [[one.get("name") or one["id"], {"code": (one.get("where") or [])[:3]}, self._to(one), {"text": self.say["mv_" + one["move"]], "note": one.get("why")}] for one in items if one.get("move")]
+            sections.append({"id": "items", "title": self.say["mv_items"], "note": found.get("lead"), "table": {"heads": [self.say[k] for k in ("mv_thing", "source", "mv_to", "mv_how")], "rows": moves}})
+            looks = [[{"code": one.get("was") or ""}, one.get("is") or "", {"code": one["to"]} if one.get("to") else one.get("why") or ""] for one in _list(found.get("look"))]
+            if looks:
+                sections.append({"id": "look", "title": self.say["mv_look"], "table": {"heads": [self.say[k] for k in ("mv_was", "mv_use", "mv_token")], "rows": looks}})
+            state = "approved" if boards and done == len(boards) else "wip" if data.get("confirmed") else "proposed"
+            row = self.row("moved", "pen", id="moved-" + id, state=state, at=(data.get("confirmed") or {}).get("at") or data.get("at"))
+            row["title"] = "%s: %s" % (self.say["moved"], data.get("title") or id)
+            row["titles"] = {lang: "%s: %s" % (words["moved"], data.get("title") or id) for lang, words in WORDS.items()}
+            yield dict(row, counts=False), self.page(row, sections, [(len(items), self.say["f_things"]), (len(boards), self.say["boards"]), (done, self.say["f_approved"]),
+                                                                     (len(unknown), self.say["f_unknown"]), (len(better), self.say["f_better"])])
+
+    def _to(self, item):
+        board = self.boards.get(item.get("to"))
+        there = board and os.path.isfile(self.project.path("dist", uixlib.board_file(board)))
+        return {"text": self._name(item["to"]), "href": uixlib.board_file(board)} if there else {"code": item["to"]} if item.get("to") else ""
+
+    def _pair(self, folder, item, shown):
+        """The original and the new one of a thing, as far as there are pictures."""
+        for side in ("was", "now"):
+            one = shown.get(side) or {}
+            try:
+                with open(os.path.join(folder, "pictures", os.path.basename(str(one.get("file")))), "rb") as fh:
+                    raw = fh.read()
+            except OSError:
+                continue
+            kind = str(one["file"]).rsplit(".", 1)[-1]
+            title = "%s: %s" % (self.say["mv_side_" + side], item.get("name") or item["id"])
+            yield {"title": title, "note": one.get("note"), "picture": {"uri": "data:image/%s;base64,%s" % ({"jpg": "jpeg"}.get(kind, kind), base64.b64encode(raw).decode("ascii")), "alt": title}}
+
     def all(self, totals=None):
-        return list(self.understood()) + list(self.drawn()) + list(self.sketched()) + list(self.waiting()) + [self.decided(), self.ruled(totals)]
+        return list(self.understood()) + list(self.drawn()) + list(self.sketched()) + list(self.moved()) + list(self.waiting()) + [self.decided(), self.ruled(totals)]
 
 
 def render(page):

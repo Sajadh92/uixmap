@@ -152,7 +152,7 @@
   .uix-ui .uix-table tr{padding:10px 14px}
   .uix-ui .uix-table tr + tr{border-block-start:1px solid var(--wb-line)}
   .uix-ui .uix-table :is(th,td){border:0;padding:3px 0}
-  .uix-ui .uix-table td:empty{display:none}
+  .uix-ui .uix-table td:is(:empty,:has(> :only-child:empty)){display:none}
   .uix-table td[data-l]::before{content:attr(data-l) ": ";color:var(--wb-muted);font-size:13.5px}
 }
 /* The texts of a board: what goes in the file, the two ways to take it, then the table. */
@@ -229,7 +229,7 @@
   .uix-ui .uix-head-t.uix-head-t{grid-column:1/-1;clip-path:polygon(0 0,50% var(--_z),100% 0,100% 100%,0 100%);padding-block:26px 20px}
   .uix-head-n{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
   .uix-ui .uix-head-n li.uix-fold,.uix-ui .uix-head > .uix-head-l{clip-path:none}
-  .uix-head-n li{inline-size:auto;padding-block:14px}
+  .uix-head-n li{inline-size:auto;justify-content:flex-start;padding-block:14px}
 }
 @media (max-width:640px){
   .uix-head{grid-template-columns:minmax(0,1fr)}
@@ -239,6 +239,8 @@
   .uix-head-n b{font-size:22px}
   .uix-head-n span{font-size:13px}
   .uix-head-n li{padding-inline:12px 6px}
+  .uix-head-n:has(li:nth-child(5)) li{padding-inline:8px 4px}
+  .uix-head-n:has(li:nth-child(5)) span{font-size:12.5px}
   .uix-card{padding-inline:16px}
   .uix-chips p{flex:1 0 100%;justify-content:space-between;margin:0}
   .uix-chips p:has([data-clear][hidden]){min-block-size:0;margin-block-end:-6px}

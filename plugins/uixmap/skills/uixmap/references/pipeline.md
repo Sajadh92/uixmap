@@ -130,6 +130,7 @@ gates.py cost report
 | 2 | The summary | The user accepts or changes the tree |
 | 3 | Matched rules | The user settles the conflicts |
 | Sketch | The reading of a drawing, then the two drawings | A plain yes, then the drawing they take |
+| Move | The list of what a finished design holds, then one trial board beside its original | A plain yes to each |
 | Look | The drawn directions | A reply that names a direction, saved with `look.py choose` |
 | Board | Each base board, each batch of pages | The same, for the boards and new rules on the list |
 | Issues | The list of gaps | A plain yes to this list, asked alone |
@@ -143,6 +144,10 @@ A correction, a taste, a fact about the business: save the exact words with `rul
 ## A sketch of the owner, at any time
 
 A photo of a drawing on paper, or any rough picture of a screen, is an idea to improve: read it, let the owner confirm the reading, draw it twice, let them choose. The steps are in `sketches.md`. A picture of a finished design is not a sketch.
+
+## A finished design comes in
+
+Boards made elsewhere, a product that runs, its code alone, a Figma file or pictures: `migration.md`. The stages stay, and three things change. The list of what was found is shown with the understanding, the look is kept in place of three new ones, and each board is compared with its original before the owner sees it.
 
 ## Only trying it out
 
@@ -160,7 +165,7 @@ What it means:
 | Missing | What happens |
 |---|---|
 | Python | Stop. Explain how to install it. There is no other way in this version |
-| abofles | The plugin's ten agents do all the work. Lost: choosing a model for each task, special reviewers, a cost receipt. The result file is the same |
+| abofles | The plugin's eleven agents do all the work. Lost: choosing a model for each task, special reviewers, a cost receipt. The result file is the same |
 | Better Design | The plugin's own method and checks are enough. Lost: outside design system examples and outside checks. The result file is the same, with the line "not checked" |
 | Browser tool | The reviewer reads the board's code and does not see it drawn. The board says "nobody has recorded a check yet" until a person looks at this build and the check is saved |
 | Agents | One board as an artifact, and a list of what was skipped |
