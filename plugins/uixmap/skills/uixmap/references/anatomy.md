@@ -10,7 +10,7 @@ The page is not part of the design. It has its own colours, the same on every pr
 2. **The head:** title, one line, the status in words with its time, the figures of the board, and the board that comes next.
 3. **The choices for the design**, all visible, none in a list. Device, size, language and theme are on every board, so they stand in the top line. Below them stands only what changes from board to board: screen, state, role, data, the board's own axes, and the rules that can be shown on the frames. The order is one (BD46): what every board has, what is fixed on this board, the screen or step, then what changes with it. Nothing moves when a choice is pressed (BD47). A group with one choice is hidden. A choice that changes nothing in any state must not be there (AC52): "Check all" reports it. They stay in view while the page scrolls.
 4. **The project note:** what follows the brand and what is fixed.
-5. **The stage:** live frames at real size, scaled to fit. The model of each device is chosen above it.
+5. **The stage:** live frames at real size, scaled to fit. The model of each device is chosen above it, and one press makes it fill the whole window: zoom, drag, turn, another device, the board before and after, and the points of the text beside it. The choices stay as they were. "Back" or Esc leaves it.
 6. **The full text**, from `text.<lang>.md`, with filters for its sections. "See it on the screen" chooses the screen, state, role and data, goes there, and draws a border around exactly that part.
 7. **The records:** the parts of the next table.
 8. **The foot:** "Powered by UIX-Map" with links to the site and the library. It says which plugin made the board.

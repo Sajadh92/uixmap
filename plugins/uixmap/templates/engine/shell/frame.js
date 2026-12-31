@@ -433,6 +433,31 @@
   });
   document.addEventListener('submit', function (event) { event.preventDefault(); });
 
+  /* In the big view the board needs a few keys and gestures. It gets only those that nothing in the design uses. */
+  var big = false, two = null;
+  window.addEventListener('message', function (event) { if (event.source === window.parent && event.data && event.data.uix === 1 && event.data.type === 'big') big = Boolean(event.data.on); });
+  function hand(event) {
+    var free = document.activeElement === document.body || !document.activeElement, up = event.type === 'keyup';
+    if (!big || !free || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || ['Escape', ' ', '+', '=', '-', '0'].indexOf(event.key) === -1) return;
+    event.preventDefault();
+    post({ type: 'key', key: event.key, up: up });
+  }
+  window.addEventListener('keydown', hand);
+  window.addEventListener('keyup', hand);
+  window.addEventListener('wheel', function (event) {
+    if (!big || !event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    post({ type: 'two', x: 0, y: 0, times: Math.exp(-event.deltaY / 300) });
+  }, { passive: false });
+  window.addEventListener('touchmove', function (event) {
+    if (!big || event.touches.length !== 2) { two = null; return; }
+    var a = event.touches[0], b = event.touches[1], now = { x: (a.screenX + b.screenX) / 2, y: (a.screenY + b.screenY) / 2, far: Math.hypot(a.screenX - b.screenX, a.screenY - b.screenY) || 1 };
+    event.preventDefault();
+    if (two) post({ type: 'two', x: now.x - two.x, y: now.y - two.y, times: now.far / two.far });
+    two = now;
+  }, { passive: false });
+  window.addEventListener('touchend', function () { two = null; });
+
   /* ---------------------------------------------------------------- registry */
 
   function register(kind) {

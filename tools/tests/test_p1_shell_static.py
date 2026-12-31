@@ -23,7 +23,7 @@ STYLES = ("shell/look.css", "shell/shell.css") + tuple("templates/%s/template.cs
 
 BOARD_PLACEHOLDERS = {"TITLE", "BARLANG", "BARDIR", "SHELL_CSS", "FILTERS", "DATA", "HOST_JS"}
 FRAME_PLACEHOLDERS = {"FRAME_CSS", "FONTS", "SPRITE", "FRAME_JS", "PARTS_JS"}
-PAGE_ORDER = ["uix-skip", "wb", "uix-top", "uix-ctl", "uix-rule", "uix-review", "uix-menu", "uix-main", "uix-banner", "uix-head",
+PAGE_ORDER = ["uix-skip", "wb", "uix-top", "uix-ctl", "uix-rule", "uix-review", "uix-menu", "uix-big", "uix-main", "uix-banner", "uix-head",
               "uix-note", "stage", "spec", "uix-foot", "uix-set", "uix-spot", "uix-say"]
 OWN_LINKS = re.compile(r"'https://uixmap\.com/'")
 BAR_KEYS = set("""grp.lang grp.theme grp.dev grp.scr grp.st grp.role grp.data grp.rules grp.motion grp.text grp.vision

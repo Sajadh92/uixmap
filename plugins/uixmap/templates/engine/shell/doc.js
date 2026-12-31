@@ -5,9 +5,9 @@
   var $ = function (id) { return document.getElementById(id); }, root = document.documentElement, look = window.UIXLOOK, el = look.el;
   var data = JSON.parse($('doc-data').textContent), row = data.row;
   var WORDS = {
-    en: { home: 'All boards', theme: 'Theme', light: 'Light', dark: 'Dark', all: 'All', clear: 'Clear', show: 'Show only', shown: '{n} of {m}', powered: 'Powered by', unknown: 'Not known yet', open: 'Not answered', proposed: 'Waiting for your answer',
+    en: { home: 'All boards', theme: 'Theme', light: 'Light', dark: 'Dark', all: 'All', clear: 'Clear', show: 'Show only', shown: '{n} of {m}', powered: 'Powered by', unknown: 'Not known yet', unsure: 'Not sure', open: 'Not answered', proposed: 'Waiting for your answer',
       st: { todo: 'Not started', wip: 'Draft', proposed: 'Waiting for your answer', approved: 'Approved', stale: 'Needs review' } },
-    ar: { home: 'كل اللوحات', theme: 'المظهر', light: 'فاتح', dark: 'داكن', all: 'الكل', clear: 'مسح', show: 'عرض', shown: '{n} من {m}', powered: 'صُنع بواسطة', unknown: 'لا نعرفه بعد', open: 'بلا جواب', proposed: 'تنتظر جوابك',
+    ar: { home: 'كل اللوحات', theme: 'المظهر', light: 'فاتح', dark: 'داكن', all: 'الكل', clear: 'مسح', show: 'عرض', shown: '{n} من {m}', powered: 'صُنع بواسطة', unknown: 'لا نعرفه بعد', unsure: 'غير متأكدين', open: 'بلا جواب', proposed: 'تنتظر جوابك',
       st: { todo: 'لم تبدأ', wip: 'مسودة', proposed: 'تنتظر جوابك', approved: 'معتمدة', stale: 'تحتاج مراجعة' } }
   }, w = WORDS[data.lang];
 
@@ -38,9 +38,34 @@
     return el('article', { class: 'uix-card', id: one.id }, [el('header', {}, [el('i', { text: one.code }), words(one.title, 'h3')]), el('div', { class: 'uix-body' }, [words(one.text, 'p'), one.tag ? el('p', {}, [tag(one.tag)]) : null]),
       el('dl', {}, one.facts.filter(function (fact) { return fact[1]; }).map(function (fact) { return el('div', {}, [el('dt', { text: fact[0] }), words(fact[1], 'dd')]); }))]);
   }
+  /* A picture of the owner, with a number on each part that was read in it. */
+  function picture(one) {
+    var img = el('img', { alt: one.alt });
+    img.src = one.uri;
+    return el('figure', { class: 'uix-photo' }, [el('div', {}, [img].concat((one.marks || []).map(function (mark, at) {
+      return el('b', { 'data-n': at + 1, 'data-sure': mark.sure, dir: 'ltr', text: at + 1, style: 'left:' + Number(mark.box[0]) + '%;top:' + Number(mark.box[1]) + '%;width:' + Number(mark.box[2]) + '%;height:' + Number(mark.box[3]) + '%' });
+    })))]);
+  }
+  function point(event) {
+    var item = event.target.closest('[data-part-n]'), box = event.currentTarget;
+    Array.prototype.forEach.call(box.querySelectorAll('.uix-photo b'), function (mark) { mark.toggleAttribute('data-on', Boolean(item) && event.type !== 'pointerleave' && mark.dataset.n === item.dataset.partN); });
+  }
+  function inside(one) { return el('iframe', { title: one.title, sandbox: 'allow-scripts', srcdoc: one.frame }); }
   function section(one) {
-    var wide = !one.items || one.items.length > 5;
-    var frame = one.frame ? el('iframe', { title: one.title, sandbox: 'allow-scripts', srcdoc: one.frame }) : null;
+    var wide = !one.items || one.items.length > 5 || Boolean(one.picture);
+    var frame = one.frame ? inside(one) : null;
+    if (one.compare) {
+      return el('section', { class: 'uix-sec', id: 's-' + one.id, 'data-wide': true }, [el('header', {}, [el('div', {}, [words(one.title, 'h2'), one.note ? words(one.note, 'p') : null])]),
+        el('div', { class: 'uix-compare', 'data-narrow': Boolean(one.narrow) }, one.compare.map(function (each) {
+          return el('article', { 'data-taken': Boolean(each.taken) }, [el('h3', {}, [each.title, each.taken ? el('em', { text: each.taken }) : null]), each.note ? words(each.note, 'p') : null, each.picture ? picture(each.picture) : inside(each)]);
+        })), one.table ? table(one.table) : null]);
+    }
+    if (one.picture) {
+      var list = one.items && one.items.length ? el('ol', { class: 'uix-lines uix-read' }, one.items.map(function (item, at) { return el('li', { 'data-part-n': at + 1, tabindex: 0 }, [el('i', { text: at + 1 }), el('div', {}, [words(item.text, 'b'), item.tag ? ' ' : null, tag(item.tag), item.note ? words(item.note, 'p') : null, item.ask ? el('p', { class: 'uix-ask', text: item.ask }) : null])]); })) : null;
+      var both = el('div', { class: 'uix-beside', }, [picture(one.picture), list]);
+      ['pointerover', 'pointerleave', 'focusin'].forEach(function (name) { if (list) both.addEventListener(name, point); });
+      return el('section', { class: 'uix-sec', id: 's-' + one.id, 'data-wide': true }, [el('header', {}, [el('div', {}, [words(one.title, 'h2'), one.note ? words(one.note, 'p') : null])]), both, one.table ? table(one.table) : null]);
+    }
     return el('section', { class: 'uix-sec', id: 's-' + one.id, 'data-wide': wide }, [one.plain ? null : el('header', {}, [el('div', {}, [words(one.title, 'h2'), one.note ? words(one.note, 'p') : null])]),
       one.text ? el('p', { class: 'uix-none', text: one.text }) : null,
       one.items ? el('ul', { class: 'uix-lines' }, one.items.map(function (item) { return el('li', {}, [words(item.text), item.tag ? ' ' : null, tag(item.tag)].concat(codes(item.code))); })) : null,
@@ -74,9 +99,9 @@
   function pair(shown) {
     var side = 0;
     shown.forEach(function (box, i) {
-      var one = data.sections[boxes.indexOf(box)], full = !one.items || one.items.length > 5, next = shown[i + 1], after = next && data.sections[boxes.indexOf(next)];
+      var one = data.sections[boxes.indexOf(box)], full = !one.items || one.items.length > 5 || Boolean(one.picture), next = shown[i + 1], after = next && data.sections[boxes.indexOf(next)];
       side = full ? 0 : side + 1;
-      var alone = side === 1 && (!next || !after.items || after.items.length > 5);
+      var alone = side === 1 && (!next || !after.items || after.items.length > 5 || Boolean(after.picture));
       box.toggleAttribute('data-wide', full || alone);
       if (alone || side === 2) side = 0;
     });

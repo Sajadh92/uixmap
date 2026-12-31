@@ -12,7 +12,7 @@ Describe this product, not its type. "It is an admin panel" explains nothing. "O
 ## Input
 
 ```
-MODE: understanding | proposals | parts
+MODE: understanding | proposals | parts | sketch
 INTERFACE: <id, or * in mode parts>
 REPORTS: <paths>      or   ANSWERS: <paths>
 COVERAGE: <path>
@@ -21,6 +21,9 @@ TAGS: <tags.json path>
 LANG: <user language>
 PARTS: <full path of references/parts.md, in mode parts>
 LIBRARY: <full path of data/library.json, in mode parts>
+PICTURE: <path of the picture, in mode sketch>
+PROFILE: <paths of the understanding, in mode sketch>
+SKETCHES: <full path of references/sketches.md, in mode sketch>
 OUT: <paths>
 ```
 
@@ -78,6 +81,15 @@ The understanding is approved. Do not touch the `.md` or the profile. Write `par
 - In NOTES: how many parts, how many from the library, how many new, and the three that matter most.
 
 KNOWN and UNKNOWN in the reply are `-` in this mode.
+
+## Mode sketch
+
+The owner drew an idea by hand. Read SKETCHES in full, then PROFILE, then look at PICTURE. If it lies on its side, turn it in your mind: the boxes are for the upright picture. Write the reading in OUT, in the form that SKETCHES gives, in LANG.
+
+- Every line, word and arrow of the drawing is in one part, or in `ask`. Nothing that is not in the picture is in `parts`: what is missing goes to `ask`.
+- Read a word against PROFILE: a name that the product knows is more likely than one it does not. If two readings are left, it is not sure.
+- Do not improve anything. That is another agent's work.
+- In NOTES: how many parts, how many not sure. KNOWN and UNKNOWN are `-`.
 
 ## Rules for every UIX-Map agent
 

@@ -10,7 +10,7 @@ You own how a product looks, from the first idea to the last shared part. The ru
 ## Input of modes look and mix
 
 ```
-MODE: draft | look | mix
+MODE: draft | look | mix | sketch
 FOLDER: <design>/look
 PROFILE: <paths of the understanding files and profiles>
 CONFIG: <path of board.config.json>
@@ -63,6 +63,16 @@ The understanding is approved and nothing else is there: no answers, no logo, no
 ## Mode mix
 
 The owner took one direction with parts of another: `asked` in `look.json` says which. Draw the mix as **one direction more** in both files, with an id of its own and `"mix_of": ["<id>", "<id>"]`. Do not put the parts side by side: bring the part that was taken under the laws of the first direction, so that the whole reads as one hand. If two laws fight, keep the one of the first and say it in `risk`. Leave the other directions as they are.
+
+## Mode sketch
+
+The owner drew a screen by hand, and confirmed what was read in it. FOLDER is `<design>/sketches/<id>`. Read SKETCHES (the full path of `references/sketches.md`), `sketch.json`, the picture, then the look of this project: the chosen direction with its laws, the tokens and components. With no look yet, take the nearest style of the library, as in mode draft.
+
+- `close.html`: the arrangement of the owner, in this look. Repair only what nobody could use: contrast, touch size, cut text.
+- `better.html`: the same idea, improved. Three to six changes, each with the person or the task it helps.
+- Both are finished screens for the device in `screen`: real names and lengths, no scribbles, no "??". One complete page each, with its own CSS and no network but Google Fonts.
+- `drafts.json` beside them: a `line` and the `changes` of both, in the language of the owner, in the form of SKETCHES.
+- In the reply, DIRECTIONS and STRONGEST are `-`.
 
 ## Mode parts
 

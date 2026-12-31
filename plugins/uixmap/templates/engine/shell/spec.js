@@ -110,8 +110,10 @@
     return box;
   }
   function cards(list) { return el('div', { class: 'uix-cards' }, list); }
+  var points = [];       /* every point that names a place on the screen, for the big view */
   function see(show, name) {
     if (!show || !(data.screens || []).length) return null;
+    points.push({ code: name.code, title: name.title, go: function () { window.UIXHOST.see({ code: name.code, title: name.title, show: show }); } });
     return function (box, button) {
       window.UIXHOST.see({ code: name.code, title: name.title, show: show, back: function (missing, home) {
         if (home) box.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -327,6 +329,7 @@
   }
   var chosen = [], filters = null;
   function show(given, bar) {
+    points = [];
     data = given;
     if (bar) say = bar;
     words = WORDS[data.project.barLang] || WORDS.en;
@@ -355,5 +358,5 @@
   /* Show these parts only. An empty list shows all of them. */
   function only(ids) { if (filters) { chosen.splice.apply(chosen, [0, chosen.length].concat(ids)); filters.redraw(); } }
 
-  window.UIXSPEC = { show: show, intro: intro, only: only };
+  window.UIXSPEC = { show: show, intro: intro, only: only, points: function () { return points; } };
 })();

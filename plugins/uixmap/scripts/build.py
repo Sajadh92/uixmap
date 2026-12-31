@@ -393,7 +393,7 @@ class Content:
         self.data = self._data()
         self.frame = self._frame()
         self.shell = {name: asset(reader, "shell/" + name) for name in (
-            "board.html", "frame.html", "look.css", "shell.css", "filters.svg", "look.js", "devices.js", "host.js", "texts.js", "spec.js", "panel.js",
+            "board.html", "frame.html", "look.css", "shell.css", "filters.svg", "look.js", "devices.js", "host.js", "big.js", "texts.js", "spec.js", "panel.js",
             "map.js", "frame.js", "selfcheck.js", "spot.js", "pages.js")}
         self.css = [self._text("tokens/tokens.css"), self._text("shell/base.css")]
         self.css += [self.shell["look.css"]] if self.kind in ENGINE_KINDS else []
@@ -1270,7 +1270,7 @@ def render(content, state):
         "TITLE": esc("%s · %s" % (name_in(data["board"], data["project"]["barLang"]), data["project"]["name"])),
         "BARLANG": esc(data["project"]["barLang"]), "BARDIR": data["project"]["barDir"],
         "SHELL_CSS": inline_css(shell["look.css"], shell["shell.css"]), "FILTERS": shell["filters.svg"],
-        "DATA": uixlib.script_json(data), "HOST_JS": inline_js(*(shell[n] for n in ("look.js", "selfcheck.js", "devices.js", "host.js", "texts.js", "spec.js", "panel.js", "map.js")))})
+        "DATA": uixlib.script_json(data), "HOST_JS": inline_js(*(shell[n] for n in ("look.js", "selfcheck.js", "devices.js", "host.js", "big.js", "texts.js", "spec.js", "panel.js", "map.js")))})
     body = re.sub(r"\A\s*<!doctype html>\s*", "", text, flags=re.I)
     return "<!doctype html>\n%s\n%s" % (HEADER, body)
 
@@ -1299,6 +1299,9 @@ def board_state(source, content, entries, errors, dirty, report, totals=None, fi
         "nav": {"index": uixlib.board_file(index) if index else None,
                 "twin": {"title": twin.get("title") or twin["id"], **translated(twin, "titles"), "file": uixlib.board_file(twin)} if twin else None,
                 "boards": [row(b) for b in ordered]}}
+    drawn = start.sketch_of(source.project, content.id)
+    if drawn:
+        state["nav"]["sketch"] = drawn
     if content.kind == "texts":         # which board shows which text, so that the table can be cut down to some boards
         state["texts"] = [{"id": b["id"], "texts": entries[b["id"]]["texts"]} for b in ordered
                           if b["kind"] != "texts" and b.get("status") != "retired" and entries.get(b["id"], {}).get("texts")]

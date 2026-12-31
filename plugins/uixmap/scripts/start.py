@@ -10,6 +10,7 @@ import sys
 
 sys.dont_write_bytecode = True
 
+import base64
 import datetime
 import glob
 import os
@@ -26,6 +27,8 @@ WORDS = {
            "rules": "Rules of this design", "rules_line": "How many rules are used, the rules made for this project, and every exception.",
            "draft": "First draft", "draft_line": "One screen, drawn early to see that we understood you. It is not approved, and nothing is built on it.",
            "look": "The drawn looks", "look_line": "Different looks for your own product. Choose one, or mix them.",
+           "sketch": "Your sketch", "sketch_line": "What we read in your drawing, and the two drawings that came out of it.", "read": "What we read", "read_line": "Each number is a part of your drawing. Correct what is wrong before anything is drawn.",
+           "reads": "It says: {t}", "unsure": "Not sure", "sk_flow": "What happens", "sk_ask": "We could not see", "sk_said": "Your words", "sk_close": "Close to your sketch", "sk_better": "Improved", "sk_drawn": "The two drawings", "sk_drawn_line": "Take one, or say what to mix from the other.", "changed": "What changed", "taken": "You chose this one", "f_parts": "parts", "f_unsure": "not sure",
            "s_what": "What it is", "s_who": "Who uses it", "s_tasks": "The most important tasks", "s_device": "Device and conditions",
            "s_mistake": "What a mistake costs", "s_data": "The data", "s_people": "People, roles and languages", "s_screens": "The screens",
            "s_boards": "What you may not have thought of", "s_ask": "Still not known", "s_unread": "Not read, and why",
@@ -49,6 +52,8 @@ WORDS = {
            "rules": "قواعد هذا التصميم", "rules_line": "كم قاعدة مستخدمة، والقواعد التي كُتبت لهذا المشروع، وكل استثناء.",
            "draft": "أول مسودة", "draft_line": "شاشة واحدة مرسومة مبكرا لنتأكد أننا فهمناك. ليست معتمدة، ولا يُبنى عليها شيء.",
            "look": "الأشكال المرسومة", "look_line": "أشكال مختلفة لمنتجك أنت. اختر واحدا، أو اخلط بينها.",
+           "sketch": "رسمتك", "sketch_line": "ما قرأناه في رسمتك، والرسمان اللذان خرجا منها.", "read": "ما قرأناه", "read_line": "كل رقم جزء من رسمتك. صحّح الخطأ قبل أن نرسم أي شيء.",
+           "reads": "مكتوب فيه: {t}", "unsure": "غير متأكدين", "sk_flow": "ماذا يحدث", "sk_ask": "ما لم نستطع رؤيته", "sk_said": "كلماتك", "sk_close": "قريب من رسمتك", "sk_better": "محسّن", "sk_drawn": "الرسمان", "sk_drawn_line": "خذ واحدا، أو قل ما الذي تأخذه من الآخر.", "changed": "ما الذي تغير", "taken": "اخترت هذا", "f_parts": "أجزاء", "f_unsure": "غير متأكدين",
            "s_what": "ما هو", "s_who": "من يستخدمه", "s_tasks": "أهم المهام", "s_device": "الجهاز والظروف",
            "s_mistake": "ماذا يكلف الخطأ", "s_data": "البيانات", "s_people": "الأشخاص والأدوار واللغات", "s_screens": "الشاشات",
            "s_boards": "ما ربما لم تفكر فيه", "s_ask": "ما زلنا لا نعرفه", "s_unread": "ما لم نقرأه، والسبب",
@@ -97,6 +102,15 @@ def _when(path):
         return datetime.datetime.fromtimestamp(int(os.path.getmtime(path)), datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     except OSError:
         return None
+
+
+def sketch_of(project, board):
+    """The page of the drawing that a board came from."""
+    for path in sorted(glob.glob(os.path.join(glob.escape(project.path("sketches")), "*", "sketch.json"))):
+        id = os.path.basename(os.path.dirname(path))
+        data = _json(project, "sketches", id, "sketch.json")
+        if data.get("board") == board and data.get("choice"):
+            return {"file": "start--sketch-%s.html" % id, "title": data.get("title") or id}
 
 
 class Start:
@@ -315,8 +329,44 @@ class Start:
             yield self.row("look", "pen", state="approved" if choice else "proposed", file="look.html",
                            at=(choice.get("at") or choice.get("date")) if choice else _when(page)), None
 
+    def sketched(self):
+        """Each drawing of the owner: the picture with its numbers, then the two drawings beside it."""
+        for path in sorted(glob.glob(os.path.join(glob.escape(self.project.path("sketches")), "*", "sketch.json"))):
+            folder, id = os.path.dirname(path), os.path.basename(os.path.dirname(path))
+            data = _json(self.project, "sketches", id, "sketch.json")
+            try:
+                with open(os.path.join(folder, os.path.basename(str(data.get("picture")))), "rb") as fh:
+                    raw = fh.read()
+            except OSError:
+                continue
+            kind = {"jpg": "jpeg"}.get(str(data["picture"]).rsplit(".", 1)[-1], str(data["picture"]).rsplit(".", 1)[-1])
+            picture = {"uri": "data:image/%s;base64,%s" % (kind, base64.b64encode(raw).decode("ascii")), "alt": data.get("title") or id}
+            reading, drafts, choice = data.get("reading") or {}, data.get("drafts") or {}, data.get("choice") or {}
+            parts = _list(reading.get("parts"))
+            items = [{"text": one.get("is") or "", "note": self.say["reads"].replace("{t}", one["reads"]) if one.get("reads") else None, "ask": one.get("ask") or None,
+                      "tag": None if one.get("sure") is True else "unsure"} for one in parts]
+            sections = [{"id": "read", "title": self.say["read"], "note": reading.get("lead") or self.say["read_line"], "items": items, "numbers": True,
+                         "picture": dict(picture, marks=[{"box": one.get("box"), "sure": one.get("sure") is True} for one in parts])}]
+            for name, key in (("said", "sk_said"), ("flow", "sk_flow"), ("ask", "sk_ask")):
+                lines = [data["said"]] if name == "said" and data.get("said") else reading.get(name) or [] if name != "said" else []
+                if lines:
+                    sections.append({"id": name, "title": self.say[key], "items": [{"text": str(one)} for one in lines]})
+            if drafts:
+                shown = [(name, drafts.get(name) or {}) for name in ("close", "better")]
+                changes = [[c.get("what") or "", c.get("why") or ""] for _, one in shown for c in _list(one.get("changes"))]
+                sections.append(dict({"id": "drawn", "title": self.say["sk_drawn"], "note": self.say["sk_drawn_line"], "narrow": reading.get("screen") == "phone",
+                                      "compare": [{"title": self.say["sketch"], "picture": picture}] + [
+                                          {"title": self.say["sk_" + name], "note": one.get("line") or None, "taken": self.say["taken"] if choice.get("draft") == name else None,
+                                           "frame": _text(os.path.join(folder, name + ".html"))} for name, one in shown]},
+                                     **({"table": {"heads": [self.say["changed"], self.say["why"]], "rows": changes}} if changes else {})))
+            state = "approved" if choice else "proposed" if reading else "wip"
+            row = self.row("sketch", "pen", id="sketch-" + id, state=state, at=choice.get("at") or data.get("at"))
+            row["title"] = "%s: %s" % (self.say["sketch"], data.get("title") or id)
+            row["titles"] = {lang: "%s: %s" % (words["sketch"], data.get("title") or id) for lang, words in WORDS.items()}
+            yield dict(row, counts=False), self.page(row, sections, [(len(parts), self.say["f_parts"]), (sum(one.get("sure") is not True for one in parts), self.say["f_unsure"])])
+
     def all(self, totals=None):
-        return list(self.understood()) + list(self.drawn()) + list(self.waiting()) + [self.decided(), self.ruled(totals)]
+        return list(self.understood()) + list(self.drawn()) + list(self.sketched()) + list(self.waiting()) + [self.decided(), self.ruled(totals)]
 
 
 def render(page):

@@ -113,6 +113,7 @@ Agents are started by their plugin name, for example `uixmap:uixmap-reader`. On 
 | `approvals.json` | What the user approved and when. Only `build.py approve` writes it. Their words are not in it |
 | `boards.json`, `boards/`, `pages/` | Board tree and board sources. How they are written: `references/page-source.md` for screens, `references/board-source.md` for the other kinds and the check codes |
 | `look/` | The drawn directions and the one the user chose |
+| `sketches/` | Ideas the user drew by hand, what was read in them, and the drawings that came out: [sketches.md](references/sketches.md), at any stage |
 | `share.json` | The private page of the boards, when the user chose Claude |
 | `components/`, `brand/`, `data/`, `tokens/` | The shared parts, logo and icons, texts and sample data, design tokens. Codes of the texts, the table that travels as CSV and the dialect of each language: [texts.md](references/texts.md) |
 | `rules/` | Chosen rules, project rules, notes, exceptions |

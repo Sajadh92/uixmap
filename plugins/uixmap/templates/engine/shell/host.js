@@ -21,10 +21,10 @@
     en: { controls: 'Choices for the design', skip: 'Skip to the design', note: 'Project note', running: 'Self-check is running', stop: 'Stop ({n} of {m})', why: 'Why:', tryIt: 'Try:',
       page: 'Page', gone: '{n} more are in the build report.', combos: 'Combinations checked: {n}', changed: 'Last change',
       skipped: 'Combinations skipped by the limit: {n}', silent: 'Frames that gave no answer in time: {n}', nav: 'All boards', menu: 'Open the list of boards', settings: 'Board settings',
-      issues_one: '1 issue', frames_one: '1 frame', size: 'Size', fit: 'Fit', real: '100%', shut: 'This role does not open this screen', light: 'Light', dark: 'Dark', model: 'Device model', turn: 'Turn the device', keys: 'Show the keyboard', room: 'page {n}', roomT: 'What the system and the browser leave free for the page', shownAt: '{n}% of its real size',
+      issues_one: '1 issue', frames_one: '1 frame', size: 'Size', fit: 'Fit', real: '100%', grow: 'Expand', shut: 'This role does not open this screen', light: 'Light', dark: 'Dark', model: 'Device model', turn: 'Turn the device', keys: 'Show the keyboard', room: 'page {n}', roomT: 'What the system and the browser leave free for the page', shownAt: '{n}% of its real size',
       f_scr_one: 'screen', f_scr_other: 'screens', f_st_one: 'state', f_st_other: 'states', f_dev_one: 'device', f_dev_other: 'devices', f_role_one: 'role', f_role_other: 'roles',
       f_part_one: 'component', f_part_other: 'components', f_rule_one: 'rule applied', f_rule_other: 'rules applied', f_lang_one: 'language', f_lang_other: 'languages',
-      next: 'Next board', twin: 'The same page on the other side', powered: 'Powered by', site: 'Website', library: 'Component library', style: 'Style of this project: {n}', foot: 'About UIX-Map',
+      next: 'Next board', twin: 'The same page on the other side', sketch: 'From your sketch', powered: 'Powered by', site: 'Website', library: 'Component library', style: 'Style of this project: {n}', foot: 'About UIX-Map',
       back: 'Back to the board', drawing: 'Drawing {n} of {m} frames', left: 'Frames left out by the limit: {n}', status: 'Status', build: 'Build', project: 'Project', board: 'Board',
       version: 'Version', sign: 'Sign-off', signature: 'Signature', shown: 'Shown here', toText: 'Back to the text', unmark: 'Remove the border', nowhere: 'This part is not on the screen now' },
     ar: { controls: 'خيارات التصميم', skip: 'انتقل إلى التصميم', note: 'ملاحظة المشروع', running: 'الفحص الذاتي يعمل', stop: 'إيقاف ({n} من {m})', why: 'السبب:', tryIt: 'جرّب:',
@@ -32,11 +32,11 @@
       skipped: 'تركيبات تركها الحد الأعلى: {n}', silent: 'إطارات لم ترد في الوقت: {n}', nav: 'كل اللوحات', menu: 'افتح قائمة اللوحات', settings: 'إعدادات اللوحات',
       issues_one: 'مشكلة واحدة', issues_two: 'مشكلتان', issues_few: '{n} مشاكل', issues_many: '{n} مشكلة',
       frames_one: 'إطار واحد', frames_two: 'إطاران', frames_few: '{n} إطارات', frames_many: '{n} إطارا',
-      size: 'الحجم', fit: 'ملائم', real: '100%', shut: 'هذا الدور لا يفتح هذه الشاشة', light: 'فاتح', dark: 'داكن', model: 'نوع الجهاز', turn: 'أدر الجهاز', keys: 'أظهر لوحة المفاتيح', room: 'الصفحة {n}', roomT: 'ما يتركه النظام والمتصفح للصفحة', shownAt: '{n}% من حجمه الحقيقي',
+      size: 'الحجم', fit: 'ملائم', real: '100%', grow: 'وسّع العرض', shut: 'هذا الدور لا يفتح هذه الشاشة', light: 'فاتح', dark: 'داكن', model: 'نوع الجهاز', turn: 'أدر الجهاز', keys: 'أظهر لوحة المفاتيح', room: 'الصفحة {n}', roomT: 'ما يتركه النظام والمتصفح للصفحة', shownAt: '{n}% من حجمه الحقيقي',
       f_scr_one: 'شاشة', f_scr_few: 'شاشات', f_scr_other: 'شاشة', f_st_one: 'حالة', f_st_few: 'حالات', f_st_other: 'حالة', f_dev_one: 'جهاز', f_dev_few: 'أجهزة', f_dev_other: 'جهازا',
       f_role_one: 'دور', f_role_few: 'أدوار', f_role_other: 'دورا', f_part_one: 'مكون', f_part_few: 'مكونات', f_part_other: 'مكونا',
       f_rule_one: 'قاعدة مطبقة', f_rule_few: 'قواعد مطبقة', f_rule_other: 'قاعدة مطبقة', f_lang_one: 'لغة', f_lang_few: 'لغات', f_lang_other: 'لغة',
-      next: 'اللوحة التالية', twin: 'الصفحة نفسها في الجهة الأخرى', powered: 'صُنع بواسطة', site: 'الموقع', library: 'مكتبة المكونات', style: 'ستايل هذا المشروع: {n}', foot: 'عن UIX-Map',
+      next: 'اللوحة التالية', twin: 'الصفحة نفسها في الجهة الأخرى', sketch: 'من رسمتك', powered: 'صُنع بواسطة', site: 'الموقع', library: 'مكتبة المكونات', style: 'ستايل هذا المشروع: {n}', foot: 'عن UIX-Map',
       back: 'ارجع إلى اللوحة', drawing: 'يُرسم الإطار {n} من {m}', left: 'إطارات تركها الحد الأعلى: {n}', status: 'الحالة', build: 'البناء', project: 'المشروع', board: 'اللوحة',
       version: 'النسخة', sign: 'الاعتماد', signature: 'التوقيع', shown: 'المعروض هنا', toText: 'ارجع إلى الشرح', unmark: 'أزل الإطار', nowhere: 'هذا الجزء ليس على الشاشة الآن' }
   };
@@ -257,7 +257,7 @@
     if (!FLUID) {
       $('uix-own').classList.add('uix-line');
       group('uix-own', 'size', 'size', word('size'), [{ id: 'fit', label: word('fit') }, { id: 'real', label: word('real') }], S.size);
-      group('uix-own', 'dev', 'dev', bar('grp.dev'), deviceChoices(), S.dev);
+      group('uix-own', 'dev', 'dev', bar('grp.dev'), window.UIXBIG.on ? ordered() : deviceChoices(), window.UIXBIG.on || S.dev);
       var follows = function (axis) { return axis.id === 'role' && screens.some(function (screen) { return screen.roles && screen.roles.length; }); };
       var axes = function (late) {
         return (data.axes || []).filter(function (axis) { return follows(axis) === late; }).map(function (axis) {
@@ -427,7 +427,7 @@
   function stamp() {
     var now = statusOf(board), at = board.at || board.changed;
     return [el('span', { text: statusLabel(now) }), el('span', { class: 'uix-num', text: word('version') + ' ' + board.version }), at ? el('time', { class: 'uix-num', datetime: at, title: board.at ? null : word('changed'), text: nice(at) }) : null,
-      data.project.demo ? el('span', { text: bar('meta.demo') }) : null, REVIEW && !wasSeen() ? el('span', { text: bar('check.unseen') }) : null];
+      (data.nav || {}).sketch ? el('a', { href: data.nav.sketch.file, title: data.nav.sketch.title, text: word('sketch') }) : null, data.project.demo ? el('span', { text: bar('meta.demo') }) : null, REVIEW && !wasSeen() ? el('span', { text: bar('check.unseen') }) : null];
   }
   function pageHead() {
     if (INDEX) return;
@@ -454,7 +454,7 @@
     $('wb-all').addEventListener('click', checkAll);
     $('wb-print').addEventListener('click', printBoard);
   }
-  function printBoard() { openPaper(function () { window.print(); }); }
+  function printBoard() { window.UIXBIG.leave(); openPaper(function () { window.print(); }); }
   /* A part of the page that is drawn again gives the focus back to the same control. */
   function keepFocus(run) {
     var now = document.activeElement, id = now && now.id, k = now && now.dataset && now.dataset.k, v = now && now.dataset && now.dataset.v;
@@ -477,6 +477,7 @@
     if (INDEX) window.UIXMAP.show(window.UIXHOST); else window.UIXSPEC.show(data, bar);
     window.UIXPANEL.draw();
     footer();
+    window.UIXBIG.draw();
     look.layAll(document);
     badge();
   }
@@ -555,20 +556,23 @@
     frames[device.id] = { device: device, iframe: iframe, shell: shell, section: section, badge: null, ready: false };
     return section;
   }
-  /* The line above a device: which model, turned or not, and its size. */
+  /* What can be changed on one device: the model, turned or not, the keyboard. */
+  function tools(device) {
+    var id = device.id, choice = el('select', { 'data-model': id, 'data-k': 'model', 'data-v': id, 'aria-label': word('model') + ': ' + device.label },
+      window.UIXDEVICES.modelsOf(device0(id)).map(function (one) { return el('option', { value: one.name, selected: one.name === device.model, text: one.name }); }));
+    var flip = function (key, name, state) { return el('button', { type: 'button', class: 'uix-turn', ['data-' + key]: id, 'data-k': key, 'data-v': id, 'aria-pressed': String(Boolean(state[id])), title: word(name), 'aria-label': word(name) }, [icon(key)]); };
+    return [el('span', { class: 'uix-pick' }, [choice, icon('down')]), canTurn(device) ? flip('turn', 'turn', S.turned) : '', hasKeys(device) ? flip('keys', 'keys', S.keys) : ''].filter(Boolean);
+  }
+  /* The line above a device: its tools and its size. */
   function captions() {
     Object.keys(frames).forEach(function (id) {
       var frame = frames[id];
       if (id === 'fluid') { frame.iframe.title = board.title; return; }
       var device = frame.device = real(devices.filter(function (one) { return one.id === id; })[0]), line = frame.section.firstElementChild;
-      var choice = el('select', { 'data-model': id, 'data-k': 'model', 'data-v': id, 'aria-label': word('model') + ': ' + device.label },
-        window.UIXDEVICES.modelsOf(device0(id)).map(function (one) { return el('option', { value: one.name, selected: one.name === device.model, text: one.name }); }));
       frame.badge = REVIEW ? el('em', { class: 'dev-chk', 'data-level': 'none', text: '…' }) : null;
-      line.replaceChildren(el('span', { class: 'uix-pick' }, [choice, icon('down')]),
-        canTurn(device) ? el('button', { type: 'button', class: 'uix-turn', 'data-turn': id, 'data-k': 'turn', 'data-v': id, 'aria-pressed': String(Boolean(S.turned[id])), title: word('turn'), 'aria-label': word('turn') }, [icon('turn')]) : '',
-        hasKeys(device) ? el('button', { type: 'button', class: 'uix-turn', 'data-keys': id, 'data-k': 'keys', 'data-v': id, 'aria-pressed': String(Boolean(S.keys[id])), title: word('keys'), 'aria-label': word('keys') }, [icon('keys')]) : '',
+      line.replaceChildren.apply(line, tools(device).concat(el('button', { type: 'button', class: 'uix-turn', 'data-grow': id, 'data-k': 'grow', 'data-v': id, title: word('grow'), 'aria-label': word('grow') + ': ' + device.label }, [icon('grow')]),
         el('span', { class: 'uix-sizes' }, [el('span', { class: 'uix-num', dir: 'ltr', text: device.w + ' × ' + device.h }),
-        pane(device).h < device.h ? el('span', { class: 'uix-num', title: word('roomT'), text: word('room', { n: pane(device).w + ' × ' + pane(device).h }) }) : '', el('span', { class: 'uix-num uix-scale' }), frame.badge || '']));
+        pane(device).h < device.h ? el('span', { class: 'uix-num', title: word('roomT'), text: word('room', { n: pane(device).w + ' × ' + pane(device).h }) }) : '', el('span', { class: 'uix-num uix-scale' }), frame.badge || ''])));
       frame.iframe.title = device.model + ', ' + device.w + ' × ' + device.h;
       frame.section.setAttribute('aria-label', device.label);
     });
@@ -605,7 +609,21 @@
     });
     return rows.map(function (row) { return { list: row, scale: S.size === 'real' ? Math.min(1, (room - 1) / Math.max.apply(null, row.map(widthOf))) : scale(row) }; });
   }
+  /* The big view may show a device that the row leaves out. Leaving it brings the row back as it was. */
+  function ensure(id) {
+    if (frames[id]) return;
+    $('stage').append(deviceBlock(device0(id)));
+    captions();
+    frames[id].iframe.srcdoc = data.frameDoc;
+  }
+  function settle() {
+    var wanted = shownDevices().map(function (one) { return one.id; });
+    Object.keys(frames).forEach(function (id) { if (wanted.indexOf(id) === -1) { frames[id].section.remove(); delete frames[id]; } });
+    captions();
+    fit();
+  }
   function fit() {
+    if (window.UIXBIG.fit()) return;
     var stage = $('stage'), room = stage.clientWidth, gap = window.innerWidth <= 640 ? 18 : 30;
     if (FLUID || !room || !Object.keys(frames).length) return;
     stage.style.columnGap = gap + 'px';
@@ -671,6 +689,7 @@
     if (rebuild || !Object.keys(frames).length) buildStage();
     captions();
     fit();
+    window.UIXBIG.draw();
     vision();
     badge();
     sendAll(S);
@@ -686,8 +705,9 @@
     if (where.screen && where.screen !== S.scr && has(screens, where.screen)) { S.scr = where.screen; S.st = ''; change = true; }
     if (where.state && where.state !== S.st) { S.st = where.state; change = true; }
     Object.keys(where.ax || {}).forEach(function (id) { if (S.ax[id] !== where.ax[id]) { S.ax[id] = where.ax[id]; change = true; } });
-    var first = where.device && has(devices, where.device) && S.dev !== 'all' && S.dev !== where.device;
+    var first = where.device && has(devices, where.device) && S.dev !== 'all' && S.dev !== where.device && !window.UIXBIG.on;
     if (first) S.dev = 'all';
+    if (window.UIXBIG.on && where.device && has(devices, where.device)) window.UIXBIG.show(where.device);
     spots += 1;
     spot = { n: spots, target: where.part, code: point.code, title: point.title, back: point.back, wanted: where.device, seen: {}, id: '', silent: point.silent };
     if (change) forgetAddress();
@@ -712,9 +732,10 @@
       var rect = spot.seen[id];
       return !rect ? -1 : (spot.wanted === id ? 10 : 0) + (rect.part > 0.6 ? 2 : rect.part) - ids.indexOf(id) / 1000;
     };
+    if (window.UIXBIG.on) ids = ids.filter(function (id) { return id === window.UIXBIG.on; });
     var best = ids.filter(function (id) { return rank(id) > 0.2; }).sort(function (a, b) { return rank(b) - rank(a); })[0];
     if (!best) {
-      if (!late && Object.keys(spot.seen).length < ids.length) return;
+      if (!late && ids.some(function (id) { return !(id in spot.seen); })) return;
       var back = spot.back;
       dropSpot();
       if (back) back(word('nowhere'));
@@ -730,7 +751,8 @@
     placeSpot();
     var box = $('uix-spot').getBoundingClientRect(), top = ($('wb').hasAttribute('data-stick') ? $('wb').offsetHeight : 0) + 56, room = window.innerHeight - top - 40;
     var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: Math.max(0, box.top + window.scrollY - top - Math.max(0, (room - box.height) / 2)), behavior: calm ? 'auto' : 'smooth' });
+    if (window.UIXBIG.on) { window.UIXBIG.reach(box); placeSpot(); }
+    else window.scrollTo({ top: Math.max(0, box.top + window.scrollY - top - Math.max(0, (room - box.height) / 2)), behavior: calm ? 'auto' : 'smooth' });
     if (!calm && $('uix-spot').animate) $('uix-spot').animate([{ boxShadow: '0 0 0 0 currentcolor' }, { boxShadow: '0 0 0 14px transparent' }], { duration: 900, iterations: 4, easing: 'ease-out' });
     close.focus({ preventScroll: true });
   }
@@ -771,7 +793,7 @@
 
   /* Another board of the same folder, and nothing else. */
   function openBoard(file) {
-    if (/^[\w.-]+\.html(?:#.*)?$/.test(file)) location.assign(file);
+    if (/^[\w.-]+\.html(?:#.*)?$/.test(file)) location.assign(window.UIXBIG.with(file));
   }
 
   window.addEventListener('message', function (event) {
@@ -793,6 +815,8 @@
       render();
     } else if (message.type === 'where') {
       heard(id, message);
+    } else if (message.type === 'key' || message.type === 'two') {
+      window.UIXBIG.hear(message);
     } else if (message.type === 'texts') {
       places = message.found || {};
       asking.splice(0).forEach(function (done) { done(places); });
@@ -1179,6 +1203,7 @@
 
   function set(key, value) {
     var rebuild = false;
+    if (key === 'dev' && window.UIXBIG.on) { dropSpot(); window.UIXBIG.show(value); return; }
     if (key === 'lang' || key === 'theme' || key === 'st' || key === 'size') S[key] = value;
     else if (key === 'scr') { S.scr = value; S.st = ''; }
     else if (key === 'dev') { rebuild = value !== S.dev; S.dev = value; }
@@ -1208,13 +1233,13 @@
     keepFocus(function () { render(); });
   });
   document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && spot && !window.UIXPANEL.open()) { var back = spot.back; dropSpot(); if (back) back(); }
+    if (event.key === 'Escape' && spot && !window.UIXPANEL.open()) { var back = spot.back; event.preventDefault(); dropSpot(); if (back) back(); }
   });
   /* Arrow keys, Home and End move inside a group; Tab still reaches every button. */
   document.addEventListener('keydown', function (event) {
     var button = event.target.closest && event.target.closest('.seg button');
     if (!button || event.ctrlKey || event.metaKey || event.altKey) return;
-    var all = Array.prototype.slice.call(button.parentElement.children), at = all.indexOf(button);
+    var all = Array.prototype.filter.call(button.parentElement.children, function (one) { return one.matches('button:not(:disabled)'); }), at = all.indexOf(button);
     var ahead = getComputedStyle(button.parentElement).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
     var behind = ahead === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft';
     var to = event.key === ahead ? at + 1 : event.key === behind ? at - 1 : event.key === 'Home' ? 0 : event.key === 'End' ? all.length - 1 : null;
@@ -1236,11 +1261,12 @@
     chrome();
     /* The address with ?print=1 is the printed form of the board. export.py opens it for a PDF. */
     if (new URLSearchParams(location.search).get('print') === '1') openPaper(); else if (!INDEX) render(true);
+    if (!FLUID && !paper) window.UIXBIG.start();
     window.addEventListener('hashchange', toRules);
     toRules();
     window.addEventListener('hashchange', function () { if (!paper && fromAddress()) render(); });
     new ResizeObserver(fit).observe($('stage'));
-    new ResizeObserver(function () { stick(); placeSpot(); }).observe($('wb'));
+    new ResizeObserver(function () { stick(); window.UIXBIG.place(); placeSpot(); }).observe($('wb'));
     /* A new width, a scroll bar that appears, or the real font: the lines are counted again. */
     var again = function () { if (FLUID) stick(); else controls(); placeSpot(); }, width = document.documentElement.clientWidth;
     window.addEventListener('resize', again);
@@ -1259,7 +1285,9 @@
   }
 
   window.UIXHOST = { S: S, set: set, render: render, report: report, get data() { return data; }, tool: tool, setTool: setTool, toolTheme: toolTheme, see: see, whereTexts: whereTexts, copyText: copyText,
-    statusOf: statusOf, statusLabel: statusLabel, nice: nice, bar: bar, print: printBoard, devices: function () { return ordered(); } };
+    statusOf: statusOf, statusLabel: statusLabel, nice: nice, bar: bar, print: printBoard, devices: function () { return ordered(); },
+    /* for the big view */
+    frames: function () { return frames; }, device: device0, real: real, lay: lay, widthOf: widthOf, isMonitor: isMonitor, EDGE: EDGE, tools: tools, ensure: ensure, settle: settle, placeSpot: placeSpot, choices: controls, refocus: keepFocus };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else setTimeout(start, 0);
 })();

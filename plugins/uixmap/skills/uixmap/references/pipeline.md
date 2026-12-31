@@ -129,6 +129,7 @@ gates.py cost report
 | Paste | The questions board | The pasted text |
 | 2 | The summary | The user accepts or changes the tree |
 | 3 | Matched rules | The user settles the conflicts |
+| Sketch | The reading of a drawing, then the two drawings | A plain yes, then the drawing they take |
 | Look | The drawn directions | A reply that names a direction, saved with `look.py choose` |
 | Board | Each base board, each batch of pages | The same, for the boards and new rules on the list |
 | Issues | The list of gaps | A plain yes to this list, asked alone |
@@ -138,6 +139,10 @@ If the user said "do not ask me", choose the proposed option at stops 0, 2 and 3
 ## User notes, at any time
 
 A correction, a taste, a fact about the business: save the exact words with `rules.py note add` before you judge them. A note about UIX-Map itself goes to `rules.py note add --about uixmap`. If the note is right, fits this product and holds in more than one place, it becomes a project rule and the user sees its wording. The steps are in `project-rules.md`.
+
+## A sketch of the owner, at any time
+
+A photo of a drawing on paper, or any rough picture of a screen, is an idea to improve: read it, let the owner confirm the reading, draw it twice, let them choose. The steps are in `sketches.md`. A picture of a finished design is not a sketch.
 
 ## Only trying it out
 
