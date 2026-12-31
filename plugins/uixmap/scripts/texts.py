@@ -69,7 +69,7 @@ def limit_of(limits, key):
     """The limit of a key: its own, or the one of the longest prefix that has one."""
     best = None
     for name, row in (limits if isinstance(limits, dict) else {}).items():
-        if (key == name or key.startswith(name.rstrip(".") + ".")) and (best is None or len(name) > len(best[0])):
+        if (key == name.rstrip(".") or key.startswith(name.rstrip(".") + ".")) and (best is None or len(name) > len(best[0])):
             best = (name, row)
     chars = best[1].get("chars") if best and isinstance(best[1], dict) else best[1] if best else None
     return chars if isinstance(chars, int) and not isinstance(chars, bool) else None

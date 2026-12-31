@@ -1038,8 +1038,8 @@ def on_stop(data, project):
 
     pinned = _json(project, "_engine/engine.lock.json").get("engine")
     if pinned and pinned != uixlib.ENGINE_VERSION:
-        return tell_once("Engine in the project is %s, plugin is %s. Not built. Ask the user before scaffold.py engine "
-                         "--upgrade." % (pinned, uixlib.ENGINE_VERSION))
+        return tell_once("Engine in the project is %s, plugin is %s. Not built. Say what upgrade.py try finds, and ask the user "
+                         "before upgrade.py run." % (pinned, uixlib.ENGINE_VERSION))
     try:
         import build
         result = build.run_build(project, boards=mine)

@@ -1,0 +1,125 @@
+"""upgrade.py: an older project comes to this version, keeps its approvals, and can go back."""
+import json
+import os
+import re
+import shutil
+import tempfile
+import unittest
+
+import p1_helpers as h
+
+import uixlib
+
+BOARD = "app/10-sample"
+PAGE = "pages/app/sample-list/page.html"
+
+
+class Upgrade(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        """A project of a version that knew no C18, with one approved board and one text written on its page."""
+        cls.first = os.path.realpath(tempfile.mkdtemp())
+        cls.addClassCleanup(shutil.rmtree, cls.first)
+        project = h.make_min(cls.first, config={"demo": False})
+        h.understanding(project)
+        h.edit_text(project.path(PAGE), lambda s: s.replace("</main>", "<p>Written here</p></main>"))
+        cls.check(h.run("scaffold", "engine", "--project", cls.first))
+        engine = project.path("_engine")
+        for name, old, new in (("uixlib.py", r'ENGINE_VERSION = "[\d.]+"', 'ENGINE_VERSION = "0.1.0"'), ("check.py", r'\("C18", c18, "[^"]+"\), ', "")):
+            path = os.path.join(engine, name)
+            with open(path, encoding="utf-8") as fh:
+                text, n = re.subn(old, new, fh.read())
+            assert n == 1, name
+            uixlib.write_text(path, text)
+        h.edit_json(os.path.join(engine, "engine.lock.json"), lambda lock: lock.update(
+            engine="0.1.0", files={rel: uixlib.sha256_file(os.path.join(engine, *rel.split("/"))) for rel in lock["files"]}))
+        cls.check(h.run("build", "approve", "--id", "understanding/app", "--words", "Test words: I approve app", "--project", cls.first))
+        h.edit_json(project.path("approvals.json"), lambda d: d["approvals"].append(
+            {"id": BOARD, "kind": "board", "v": 1, "sha256": "0" * 64, "groups": {}, "needs": {}, "words": "Test words: I approve " + BOARD, "date": "2026-05-01", "at": "2026-05-01T10:00:00Z"}))
+        import build
+        source = build.Source(project)
+        entry, _ = build._entry(project, source, BOARD)
+        h.edit_json(project.path("approvals.json"), lambda d: d["approvals"][-1].update(sha256=entry["sha256"], groups=entry["groups"], needs=entry["needs"], v=2))
+        h.edit_json(project.path("boards.json"), lambda d: d["boards"][0].update(status="approved"))
+
+    @staticmethod
+    def check(result):
+        if result[0]:
+            raise AssertionError(result[1] + result[2])
+
+    def setUp(self):
+        self.tmp = os.path.join(os.path.realpath(tempfile.mkdtemp()), "p")
+        self.addCleanup(shutil.rmtree, os.path.dirname(self.tmp))
+        shutil.copytree(self.first, self.tmp)
+        self.project = uixlib.find_project(self.tmp)
+
+    def run_it(self, name, code=0):
+        got, out, err = h.run("upgrade", name, "--json", "--project", self.tmp)
+        self.assertEqual(got, code, out + err)
+        return json.loads(out) if out.strip() else err
+
+    def files(self):
+        out = {}
+        for folder, _, names in os.walk(self.project.design):
+            for name in names:
+                path = os.path.join(folder, name)
+                if "__pycache__" not in path and os.sep + "dist" + os.sep not in path:
+                    out[os.path.relpath(path, self.project.design)] = uixlib.sha256_file(path)
+        return out
+
+    def test_trying_changes_nothing(self):
+        before = self.files()
+        said = self.run_it("try")
+        self.assertEqual((said["from"], said["to"], said["approved"], said["kept"]), ("0.1.0", uixlib.ENGINE_VERSION, 1, 1), said)
+        self.assertGreaterEqual(said["later"], 1)
+        self.assertEqual(self.files(), before)
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, ".uixmap-backup")))
+
+    def test_the_yes_stays_and_new_demands_wait(self):
+        before = self.files()
+        said = self.run_it("run")
+        self.assertEqual((said["lost"], said["kept"]), ([], 1))
+        entry = uixlib.read_json(self.project.path("approvals.json"))["approvals"][-1]
+        self.assertEqual((entry["words"], entry["date"], entry["carried"]["from"]), ("Test words: I approve " + BOARD, "2026-05-01", "0.1.0"))
+        after = self.files()
+        changed = {rel for rel in before if after.get(rel) != before[rel] and not rel.startswith("_engine")}
+        self.assertLessEqual(changed, {"approvals.json", os.path.join("tokens", "tokens.css"), os.path.join("tokens", "tokens.lock.json")}, "nothing that was designed or written")
+        import check
+        rows = [f for f in check.run(self.project) if f.check == "C18"]
+        self.assertEqual([f.level for f in rows], ["warning"])
+        h.edit_text(self.project.path(PAGE), lambda s: s.replace("</main>", "<p>New one</p>\n<p>Written here</p></main>"))
+        rows = sorted((f.level, "New one" in f.message) for f in check.run(self.project) if f.check == "C18")
+        self.assertEqual(rows, [("error", False), ("error", True), ("warning", False)], "a mistake made again is an error")
+        self.assertIn("already", self.run_it("run", 2), "a second run would hide them")
+        left = self.run_it("list")
+        self.assertIn("voice", [one["what"] for one in left["project"]])
+        self.assertEqual(left["boards"][BOARD]["C18"], 3)
+
+    def test_going_back(self):
+        before = self.files()
+        self.run_it("run")
+        uixlib.write_text(self.project.path("mine.txt"), "later work")
+        said = self.run_it("undo")
+        self.assertEqual(self.files(), before)
+        self.assertTrue(os.path.isfile(os.path.join(said["kept"], "mine.txt")), "later work is not lost")
+
+    def test_an_error_on_the_way_puts_everything_back(self):
+        import upgrade
+        before, real = self.files(), upgrade._carry
+        self.addCleanup(setattr, upgrade, "_carry", real)
+
+        def broken(*_):
+            raise ValueError("no")
+        upgrade._carry = broken
+        with self.assertRaises(ValueError):
+            upgrade.run(self.project)
+        self.assertEqual(self.files(), before)
+
+    def test_a_board_that_waited_still_waits(self):
+        h.edit_text(self.project.path(PAGE), lambda s: s + "<!-- changed after the yes -->\n")
+        said = self.run_it("run")
+        self.assertEqual((said["approved"], said["waiting"]), (0, [BOARD]))
+
+
+if __name__ == "__main__":
+    unittest.main()

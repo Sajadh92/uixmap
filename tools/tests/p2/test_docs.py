@@ -60,6 +60,7 @@ COMMANDS = {
     "export.py": {"i18n", "pdf"},
     "backend.py": {"compile", "collect", "cover", "check", "contract", "opportunities", "gap", "issues"},
     "texts.py": {"list", "csv", "read", "apply", "rename"},
+    "upgrade.py": {"try", "run", "list", "undo"},
     "sketch.py": {"add", "read", "confirm", "draft", "choose", "list"},
     "gates.py": {"scripts", "collect", "check", "finding", "status", "cost", "budget", "review"},
 }

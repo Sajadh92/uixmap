@@ -255,6 +255,12 @@ def read_data(html_path):
     return json.loads("".join(parser.text))
 
 
+def edit_text(path, fn):
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    uixlib.write_text(path, fn(text))
+
+
 def edit_json(path, fn):
     """Change a JSON file: fn(obj) edits it in place, or returns the new object."""
     obj = uixlib.read_json(path)

@@ -97,11 +97,12 @@ SCHEMAS = {
                                                   "roles": [_LABEL]}]},
     "boards.json": {"v": ANY, "boards": [dict.fromkeys(("id", "interface", "kind", "title", "titles", "purpose", "purposes", "needs", "status",
                                                         "version", "twin"))]},
-    "approvals.json": {"v": ANY, "approvals": [dict(dict.fromkeys(("id", "kind", "v", "sha256", "groups", "needs", "words",
+    "approvals.json": {"v": ANY, "approvals": [dict(dict.fromkeys(("id", "kind", "v", "sha256", "groups", "needs", "words", "carried",
                                                                    "at", "date")), said=_SAID)]},
     "data/viewports.json": {"v": ANY, "devices": [dict.fromkeys(("id", "label", "w", "h", "touch", "touchMin",
                                                                  "group"))]},
     "data/voice.json": {"v": ANY, "langs": ANY}, "data/text-codes.json": {"v": ANY, "codes": ANY}, "versions.json": {"v": ANY, "boards": ANY},
+    "upgrade.json": dict.fromkeys(("v", "from", "to", "at", "rules", "later")),
     "rules/waivers.json": {"v": ANY, "waivers": [_WAIVER]},
     "rules/retired.json": {"v": ANY, "ids": ANY},
     "tokens/primitives.json": {"v": ANY, "color": ANY},
@@ -1614,6 +1615,14 @@ def _word_props(value, name=""):
         yield name, value
 
 
+def _whole_tags(text):
+    """A piece of markup from a script, without the tag that the piece before began or the next one ends: '" id="a"><b>' and '<div class="x'."""
+    head = text.partition("<")[0]
+    if ">" in head:
+        text = text[head.rindex(">") + 1:]
+    return re.sub(r"<[a-zA-Z/!][^<>]*$", "", text)
+
+
 def c18(ctx):
     """A text that is written in the source has no code: no table shows it, nobody can send it out, no language replaces it."""
     found, fixed = [], _fixed_words(ctx)
@@ -1628,7 +1637,7 @@ def c18(ctx):
         if not owner or owner[0] == "base":
             continue
         docs = [(1, ctx.doc(rel))] if not rel.endswith(".js") else \
-            [(line, Doc(text)) for line, text in ctx.script(rel).strings if re.search(r"<[a-zA-Z][\w-]*[\s>/\0]", text)]
+            [(line, Doc(_whole_tags(text))) for line, text in ctx.script(rel).strings if re.search(r"<[a-zA-Z][\w-]*[\s>/\0]", text)]
         for first, doc in docs:
             for line, text in doc.spoken:
                 words_left = "" if re.fullmatch(r"@[\w-]+(\.[\w-]+)*", text.strip()) else left(text)
@@ -1746,6 +1755,7 @@ def run_all(project, boards=None, only=None, strict=False, proposed=()):
             found += sorted(dict.fromkeys(check(ctx)), key=lambda f: (f.path, f.line))
     if only is None or "R" in only:
         found += rules_report(ctx)
+    found = uixlib.for_later(project, found)
     if boards is not None:
         mine = [b for b in ctx.boards if b["id"] in boards]
         found = [f for f in found if any(uixlib.concerns(f, b) for b in mine) or not mine and not f.board]
@@ -1778,7 +1788,7 @@ def main(argv=None):
     names = [name for name, _, _ in CHECKS] + ["R"]
     bad = [c for c in only or [] if c not in names]
     if bad or only == []:
-        print("Unknown check \"%s\". Use C01 to C17, or R." % (bad[0] if bad else ""), file=sys.stderr)
+        print("Unknown check \"%s\". Use C01 to C19, or R." % (bad[0] if bad else ""), file=sys.stderr)
         return 2
     try:
         found, not_checked = run_all(uixlib.find_project(args.project), args.board, only, args.strict)

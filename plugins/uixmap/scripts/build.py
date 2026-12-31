@@ -588,6 +588,9 @@ class Content:
                                              % (error or "rules.py gave no answer"), self.id))
         shown = {k: (spec or {}).get(k) for k in ("owner_rules", "method_rules", "exceptions")}
         shown["owner_rules"] = [r for r in shown["owner_rules"] or [] if r.get("id") not in inline]
+        # The words of the library and the rules that UIX-Map keeps for itself are not the design: a decision is.
+        shown["method_rules"] = [{k: v for k, v in r.items() if k not in ("ar", "en", "official", "source_label")}
+                                 for r in shown["method_rules"] or [] if r.get("as") != "kept"]
         self.projected["rules"] = [[r for r in rows if r.get("id") not in inline], shown]
         return rows, spec
 
@@ -952,7 +955,7 @@ class Content:
         mapping = {rel: sha for rel, sha in self.reader.inputs.items()
                    if rel not in parts and rel not in self.around
                    and not rel.startswith(("rules/", "understanding/", "shell/bar.", "_engine/assets/shell/bar."))}
-        mapping = {rel: sha for rel, sha in mapping.items() if not is_chrome(rel)}
+        mapping = {rel: sha for rel, sha in mapping.items() if not is_chrome(rel) and rel.rstrip("/?") != wording.CODES}     # a new text elsewhere is no change here
         mapping.update({rel: digest(part) for rel, part in parts.items()})
         groups = {name: {} for name in GROUPS}
         for rel, sha in mapping.items():
@@ -1432,10 +1435,11 @@ def status(project):
 
 
 def stale_by_rule(project):
-    """Boards with a decision about a rule whose text changed since."""
+    """Boards with a decision about a rule whose text changed since. Better words that came with an upgrade do not count."""
     found, _error = call_rules(project, "check")
-    rows = (found or {}).get("stale") or []
-    return {b for row in rows if isinstance(row, dict) for b in row.get("boards") or []}
+    rows, known = (found or {}).get("stale") or [], uixlib.upgrade_of(project).get("rules") or {}
+    return {b for row in rows if isinstance(row, dict) for b in row.get("boards") or []
+            if row.get("new_h") != (known.get(row.get("id")) or {}).get("h") or b not in (known.get(row.get("id")) or {}).get("boards", [])}
 
 
 def with_rules(board, entry, approvals, old_rules):
@@ -1504,7 +1508,7 @@ def _faults(project, source, entry, findings):
         return
     import check
     content, board = findings[-1], source.by_id[id]
-    findings = findings[:-1]
+    findings = uixlib.for_later(project, findings[:-1])
     as_shown = () if board["kind"] == "index" else (id,)
     findings += [f for f in check.run(project, boards=[id], proposed=as_shown) if f.check != "C16"]
     if as_shown and board.get("status") not in ("proposed", "approved"):    # else rules.py has said it already
@@ -1950,7 +1954,7 @@ def _run(project, only, every, dirty_only, discard_edits):
             continue
         entries[name] = entry
         if name in touched:
-            findings += [Finding(*f) for f in entry.get("found") or []]
+            findings += uixlib.for_later(project, [Finding(*f) for f in entry.get("found") or []])
         if name in scope:
             action, why, frames = "unchanged", [], []
             if name in contents:

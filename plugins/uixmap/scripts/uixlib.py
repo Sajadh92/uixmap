@@ -18,7 +18,7 @@ import time
 import unicodedata
 from typing import NamedTuple
 
-ENGINE_VERSION = "0.1.0"
+ENGINE_VERSION = "0.2.0"
 STATUS_WORDS = ("todo", "wip", "proposed", "approved", "stale", "retired")
 BACKEND_WORDS = ("yes", "partial", "missing", "later", "changed", "done")
 STRESS_WORDS = ("normal", "long", "big", "empty", "one", "many")
@@ -515,6 +515,33 @@ def concerns(finding, board):
     if finding.board:
         return finding.board == board["id"]
     return not (board.get("kind") in NO_PARTS and finding.path.startswith(PARTS))
+
+
+UPGRADE = "upgrade.json"        # written by upgrade.py: what only the new version asks for
+
+
+def upgrade_of(project):
+    try:
+        data = read_json(project.path(UPGRADE))
+    except (FileNotFoundError, BadJson):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def for_later(project, findings):
+    """The same findings, where an error that came with a new version of UIX-Map, and not with the work, is a warning.
+
+    Each one counts once: the same mistake made again is an error.
+    """
+    waiting = [(r.get("check"), r.get("path"), r.get("message")) for r in upgrade_of(project).get("later") or [] if isinstance(r, dict)]
+    out = []
+    for f in findings:
+        key = (f.check, f.path, f.message)
+        if f.level == "error" and key in waiting:
+            waiting.remove(key)
+            f = f._replace(level="warning")
+        out.append(f)
+    return out
 
 
 def format_finding(f):

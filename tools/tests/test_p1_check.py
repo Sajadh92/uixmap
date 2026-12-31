@@ -561,6 +561,13 @@ class Words(Case):
         self.html("<p data-fixed>Hello there</p><p>Sample project</p><code>--space</code><p>12 / 34</p>")
         self.assertEqual(self.found("C18"), [])
 
+    def test_c18_a_tag_that_a_script_builds_from_pieces(self):
+        """Python 3.9 gives an unfinished tag back as text. A real project had 21 of these."""
+        self.edit(PAGE, lambda p: p.update(js="page.js"))
+        self.write(JS, "var a = '<div class=\"card big' + more + '\"><i class=\"icon small' + b + '\" data-look=\"one two\"><b>' + c;\n")
+        self.assertEqual(self.found("C18"), [])
+        self.assertEqual([check._whole_tags(t) for t in ('<div class="card big', '" title="one two"><b>Hi</b>', '<p>A > B</p>')], ["", "<b>Hi</b>", "<p>A > B</p>"])
+
     def test_c18_a_text_in_the_script_and_in_the_props(self):
         self.write(JS, "UIX.page(function(ctx){ ctx.root.innerHTML = '<b title=\"x\">Save it</b>'; });\n")
         self.edit(PAGE, lambda p: p.update(js="page.js", props={"title": "Written here", "other": "@list.title", "size": "large"}))

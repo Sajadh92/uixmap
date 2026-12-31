@@ -174,4 +174,4 @@ Advise each helper once. Do not repeat it.
 | The project's code | `understanding.py changed`, read only those files, update the understanding if a fact changed, and get a new approval for it |
 | An answer | Skill `uixmap-settings` |
 | An approved base board | The boards that need it go to review. Show them again |
-| The plugin's engine | Show the two versions and ask before `scaffold.py engine --upgrade`. All boards are rebuilt, and approved ones go to review |
+| The plugin's engine | `upgrade.py try`, then ask, then `upgrade.py run`. Approved boards stay approved: `upgrade.md` |
