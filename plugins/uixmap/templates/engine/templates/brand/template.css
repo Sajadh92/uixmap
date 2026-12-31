@@ -34,6 +34,7 @@
 .t-brand-gallery{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(190px,auto);grid-auto-flow:dense;gap:14px;margin-block-end:14px}
 .t-brand-tile{position:relative;grid-column:span var(--_span,4);display:grid;grid-template-columns:minmax(0,1fr);min-inline-size:0}
 .t-brand-tile[data-size="big"]{grid-column:span 7;grid-row:span 2}
+.t-brand-tile[data-size="alone"]{grid-column:1/-1;grid-row:span 2}
 .t-brand-tile[data-size="wide"]{grid-column:span 5}
 .t-brand-tile[data-size="side"]{grid-column:span 5;grid-row:span 2}
 .t-brand-tile[data-size="big"]:last-child{grid-column:1/-1}

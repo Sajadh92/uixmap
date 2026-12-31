@@ -36,9 +36,9 @@ _WIDE = "批准|同意|承認|승인|동의|अनुमोदित|मंज�
 VERB = re.compile("%s%s%s|%s" % (_W, _VERB, _E, _WIDE), re.I)
 # Short words count only at the start or the end of a clause: not in "the ok button".
 _SHORT = (r"yes|yep|yeah|ok|okay|sure(?! (?:is|it|that|this|the|if))|go ahead|looks good(?: to me)?|lgtm|oui|d'accord|s[ií]|sim|ja|tak|evet|"
-          r"tamam|da|да|er[eê]|bel[eê]|نعم|تمام|ماشي|(?:هم )?زين|[اأ]وكي?|حسنا|ايه?|إيه?|بەڵێ|بله|باشە|ہاں|جی ہاں|כן")
+          r"tamam|da|да|er[eê]|bel[eê]|نعم|تمام|ماشي|(?:هم )?زين|صح|مضبوط|صحيح|[اأ]وكي?|حسنا|ايه?|إيه?|بەڵێ|بله|باشە|ہاں|جی ہاں|כן")
 SHORT = re.compile(r"^\W*(?:%s)(?!\w)|(?<!\w)(?:%s)(?:\W+X)?\W*$" % (_SHORT, _SHORT), re.I)
-ANY_CHANGE = re.compile(r"^\W*[اإ]ي\s+(?!القائمة|نعم|تمام)", re.I)          # "اي" is also "any"
+ANY_CHANGE = re.compile(r"^\W*[اإ]ي\s+(?!القائمة|نعم|تمام|صح|مضبوط|صحيح|زين|ماشي)", re.I)          # "اي" is also "any"
 # "yes" and then something else than going on.
 OTHER_WISH = _words(r"let me|let's|think\w*|check|first|what|why|how|who|where|stop|wait|hold|later|redo|delete|remove|cancel|discard|undo|change|fix|wrong|ugly|bad|look at|i (?:see|saw|get it|"
                     r"understand|understood)|[اأ]?نتظر\w*|وق[فّ]\w*|[اأ]وقف\w*|[اأ]حذف\w*|غي[رّ]\w*|غلط|بعدين|فهمت|warte|attends?|espera|"

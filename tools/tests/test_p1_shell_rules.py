@@ -153,5 +153,27 @@ class ShellObeysTheRules(unittest.TestCase):
             self.assertIn(word, SCRIPTS["selfcheck.js"])
 
 
+class OneOfAKind(unittest.TestCase):
+    """What a project with few things shows: no half row left empty, and no line turned around by a code in it."""
+
+    def test_one_logo_takes_the_whole_row(self):
+        folder = os.path.join(SHELL, "..", "templates", "brand")
+        with open(os.path.join(folder, "template.css"), encoding="utf-8") as fh:
+            self.assertRegex(fh.read(), r'data-size="alone"\]\{grid-column:1/-1')
+        with open(os.path.join(folder, "template.js"), encoding="utf-8") as fh:
+            self.assertIn("files.length === 1 ? 'alone'", fh.read())
+
+    def test_a_code_does_not_choose_the_direction_of_its_line(self):
+        for name in ("spec.js", "doc.js"):
+            with open(os.path.join(SHELL, name), encoding="utf-8") as fh:
+                for made in re.findall(r"el\('code', \{[^}]*\}", fh.read()):
+                    self.assertIn("dir: 'ltr'", made, name)
+
+    def test_the_line_of_a_board_is_in_the_language_of_the_reader(self):
+        for name in ("map.js", "host.js"):
+            with open(os.path.join(SHELL, name), encoding="utf-8") as fh:
+                self.assertIn(".purposes || {})[", fh.read(), name)
+
+
 if __name__ == "__main__":
     unittest.main()

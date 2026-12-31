@@ -59,8 +59,13 @@
         return el('a', { href: '#at-' + one.id }, [el('b', { dir: 'auto', text: one.title }), pills(one.boards), el('small', { class: 'uix-num', text: w('approved', { n: done(one.boards), m: one.boards.length }) })]);
       })) : el('a', { class: 'uix-jump', href: '#at-' + mine[0].id }, [w('see'), icon('down')])]);
   }
+  /* what is drawn speaks for itself with its summary, but a line in the reader's language comes before one in another */
+  function lineOf(board, todo) {
+    var own = (board.purposes || {})[host.data.project.barLang];
+    return todo || own ? own || board.purpose || board.line : board.line || board.purpose;
+  }
   function card(board) {
-    var now = panel.status(board), todo = now === 'todo', line = todo ? board.purpose || board.line : board.line || board.purpose, notes = [board.dirty && !todo ? w('dirty') : '', board.errors ? w('errors', { n: board.errors }) : ''].filter(Boolean);
+    var now = panel.status(board), todo = now === 'todo', line = lineOf(board, todo), notes = [board.dirty && !todo ? w('dirty') : '', board.errors ? w('errors', { n: board.errors }) : ''].filter(Boolean);
     if (shape !== 'cards') return short(board, now, todo);
     /* Both sides carry something: what the board is at the start, how it stands and since when at the end. */
     return el(todo ? 'div' : 'a', { class: 'uix-board', href: todo ? null : board.file }, [el('span', {}, [number(board, now, 'pin'),
@@ -102,7 +107,7 @@
     });
     var table = el('table', { class: 'uix-list' }, [el('thead', {}, [el('tr', {}, heads)])].concat(groups.map(function (group) {
       return el('tbody', { 'data-part': group.part }, [el('tr', { class: 'uix-band' }, [el('th', { scope: 'colgroup', colspan: 5, id: 'at-' + group.id }, [el('span', { dir: 'auto', text: group.title }), el('small', { text: count(group.boards.length) })])])].concat(sorted(group.boards).map(function (board) {
-        var now = panel.status(board), todo = now === 'todo', line = todo ? board.purpose || board.line : board.line || board.purpose, date = since(board, todo);
+        var now = panel.status(board), todo = now === 'todo', line = lineOf(board, todo), date = since(board, todo);
         var notes = [board.dirty && !todo ? w('dirty') : '', board.errors ? w('errors', { n: board.errors }) : ''].filter(Boolean).join(' · ');
         return el('tr', {}, [el('td', {}, [number(board, now)]), el('th', { scope: 'row' }, [el(todo ? 'span' : 'a', { dir: 'auto', href: todo ? null : board.file, text: board.title }), line ? el('small', { class: 'uix-tight', dir: 'auto', text: line }) : null, notes ? el('small', { class: 'uix-bad', text: notes }) : null]),
           el('td', {}, [el('span', { dir: 'auto', text: line || '' })]), el('td', {}, [panel.statusChip(board), date ? el('small', { class: 'uix-tight' }, [date.cloneNode(true)]) : null]), el('td', {}, [date])]);
@@ -180,7 +185,7 @@
     document.getElementById('stage').hidden = true;
     document.getElementById('uix-skip').setAttribute('href', '#spec');
     /* The name of the project is in the first box, so it is not said again: what it is and how far it is stand beside it. */
-    document.getElementById('uix-about').replaceChildren(el('div', {}, [el('p', { dir: 'auto', text: (data.summary || [])[0] || w('lead') }), data.project.demo ? el('p', { class: 'uix-quiet', text: w('demoNote') }) : null]), figures(boards));
+    document.getElementById('uix-about').replaceChildren(el('div', {}, [el('p', { dir: 'auto', text: (data.board.purposes || {})[data.project.barLang] || (data.summary || [])[0] || w('lead') }), data.project.demo ? el('p', { class: 'uix-quiet', text: w('demoNote') }) : null]), figures(boards));
     document.getElementById('uix-head').replaceChildren(
       el('div', { class: 'uix-map' }, PARTS.map(function (part) { var one = fold(part, groups, at); if (one) at += 300; return one; })));
     var spec = document.getElementById('spec'), find = panel.finder(state, function (left) { drawGroups(list, left); }, boards);

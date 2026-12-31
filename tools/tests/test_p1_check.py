@@ -165,6 +165,11 @@ class TextChecks(Case):
         self.edit(STRINGS, lambda s: s.update(spare="Spare"))
         self.fails("C05", 'String "spare" is not used.', "warning")
 
+    def test_c05_a_key_fetched_by_a_short_function_is_used(self):
+        self.edit(STRINGS, lambda s: s.update(spare="Spare"))
+        self.write(JS, "export default (p, ctx) => { const say = (k) => ctx.t(k); return say('spare') + ctx.t('list.title'); };\n")
+        self.assertEqual([f.message for f in self.found("C05") if "is not used" in f.message], [])
+
 
 class StyleChecks(Case):
     def test_c02_colours_in_css(self):

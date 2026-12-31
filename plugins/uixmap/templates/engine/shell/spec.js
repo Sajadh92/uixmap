@@ -81,7 +81,7 @@
   /* `code` and **strong** inside a written line; every other sign stays as it is. */
   function inline(text) {
     return String(text).split(/(`[^`]+`|\*\*[^*]+\*\*)/).filter(Boolean).map(function (one) {
-      return /^`.+`$/.test(one) ? el('code', { text: one.slice(1, -1) }) : /^\*\*.+\*\*$/.test(one) ? el('strong', { text: one.slice(2, -2) }) : one;
+      return /^`.+`$/.test(one) ? el('code', { dir: 'ltr', text: one.slice(1, -1) }) : /^\*\*.+\*\*$/.test(one) ? el('strong', { text: one.slice(2, -2) }) : one;
     });
   }
   function bullets(items) { return el('ul', {}, items.map(function (item) { return el('li', {}, [auto(item)]); })); }

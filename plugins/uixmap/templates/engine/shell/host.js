@@ -467,7 +467,7 @@
   }
   function pageHead() {
     if (INDEX) return;
-    $('uix-head').replaceChildren(look.head({ part: look.partOf(board), title: board.title, line: window.UIXSPEC.intro(data) || (data.summary || [])[0], figures: figures(), link: related(), facts: stamp() }));
+    $('uix-head').replaceChildren(look.head({ part: look.partOf(board), title: board.title, line: window.UIXSPEC.intro(data) || (board.purposes || {})[data.project.barLang] || (data.summary || [])[0], figures: figures(), link: related(), facts: stamp() }));
   }
   function footer() { look.foot($('uix-foot'), data.project.barLang, data.project.style); }
   /* The header stays in sight only where it leaves enough room for the design. */
@@ -525,8 +525,11 @@
     var box = $('uix-note');
     box.setAttribute('aria-label', word('note'));
     box.innerHTML = data.note || '';
-    Array.prototype.forEach.call(box.children, function (one) { if (!one.dir) one.dir = 'auto'; });
-    box.hidden = INDEX || !String(data.note || '').trim();
+    /* a note may stand in several languages, each paragraph with its own lang: the reader sees theirs, or the first */
+    var all = Array.prototype.slice.call(box.children), told = all.filter(function (one) { return one.lang; }), mine = told.filter(function (one) { return one.lang === data.project.barLang; });
+    if (told.length) told.forEach(function (one) { if ((mine.length ? mine : told.slice(0, 1)).indexOf(one) < 0) one.remove(); });
+    all.forEach(function (one) { if (!one.dir) one.dir = 'auto'; });
+    box.hidden = INDEX || !box.textContent.trim();
   }
 
   /* ---------------------------------------------------------------- stage and frames */

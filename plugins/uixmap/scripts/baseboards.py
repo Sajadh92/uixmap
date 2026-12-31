@@ -733,7 +733,8 @@ class Check:
                 tell(file(first), "No point shows the screen \"%s\"." % screen.get("id"))
         parts = set()
         for page in facts.pages(name) if board.get("kind") == "screens" else []:
-            parts |= set(re.findall(r"""data-el=\\?["']([\w.-]+)""", "\n".join(map(facts.text, facts.page_files(page)))))
+            # A name may hold spaces. One that a script puts together is not known here.
+            parts |= {m[1].strip() for m in re.findall(r"""data-el=\\?(["'])([^"'\\<>{}$]+)\\?\1""", "\n".join(map(facts.text, facts.page_files(page))))}
         silent = sorted(parts - {s.get("part") for s in shows})
         if silent:
             tell(file(first), "No point shows: %s. Every part of the page has at least one point." % ", ".join(silent))

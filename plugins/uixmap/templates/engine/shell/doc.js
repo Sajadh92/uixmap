@@ -26,6 +26,7 @@
   function cell(one) {
     if (typeof one === 'string') return [words(one)];
     if (one.links) return one.links.map(function (link) { return el('span', { class: 'uix-line' }, cell(link)); });
+    if (one.token) return marks([one.token]);   /* the name of a value, never a file */
     if (one.href) return [el('a', { href: one.href, dir: 'auto', text: one.text })];
     if (one.time !== undefined) return [el('time', { class: 'uix-num', datetime: one.time, text: nice(one.time) })];
     return [one.text ? words(one.text) : null, one.note ? el('small', { class: 'uix-quiet uix-line', text: one.note }) : null, tag(one.tag)].concat(codes(one.code));

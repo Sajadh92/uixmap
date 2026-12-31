@@ -43,6 +43,8 @@ You have my approval for merchant
 اي موافق على القائمة 2
 إي وافق على القائمة 2
 ايه تمام القائمة 2
+اي صح
+اي صح، والقائمة مضبوطة
 أوافق
 أُوافِق على merchant
 اوافق على التاجر ولا اريد تغيير شي
@@ -126,6 +128,10 @@ yes, but change the title first
 yes no
 Yes I saw it but hold on
 OK stop
+مو صح
+هذا صح؟
+اي صورة
+صح لو غلط
 okay, wait
 sure is ugly, redo it
 ok, I will look at it later

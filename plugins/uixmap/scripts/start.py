@@ -436,7 +436,7 @@ class Start:
                                      **({"table": {"heads": [self.say[k] for k in ("mv_thing", "changed", "why")], "rows": rows}} if rows else {})))
             moves = [[one.get("name") or one["id"], {"code": (one.get("where") or [])[:3]}, self._to(one), {"text": self.say["mv_" + one["move"]], "note": one.get("why")}] for one in items if one.get("move")]
             sections.append({"id": "items", "title": self.say["mv_items"], "note": found.get("lead"), "table": {"heads": [self.say[k] for k in ("mv_thing", "source", "mv_to", "mv_how")], "rows": moves}})
-            looks = [[{"code": one.get("was") or ""}, one.get("is") or "", {"code": one["to"]} if one.get("to") else one.get("why") or ""] for one in _list(found.get("look"))]
+            looks = [[{"code": one.get("was") or ""}, one.get("is") or "", {"token": one["to"]} if one.get("to") else one.get("why") or ""] for one in _list(found.get("look"))]
             if looks:
                 sections.append({"id": "look", "title": self.say["mv_look"], "table": {"heads": [self.say[k] for k in ("mv_was", "mv_use", "mv_token")], "rows": looks}})
             state = "approved" if boards and done == len(boards) else "wip" if data.get("confirmed") else "proposed"

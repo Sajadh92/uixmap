@@ -884,6 +884,8 @@ def c05(ctx):
             if key not in strings:
                 found.append(ctx.error("C05", rel, line, "String \"%s\" is missing in \"%s\"." % (key, lang), board))
     every = dict.fromkeys(key for strings in texts.values() for key in strings)
+    # A key that is written out in a script is used, also when a short function of that page fetches it.
+    written = {text for rel in ctx.named(".js") for _, text in ctx.script(rel).strings}
     for key in every:
         have = [lang for lang in texts if key in texts[lang]]
         for lang in texts:
@@ -894,7 +896,7 @@ def c05(ctx):
             elif not filled(texts[lang][key]):
                 found.append(ctx.error("C05", rel, ctx.line(rel, key),
                                        "String \"%s\" is missing in \"%s\": the text is empty." % (key, lang)))
-        if key not in places and have:
+        if key not in places and key not in written and have:
             rel = "data/strings.%s.json" % have[0]
             found.append(ctx.warning("C05", rel, ctx.line(rel, key), "String \"%s\" is not used." % key))
     for rel, line in dict.fromkeys(open_calls):

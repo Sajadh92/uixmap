@@ -844,7 +844,7 @@ class Content:
                         "style": meta.get("style")},
             "board": {"id": self.id, "interface": self.id.split("/")[0], "kind": self.kind, "step": step,
                       "title": board.get("title") or own.get("title") or self.id, "version": board.get("version", 1),
-                      **(translated(board, "titles") or translated(own, "titles")),
+                      **(translated(board, "titles") or translated(own, "titles")), **translated(board, "purposes"),
                       "changed": max(dates) if dates else None, "seen": own.get("seen"),
                       "file": uixlib.board_file(board)},
             "langs": [{"id": x["id"], "label": x.get("label") or x["id"], "dir": uixlib.lang_dir(x["id"], config)}

@@ -77,7 +77,7 @@
     /* Many places can use one file. It is drawn once, with every place that shows it. */
     var seen = {}, placeFiles = drawnPlaces.filter(function (one) { var again = seen[one.file]; seen[one.file] = true; return !again && !files.some(function (row) { return row.file === one.file; }); });
     var pictures = [];
-    files.forEach(function (one, at) { pictures.push(tile(at === 0 ? 'big' : at < 3 ? (files.length === 2 ? 'side' : 'wide') : 'one', html`<span dir="ltr">${one.id}</span>`, surface(one.id, one.on), proposed(one))); });
+    files.forEach(function (one, at) { pictures.push(tile(files.length === 1 ? 'alone' : at === 0 ? 'big' : at < 3 ? (files.length === 2 ? 'side' : 'wide') : 'one', html`<span dir="ltr">${one.id}</span>`, surface(one.id, one.on), proposed(one))); });
     if (rows('sizes').length) {
       pictures.push(tile('row', w('sizes'), html`<div class="t-brand-surface t-brand-sizes" data-on="light" style="${surfaces.light ? 'background:' + surfaces.light : ''}">${rows('sizes').map(function (one) {
         return html`<div class="t-brand-size"><div class="t-brand-real" style="block-size:${Number(one.px) || 0}px">${logo(one.file, nameOf(one.file))}</div><span>${one.px}</span></div>`;

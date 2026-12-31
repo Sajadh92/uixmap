@@ -109,6 +109,14 @@ class FullText(Listed):
             self.write(self.rel, TEXT.replace(line, ""))
             self.assertIn(word, " ".join(self.told("B16")))
 
+    def test_a_part_whose_name_holds_a_space(self):
+        self.write("pages/app/sample-list/page.html", '<p data-el="top bar">x</p><p data-el="${made}">y</p>')
+        self.write("boards/%s/text.en.md" % PAGE, TEXT)
+        said = " ".join(self.told("B16", PAGE))
+        self.assertIn("No point shows: top bar.", said)
+        self.write("boards/%s/text.en.md" % PAGE, TEXT.replace("- source", "- show: top bar on list/default\n- source"))
+        self.assertNotIn("No point shows:", " ".join(self.told("B16", PAGE)))
+
     def test_the_languages_say_the_same(self):
         h.edit_json(self.p.path("board.config.json"), lambda c: c["langs"].append({"id": "ar", "label": "AR", "dir": "rtl"}))
         self.write(self.rel, TEXT)
