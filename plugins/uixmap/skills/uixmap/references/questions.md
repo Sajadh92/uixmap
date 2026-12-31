@@ -47,7 +47,7 @@ The page is one list, with filters for its parts.
 | Part | About | Codes |
 |---|---|---|
 | A | The look: styles near your taste, logo, colour, fonts, icons, style and density of each interface, motion | A3 to A5, B1 to B4, E4 |
-| C | Screens and languages: themes, languages, screens, platform, views | C1 to C4, D4 |
+| C | Screens and languages: themes, languages, how each language speaks with three example sentences (`L1` Arabic, `L2` English, `L3` Kurdish, `L4` Turkish, `L5` Persian; another language: `texts.md`, section 4), screens, platform, views | C1 to C4, D4, L1 to L5 |
 | D | Technical, all of it can stay as it is: where the boards open when it was not asked in chat, tech, backend, ideal design, search and tables, design system, review of rules, helpers, language of the bar | F4, C5, D1 to D3, E1, E3, F1 to F3 |
 
 F1 and F2 are asked only when the helper is missing. "Use it" means that the user connects or installs it, never you. A code for one interface looks like `A3@merchant`.

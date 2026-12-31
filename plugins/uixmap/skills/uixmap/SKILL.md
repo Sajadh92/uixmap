@@ -97,7 +97,7 @@ Skip stage 1. Write `interfaces.json` from the user's own words, because most qu
 
 ## Missing helpers
 
-The plugin works alone. Without abofles, Better Design or a browser tool, use the plugin's own eight agents and say what was not checked. Advise each helper once, on the questions page, or in chat for the browser tool. Never install or connect anything unless the user chose it.
+The plugin works alone. Without abofles, Better Design or a browser tool, use the plugin's own ten agents and say what was not checked. Advise each helper once, on the questions page, or in chat for the browser tool. Never install or connect anything unless the user chose it.
 
 Agents are started by their plugin name, for example `uixmap:uixmap-reader`. On a surface with no agents, build one board as an artifact and say which steps were skipped.
 
@@ -114,7 +114,7 @@ Agents are started by their plugin name, for example `uixmap:uixmap-reader`. On 
 | `boards.json`, `boards/`, `pages/` | Board tree and board sources. How they are written: `references/page-source.md` for screens, `references/board-source.md` for the other kinds and the check codes |
 | `look/` | The drawn directions and the one the user chose |
 | `share.json` | The private page of the boards, when the user chose Claude |
-| `components/`, `brand/`, `data/`, `tokens/` | The shared parts, logo and icons, texts and sample data, design tokens |
+| `components/`, `brand/`, `data/`, `tokens/` | The shared parts, logo and icons, texts and sample data, design tokens. Codes of the texts, the table that travels as CSV and the dialect of each language: [texts.md](references/texts.md) |
 | `rules/` | Chosen rules, project rules, notes, exceptions |
 | `backend/` | API map, gaps, opportunities |
 | `dist/` | Built files. Never edit them by hand. `index.html` is the map: first the understanding, the choices and the rules (`start--*.html`), then every board |

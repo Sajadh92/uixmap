@@ -27,7 +27,7 @@ class ShellObeysTheRules(unittest.TestCase):
     def test_every_rule_named_here_exists(self):
         with open(os.path.join(ROOT, "data", "rules", "index.json"), encoding="utf-8") as fh:
             known = {one["id"] for one in json.load(fh)["rules"]}
-        self.assertEqual(set(), {"ST10", "ST49", "LY45", "AC52", "CL27", "CL10", "DT1", "DT42", "LK13", "BD39", "BD41"} - known)
+        self.assertEqual(set(), {"ST10", "ST49", "LY45", "AC52", "CL27", "CL10", "DT1", "DT42", "LK13", "BD39", "BD41", "BD45", "BD46", "BD47", "NV36"} - known)
 
     def test_st10_a_message_stands_at_the_top_centre(self):
         news = block(".uix-news")
@@ -52,12 +52,40 @@ class ShellObeysTheRules(unittest.TestCase):
         self.assertIn("flex:0 1 auto", block(".grp"))
         self.assertRegex(SHELL_CSS, r"\.uix-host \.seg button\{display:inline-flex;flex:0 1 auto")
 
-    def test_bd39_both_lines_of_the_header_start_at_the_same_edge(self):
-        places = dict(re.findall(r"\.wb:has\([^{]*\) \.(uix-[a-z]+)\{grid-area:(\d/\d)", SHELL_CSS))
-        self.assertEqual("1/3", places["uix-own"])
-        self.assertEqual("2/3", places["uix-ctl"])
-        self.assertEqual("2", places["uix-who"][-1])
+    def test_bd46_every_line_of_the_header_starts_at_the_same_edge(self):
+        places = dict(re.findall(r"\.wb:has\(\.uix-lead\) \.(uix-[a-z]+)\{grid-area:([\d/]+)", SHELL_CSS))
+        self.assertEqual({"uix-lead": "1/1/3/2", "uix-own": "1/2", "uix-about": "1/2/3/3", "uix-ctl": "2/2"}, places)
         self.assertNotRegex(block(".uix-own") + block(".uix-ctl,.uix-review"), r"margin-inline-start:auto|justify-content:(?:end|flex-end)")
+
+    def test_bd46_the_order_and_the_free_room_are_measured(self):
+        self.assertIn("function pack(", SCRIPTS["host.js"])
+        self.assertIn("function barOf(", SCRIPTS["selfcheck.js"])
+
+    def test_bd45_every_page_takes_its_first_two_boxes_from_one_place(self):
+        with open(os.path.join(SHELL, "..", "questions-board", "board.html"), encoding="utf-8") as fh:
+            questions = fh.read()
+        for name, text in (("host.js", SCRIPTS["host.js"]), ("doc.js", SCRIPTS["doc.js"]), ("board.html", questions)):
+            self.assertIn("look.lead(", text, name)
+            self.assertRegex(text, r"look\.lead\([\s\S]{0,1500}?gear", name)
+        for name, text in SCRIPTS.items():
+            if name != "look.js":
+                self.assertNotIn("'uix-lead'", text, name)
+
+    def test_bd45_the_boxes_keep_one_width_and_their_words_stand_in_the_middle(self):
+        lead = SCRIPTS["look.js"][SCRIPTS["look.js"].index("function lead("):SCRIPTS["look.js"].index("function longest(")]
+        self.assertIn("'data-wide'", lead)
+        self.assertRegex(SHELL_CSS, r"\.uix-lead\{grid-area[^}]*inline-size:max-content;[^}]*max-inline-size:\d+px")
+        self.assertRegex(SHELL_CSS, r"\.uix-name-w::after\{content:attr\(data-wide\)")
+        self.assertIn("justify-items:center", block(".uix-name-w"))
+
+    def test_bd47_nothing_moves_when_a_choice_is_pressed(self):
+        self.assertIn("dataset.most", SCRIPTS["host.js"])
+        self.assertRegex(SHELL_CSS + LOOK, r"::after\{content:attr\(data-w\)")
+
+    def test_nv36_a_panel_opens_from_the_side_of_its_button(self):
+        self.assertIn("function from(", SCRIPTS["look.js"])
+        self.assertIn("look.from(", SCRIPTS["panel.js"])
+        self.assertIn("function sides(", SCRIPTS["selfcheck.js"])
 
     def test_cl27_a_status_has_one_definition(self):
         colours = re.findall(r"--_(?:go|ask|no|do):#", STYLES)

@@ -47,13 +47,14 @@
       one.cards ? el('div', { class: 'uix-cards' }, one.cards.map(card)) : null, one.table ? table(one.table) : null, frame]);
   }
 
-  var KEY = 'uixmap:' + data.name + ':page', theme = null;
-  try { theme = localStorage.getItem(KEY); } catch (error) { /* the system decides */ }
+  /* The language of the page is fixed, its look is the one chosen in the settings of the boards. */
+  var KEY = 'uixmap:' + data.id + ':boards', saved = {}, theme = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; theme = saved.theme; } catch (error) { /* the system decides */ }
   if (theme !== 'light' && theme !== 'dark') theme = window.matchMedia && matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
   function themes() {
     var seg = el('div', { class: 'seg' }, ['light', 'dark'].map(function (name) {
       var one = el('button', { type: 'button', 'data-name': name, text: w[name] });
-      one.addEventListener('click', function () { theme = name; try { localStorage.setItem(KEY, name); } catch (error) { /* only this visit */ } paint(); });
+      one.addEventListener('click', function () { theme = name; try { saved.theme = name; localStorage.setItem(KEY, JSON.stringify(saved)); } catch (error) { /* only this visit */ } paint(); });
       return one;
     }));
     function paint() {
@@ -61,16 +62,14 @@
       Array.prototype.forEach.call(seg.children, function (one) { one.setAttribute('aria-pressed', String(one.dataset.name === theme)); });
     }
     paint();
-    return el('div', { class: 'uix-own' }, [el('div', { class: 'grp', role: 'group', 'aria-label': w.theme }, [el('span', { text: w.theme }), seg])]);
+    return el('div', { class: 'grp uix-look', role: 'group', 'aria-label': w.theme }, [el('span', { text: w.theme }), seg]);
   }
 
   root.lang = data.lang; root.dir = data.dir;
   document.title = row.title + ' · ' + data.name;
-  $('top').replaceChildren(el('div', { class: 'uix-nav' }, [el('a', { class: 'uix-home', href: 'index.html' }, [look.icon('back'), el('span', { text: w.home })])]),
-    el('div', { class: 'uix-who' }, [el('span', { class: 'uix-project' }, [words(data.name, 'b')]), words(row.title, 'strong'), w.st[row.effective] ? el('span', { class: 'uix-st', 'data-st': row.effective, text: w.st[row.effective] }) : null,
-      row.at ? el('time', { class: 'uix-quiet uix-num', datetime: row.at, text: nice(row.at) }) : null]), themes());
+  $('top').replaceChildren(look.lead({ wide: data.wide[saved.lang] || data.wide[data.lang], title: row.title, mark: w.st[row.effective] ? look.mark(row.effective) : null, back: ['index.html', w.home], gear: themes() }));
   var boxes = data.sections.map(section), chosen = [];
-  $('main').replaceChildren(look.head({ part: 'start', title: row.title, line: row.line, figures: data.figures }), el('div', { class: 'uix-doc-row' }, boxes));
+  $('main').replaceChildren(look.head({ part: 'start', title: row.title, line: row.line, facts: w.st[row.effective] ? [el('b', { text: w.st[row.effective] }), row.at ? el('time', { datetime: row.at, text: nice(row.at) }) : null] : null, figures: data.figures }), el('div', { class: 'uix-doc-row' }, boxes));
   /* Two short lists beside each other. One that is left alone takes the whole line, so no side stays empty. */
   function pair(shown) {
     var side = 0;

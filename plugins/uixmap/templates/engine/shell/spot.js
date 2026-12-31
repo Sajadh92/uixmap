@@ -5,11 +5,27 @@
   var now = null, waiting = 0;     /* {n, target} */
 
   /* A part is named with data-el="name" in the page, or with a selector that starts with . # or [ */
+  /* A text is named with @key: the smallest boxes that hold its words, or have them as their name or hint. */
+  function wordsOf(key) {
+    var wanted = window.UIXSAID(key).map(tidy).filter(Boolean), found = [];
+    Array.prototype.forEach.call(document.body.querySelectorAll('*'), function (one) {
+      var own = tidy(one.textContent), named = NAMES.some(function (name) { return wanted.indexOf(tidy(one.getAttribute(name) || '')) !== -1; });
+      if (named) { found.push(one); return; }
+      if (wanted.some(function (text) { return own.indexOf(text) !== -1; }) && !Array.prototype.some.call(one.children, function (child) { var inner = tidy(child.textContent); return wanted.some(function (text) { return inner.indexOf(text) !== -1; }); })) found.push(one);
+    });
+    /* The box that says exactly this comes before one that only contains it. */
+    var exact = found.filter(function (one) { return wanted.indexOf(tidy(one.textContent)) !== -1; });
+    return exact.length ? exact : found;
+  }
+  var NAMES = ['placeholder', 'aria-label', 'title', 'alt', 'value'];
+  function tidy(text) { return String(text).replace(/\s+/g, ' ').trim(); }
   function parts(target) {
+    if (target.charAt(0) === '@') { return wordsOf(target.slice(1)).filter(visible).slice(0, 1); }
     var found = [];
     try { found = Array.prototype.slice.call(document.body.querySelectorAll(/^[.#[]/.test(target) ? target : '[data-el="' + CSS.escape(target) + '"]')); } catch (error) { return []; }
-    return found.filter(function (one) { var box = one.getBoundingClientRect(); return box.width > 1 && box.height > 1 && (!one.checkVisibility || one.checkVisibility({ opacityProperty: true, visibilityProperty: true })); });
+    return found.filter(visible);
   }
+  function visible(one) { var box = one.getBoundingClientRect(); return box.width > 1 && box.height > 1 && (!one.checkVisibility || one.checkVisibility({ opacityProperty: true, visibilityProperty: true })); }
   function box(list) {
     var all = list.map(function (one) { return one.getBoundingClientRect(); }), end = function (key, pick) { return pick.apply(null, all.map(function (one) { return one[key]; })); };
     return { left: end('left', Math.min), top: end('top', Math.min), right: end('right', Math.max), bottom: end('bottom', Math.max) };

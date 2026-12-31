@@ -154,7 +154,7 @@ def _question(entry, lang, vocabulary):
             "per_interface": entry["per_interface"], "ask": True, "config": entry["config"], "title": title,
             "external": entry["external"], "options": made,
             "text": {"allowed": True, "placeholder": in_lang(entry["placeholder"], lang)},
-            **({"max": entry["max"]} if "max" in entry else {}), "show_if": copy.deepcopy(entry["show_if"]), "per": {}}
+            **{k: entry[k] for k in ("max", "said_lang") if k in entry}, "show_if": copy.deepcopy(entry["show_if"]), "per": {}}
 
 
 def _empty_per(recommended, why):
@@ -208,6 +208,9 @@ def _keep_safe(question, per):
 def _merge_proposal(question, per, proposal):
     for option in proposal.get("options", []):
         if isinstance(option, dict) and option.get("key"):
+            known = next((o for o in question["options"] if o["key"] == option["key"]), None)
+            if known and option.get("said"):        # the same three sentences, now from the texts of this product
+                known["said"] = [str(line) for line in option["said"]][:3]
             _add_option(question, dict({"label": option["key"]}, **option))
     if proposal.get("recommended") == ["auto"]:
         return "proposals: %s says \"auto\". That is no proposal: name the best option for this product" % proposal["q"]
@@ -766,6 +769,7 @@ def chat_text(data):
                     mark = " (%s)" % say["proposed"] if option["key"] in per["recommended"] else \
                         " (%s)" % say["fits"] if option["key"] in per.get("candidates", []) else ""
                     hint = ": " + option["hint"] if option.get("hint") else ""
+                    hint += ": " + " / ".join(option["said"]) if option.get("said") else ""
                     lines.append("   %d. %s%s%s" % (number, option["label"], hint, mark))
                 lines.append("")
     lines.append(say["how"].format(id=first))
@@ -1193,10 +1197,18 @@ def _cmd_validate(args):
     return 0
 
 
-def _home(project, out):
-    """The way back to the list of all boards, when the page stands beside it."""
+def _home(project, out, lang):
+    """The way back to the list of all boards, when the page stands beside it, and the names that give its first box the width of every page."""
     beside = project and os.path.abspath(os.path.dirname(out)) == os.path.abspath(os.path.join(project.design, "dist"))
-    return {"home": "index.html"} if beside else {}
+    if not beside:
+        return {}
+    try:
+        with open(os.path.join(project.design, "boards.json"), encoding="utf-8") as fh:
+            rows = [row for row in json.load(fh).get("boards") or [] if isinstance(row, dict)]
+    except (OSError, ValueError, AttributeError):
+        rows = []
+    names = [str((row.get("titles") or {}).get(lang) or row.get("title") or row.get("id")) for row in rows]
+    return {"home": "index.html", "wide": "\n".join(sorted(names, key=len, reverse=True)[:8])}
 
 
 def _cmd_build(args):
@@ -1206,7 +1218,7 @@ def _cmd_build(args):
     template = args.template or os.path.join(BOARD_DIR, "board.html")
     if not os.path.isfile(template):
         raise UserError("the board template is missing: %s" % template)
-    base.write_text(args.out, build_html(data, base.read_text(template), **_home(project, args.out)))
+    base.write_text(args.out, build_html(data, base.read_text(template), **_home(project, args.out, data["lang"])))
     print("wrote %s (%s)" % (args.out, _counted(data)))
     general = [qid for q in data["questions"] if q.get("ask", True) and q.get("config") for qid, name in ids_of(q) if q["per"][name].get("general")]
     if general:

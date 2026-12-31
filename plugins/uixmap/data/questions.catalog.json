@@ -384,6 +384,105 @@
         "placeholder": {"en": "Other languages", "ar": "لغات أخرى"}
       },
       {
+        "code": "L1",
+        "round": "C",
+        "kind": "one",
+        "per_interface": false,
+        "config": "project.voice_ar",
+        "external": false,
+        "title": {"en": "How the Arabic texts speak", "ar": "كيف تتكلم النصوص العربية"},
+        "why": {"en": "One way of speaking for the whole product, so that no two texts sound like two people. Simple standard Arabic is read in every country.", "ar": "طريقة كلام واحدة للمنتج كله، حتى لا تبدو النصوص كأنها لشخصين. الفصحى المبسطة تُقرأ في كل بلد."},
+        "show_if": {"q": "C2", "has_any": ["ar"]},
+        "default": {"recommended": ["simple-standard"], "preselect": true},
+        "said_lang": "ar",
+        "options": [
+          {"key": "simple-standard", "label": {"en": "Simple standard Arabic", "ar": "فصحى مبسطة"}, "hint": {"en": "Read the same in every country. The safe choice for money, health and law.", "ar": "تُقرأ بالمعنى نفسه في كل بلد. الاختيار الآمن للمال والصحة والقانون."}, "said": ["احفظ التغييرات", "لم نتمكن من الحفظ. تحقق من الاتصال وحاول مرة أخرى.", "أهلا بك. من أين تحب أن تبدأ؟"]},
+          {"key": "iraqi", "label": {"en": "Iraqi", "ar": "عراقية"}, "said": ["احفظ التغييرات", "ما گدرنا نحفظ. شوف النت وجرّب مرة ثانية.", "هلا بيك. منين تحب تبدي؟"]},
+          {"key": "saudi", "label": {"en": "Saudi", "ar": "سعودية"}, "said": ["احفظ التعديلات", "ما قدرنا نحفظ. تأكد من النت وجرّب مرة ثانية.", "حيّاك الله. من وين ودّك تبدأ؟"]},
+          {"key": "kuwaiti", "label": {"en": "Kuwaiti", "ar": "كويتية"}, "said": ["احفظ التغييرات", "ما قدرنا نحفظ. شيّك على النت وجرّب مرة ثانية.", "هلا والله. من وين تبي تبدا؟"]},
+          {"key": "gulf", "label": {"en": "Gulf", "ar": "خليجية"}, "said": ["احفظ التغييرات", "ما قدرنا نحفظ. تأكد من النت وجرّب مرة ثانية.", "هلا فيك. من وين تحب تبدأ؟"]},
+          {"key": "egyptian", "label": {"en": "Egyptian", "ar": "مصرية"}, "said": ["احفظ التغييرات", "ماقدرناش نحفظ. اتأكد من النت وجرّب تاني.", "أهلا بيك. تحب تبدأ منين؟"]},
+          {"key": "levantine", "label": {"en": "Levantine", "ar": "شامية"}, "said": ["احفظ التغييرات", "ما قدرنا نحفظ. تأكد من النت وجرّب مرة تانية.", "أهلا فيك. من وين بتحب تبلّش؟"]},
+          {"key": "white", "label": {"en": "White dialect", "ar": "بيضاء"}, "hint": {"en": "Everyday words that every Arab country understands.", "ar": "كلام يومي تفهمه كل البلدان العربية."}, "said": ["احفظ التغييرات", "ما قدرنا نحفظ التغييرات. تأكد من الاتصال وحاول مرة ثانية.", "أهلا بك. من وين تحب تبدأ؟"]},
+          {"key": "mixed", "label": {"en": "Mixed, by a law", "ar": "مخلوطة بقانون"}, "hint": {"en": "Buttons and titles in standard Arabic, messages in everyday words. The law is written down, so the texts never mix by accident.", "ar": "الأزرار والعناوين بالفصحى، والرسائل بكلام يومي. القانون يُكتب، فلا تختلط النصوص صدفة."}, "said": ["حفظ التغييرات", "ما قدرنا نحفظ التغييرات. تأكد من الاتصال وحاول مرة ثانية.", "أهلا بك. من أين تحب أن تبدأ؟"]}
+        ],
+        "placeholder": {"en": "Another dialect or tone, in your own words", "ar": "لهجة أو نبرة أخرى بكلامك"}
+      },
+      {
+        "code": "L2",
+        "round": "C",
+        "kind": "one",
+        "per_interface": false,
+        "config": "project.voice_en",
+        "external": false,
+        "title": {"en": "How the English texts speak", "ar": "كيف تتكلم النصوص الإنجليزية"},
+        "why": {"en": "One spelling and one tone for the whole product. This one is the most common in products.", "ar": "إملاء واحد ونبرة واحدة للمنتج كله. هذا الأكثر شيوعا في المنتجات."},
+        "show_if": {"q": "C2", "has_any": ["en"]},
+        "default": {"recommended": ["us-friendly"], "preselect": true},
+        "said_lang": "en",
+        "options": [
+          {"key": "us-friendly", "label": {"en": "American, friendly", "ar": "أمريكية ودودة"}, "said": ["Customize colors", "We couldn't save that. Check your connection and try again.", "Hi! Where do you want to start?"]},
+          {"key": "us-formal", "label": {"en": "American, formal", "ar": "أمريكية رسمية"}, "said": ["Customize colors", "Your changes could not be saved. Check your connection, then try again.", "Welcome. Choose where to start."]},
+          {"key": "uk-friendly", "label": {"en": "British, friendly", "ar": "بريطانية ودودة"}, "said": ["Customise colours", "We couldn't save that. Check your connection and have another go.", "Hello! Where would you like to start?"]},
+          {"key": "uk-formal", "label": {"en": "British, formal", "ar": "بريطانية رسمية"}, "said": ["Customise colours", "Your changes could not be saved. Check your connection, then try again.", "Welcome. Choose where to start."]}
+        ],
+        "placeholder": {"en": "Another dialect or tone, in your own words", "ar": "لهجة أو نبرة أخرى بكلامك"}
+      },
+      {
+        "code": "L3",
+        "round": "C",
+        "kind": "one",
+        "per_interface": false,
+        "config": "project.voice_ckb",
+        "external": false,
+        "title": {"en": "How the Kurdish texts speak", "ar": "كيف تتكلم النصوص الكردية"},
+        "why": {"en": "One way of speaking for the whole product. Sorani has the most readers in this script.", "ar": "طريقة كلام واحدة للمنتج كله. السورانية هي الأكثر قراءة بهذا الخط."},
+        "show_if": {"q": "C2", "has_any": ["ckb"]},
+        "default": {"recommended": ["sorani"], "preselect": true},
+        "said_lang": "ckb",
+        "options": [
+          {"key": "sorani", "label": {"en": "Sorani", "ar": "سورانية"}, "said": ["گۆڕانکارییەکان پاشەکەوت بکە", "نەمانتوانی پاشەکەوتی بکەین. پەیوەندییەکەت بپشکنە و دووبارە هەوڵ بدەرەوە.", "بەخێربێیت. دەتەوێت لە کوێوە دەست پێ بکەیت؟"]},
+          {"key": "badini", "label": {"en": "Badini", "ar": "بادينية"}, "hint": {"en": "A native speaker has to read these texts before they are final.", "ar": "لا بد أن يقرأ هذه النصوص شخص يتكلمها قبل اعتمادها."}, "said": ["گوهۆڕینان پاشکەفت بکە", "مە نەشیا پاشکەفت بکەین. پەیوەندیا خۆ بپشکنە و جارەکا دی تاقی بکە.", "ب خێر بێی. تو دخوازی ژ کیرێ دەست پێ بکەی؟"]}
+        ],
+        "placeholder": {"en": "Another dialect or tone, in your own words", "ar": "لهجة أو نبرة أخرى بكلامك"}
+      },
+      {
+        "code": "L4",
+        "round": "C",
+        "kind": "one",
+        "per_interface": false,
+        "config": "project.voice_tr",
+        "external": false,
+        "title": {"en": "How the Turkish texts speak", "ar": "كيف تتكلم النصوص التركية"},
+        "why": {"en": "One form of address for the whole product. The polite form fits every reader.", "ar": "صيغة مخاطبة واحدة للمنتج كله. الصيغة المهذبة تناسب كل قارئ."},
+        "show_if": {"q": "C2", "has_any": ["tr"]},
+        "default": {"recommended": ["formal"], "preselect": true},
+        "said_lang": "tr",
+        "options": [
+          {"key": "formal", "label": {"en": "Formal", "ar": "رسمية"}, "said": ["Değişiklikleri kaydet", "Değişiklikler kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin.", "Hoş geldiniz. Nereden başlamak istersiniz?"]},
+          {"key": "everyday", "label": {"en": "Everyday", "ar": "يومية"}, "said": ["Değişiklikleri kaydet", "Kaydedemedik. Bağlantını kontrol et, sonra tekrar dene.", "Merhaba! Nereden başlamak istersin?"]}
+        ],
+        "placeholder": {"en": "Another dialect or tone, in your own words", "ar": "لهجة أو نبرة أخرى بكلامك"}
+      },
+      {
+        "code": "L5",
+        "round": "C",
+        "kind": "one",
+        "per_interface": false,
+        "config": "project.voice_fa",
+        "external": false,
+        "title": {"en": "How the Persian texts speak", "ar": "كيف تتكلم النصوص الفارسية"},
+        "why": {"en": "One form of address for the whole product. The polite form fits every reader.", "ar": "صيغة مخاطبة واحدة للمنتج كله. الصيغة المهذبة تناسب كل قارئ."},
+        "show_if": {"q": "C2", "has_any": ["fa"]},
+        "default": {"recommended": ["formal"], "preselect": true},
+        "said_lang": "fa",
+        "options": [
+          {"key": "formal", "label": {"en": "Formal", "ar": "رسمية"}, "said": ["ذخیرهٔ تغییرات", "تغییرات ذخیره نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید.", "خوش آمدید. از کجا شروع می‌کنید؟"]},
+          {"key": "everyday", "label": {"en": "Everyday", "ar": "يومية"}, "said": ["ذخیرهٔ تغییرات", "نتونستیم ذخیره کنیم. اینترنتت رو چک کن و دوباره امتحان کن.", "سلام! از کجا شروع کنیم؟"]}
+        ],
+        "placeholder": {"en": "Another dialect or tone, in your own words", "ar": "لهجة أو نبرة أخرى بكلامك"}
+      },
+      {
         "code": "C1",
         "round": "C",
         "kind": "many",

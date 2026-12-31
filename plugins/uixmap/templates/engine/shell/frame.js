@@ -9,6 +9,7 @@
   var frameData = null;
   var trusted = new Set(); /* strings that already are safe HTML in this drawing */
   var ctx = null, last = null, undo = null, stress = {};
+  var said = {};           /* {text key: the words as they stand in this drawing}, for "see it on the screen" */
 
   /* ---------------------------------------------------------------- safe text */
 
@@ -97,7 +98,10 @@
       t: function (key, vars) {
         var text = table[key];
         if (typeof text !== 'string') return safe('[' + escape(key) + ']');
-        return safe(escape(text).replace(/\{(\w+)\}/g, function (all, name) { return vars && name in vars ? toHtml(vars[name]) : all; }));
+        var words = safe(escape(text).replace(/\{(\w+)\}/g, function (all, name) { return vars && name in vars ? toHtml(vars[name]) : all; }));
+        var list = said[key] = said[key] || [];
+        if (list.length < 20 && list.indexOf(words) === -1) list.push(words);
+        return words;
       },
       /* Text comes back escaped. Lists, objects and numbers come back as they are. */
       d: function (path, fallback) { return present(walk(made.data, path), fallback); },
@@ -279,6 +283,7 @@
     last.before = place;
     endRule();
     trusted.clear();
+    said = {};
     rootMarks();
     try {
       var made = source();
@@ -348,13 +353,34 @@
     post({ type: 'size', device: 'fluid', height: Math.ceil(end + window.scrollY + padding) });
   }
 
+  /* Where each text comes up first: every view is made once in memory, nothing on the screen changes. */
+  function places(list) {
+    var now = ctx, words = said, found = {}, end = performance.now() + 2500;
+    list.some(function (view) {
+      said = {};
+      try {
+        ctx = makeCtx(Object.assign({}, last.given, view, { axes: Object.assign({}, last.given.axes, view.axes) }));
+        var made = source();
+        if (!made.done) expand(made.html);
+      } catch (error) { /* the drawing itself reports it */ }
+      Object.keys(said).forEach(function (key) { if (!found[key]) found[key] = { screen: view.screen, state: view.state, axes: view.axes }; });
+      return performance.now() > end;
+    });
+    ctx = now;
+    said = words;
+    return found;
+  }
+  window.UIXSAID = function (key) { return (said[key] || []).map(function (words) { return decode(words.split(HOLD).join('').replace(/<[^>]*>/g, '')); }); };
+
   window.addEventListener('message', function (event) {
-    if (event.source !== window.parent || !event.data || event.data.uix !== 1 || event.data.type !== 'render') return;
+    if (event.source !== window.parent || !event.data || event.data.uix !== 1) return;
+    if (event.data.type === 'texts' && last) { post({ type: 'texts', found: places(event.data.list) }); return; }
+    if (event.data.type !== 'render') return;
     var message = event.data;
     readData();
     UIX.data = frameData;
     UIX.host = message.host || UIX.host || {};
-    last = { turn: message.turn, fast: message.fast, rule: message.ctx.rule, before: last && last.before };
+    last = { turn: message.turn, fast: message.fast, rule: message.ctx.rule, before: last && last.before, given: message.ctx };
     ctx = makeCtx(message.ctx);
     draw();
   });

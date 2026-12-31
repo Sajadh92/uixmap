@@ -81,7 +81,7 @@ The designer reads no engine file and no script. What it could not find stands u
 
 Handle the designer's `REQUESTS` yourself, one by one:
 
-- `strings`: add the text in every chosen language, all in one go: `scaffold.py texts --from <file>`, with the `texts.json` of the designer: `{"<key>":{"<lang>":"<text>"}}`. A text that is there already changes only with `--replace`.
+- `strings`: the designer gives the keys and the meaning in `texts.json`. Send it to `uixmap:uixmap-writer` with `MODE: texts` (`../uixmap/references/texts.md`, section 5; no `data/voice.json` yet: `MODE: card` first). Then add its file in every chosen language, all in one go: `scaffold.py texts --from <file>`, `{"<key>":{"<lang>":"<text>"}}`. A text that is there already changes only with `--replace`.
 - `component`: the page waits. Add the part to `parts.json`, let `uixmap-stylist` draw it with every state (`MODE: parts`), build and look at the components board, then send the designer on (`../uixmap/references/parts.md`). An icon goes in the sprite. Never leave a private copy in a page.
 - `project-rule`: follow `project-rules.md`. No reason or no source means no rule.
 - `status`: change `boards.json`.
@@ -112,7 +112,7 @@ Nobody else can look at the drawn board, so do it now, after the last build: ope
 
 Ask the limit again (step 4). Then send `uixmap:uixmap-reviewer` with `BOARD`, `FOLDER`, `DIST` (the built file), `RULES` (the same file as for the designer, and `decisions.json`), `OPPORTUNITIES` (the map and the designer's answers, or none), `SOURCE` (the same as for the designer), `GATES` (`../uixmap/references/gates.md`, and a file with the output of step 6) and `SEEN` (the folder `seen` and the `<id>` of this build, or none). If abofles is installed, its UI and QA reviewers may work beside it.
 
-**The look is judged apart.** Send `uixmap:uixmap-style-reviewer` beside it, with `BOARD`, `SEEN`, `STYLE` (`look/look.json` and the pictures of the chosen direction), `FAMILY` (the newest pictures of the design system and components boards), `LOOK` (`../uixmap/references/look.md`), `SIGNS` (the output of `look.py signs`) and `NOTES` (what the owner said before about how things look: `rules.py note list`). Its `<by>` is `uixmap-style-reviewer`. A fault in a shared part goes to the stylist, not to this board.
+**The look is judged apart.** Send `uixmap:uixmap-style-reviewer` beside it, with `BOARD`, `SEEN`, `STYLE` (`look/look.json` and the pictures of the chosen direction), `FAMILY` (the newest pictures of the design system and components boards), `LOOK` (`../uixmap/references/look.md`), `SIGNS` (the output of `look.py signs`) and `NOTES` (what the owner said before about how things look: `rules.py note list`). Its `<by>` is `uixmap-style-reviewer`. A fault in a shared part goes to the stylist, not to this board. **So are the words:** send `uixmap:uixmap-language-reviewer`, with `BOARD`, `LANGS`, `VOICE`, `TEXTS`, `SHOWN` (the output of `texts.py csv --boards <board>`), `SEEN` and `NOTES`. Tell the user its `UNSURE`.
 
 Save each reply unchanged, then ask for the result. `<by>` is the name of the reviewer, `uixmap-reviewer` for ours. `<hash>` is `build:` from `gates.py collect --board <board>`, taken before you send the reviewer (`gates.md`, section 4). A reply that is not saved goes back to its reviewer: never repair it yourself.
 
@@ -124,7 +124,7 @@ gates.py check --board <board>
 
 `check` exits 0 only when the board passes. `incomplete` means that something was not run on this build. A missing helper is written as not checked. It fails nothing and passes nothing.
 
-`VERDICT: fail` goes back to step 4 with the findings of both reviewers together. **Two rounds at most**, then show the board to the user with what is still open, in plain words. If the same finding comes back a second time, stop at once and show it. If nobody saw the board in a browser, say so.
+`VERDICT: fail` goes back to step 4 with the findings of all reviewers together. **Two rounds at most**, then show the board to the user with what is still open, in plain words. If the same finding comes back a second time, stop at once and show it. If nobody saw the board in a browser, say so.
 
 ## 8. Show and stop
 

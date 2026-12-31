@@ -41,6 +41,7 @@ EFFECTS = {
     "logo": {"any": ("build", "all", "brand", "", "")},
     "fonts": {"any": ("tokens glyphs build", "all", "all", GLYPHS, "")},
     "icons": {"any": ("build", "all", "all", "", "")},
+    "voice": {"any": ("strings build", "all", "all", "", "the texts of this language are written again, and its voice card")},
     "themes": {"added": ("tokens frames build", "all", "all", "", "new frames for the new theme"),
                "removed": ("frames build", "all", "all", "", "")},
     "languages": {"added": ("strings glyphs build", "all", "all", STRINGS, "new frames for the new language"),
@@ -335,6 +336,11 @@ def _review(boards, which, interface):
             and (row["id"] in changed or bases & set(row.get("needs") or []))]
 
 
+def _effects(key):
+    """The row of EFFECTS. The way of speaking of each language is one row: voice_ar, voice_en."""
+    return EFFECTS["voice" if key.startswith("voice_") else key]
+
+
 def effect(key, interface, old, new, boards, facets_changed=False, detail_changed=False):
     """What a change does. "old" and "new" are lists of option keys."""
     changes = []
@@ -344,7 +350,7 @@ def effect(key, interface, old, new, boards, facets_changed=False, detail_change
         changes = ["any"]
     actions, rebuild, review, blocks, notes = set(), "none", set(), [], []
     for change in changes:
-        does, scope, which, block, note = EFFECTS[key][change]
+        does, scope, which, block, note = _effects(key)[change]
         actions |= set(does.split())
         if key == "languages" and interface:    # one interface that differs from the project
             scope, which = "interface", "interface"

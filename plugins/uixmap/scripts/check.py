@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The 17 source checks of a UIX-Map project. It reads sources only and changes nothing.
+"""The 19 source checks of a UIX-Map project. It reads sources only and changes nothing.
 
 Exit codes: 0 no error, 1 errors found, 2 the project cannot be read.
 Python 3.9 standard library only. No network.
@@ -65,6 +65,9 @@ JS_PAINT = re.compile(r"\.\s*style\s*(?:\.\s*(?P<prop>[\w$]+)|\[(?P<key>[^\]\n]*
                       r"|\bObject\s*\.\s*(?P<assign>assign)\s*\([^,;\n]*\.\s*style\s*,")
 JS_CHOICE = re.compile(r"(?<![\w-])(--[\w-]+|[a-z-]+)\s*:\s*\$\{([^{}]*)\}")     # color:${on ? "#f00" : ""}
 JS_QUOTED = re.compile(r"([\"'`])[^\"'`]*\1")
+SPOKEN, SILENT = ("aria-label", "alt", "title", "placeholder"), ("data-fixed",)
+WORD = re.compile(r"[^\W\d_]{2,}")
+WORD_PROPS = re.compile(r"(?i)(?:title|label|text|hint|placeholder|message|heading|description|caption|cta)$")
 STRING_KEY = re.compile(r"^@([A-Za-z][\w-]*(?:\.[\w-]+)+)$")
 TIME = re.compile(r"(?<![\w.-])(\d*\.?\d+)(ms|s)(?![\w-])", re.I)
 LENGTH = re.compile(r"(?<![\w.])-?(\d*\.?\d+)(px|r?em|ex|ch|lh|rlh|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max)"
@@ -98,6 +101,7 @@ SCHEMAS = {
                                                                    "at", "date")), said=_SAID)]},
     "data/viewports.json": {"v": ANY, "devices": [dict.fromkeys(("id", "label", "w", "h", "touch", "touchMin",
                                                                  "group"))]},
+    "data/voice.json": {"v": ANY, "langs": ANY}, "data/text-codes.json": {"v": ANY, "codes": ANY}, "versions.json": {"v": ANY, "boards": ANY},
     "rules/waivers.json": {"v": ANY, "waivers": [_WAIVER]},
     "rules/retired.json": {"v": ANY, "ids": ANY},
     "tokens/primitives.json": {"v": ANY, "color": ANY},
@@ -190,7 +194,7 @@ class Doc(html.parser.HTMLParser):
     def __init__(self, text):
         super().__init__(convert_charrefs=True)
         self.root = Node("", [], 0)
-        self.nodes, self.texts, self.styles = [], [], []
+        self.nodes, self.texts, self.styles, self.spoken = [], [], [], []     # spoken: the texts a person reads as words
         self._open = [self.root]
         self.feed(text)
         self.close()
@@ -199,6 +203,8 @@ class Doc(html.parser.HTMLParser):
         node = Node(tag, [(name, value or "") for name, value in attrs], self.getpos()[0])
         self._open[-1].children.append(node)
         self.nodes.append(node)
+        if not self._silent():
+            self.spoken += [(node.line, value) for name, value in node.attrs if name in SPOKEN and not any(n in SILENT for n, _ in node.attrs)]
         if tag not in VOID_TAGS:
             self._open.append(node)
 
@@ -219,6 +225,12 @@ class Doc(html.parser.HTMLParser):
             self.styles.append((self.getpos()[0], data))
         elif inside != "script" and data.strip():
             self.texts.append((self.getpos()[0] + len(data[:len(data) - len(data.lstrip())].split("\n")) - 1, data))
+            if not self._silent():
+                self.spoken.append(self.texts[-1])
+
+    def _silent(self):
+        """True inside code, a drawing, or a part marked as the same in every language."""
+        return any(node.tag in ("svg", "code", "pre", "kbd", "samp") or any(name in SILENT for name, _ in node.attrs) for node in self._open)
 
 
 class Script:
@@ -1581,12 +1593,110 @@ def c17(ctx):
     return found
 
 
+def _fixed_words(ctx):
+    """What stays the same in every language on purpose: the name of the product and the list of the texts board."""
+    names = [table(ctx.config.get("project")).get("name")]
+    for board in ctx.live("texts"):
+        for one in words(table(ctx.board(board["id"]).get("texts")).get("never")):
+            names += [one] + [ctx.json("data/strings.%s.json" % lang).get(one) for lang in ctx.langs]
+    return sorted({n.strip() for n in names if filled(n)}, key=len, reverse=True)
+
+
+def _word_props(value, name=""):
+    """(name, text) of the values that name themselves a text: title, label, hint."""
+    if isinstance(value, dict):
+        for key, one in value.items():
+            yield from _word_props(one, key)
+    elif isinstance(value, list):
+        for one in value:
+            yield from _word_props(one, name)
+    elif isinstance(value, str) and WORD_PROPS.search(name):
+        yield name, value
+
+
+def c18(ctx):
+    """A text that is written in the source has no code: no table shows it, nobody can send it out, no language replaces it."""
+    found, fixed = [], _fixed_words(ctx)
+
+    def left(text):
+        text = re.sub(r"\{\{[^{}]*\}\}", " ", text)
+        for name in fixed:
+            text = text.replace(name, " ")
+        return " ".join(text.replace("\0", " ").split()) if WORD.search(text.replace("\0", " ")) else ""
+    for rel in ctx.named(".html", ".htm", ".js"):
+        owner = ctx.owner(rel)
+        if not owner or owner[0] == "base":
+            continue
+        docs = [(1, ctx.doc(rel))] if not rel.endswith(".js") else \
+            [(line, Doc(text)) for line, text in ctx.script(rel).strings if re.search(r"<[a-zA-Z][\w-]*[\s>/\0]", text)]
+        for first, doc in docs:
+            for line, text in doc.spoken:
+                words_left = "" if re.fullmatch(r"@[\w-]+(\.[\w-]+)*", text.strip()) else left(text)
+                if words_left:
+                    found.append(ctx.error("C18", rel, first + line - 1, "\"%s\" is written in the source. Put it in data/strings.*.json and "
+                                           "use its key, or mark the part with data-fixed when it is the same in every language." % words_left[:60]))
+    for rel in ctx.named("/page.json"):
+        for name, text in _word_props(ctx.json(rel).get("props")):
+            if not text.startswith("@") and left(text):
+                found.append(ctx.warning("C18", rel, ctx.line(rel, text), "\"%s\" (%s) has no key. If the product says it, write a key "
+                                         "with @. If a user wrote it, it is sample data." % (text[:60], name)))
+    return found
+
+
+VOICE_CARD = {"dialect": str, "why": str, "formality": str, "address": str, "human": str, "laws": ("for", "how"), "use": ("word", "for"),
+              "avoid": ("word", "use", "why"), "examples": ("wrong", "right", "why")}
+ARABIC_FRONT = "(?:[\u0648\u0641]?(?:\u0628\u0627\u0644|\u0643\u0627\u0644|\u0627\u0644|\u0644\u0644|[\u0628\u0644\u0643])?)"     # and, the, with, for: written on the word
+
+
+def says(word, text):
+    """True when the text holds this word, whole. An Arabic word also counts with "the" or "and" written on it."""
+    front = ARABIC_FRONT if re.match("[\u0600-\u06ff]", word) else ""
+    return bool(re.search(r"(?<!\w)%s%s(?!\w)" % (front, re.escape(word)), text, re.I))
+
+
+def c19(ctx):
+    """The voice card: one way of speaking for each language, and no text that uses a word the card forbids."""
+    rel, found = "data/voice.json", []
+    cards = table(ctx.json(rel).get("langs")) if ctx.exists(rel) else {}
+    answers = table(table(ctx.config.get("answers")).get("project"))
+    asked = [lang for lang in ctx.langs if answers.get("voice_" + lang)]
+    lost = [lang for lang in (ctx.langs if cards else asked) if lang not in cards]
+    if lost and any(ctx.json("data/strings.%s.json" % lang) for lang in lost):
+        found.append(ctx.warning("C19", rel, 0, "No voice card for: %s. Write it before the texts: which dialect, how the reader is addressed, "
+                                 "which words are used and which are not." % ", ".join(lost)))
+    if not cards:
+        ctx.skip("C19", "no voice card")
+    for lang, card in cards.items():
+        line = ctx.line(rel, lang)
+        if lang not in ctx.langs:
+            found.append(ctx.error("C19", rel, line, "The project has no language \"%s\"." % lang))
+            continue
+        card = table(card)
+        for name, value in card.items():
+            shape = VOICE_CARD.get(name)
+            if shape is None and not name.startswith("x-"):
+                found.append(ctx.error("C19", rel, line, "\"%s\" is no part of a voice card. It has: %s." % (name, ", ".join(VOICE_CARD))))
+            elif isinstance(shape, tuple) and (not isinstance(value, list) or not all(filled(table(row).get(shape[0])) for row in value)):
+                found.append(ctx.error("C19", rel, line, "\"%s\" is a list of {%s}." % (name, ", ".join(shape))))
+        if not filled(card.get("dialect")) or not filled(card.get("address")):
+            found.append(ctx.error("C19", rel, line, "The voice card of \"%s\" needs \"dialect\" and \"address\"." % lang))
+        path = "data/strings.%s.json" % lang
+        for row in rows(card.get("avoid")):
+            word = row.get("word")
+            for key, text in ctx.json(path).items() if filled(word) else ():
+                if isinstance(text, str) and says(word, text):
+                    found.append(ctx.error("C19", path, ctx.line(path, key), "\"%s\" uses \"%s\", which the voice card forbids%s." % (
+                        key, word, ". Say \"%s\"" % row["use"] if filled(row.get("use")) else "")))
+    return found
+
+
 CHECKS = [("C01", c01, "Placeholder left"), ("C02", c02, "Colour outside the tokens"), ("C03", c03, "Copied component"),
           ("C04", c04, "Class and property names"), ("C05", c05, "Texts and stress data"), ("C06", c06, "Font characters"),
           ("C07", c07, "Token contrast"), ("C08", c08, "Undeclared states"), ("C09", c09, "Rule without reason or source"),
           ("C10", c10, "Browser defaults"), ("C11", c11, "Rule ids"), ("C12", c12, "Links, loops, folders, keys"),
           ("C13", c13, "Left and right in CSS"), ("C14", c14, "Reduced motion"), ("C15", c15, "Backend decisions"),
-          ("C16", c16, "Edited generated files"), ("C17", c17, "Touch size and fixed words")]
+          ("C16", c16, "Edited generated files"), ("C17", c17, "Touch size and fixed words"),
+          ("C18", c18, "Texts without a code"), ("C19", c19, "The way the texts speak")]
 
 
 # ---------------------------------------------------------------- rules.py and the run
@@ -1654,7 +1764,7 @@ def run(project, boards=None, only=None, strict=False, proposed=()):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="check.py", description="Run the 17 source checks of a UIX-Map project.")
+    parser = argparse.ArgumentParser(prog="check.py", description="Run the 19 source checks of a UIX-Map project.")
     parser.add_argument("--project", metavar="DIR", help="project folder (default: the current folder)")
     parser.add_argument("--board", action="append", metavar="ID", help="look at shared sources and this board only")
     parser.add_argument("--only", metavar="C02,C13", help="run these checks only; R is the rules check")

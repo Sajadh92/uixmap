@@ -63,6 +63,7 @@ The understanding is approved. Do not touch the `.md` or the profile. Write `pro
 - `why` is in LANG and speaks about this product, its users and its devices.
 - **Every question gets a real proposal**, for each interface: the option you would choose for this product, or `text` when it needs words. Never "auto", never "it depends". It is chosen already on the page, so a user who changes nothing gets a good project.
 - A5 is taste: `candidates` holds the three styles of the catalogue that are nearest to this product, `recommended` the first of them. Three different directions, not three of one family.
+- L1 to L5, the way a language speaks: put `"options":[{"key":"iraqi","said":["<button>","<error>","<welcome>"]}]` in the proposal, with three sentences of this product for each option you know well. Leave out an option you do not speak well: its general sentences stay.
 - `detected:true` only when the project leaves no doubt. Then the question is not asked.
 - A choice that changes something outside the project (install, connect, publish, open issues) is never `recommended`. Say in `why` what you advise.
 - Style and density are directions. Do not propose pixel numbers here.

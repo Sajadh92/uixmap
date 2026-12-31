@@ -150,7 +150,7 @@ class Effect(ProjectCase):
         return json.loads(out.splitlines()[0]) if code == 0 else err
 
     def test_every_answer_has_an_effect_and_no_effect_is_left_over(self):
-        self.assertEqual(set(boardconfig.EFFECTS), set(boardconfig._keys()))
+        self.assertEqual(set(boardconfig.EFFECTS), {"voice" if key.startswith("voice_") else key for key in boardconfig._keys()})
 
     def test_colour(self):
         done = self.set("--key", "colour", "--value", "custom", "--detail", '{"hex":"#0a7d4f"}')

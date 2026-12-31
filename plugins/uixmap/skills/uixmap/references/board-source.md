@@ -190,5 +190,7 @@ Then `build.py build --all` and `check.py`.
 | C15 | A backend word for each element | `yes`, `partial`, `missing`, `later`, `changed`, `done`. A `proposed` board of screens has elements |
 | C16 | Nobody edits `dist/` or `_engine/` | Change the source and build |
 | C17 | Touch size of 24 or more, and known words | Use the words of these files for status, data set, theme kind and motion level |
+| C18 | No text without a key | `ctx.t("key")`, `{{t:key}}` or `@key`. `data-fixed` on a part that is the same in every language, such as the names of parts and states on the components board. A warning: a title or label in `props` with no `@` |
+| C19 | Texts speak as the voice card says | No word of `avoid` in `data/voice.json`, a card for each language: `texts.md` |
 
 `R:...` comes from `rules.py check`: `project-rules.md`. `B..` comes from `baseboards.py` and `K..` from `backend.py`: `gates.md` and `backend.md`.

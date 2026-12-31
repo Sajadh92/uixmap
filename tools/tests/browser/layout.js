@@ -1,0 +1,85 @@
+/* Opens the projects of shapes.py and measures the layout of their boards, with the self-check of the board and with real presses.
+   node tools/tests/browser/layout.js FOLDER [name] [width,width]   Needs Playwright with Chromium. Prints one line for each kind of fault, and "clean" when there is none. */
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
+const root = path.resolve(process.argv[2]), only = process.argv[3], widths = (process.argv[4] || '1920,1440,1200,1024,820,390').split(',').map(Number);
+const faults = new Map();
+const tell = (text, where) => { const key = text.replace(/\d+(\.\d+)?/g, '#'); if (!faults.has(key)) faults.set(key, { text, places: [] }); faults.get(key).places.push(where); };
+
+/* Runs in the page. */
+const places = () => [...document.querySelectorAll('.uix-nav,.uix-gear,#uix-own > .grp:not([hidden]),#uix-ctl > .grp:not([hidden])')].map(node => {
+  const box = node.getBoundingClientRect(), bar = document.getElementById('wb').getBoundingClientRect();
+  const rtl = document.documentElement.dir === 'rtl';
+  return [node.dataset.grp || node.className, Math.round(rtl ? bar.right - box.right : box.left), Math.round(box.top - bar.top)].join(' ');
+});
+
+(async () => {
+  const browser = await chromium.launch();
+  let pages = 0, presses = 0;
+  for (const name of fs.readdirSync(root).filter(one => !only || only === 'all' || one === only)) {
+    const dist = path.join(root, name, 'design/dist'), all = fs.readdirSync(dist).filter(one => one.endsWith('.html'));
+    const boards = all.filter(one => /^app--/.test(one)), some = [...boards.slice(0, 4), ...boards.slice(-1), ...all.filter(one => !/^app--/.test(one))].filter((one, at, list) => list.indexOf(one) === at);
+    for (const width of widths) for (const lang of ['en', 'ar']) {
+      const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width < 700, isMobile: width < 700 });
+      const page = await context.newPage(), boxes = new Set();
+      let file = '';
+      const where = () => `${name}/${file} ${width} ${lang}`;
+      page.on('pageerror', error => tell('error: ' + error.message, where()));
+      for (file of some) {
+        await page.goto('file://' + path.join(dist, file));
+        await page.evaluate(({ lang, name }) => { localStorage.setItem('uixmap:' + name + ':boards', JSON.stringify({ v: 1, lang, theme: 'light', order: [], models: {} })); }, { lang, name });
+        await page.reload();
+        await page.waitForTimeout(500);
+        pages += 1;
+        const found = await page.evaluate(() => {
+          const hand = innerWidth < 700;
+          return { side: document.documentElement.scrollWidth - document.documentElement.clientWidth, box: Math.round((document.querySelector('.uix-nav') || { getBoundingClientRect: () => ({ width: 0 }) }).getBoundingClientRect().width),
+            issues: typeof UIXCHECK === 'undefined' ? [] : UIXCHECK.measure({ device: { touch: hand, touchMin: hand ? 44 : 24 } }, true).issues.map(one => one.kind + ' | ' + one.sel + ' | ' + one.msg) };
+        });
+        if (found.side > 1) tell('the page scrolls sideways', where());
+        found.issues.forEach(text => tell(text, where()));
+        if (found.box) boxes.add(found.box);
+        /* Pressing any choice moves no group before it, and no group at all on a wide window. */
+        if (/^app--/.test(file) && file === some[Math.min(1, some.length - 1)] || name === 'steps-differ') {
+          const before = await page.evaluate(places), count = await page.locator('#wb .seg button:visible').count();
+          for (let at = 0; at < Math.min(count, 40); at += 1) {
+            const button = page.locator('#wb .seg button:visible').nth(at);
+            if (!await button.count()) break;
+            const group = await button.evaluate(node => { node.click(); return node.closest('.grp').dataset.grp; });
+            presses += 1;
+            const after = await page.evaluate(places), near = (one, two) => { const a = one.split(' '), b = (two || '').split(' '); return a.length === b.length && a.every((part, n) => part === b[n] || Math.abs(part - b[n]) <= 1); }, moved = before.filter((one, n) => !near(one, after[n]));
+            if (moved.length) { tell('pressing ' + group + ' moves ' + moved[0].split(' ')[0] + ' from ' + moved[0] + ' to ' + after[before.indexOf(moved[0])], where()); break; }
+          }
+        }
+        const gear = page.locator('#uix-gear');
+        if (await gear.count()) {
+          await gear.click();
+          await page.waitForTimeout(350);
+          const side = await page.evaluate(() => { const a = document.getElementById('uix-gear').getBoundingClientRect(), b = document.getElementById('uix-set').getBoundingClientRect(); return [a.left + a.width / 2 < innerWidth / 2, b.left < 1 && b.right > 100, b.right > innerWidth - 1 && b.left < innerWidth - 100]; });
+          if (side[0] ? !side[1] : !side[2]) tell('the settings do not open from the side of their button', where());
+          await page.keyboard.press('Escape');
+          await page.waitForTimeout(260);
+        }
+        const more = page.locator('#uix-more');
+        if (file === some[0] && await more.count()) {
+          await more.click();
+          await page.waitForTimeout(150);
+          const menu = await page.evaluate(() => {
+            const box = document.getElementById('uix-menu').getBoundingClientRect(), out = [];
+            if (box.left < -1 || box.right > innerWidth + 1) out.push('the menu reaches outside the window');
+            document.querySelectorAll('#uix-menu section[data-part]').forEach(part => { if (part.getClientRects().length > 1) out.push('a group of the menu is split over two columns'); });
+            document.querySelectorAll('#uix-menu *').forEach(node => { if (node.children.length === 0 && node.scrollWidth > node.clientWidth + 1 && getComputedStyle(node).overflowX === 'hidden' && !node.title && !node.closest('[title]') && !node.closest('.uix-vh') && node.clientWidth > 2) out.push('a cut word in the menu with no full text: ' + node.className); });
+            return out;
+          });
+          menu.forEach(text => tell(text, where()));
+          await page.keyboard.press('Escape');
+        }
+      }
+      if (width > 700 && boxes.size > 1) tell('the first box has more than one width in one project: ' + [...boxes].join(', '), where());
+      await context.close();
+    }
+  }
+  await browser.close();
+  for (const one of [...faults.values()].sort((a, b) => b.places.length - a.places.length)) console.log(one.places.length, one.text, '::', one.places.slice(0, 2).join(' ; '));
+  console.log(faults.size ? faults.size + ' kinds of fault' : 'clean', 'on', pages, 'pages,', presses, 'presses');
+  process.exitCode = faults.size ? 1 : 0;
+})();

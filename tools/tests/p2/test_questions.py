@@ -7,7 +7,7 @@ import unittest
 
 from p2_helpers import ROOT, STUB_BOARD, ProjectCase, boardconfig, load, paste, questions, save, understanding
 
-MAIN_CODES = "A5 B2 B3 B1 A3 A4 E4 B4 C3 C2 C1 D4 C4 F4 C5 D1 D2 D3 E1 E3 F3 F1 F2".split()
+MAIN_CODES = "A5 B2 B3 B1 A3 A4 E4 B4 C3 C2 L1 L2 L3 L4 L5 C1 D4 C4 F4 C5 D1 D2 D3 E1 E3 F3 F1 F2".split()
 
 
 def question(data, code):
@@ -27,6 +27,15 @@ class Catalogue(unittest.TestCase):
         self.assertEqual([q["code"] for q in self.data["sets"]["main"]], MAIN_CODES)
         found = {q["code"] for q in self.data["sets"]["understanding"]}
         self.assertEqual(found, {"U%d" % n for n in range(1, 14)} | {"T-pull", "T-habit", "T-people", "T-net"})
+
+    def test_a_way_of_speaking_shows_three_sentences_and_belongs_to_one_language(self):
+        for q in [q for q in self.data["sets"]["main"] if q["code"][0] == "L"]:
+            lang = q["said_lang"]
+            self.assertEqual((q["config"], q["show_if"], q["kind"]), ("project.voice_" + lang, {"q": "C2", "has_any": [lang]}, "one"))
+            self.assertEqual(1, len(q["default"]["recommended"]), "one way of speaking for each language")
+            for option in q["options"]:
+                self.assertEqual(3, len(option["said"]), option["key"])
+                self.assertTrue(all(option["said"]), option["key"])
 
     def test_answer_keys_are_unique(self):
         paths = [q["config"] for q in self.data["sets"]["main"]]

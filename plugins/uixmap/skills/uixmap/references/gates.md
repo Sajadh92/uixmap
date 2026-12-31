@@ -48,7 +48,7 @@ The same holds for a matched rule with `x` and no decision (`W_UNDECIDED`, then 
 
 ## 2. The self-check inside the board
 
-Each frame measures itself in a browser: touch size, cut text, contrast, sideways scroll, stretched pictures, controls with no name, parts that stand under the bars of a phone, and a field that the open keyboard hides. "Check all" also names two states of one screen that look the same. The page around the frames, the map and the boards that the engine draws are measured too, also for small text, order of headings, text over other text and an empty side.
+Each frame measures itself in a browser: touch size, cut text, contrast, sideways scroll, stretched pictures, controls with no name, parts that stand under the bars of a phone, and a field that the open keyboard hides. "Check all" also names two states of one screen that look the same. The page around the frames, the map and the boards that the engine draws are measured too, also for small text, order of headings, text over other text an empty side, the lines of the header (`bar`) and the side a panel opens from (`side`).
 
 The badge, the text size, the views for colour blindness and the buttons "Copy result", "Check all" and "Print" are there only when the address ends with **`?review=1`**. The owner never sees them, so never send the owner this address. The badge counts measures. It is not a review, and "0 issues" never means that a person looked.
 
@@ -85,7 +85,7 @@ A new build with another hash makes the old files count for nothing. Take new on
 
 ## 3. Gates a reviewer decides
 
-`uixmap:uixmap-reviewer` reads the board. `uixmap:uixmap-style-reviewer` sees only its pictures and answers the gate Look. A gate passes only when its line is true.
+`uixmap:uixmap-reviewer` reads the board. `uixmap:uixmap-style-reviewer` sees only its pictures and answers the gate Look. `uixmap:uixmap-language-reviewer` reads its texts and answers the gate Words ([texts.md](texts.md)). A gate passes only when its line is true.
 
 | Gate | Pass when |
 |---|---|
@@ -94,9 +94,10 @@ A new build with another hash makes the old files count for nothing. Take new on
 | Rules | Every applied rule can be seen. Every rule left out has a true reason |
 | States | Loading, empty, error, no permission, long text, one and very many are drawn, or a reason is written |
 | People | Every role, language, theme and device is drawn |
-| Words | Real words in every language. Each error says what happened and what to do |
+| Words | Real words in every language, all in the dialect of the voice card. Each error says what happened and what to do |
 | Safety | Contrast, touch size, focus, keyboard, reduced motion, no meaning by colour alone |
 | Not the default | Scroll bar, cursor, selection, focus, menus, fields and toasts are designed. No starter is left as it came |
+| Layout | BD37 to BD47 and NV36 hold on this board, seen one by one. The self-check names no `bar`, `side`, `uneven`, `empty`, `cut` or `scroll`. If it does, correct it and build again before the owner sees the board |
 | Small parts | Toasts leave by themselves (ST10, ST49), what clears turns red (CL10), a status has one mark everywhere (CL27), a chosen filter keeps the colour of its status, both sides of a card are used (LK13) |
 | Backend | Every element is served, or listed as a gap. Read `backend/matrix.json` and `backend/gaps.json` |
 | Explanation | An owner understands it without help. A developer can build from it |
@@ -115,7 +116,7 @@ Reviewers only read. You save each reply, unchanged, with one command. Never wri
 - The command checks the form, writes the first line itself (`# uixmap-review v1 by=<by> build=<board hash> date=<YYYY-MM-DD>`) and saves the reply as `<design>/reviews/<board stem>/<by>.md`. The stem of `merchant/20-orders` is `merchant--20-orders`. It fills in nothing else.
 - `Not saved:` and exit code 2: a line is missing, double or wrong. Ask the reviewer for the whole reply again. Never add a verdict or change a finding yourself.
 - A review of an older build is `outdated` and does not count.
-- `<by>` is `uixmap-reviewer`, `uixmap-style-reviewer`, `abofles-uiux`, `abofles-qa` or `better-design`. A helper with another form of answer: write its findings in the lines of `uixmap-reviewer`, with `FINDINGS:` and `VERDICT:`, and keep its own text below a line `--- original ---`.
+- `<by>` is `uixmap-reviewer`, `uixmap-style-reviewer`, `uixmap-language-reviewer`, `abofles-uiux`, `abofles-qa` or `better-design`. A helper with another form of answer: write its findings in the lines of `uixmap-reviewer`, with `FINDINGS:` and `VERDICT:`, and keep its own text below a line `--- original ---`.
 - Two reviewers with the same finding: both stay.
 
 | Step | Command |

@@ -24,45 +24,70 @@
 .wb::after{content:"";display:block;block-size:3px;background:linear-gradient(90deg,#10d8fc,#0b62f0,#4527f4,#8a18ee,#c40f98,#e3125e,#ff7a1a,#ffc703)}
 [dir="rtl"] .wb::after{background:linear-gradient(270deg,#10d8fc,#0b62f0,#4527f4,#8a18ee,#c40f98,#e3125e,#ff7a1a,#ffc703)}
 .uix-top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:11px 16px 7px}
-.uix-nav{display:flex;gap:2px}
-.uix-nav:empty{display:none}
-.uix-host .uix-home,.uix-host .uix-more{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-block-size:34px;padding:0 12px;background:var(--wb-soft);color:var(--wb-fg);font-size:14.5px;font-weight:600;text-decoration:none}
-.uix-host .uix-home{border-start-start-radius:9px;border-end-start-radius:9px}
-.uix-host .uix-more{padding:0 8px;border-start-end-radius:9px;border-end-end-radius:9px}
+.uix-lead{display:flex;gap:10px;min-inline-size:0;max-inline-size:100%}
+.uix-lead .uix-nav{max-inline-size:290px}
+.uix-look{margin-block-end:0}
+.uix-look .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.uix-name-w{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;min-inline-size:0}
+.uix-name-w strong{overflow-wrap:anywhere}
+/* Only the longest names set the width, never the name that stands here. */
+.uix-name-w > span{display:flex;gap:8px;align-items:center;justify-content:center;inline-size:0;min-inline-size:100%}
+.uix-name-w::after{content:attr(data-wide);block-size:0;max-inline-size:100%;padding-inline-start:35px;overflow:hidden;visibility:hidden;font-weight:650;white-space:pre}
+.uix-nav{display:flex;gap:2px;min-inline-size:0}
+.uix-host .uix-home,.uix-host .uix-more,.uix-name{display:flex;align-items:center;gap:8px;min-block-size:38px;background:var(--wb-soft);color:var(--wb-fg);font-size:14.5px;font-weight:600;text-decoration:none}
+.uix-host .uix-home{flex:none;justify-content:center;inline-size:38px;border-start-start-radius:9px;border-end-start-radius:9px}
+.uix-host .uix-more,.uix-name{flex:1 1 auto;min-inline-size:0;padding-block:3px;padding-inline:7px 6px;border-start-end-radius:9px;border-end-end-radius:9px;text-align:start}
+.uix-nav :is(strong,h1 b){min-inline-size:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-weight:650;line-height:1.25}
+/* A page without the menu keeps the room of its arrow, so the box is as wide as everywhere. */
+.uix-name{padding-inline-end:32px}
+.uix-nav h1.uix-name{margin:0;padding-inline:10px;font-size:14.5px;line-height:1.25}
+.uix-nav h1 .uix-name-w::after{padding-inline-start:94px}
+.uix-nav h1.uix-name b{font-size:17px;font-weight:700}
+.uix-about{display:flex;flex:1 1 100%;flex-wrap:wrap;gap:12px 40px;align-items:center;justify-content:space-between;min-inline-size:0}
+.uix-about > div{flex:1 1 220px;min-inline-size:0}
+.uix-about p{max-inline-size:90ch;margin:0;color:var(--wb-muted);line-height:1.55;overflow-wrap:anywhere}
 .uix-nav > :only-child{border-radius:9px!important}
 .uix-host :is(.uix-home,.uix-more):hover,.uix-host .uix-more[aria-expanded="true"]{background:var(--wb-on);color:var(--wb-on-fg)}
-.uix-who{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;min-inline-size:0;margin-inline-end:auto}
-.uix-project{display:inline-flex;gap:8px;align-items:center;padding-inline-end:10px;border-inline-end:1px solid var(--wb-edge);line-height:1.5}
-.uix-project b{font-weight:700}
-.uix-who strong{font-size:16px;font-weight:600;overflow-wrap:anywhere}
 .uix-logo{display:grid;place-items:center;block-size:26px;max-inline-size:90px;color:var(--wb-fg)}
 .uix-logo :is(svg,img){display:block;block-size:26px;inline-size:auto;max-inline-size:90px}
-.uix-own{display:flex;flex-wrap:wrap;gap:6px 8px}
+.uix-own{display:flex;flex-wrap:wrap;gap:12px 8px}
 .uix-own:not(:has(.grp:not([hidden]))){display:none}
-.uix-host .uix-gear{display:inline-flex;align-items:center;gap:7px;min-block-size:34px;padding:0 12px;border:1.5px solid var(--wb-link);border-radius:9px;color:var(--wb-link);font-size:14px;font-weight:600;white-space:nowrap}
+.uix-host .uix-gear{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-block-size:38px;padding:0 12px;border:1.5px solid var(--wb-link);border-radius:9px;color:var(--wb-link);font-size:14px;font-weight:600;white-space:nowrap}
 .uix-host .uix-gear:hover,.uix-host .uix-gear[aria-expanded="true"]{border-color:var(--wb-on);background:var(--wb-on);color:var(--wb-on-fg)}
-.uix-ctl,.uix-review{display:flex;flex-wrap:wrap;gap:9px 6px;padding:5px 16px 10px}
+.uix-ctl,.uix-review{display:flex;flex-wrap:wrap;gap:12px 8px;padding:5px 16px 10px}
 .grp{position:relative;flex:0 1 auto;min-inline-size:0;padding:6px 3px 3px;border:1px solid var(--wb-edge);border-radius:10px}
+/* The room below a line belongs to its groups, so a break adds none. */
+:is(.uix-own,.uix-ctl) > .grp{margin-block-end:12px}
+:is(.uix-own,.uix-ctl):has(> .grp){row-gap:0}
+.uix-ctl:has(> .grp){padding-block:0}
+.uix-break{flex:0 0 100%;block-size:0}
 .grp > span{position:absolute;inset-block-start:-8px;inset-inline-start:9px;padding:0 5px;background:var(--wb-bg);color:var(--wb-muted);font-size:12.5px;line-height:14px;white-space:nowrap;pointer-events:none}
-/* A board with controls of its own: which board stands in a first column of one width, and both lines of controls start at the same edge,
-   so they run one way and what every board has keeps its place. On a narrow window everything starts at the start edge. */
-@media (min-width:1181px){
-  .wb:has(.uix-ctl:not([hidden])){display:grid;grid-template-columns:16px clamp(230px,19.5vw,280px) minmax(0,1fr) auto 16px}
-  .wb:has(.uix-ctl:not([hidden]))::after,.wb:has(.uix-ctl:not([hidden])) > :not(.uix-top,.uix-ctl){grid-column:1/-1}
-  .wb:has(.uix-ctl:not([hidden])) .uix-top{display:contents}
-  .wb:has(.uix-ctl:not([hidden])) .uix-nav{grid-area:1/2;align-self:start;padding-block-start:14px}
-  .wb:has(.uix-ctl:not([hidden])) .uix-who{grid-area:2/2;align-self:start;padding-block:13px 10px;margin:0;padding-inline-end:14px}
-  .wb:has(.uix-ctl:not([hidden])) .uix-own{grid-area:1/3;align-self:start;padding-block-start:13px}
-  .wb:has(.uix-ctl:not([hidden])) .uix-gear{grid-area:1/4;align-self:start;margin-block-start:14px;margin-inline-start:12px}
-  .wb:has(.uix-ctl:not([hidden])) .uix-ctl{grid-area:2/3/auto/5;align-content:start;padding:13px 0 10px}
+/* Two boxes stand first, of one width on every board, taken from the widest name with a limit: which board (back, number, name, the menu) and the board settings below it. Both lines of choices start after them,
+   at the same edge, and run to the far end. On a narrow window the boxes stand side by side and the choices go below them. */
+@media (min-width:1001px){
+  .wb:has(.uix-lead){display:grid;grid-template-columns:auto minmax(0,1fr)}
+  .wb:has(.uix-lead)::after,.wb:has(.uix-lead) > :not(.uix-top,.uix-ctl){grid-column:1/-1}
+  .wb:has(.uix-lead) .uix-top{display:contents}
+  .wb:has(.uix-lead) .uix-lead{grid-area:1/1/3/2;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start;inline-size:max-content;min-inline-size:200px;max-inline-size:290px;margin-block:14px 10px;margin-inline:16px 14px}
+  .wb:has(.uix-lead) .uix-own{grid-area:1/2;align-self:start;padding-block-start:13px;padding-inline-end:16px}
+  .wb:has(.uix-lead) .uix-about{grid-area:1/2/3/3;margin-block:14px 10px;margin-inline-end:16px}
+  .uix-about .uix-sums{align-self:stretch}
+  .uix-about .uix-sums li{display:flex;flex-direction:column;justify-content:center}
+  .wb:has(.uix-lead) .uix-ctl{grid-area:2/2;align-content:start;padding:0 16px;padding-inline-start:0}
+  .wb:has(.uix-lead):not(:has(.uix-own,.uix-about)) .uix-ctl{grid-area:1/2/3/3;align-self:center}
 }
-@media (max-width:1180px){
-  .uix-own:has(#c-dev){order:2;flex:1 1 100%;gap:9px 8px;margin-block-start:4px}
-  .uix-own:has(#c-dev) + .uix-gear{order:1;margin-inline-start:auto}
+@media (max-width:1000px){
+  .uix-lead{flex:0 0 auto}
+  .uix-own.uix-line{flex:1 1 100%}
+  .uix-own.uix-line{margin-block-start:8px}
+  .uix-top:has(.uix-line){padding-block-end:0}
 }
 .uix-host .seg button{text-align:center}
 .seg{display:flex;flex-wrap:wrap;gap:2px}
 .uix-host .seg button{display:inline-flex;flex:0 1 auto;align-items:center;justify-content:center;gap:6px;min-block-size:28px;min-inline-size:32px;padding:2px 10px;border-radius:7px;font-size:14px;line-height:1.35}
+/* The chosen choice is bolder. Its width is kept free from the start, so nothing beside it moves. */
+.uix-host .seg button[data-w]{display:inline-grid;grid-template-columns:minmax(0,auto);align-content:center}
+.uix-host .seg button[data-w]::after{content:attr(data-w);block-size:0;overflow:hidden;visibility:hidden;font-weight:600}
 .uix-host .seg button:hover{background:var(--wb-soft)}
 .uix-host .seg button:active{background:var(--wb-line)}
 .uix-host .seg button[aria-pressed="true"]{background:var(--wb-on);color:var(--wb-on-fg);font-weight:600}
@@ -106,9 +131,10 @@ div.uix-row > b{color:var(--wb-muted);font-weight:450}
 .uix-key .uix-ring{inline-size:18px;block-size:18px}
 
 /* Settings of the reader */
-.uix-set{position:fixed;z-index:60;inset-block:0;inset-inline-end:0;display:flex;flex-direction:column;inline-size:min(400px,100vw);overflow-y:auto;overscroll-behavior:contain;visibility:hidden;border-inline-start:1px solid var(--wb-line);background:var(--wb-bg);box-shadow:0 0 50px var(--wb-shadow);transform:translateX(105%);transition:transform 220ms ease,visibility 220ms}
-[dir="rtl"] .uix-set{transform:translateX(-105%)}
-.uix-set[data-on],[dir="rtl"] .uix-set[data-on]{visibility:visible;transform:none}
+.uix-set{position:fixed;z-index:60;inset-block:0;right:0;display:flex;flex-direction:column;inline-size:min(400px,100vw);overflow-y:auto;overscroll-behavior:contain;visibility:hidden;border-inline:1px solid var(--wb-line);background:var(--wb-bg);box-shadow:0 0 50px var(--wb-shadow);transform:translateX(105%);transition:transform 220ms ease,visibility 220ms}
+/* A panel comes from the side where its button stands. look.from() writes the side. */
+.uix-set[data-from="left"]{right:auto;left:0;transform:translateX(-105%)}
+.uix-set[data-on]{visibility:visible;transform:none}
 .uix-set > header{position:sticky;inset-block-start:0;z-index:4;display:grid;grid-template-columns:minmax(0,1fr) 40px;align-items:center;padding:16px 20px 12px;border-block-end:1px solid var(--wb-line);background:var(--wb-bg)}
 .uix-set h2{margin:0;font-size:20px;font-weight:700}
 .uix-set h3{margin:0 0 10px;font-size:16.5px;font-weight:650}
@@ -161,7 +187,8 @@ div.uix-row > b{color:var(--wb-muted);font-weight:450}
 .uix-main{padding:18px 24px 40px}
 .uix-banner{margin:0 0 18px;padding:12px 18px;border:1px solid var(--wb-bad);border-radius:14px;background:var(--wb-bad-bg);color:var(--wb-bad)}
 .uix-banner p{margin:0;font-weight:650}
-.uix-banner ul{margin:8px 0 0;padding-inline-start:20px;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.uix-banner li{break-inside:avoid}
+.uix-banner ul{columns:52ch;column-gap:32px;margin:8px 0 0;padding-inline-start:20px;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 .wl{margin:0 0 18px;padding:10px 18px;border-radius:14px;background:var(--wb-soft);font-size:15px}
 .wl :is(p,ul,ol){margin-block:0 8px}
 .wl > :last-child{margin-block-end:0}
@@ -244,10 +271,6 @@ div.uix-row > b{color:var(--wb-muted);font-weight:450}
 
 /* The index: the folded map, then every board */
 .stage[hidden]{display:none}
-.uix-intro{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:center;justify-content:space-between;margin-block-end:16px}
-.uix-intro > div{flex:1 1 340px;min-inline-size:0}
-.uix-intro h1{margin:0;font-size:29px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
-.uix-intro p{max-inline-size:90ch;margin:4px 0 0;color:var(--wb-muted)}
 .uix-sums{display:flex;margin:0;padding:0;border:1px solid var(--wb-line);border-radius:14px;background:var(--wb-card);list-style:none}
 .uix-sums li{padding:9px 20px}
 .uix-sums li + li{border-inline-start:1px solid var(--wb-line)}
@@ -429,9 +452,7 @@ div.uix-short b{color:var(--wb-muted);font-weight:450}
   .uix-top,.uix-ctl,.uix-review{padding-inline:12px}
   .uix-top{row-gap:12px}
   .uix-host .uix-gear span{display:none}
-  .uix-who{order:-1;flex:1 1 100%}
-  .uix-top:has(.uix-nav:empty) .uix-who{flex:1 1 0}
-  .uix-top > .uix-nav{margin-inline-end:auto}
+  .uix-lead,.uix-lead .uix-nav{flex:1 1 auto;max-inline-size:none}
   .uix-host .uix-menu{inset-inline:8px;padding:10px}
   .uix-menu .uix-key{inset-block-end:-10px;margin:14px -10px -10px}
   .uix-spot > div{min-block-size:48px}

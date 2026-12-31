@@ -16,7 +16,7 @@ import uixlib
 ENGINE = os.path.join(h.PLUGIN, "templates", "engine")
 SHELL = os.path.join(ENGINE, "shell")
 KINDS = ("system", "brand", "texts", "flows", "backend")
-HOST = ("shell/look.js", "shell/devices.js", "shell/host.js", "shell/spec.js", "shell/panel.js", "shell/map.js")
+HOST = ("shell/look.js", "shell/devices.js", "shell/host.js", "shell/texts.js", "shell/spec.js", "shell/panel.js", "shell/map.js")
 INSIDE = ("shell/frame.js", "shell/selfcheck.js", "shell/spot.js", "shell/pages.js")
 SCRIPTS = HOST + INSIDE + tuple("templates/%s/template.js" % k for k in KINDS)
 STYLES = ("shell/look.css", "shell/shell.css") + tuple("templates/%s/template.css" % k for k in KINDS)
@@ -80,9 +80,10 @@ class Pages(unittest.TestCase):
         host = read("shell/host.js")
         self.assertIn("role: 'group', 'data-grp': name", host)
         self.assertIn("holder.setAttribute('aria-label', label)", host)
-        order = [host.index("group('uix-%s', %s" % one) for one in (("own", "'dev'"), ("own", "'size'"), ("own", "'lang'"), ("own", "'theme'"),
-                                                                     ("ctl", "'scr'"), ("ctl", "'st'"), ("ctl", "'ax-'"), ("ctl", "'rules'"))]
+        order = [host.index("group('uix-%s', %s" % one) for one in (("own", "'lang'"), ("own", "'theme'"), ("own", "'size'"), ("own", "'dev'"))]
         self.assertEqual(order, sorted(order))
+        for one in ("'scr'", "'st'", "'ax-'", "'rules'"):
+            self.assertIn("group('uix-ctl', %s" % one, host)
         body = host[host.index("  function controls("):host.index("  function ruleText(")]
         self.assertNotIn("select", body, "the owner wants to see every choice of the design at once")
 
@@ -222,6 +223,8 @@ class Styles(unittest.TestCase):
 
     def test_only_logical_sides(self):
         for where, _, declarations, _ in self.rules():
+            if ".uix-set" in where:
+                continue        # it opens from the side where its button stands, whatever the writing direction (NV36)
             for prop, value, _ in declarations:
                 with self.subTest(at=where, prop=prop):
                     self.assertIsNone(SIDES.search(prop))

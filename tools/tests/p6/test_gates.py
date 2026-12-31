@@ -249,6 +249,16 @@ class Gates(Case):
         self.add_review("uixmap-style-reviewer", findings=["- high | family | the menu has other corners | seen/a.png:1 | fix: use 12 px"], verdict="fail")
         self.assertEqual(self.result(1)["result"], "fail")
 
+    def test_a_voice_card_asks_for_a_reviewer_of_the_words(self):
+        self.add_review()
+        self.assertEqual(self.result(0)["result"], "pass")
+        uixlib.write_json(self.path("data/voice.json"), {"v": 1, "langs": {"en": {"dialect": "Everyday", "address": "One person"}}})
+        record = self.result(1)
+        self.assertEqual((record["result"], len(record["why"])), ("incomplete", 1))
+        self.assertIn("uixmap-language-reviewer", record["why"][0])
+        self.add_review("uixmap-language-reviewer", findings=["- high | dialect | T001 en: nobody says it | data/strings.en.json:1 | fix: Orders"], verdict="fail")
+        self.assertEqual(self.result(1)["result"], "fail")
+
     def test_a_look_nobody_could_see_is_said_and_stops_nothing(self):
         self.add_review()
         self.add_review("uixmap-style-reviewer", status="partial")

@@ -1,9 +1,9 @@
 {
  "version": "2026-12-28",
  "source_date": "2026-12-28",
- "hash": "76755a416144e1672735c88f54e50dd539248a44d4e0924e56a6152e609e95e9",
+ "hash": "2b29ef55dc9b3d59725c9bb2330a307e642fb3724e4fe0c3f50e0505d0209da2",
  "counts": {
-  "rules": 676,
+  "rules": 680,
   "groups": 21,
   "core": 32,
   "guard": 18,
@@ -43,8 +43,8 @@
    "en": "Board structure and review",
    "ar": "بنية اللوحة والمراجعة",
    "file": "BD.json",
-   "rules": 44,
-   "bytes": 38070
+   "rules": 47,
+   "bytes": 41364
   },
   {
    "id": "LY",
@@ -59,8 +59,8 @@
    "en": "Navigation, header and menu",
    "ar": "التنقل والشريط العلوي والقائمة",
    "file": "NV.json",
-   "rules": 35,
-   "bytes": 29563
+   "rules": 36,
+   "bytes": 30579
   },
   {
    "id": "GD",
@@ -246,12 +246,15 @@
   {"id":"BD36","g":"BD","level":"core","guard":false,"x":"core","about":{"part":["board"]},"when":{},"suits":{},"h":"164ea66c4e1c"},
   {"id":"BD37","g":"BD","level":"core","guard":false,"x":"core","about":{"part":["board"]},"when":{},"suits":{},"h":"b8e42515ee37"},
   {"id":"BD38","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"5184361fbf45"},
-  {"id":"BD39","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"6db8d02d7c61"},
+  {"id":"BD39","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"5630a9e7b000"},
   {"id":"BD40","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"1628eee21859"},
   {"id":"BD41","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"0568a3fb4aad"},
   {"id":"BD42","g":"BD","level":"core","guard":false,"x":"core","about":{"part":["board"]},"when":{},"suits":{},"h":"a8f1cdbd5f2b"},
   {"id":"BD43","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"96ede81b8d89"},
   {"id":"BD44","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"dc3c1d69831b"},
+  {"id":"BD45","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"bc2059455342"},
+  {"id":"BD46","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"cfbf3c84be71"},
+  {"id":"BD47","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"2726e28f8507"},
   {"id":"LY1","g":"LY","level":"core","guard":false,"x":"core","about":{"part":["layout"]},"when":{},"suits":{"screen":["tablet","desktop","far"],"host":["web"]},"h":"0e87eac4e5ab"},
   {"id":"LY3","g":"LY","level":"recommended","guard":false,"about":{"part":["layout"]},"when":{},"suits":{"screen":["desktop","far"],"shape":["prose"],"job":["read"]},"h":"b90f4c345d5d"},
   {"id":"LY4","g":"LY","level":"recommended","guard":false,"about":{"part":["layout"]},"when":{},"suits":{"pull":["errand"],"job":["track"],"habit":["rare"]},"h":"f810c39989b5"},
@@ -343,6 +346,7 @@
   {"id":"NV33","g":"NV","level":"recommended","guard":false,"x":"wcag","about":{"part":["shell","status"]},"when":{},"suits":{"stakes":["costly"],"pull":["duty"],"people":["shared","roles"],"job":["enter"],"shape":["periods"]},"h":"fe171db37825"},
   {"id":"NV34","g":"NV","level":"recommended","guard":false,"about":{"part":["nav","picker"]},"when":{},"suits":{"job":["plan","track"],"shape":["grid","periods"],"pull":["duty"]},"h":"52752267120b"},
   {"id":"NV35","g":"NV","level":"recommended","guard":false,"about":{"part":["nav","copy"],"job":["consider"]},"when":{},"suits":{"pull":["errand","choice"],"habit":["rare"]},"h":"0d3418073c4d"},
+  {"id":"NV36","g":"NV","level":"recommended","guard":false,"about":{"part":["nav","overlay"]},"when":{},"suits":{},"h":"eda52a8430b7"},
   {"id":"GD1","g":"GD","level":"recommended","guard":false,"about":{"part":["guide","status"],"job":["setup"]},"when":{},"suits":{"habit":["rare"],"job":["track","run"],"people":["shared"]},"h":"33038ee30e24"},
   {"id":"GD2","g":"GD","level":"recommended","guard":false,"about":{"part":["guide"],"job":["setup"]},"when":{},"suits":{"habit":["rare"],"pull":["duty"],"people":["roles"]},"h":"d6b5649ad8f2"},
   {"id":"GD3","g":"GD","level":"recommended","guard":false,"about":{"part":["guide"],"job":["setup"]},"when":{},"suits":{"habit":["rare"],"pull":["duty"],"job":["learn","enter"]},"h":"2c4bc3e8389a"},

@@ -21,7 +21,7 @@
     en: { controls: 'Choices for the design', skip: 'Skip to the design', note: 'Project note', running: 'Self-check is running', stop: 'Stop ({n} of {m})', why: 'Why:', tryIt: 'Try:',
       page: 'Page', gone: '{n} more are in the build report.', combos: 'Combinations checked: {n}', changed: 'Last change',
       skipped: 'Combinations skipped by the limit: {n}', silent: 'Frames that gave no answer in time: {n}', nav: 'All boards', menu: 'Open the list of boards', settings: 'Board settings',
-      issues_one: '1 issue', frames_one: '1 frame', size: 'Size', fit: 'Fit', real: '100%', light: 'Light', dark: 'Dark', model: 'Device model', turn: 'Turn the device', keys: 'Show the keyboard', room: 'page {n}', roomT: 'What the system and the browser leave free for the page', shownAt: '{n}% of its real size',
+      issues_one: '1 issue', frames_one: '1 frame', size: 'Size', fit: 'Fit', real: '100%', shut: 'This role does not open this screen', light: 'Light', dark: 'Dark', model: 'Device model', turn: 'Turn the device', keys: 'Show the keyboard', room: 'page {n}', roomT: 'What the system and the browser leave free for the page', shownAt: '{n}% of its real size',
       f_scr_one: 'screen', f_scr_other: 'screens', f_st_one: 'state', f_st_other: 'states', f_dev_one: 'device', f_dev_other: 'devices', f_role_one: 'role', f_role_other: 'roles',
       f_part_one: 'component', f_part_other: 'components', f_rule_one: 'rule applied', f_rule_other: 'rules applied', f_lang_one: 'language', f_lang_other: 'languages',
       next: 'Next board', twin: 'The same page on the other side', powered: 'Powered by', site: 'Website', library: 'Component library', style: 'Style of this project: {n}', foot: 'About UIX-Map',
@@ -32,7 +32,7 @@
       skipped: 'تركيبات تركها الحد الأعلى: {n}', silent: 'إطارات لم ترد في الوقت: {n}', nav: 'كل اللوحات', menu: 'افتح قائمة اللوحات', settings: 'إعدادات اللوحات',
       issues_one: 'مشكلة واحدة', issues_two: 'مشكلتان', issues_few: '{n} مشاكل', issues_many: '{n} مشكلة',
       frames_one: 'إطار واحد', frames_two: 'إطاران', frames_few: '{n} إطارات', frames_many: '{n} إطارا',
-      size: 'الحجم', fit: 'ملائم', real: '100%', light: 'فاتح', dark: 'داكن', model: 'نوع الجهاز', turn: 'أدر الجهاز', keys: 'أظهر لوحة المفاتيح', room: 'الصفحة {n}', roomT: 'ما يتركه النظام والمتصفح للصفحة', shownAt: '{n}% من حجمه الحقيقي',
+      size: 'الحجم', fit: 'ملائم', real: '100%', shut: 'هذا الدور لا يفتح هذه الشاشة', light: 'فاتح', dark: 'داكن', model: 'نوع الجهاز', turn: 'أدر الجهاز', keys: 'أظهر لوحة المفاتيح', room: 'الصفحة {n}', roomT: 'ما يتركه النظام والمتصفح للصفحة', shownAt: '{n}% من حجمه الحقيقي',
       f_scr_one: 'شاشة', f_scr_few: 'شاشات', f_scr_other: 'شاشة', f_st_one: 'حالة', f_st_few: 'حالات', f_st_other: 'حالة', f_dev_one: 'جهاز', f_dev_few: 'أجهزة', f_dev_other: 'جهازا',
       f_role_one: 'دور', f_role_few: 'أدوار', f_role_other: 'دورا', f_part_one: 'مكون', f_part_few: 'مكونات', f_part_other: 'مكونا',
       f_rule_one: 'قاعدة مطبقة', f_rule_few: 'قواعد مطبقة', f_rule_other: 'قاعدة مطبقة', f_lang_one: 'لغة', f_lang_few: 'لغات', f_lang_other: 'لغة',
@@ -215,12 +215,15 @@
     if (box.dataset.sig !== signature) {
       box.dataset.sig = signature;
       box.replaceChildren.apply(box, items.map(function (item) {
-        return el('button', { type: 'button', 'data-k': key, 'data-v': item.id, lang: item.lang, dir: item.dir || 'auto', title: item.icon ? item.label : null,
+        return el('button', { type: 'button', 'data-k': key, 'data-v': item.id, 'data-w': item.icon ? null : item.short || item.label, lang: item.lang, dir: item.dir || 'auto', title: item.icon ? item.label : null,
           'aria-label': item.icon ? item.label : null, text: item.icon ? null : item.short || item.label }, item.icon ? [icon(item.icon)] : []);
       }));
     }
     Array.prototype.forEach.call(box.children, function (button) {
       button.setAttribute('aria-pressed', String(button.dataset.v === String(current)));
+      if (key !== 'ax:role') return;
+      button.disabled = Boolean((items.filter(function (item) { return item.id === button.dataset.v; })[0] || {}).off);
+      if (button.disabled) button.title = word('shut'); else button.removeAttribute('title');
     });
   }
   /* A group of choices: its name stands in its border, and every choice is in sight. Fewer than two choices need no group. */
@@ -239,33 +242,120 @@
   }
   function a11yItems(name) { return A11Y[name].map(function (id) { return { id: id, label: bar(name + '.' + id) }; }); }
 
+  /* The order is one rule for every board: first what all boards share, then what stays the same on this board, then what follows from another choice. */
   function controls() {
-    /* The first line has what every board has: device, size, language and look of the design. Below it stands only what changes from board to board. */
-    if (!FLUID) {
-      group('uix-own', 'dev', 'dev', bar('grp.dev'), deviceChoices(), S.dev);
-      group('uix-own', 'size', 'size', word('size'), [{ id: 'fit', label: word('fit') }, { id: 'real', label: word('real') }], S.size);
+    if (!INDEX) {
+      var short = data.langs.every(function (lang) { return lang.id.length <= 3; });
+      group('uix-own', 'lang', 'lang', bar('grp.lang'), data.langs.map(function (lang) {
+        return { id: lang.id, label: lang.label, short: short && data.langs.length > 1 ? lang.id.toUpperCase() : lang.label, lang: lang.id, dir: lang.dir };
+      }), S.lang);
+      var marks = { light: 'sun', dark: 'moon', system: 'auto' }, themes = themeChoices(), plainThemes = themes.every(function (theme) { return marks[theme.id]; });
+      group('uix-own', 'theme', 'theme', bar('grp.theme'), themes.map(function (theme) {
+        return { id: theme.id, label: theme.label, icon: plainThemes ? marks[theme.id] : null };
+      }), S.theme);
     }
-    var short = data.langs.every(function (lang) { return lang.id.length <= 3; });
-    group('uix-own', 'lang', 'lang', bar('grp.lang'), INDEX ? [] : data.langs.map(function (lang) {
-      return { id: lang.id, label: lang.label, short: short && data.langs.length > 1 ? lang.id.toUpperCase() : lang.label, lang: lang.id, dir: lang.dir };
-    }), S.lang);
-    var marks = { light: 'sun', dark: 'moon', system: 'auto' }, themes = themeChoices(), plainThemes = themes.every(function (theme) { return marks[theme.id]; });
-    group('uix-own', 'theme', 'theme', bar('grp.theme'), INDEX ? [] : themes.map(function (theme) {
-      return { id: theme.id, label: theme.label, icon: plainThemes ? marks[theme.id] : null };
-    }), S.theme);
     if (!FLUID) {
-      group('uix-ctl', 'scr', 'scr', bar('grp.scr'), screens, S.scr);
+      $('uix-own').classList.add('uix-line');
+      group('uix-own', 'size', 'size', word('size'), [{ id: 'fit', label: word('fit') }, { id: 'real', label: word('real') }], S.size);
+      group('uix-own', 'dev', 'dev', bar('grp.dev'), deviceChoices(), S.dev);
+      var follows = function (axis) { return axis.id === 'role' && screens.some(function (screen) { return screen.roles && screen.roles.length; }); };
+      var axes = function (late) {
+        return (data.axes || []).filter(function (axis) { return follows(axis) === late; }).map(function (axis) {
+          /* Every value stays in sight. One that this step does not have can not be pressed, so the groups after it do not move. */
+          var open = axisValues(axis, S.scr);
+          return group('uix-ctl', 'ax-' + axis.id, 'ax:' + axis.id, axis.label || bar('grp.' + axis.id), axis.values.map(function (value) { return Object.assign({ off: open.indexOf(value) === -1 }, value); }), S.ax[axis.id]);
+        });
+      };
+      var line = axes(false), steady;
+      line.push(group('uix-ctl', 'rules', 'rule', bar('grp.rules'), rules.map(function (rule) { return { id: rule.id, label: rule.name || rule.id }; }), S.rule, 1));
+      steady = line.length;
+      line.push(group('uix-ctl', 'scr', 'scr', bar('grp.scr'), screens, S.scr));
+      line = line.concat(axes(true));
       /* The states are always there: they say which states exist. */
-      group('uix-ctl', 'st', 'st', bar('grp.st'), screenOf(S.scr).states || [], S.st, 1);
-      (data.axes || []).forEach(function (axis) {
-        group('uix-ctl', 'ax-' + axis.id, 'ax:' + axis.id, axis.label || bar('grp.' + axis.id), axisValues(axis, S.scr), S.ax[axis.id]);
-      });
-      group('uix-ctl', 'rules', 'rule', bar('grp.rules'), rules.map(function (rule) { return { id: rule.id, label: rule.name || rule.id }; }), S.rule, 1);
+      line.push(group('uix-ctl', 'st', 'st', bar('grp.st'), screenOf(S.scr).states || [], S.st, 1));
+      pack(line, steady);
       ruleText();
     }
     if (REVIEW) Object.keys(A11Y).forEach(function (name) { group('uix-review', name, name, bar('grp.' + name), a11yItems(name), S.a11y[name]); });
     $('uix-ctl').hidden = !$('uix-ctl').querySelector('.grp:not([hidden])');
     stick();
+  }
+  /* Two lines of choices stay as they are. When a third is needed, the groups of the board move up, in their order, into the free end of the line of the shared ones.
+     The count is made once for a width, with the longest states of any step, so no choice ever moves a group. */
+  var packed = { key: '' };
+  function linesOf(widths, room, gap) {
+    var n = widths.length ? 1 : 0, at = 0;
+    widths.forEach(function (width) {
+      if (at && at + gap + width > room) { n += 1; at = 0; }
+      at += (at ? gap : 0) + width;
+      if (width > room) { n += Math.ceil(width / room) - 1; at = room; }
+    });
+    return n;
+  }
+  function wide(node) {
+    var old = node.style.cssText;
+    node.style.cssText = 'inline-size:max-content;max-inline-size:none;flex:none';
+    var size = node.getBoundingClientRect().width + 0.05;
+    node.style.cssText = old;
+    return size;
+  }
+  /* The room that a group needs at its longest: the states of the longest step, and every role. */
+  function longest(place, node) {
+    var name = node.dataset.grp, lists = name === 'st' ? screens.map(function (screen) { return screen.states || []; })
+      : (data.axes || []).filter(function (axis) { return 'ax-' + axis.id === name; }).map(function (axis) { return axis.values; });
+    return Math.max.apply(null, lists.map(function (list) {
+      var copy = el('div', { class: 'grp', style: 'position:absolute;visibility:hidden;inline-size:max-content' }, [el('div', { class: 'seg' }, list.map(function (one) { return el('button', { type: 'button', tabindex: '-1', 'data-w': one.label, text: one.label }); }))]);
+      place.append(copy);
+      var size = copy.getBoundingClientRect().width + 0.05;
+      copy.remove();
+      return size;
+    }).concat(wide(node)));
+  }
+  /* How many groups go up, in this order, before two lines are enough or the shared line is full. */
+  function climb(up, down, room, gap) {
+    var first = linesOf(up, room, gap), n = 0, total = function () { return linesOf(up, room, gap) + linesOf(down.slice(n), room, gap); };
+    while (n < down.length && total() > 2) {
+      if (up.length && linesOf(up.concat(down[n]), room, gap) > first) break;
+      up = up.concat(down[n]);
+      n += 1;
+    }
+    return { n: n, lines: total() };
+  }
+  /* The groups that never change may change places with each other, so that a short one fills the end of a line. The step and what follows from it keep their order. */
+  function filled(up, down, steady, room, gap) {
+    var at = 0, left = down.slice(0, steady).map(function (size, place) { return place; }), out = [];
+    up.forEach(function (size) { at = at && at + gap + size <= room ? at + gap + size : size; });
+    while (left.length) {
+      var next = left.filter(function (place) { return !at || at + gap + down[place] <= room; })[0];
+      if (next === undefined) { at = 0; continue; }
+      at += (at ? gap : 0) + down[next];
+      left.splice(left.indexOf(next), 1);
+      out.push(next);
+    }
+    return out.concat(down.slice(steady).map(function (size, place) { return steady + place; }));
+  }
+  function pack(line, steady) {
+    var own = $('uix-own'), ctl = $('uix-ctl'), key = [document.documentElement.clientWidth, document.fonts ? document.fonts.status : '', data.project.barLang].join();
+    if (packed.key === key) return;
+    line.forEach(function (node) { ctl.append(node); });
+    ctl.hidden = false;
+    var seen = line.filter(function (node) { return !node.hidden; }), style = getComputedStyle(ctl), gap = parseFloat(style.columnGap) || 0;
+    var room = ctl.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    var up = Array.prototype.filter.call(own.children, function (node) { return !node.hidden; }).map(wide);
+    var down = seen.map(function (node) { return longest(ctl, node); }), size = function (node) { return down[seen.indexOf(node)]; };
+    var order = filled(up, down, line.slice(0, steady).filter(function (node) { return !node.hidden; }).length, room, gap);
+    var plain = climb(up, down, room, gap), full = climb(up, order.map(function (place) { return down[place]; }), room, gap);
+    var ready = full.lines < plain.lines ? order.map(function (place) { return seen[place]; }) : seen, n = Math.min(full.lines, plain.lines) === plain.lines ? plain.n : full.n, at = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.uix-break'), function (node) { node.remove(); });
+    ready.forEach(function (node, place) {
+      node.dataset.most = size(node);
+      if (place < n) { own.append(node); return; }
+      /* A group that needs a new line at its longest starts there always, so it does not jump when the step changes. */
+      if (at && at + gap + size(node) > room) { ctl.append(el('i', { class: 'uix-break' })); at = 0; }
+      at += (at ? gap : 0) + size(node);
+      ctl.append(node);
+    });
+    packed.key = key;
   }
   function ruleText() {
     var line = $('uix-rule'), rule = rules.filter(function (one) { return one.id === S.rule; })[0];
@@ -301,18 +391,12 @@
   }
   function header() {
     var nav = data.nav || {}, now = statusOf(board), at = board.at || board.changed;
-    $('uix-top').replaceChildren(
-      el('div', { class: 'uix-nav' }, [
-        nav.index && !INDEX ? el('a', { class: 'uix-home', href: nav.index }, [icon('back'), el('span', { text: word('nav') })]) : null,
-        INDEX ? null : el('button', { type: 'button', class: 'uix-more', id: 'uix-more', 'aria-expanded': 'false', 'aria-controls': 'uix-menu', 'aria-label': word('menu'), title: word('menu') }, [icon('down')])]),
-      el('div', { class: 'uix-who' }, [el('span', { class: 'uix-project' }, [logo(), el('b', { dir: 'auto', text: data.project.name })]),
-        el('strong', { dir: 'auto' }, [INDEX ? word('nav') : board.step + ' ' + board.title]),
-        INDEX ? null : el('span', { class: 'uix-st', 'data-st': now.effective, text: statusLabel(now) }),
-        !INDEX && at ? el('time', { class: 'uix-quiet uix-num', datetime: at, title: board.at ? null : word('changed'), text: nice(at) }) : null,
-        data.project.demo ? el('span', { class: 'uix-tag', text: bar('meta.demo') }) : null,
-        REVIEW && !wasSeen() ? el('span', { class: 'uix-quiet', text: bar('check.unseen') }) : null]),
-      $('uix-own') || el('div', { class: 'uix-own', id: 'uix-own' }),
-      el('button', { type: 'button', class: 'uix-gear', id: 'uix-gear', 'aria-expanded': 'false', 'aria-controls': 'uix-set' }, [icon('set'), el('span', { text: word('settings') })]));
+    var gear = el('button', { type: 'button', class: 'uix-gear', id: 'uix-gear', 'aria-expanded': 'false', 'aria-controls': 'uix-set' }, [icon('set'), el('span', { text: word('settings') })]);
+    var own = $('uix-own') || el('div', { class: 'uix-own', id: 'uix-own' });
+    var full = board.step + ' ' + board.title, said = statusLabel(now) + (at ? ', ' + nice(at) : '');
+    $('uix-top').replaceChildren(look.lead({ wide: look.longest((nav.boards || []).concat([board]).map(function (one) { return one.title; })), title: INDEX ? data.project.name : board.title, project: INDEX,
+      mark: INDEX ? logo() : look.mark(now.effective, board.step), back: INDEX || !nav.index ? null : [nav.index, word('nav')], more: { title: full + ' (' + said + '). ' + word('menu'), said: said + '. ' + word('menu') }, gear: gear }),
+    INDEX ? el('div', { class: 'uix-about', id: 'uix-about' }) : own);
     $('uix-ctl').setAttribute('aria-label', word('controls'));
   }
   /* The head of the page: what this board is, in one line, its figures, and one related board. */
@@ -339,9 +423,15 @@
     var next = at === -1 ? null : list.slice(at + 1).filter(function (row) { return statusOf(row).effective !== 'todo' && statusOf(row).effective !== 'retired'; })[0];
     return next ? { file: next.file, over: word('next'), title: next.step + ' ' + next.title } : null;
   }
+  /* The status in words and its time. The header shows the status as a colour only. */
+  function stamp() {
+    var now = statusOf(board), at = board.at || board.changed;
+    return [el('span', { text: statusLabel(now) }), el('span', { class: 'uix-num', text: word('version') + ' ' + board.version }), at ? el('time', { class: 'uix-num', datetime: at, title: board.at ? null : word('changed'), text: nice(at) }) : null,
+      data.project.demo ? el('span', { text: bar('meta.demo') }) : null, REVIEW && !wasSeen() ? el('span', { text: bar('check.unseen') }) : null];
+  }
   function pageHead() {
     if (INDEX) return;
-    $('uix-head').replaceChildren(look.head({ part: look.partOf(board), title: board.title, line: window.UIXSPEC.intro(data) || (data.summary || [])[0], figures: figures(), link: related() }));
+    $('uix-head').replaceChildren(look.head({ part: look.partOf(board), title: board.title, line: window.UIXSPEC.intro(data) || (data.summary || [])[0], figures: figures(), link: related(), facts: stamp() }));
   }
   function footer() {
     var out = function (text, to) { return el('a', { href: 'https://uixmap.com/' + to, target: '_blank', rel: 'noopener', text: text }); };
@@ -662,6 +752,23 @@
     Object.keys(frames).forEach(function (id) { if (frames[id].ready) frames[id].iframe.contentWindow.postMessage({ uix: 1, type: 'where', n: 0, target: '' }, '*'); });
   }
 
+  /* Where each text of this board comes up first. The first frame looks through every view once and answers one time.
+     No answer yet, because nothing is drawn: null. */
+  var places = null, asking = [];
+  function whereTexts(done) {
+    if (places) { done(places); return; }
+    asking.push(done);
+    var id = Object.keys(frames).filter(function (one) { return frames[one].ready; })[0], seen = {};
+    if (asking.length > 1) return;
+    if (!id || FLUID) { asking.length = 0; done(null); return; }
+    var list = combinations().map(function (one) { return { screen: one.scr, state: one.st, role: one.ax.role, data: one.ax.data, axes: one.ax }; }).filter(function (one) {
+      var key = JSON.stringify(one), old = seen[key];
+      seen[key] = true;
+      return !old;
+    });
+    frames[id].iframe.contentWindow.postMessage({ uix: 1, type: 'texts', list: list }, '*');
+  }
+
   /* Another board of the same folder, and nothing else. */
   function openBoard(file) {
     if (/^[\w.-]+\.html(?:#.*)?$/.test(file)) location.assign(file);
@@ -686,6 +793,9 @@
       render();
     } else if (message.type === 'where') {
       heard(id, message);
+    } else if (message.type === 'texts') {
+      places = message.found || {};
+      asking.splice(0).forEach(function (done) { done(places); });
     } else if (message.type === 'edges') {
       tint(frames[id].shell, message);
     } else if (message.type === 'open') {
@@ -802,6 +912,11 @@
     $('wb-check').append(el('label', { class: 'uix-copybox', id: 'uix-copybox' }, [el('span', { text: bar('check.select') }), area]));
     area.focus();
     area.select();
+  }
+  /* Puts a text on the clipboard. done(true) when it is there. */
+  function copyText(text, done) {
+    var second = function () { done(copyByCommand(text)); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, second); else second();
   }
   function copy() {
     var text = report(), button = $('wb-copy');
@@ -926,7 +1041,7 @@
   /* What "Check all" found stays visible after the view is back. */
   function summary() {
     var line = $('uix-walk');
-    if (!line) { line = el('span', { id: 'uix-walk', class: 'uix-lead' }); $('wb-all').after(line); }
+    if (!line) { line = el('span', { id: 'uix-walk', class: 'uix-quiet' }); $('wb-all').after(line); }
     line.textContent = amount('issues', walked.lines.length) + ' · ' + word('combos', { n: walked.combos }) +
       (walked.skipped ? ' · ' + word('skipped', { n: walked.skipped }) : '') + (walked.silent ? ' · ' + word('silent', { n: walked.silent }) : '');
     var old = $('uix-found');
@@ -998,7 +1113,7 @@
       el('div', { class: 'uix-sheets' }, list.map(sheet))]);
     var sign = el('section', { class: 'uix-sign', 'aria-labelledby': 'uix-sign-h' }, [el('h2', { class: 'uix-h', id: 'uix-sign-h', text: word('sign') }),
       facts([[bar('sign.name'), ''], [bar('sign.date'), ''], [word('signature'), '']]),
-      el('p', { class: 'uix-lead', text: board.title + ' · ' + board.id + ' · v' + board.version + ' · ' + data.build })]);
+      el('p', { class: 'uix-quiet', text: board.title + ' · ' + board.id + ' · v' + board.version + ' · ' + data.build })]);
     var mark = approved ? null : el('p', { class: 'uix-mark', 'aria-hidden': 'true', text: bar('print.unsigned') });
     var finish = function () {
       if (!timer) return;
@@ -1126,7 +1241,15 @@
     window.addEventListener('hashchange', function () { if (!paper && fromAddress()) render(); });
     new ResizeObserver(fit).observe($('stage'));
     new ResizeObserver(function () { stick(); placeSpot(); }).observe($('wb'));
-    window.addEventListener('resize', function () { stick(); placeSpot(); });
+    /* A new width, a scroll bar that appears, or the real font: the lines are counted again. */
+    var again = function () { if (FLUID) stick(); else controls(); placeSpot(); }, width = document.documentElement.clientWidth;
+    window.addEventListener('resize', again);
+    new ResizeObserver(function () {
+      if (width === document.documentElement.clientWidth) return;
+      width = document.documentElement.clientWidth;
+      again();
+    }).observe(document.documentElement);
+    if (document.fonts) document.fonts.ready.then(again);
     var themeChanged = function () {
       if (paper) return;
       if (!tool.theme) { document.documentElement.dataset.ui = toolTheme(); if (FLUID) sendAll(S); }
@@ -1135,7 +1258,7 @@
     if (darkQuery.addEventListener) darkQuery.addEventListener('change', themeChanged);
   }
 
-  window.UIXHOST = { S: S, set: set, render: render, report: report, get data() { return data; }, tool: tool, setTool: setTool, toolTheme: toolTheme, see: see,
+  window.UIXHOST = { S: S, set: set, render: render, report: report, get data() { return data; }, tool: tool, setTool: setTool, toolTheme: toolTheme, see: see, whereTexts: whereTexts, copyText: copyText,
     statusOf: statusOf, statusLabel: statusLabel, nice: nice, bar: bar, print: printBoard, devices: function () { return ordered(); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else setTimeout(start, 0);

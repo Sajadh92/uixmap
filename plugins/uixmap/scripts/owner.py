@@ -287,6 +287,8 @@ def show(project, ids):
     items = [item_of(project, i) for i in ids + [r for r in of_board if r not in ids]]
     items = [dict(i, board=of_board[i["id"]]) if i["id"] in of_board else i for i in items]
     pin(project, items)
+    import texts
+    texts.seen(project, [i["id"] for i in items])       # a change after this makes a new version of the board
     return items
 
 

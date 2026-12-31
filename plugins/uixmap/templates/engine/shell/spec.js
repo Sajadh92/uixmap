@@ -12,7 +12,7 @@
       componentsLead: 'Shared parts. A change in a component reaches every board that uses it.', sizes: 'Frame sizes',
       sizesLead: 'Each frame has the real size of its device and is scaled to fit your window.', motion: 'Motion',
       motionLead: 'Every movement, what starts it, and what a person sees who asked for less motion.', texts: 'Texts in every language',
-      textsLead: 'The exact words, by key.', exceptions: 'Exceptions', exceptionsLead: 'Where the design leaves a rule on purpose, and who decided it.',
+      textsLead: 'The exact words, with a code for each text. The code never changes, so anyone can name a text by it.', exceptions: 'Exceptions', exceptionsLead: 'Where the design leaves a rule on purpose, and who decided it.',
       log: 'Change log', logLead: 'What changed in each version, and what the last build did.', summary: 'Summary for the owner',
       noExceptions: 'No exceptions.',
      
@@ -38,7 +38,7 @@
       componentsLead: 'أجزاء مشتركة. أي تغيير في مكون يصل إلى كل لوحة تستخدمه.', sizes: 'قياسات الإطارات',
       sizesLead: 'كل إطار بالحجم الحقيقي لجهازه، ومصغر حسب عرض نافذتك.', motion: 'الحركة',
       motionLead: 'كل حركة، وما الذي يبدأها، وماذا يرى من طلب تقليل الحركة.', texts: 'النصوص بكل اللغات',
-      textsLead: 'النص الحرفي لكل مفتاح.', exceptions: 'الاستثناءات', exceptionsLead: 'أين يترك التصميم قاعدة عن قصد، ومن قرر ذلك.',
+      textsLead: 'الكلام كما هو، ولكل نص رمز لا يتغير، فيمكن لأي شخص أن يشير إلى النص برمزه.', exceptions: 'الاستثناءات', exceptionsLead: 'أين يترك التصميم قاعدة عن قصد، ومن قرر ذلك.',
       log: 'سجل التغيير', logLead: 'ما الذي تغير في كل نسخة، وماذا فعل آخر بناء.', summary: 'ملخص لصاحب المشروع',
       noExceptions: 'لا توجد استثناءات.',
      
@@ -284,13 +284,7 @@
     }))];
   }
   function texts(data) {
-    var rows = (data.spec || {}).texts || [], langs = data.langs || [];
-    if (!rows.length) return [];
-    return [table(w('texts'), [w('key')].concat(langs.map(function (lang) { return lang.label; })), rows.map(function (one) {
-      return [code(one.key)].concat(langs.map(function (lang) {
-        return el('span', { lang: lang.id, dir: lang.dir, text: plain((one.values || {})[lang.id]) });
-      }));
-    }))];
+    return window.UIXTEXTS.body(data, { table: table, code: code, see: see });
   }
   function exceptions(data, rules) {
     var rows = rules && rules.exceptions || [];
@@ -324,7 +318,7 @@
 
   /* A board without screens leaves out the parts that speak about screens, unless something is written there. */
   function fits(key) {
-    if ((data.screens || []).length || ['sizes', 'behaviour', 'motion', 'access', 'texts', 'api', 'gaps'].indexOf(key) === -1) return true;
+    if ((data.screens || []).length || ['sizes', 'behaviour', 'motion', 'access', 'api', 'gaps'].indexOf(key) === -1) return true;
     return ['behaviour', 'motion', 'access'].indexOf(key) !== -1 && ((data.spec || {})[key] || []).length > 0;
   }
   function section(id, title, lead, body, n) {

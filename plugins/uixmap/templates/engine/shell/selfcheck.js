@@ -115,12 +115,17 @@
   function wanted(node) {
     return chain(node).slice(0, 3).some(function (one) { return one.getAttribute('data-truncate') === 'ok'; });
   }
+  /* A name in the header of a board may end after its last line when the whole name shows under the pointer. */
+  function toldInFull(box, style) {
+    var teller = box.closest('.wb [title]');
+    return Boolean(teller && style.webkitLineClamp !== 'none' && teller.title.indexOf(box.textContent.trim()) !== -1);
+  }
   function cutText(node, styleOf, seen, out) {
     var box = blockOf(node, styleOf);
     if (!box || seen.has(box)) return;
     seen.add(box);
     var style = styleOf(box);
-    if (hiddenText(box, style) || wanted(node)) return;
+    if (hiddenText(box, style) || wanted(node) || toldInFull(box, style)) return;
     var side = cuts(style.overflowX) && box.scrollWidth > box.clientWidth + 1;
     var down = cuts(style.overflowY) && box.scrollHeight > box.clientHeight + 1;
     if (side || down) {
@@ -246,12 +251,12 @@
 
   /* The rows that the words of this element really fill, not its box. */
   function rows(node) {
-    var out = [];
+    var out = [], own = node.getBoundingClientRect(), shut = cuts(getComputedStyle(node).overflowY);
     Array.prototype.forEach.call(node.childNodes, function (child) {
       if (child.nodeType !== 3 || !child.nodeValue.trim()) return;
       var range = document.createRange();
       range.selectNodeContents(child);
-      Array.prototype.forEach.call(range.getClientRects(), function (box) { if (box.width > 1 && box.height > 1) out.push(box); });
+      Array.prototype.forEach.call(range.getClientRects(), function (box) { if (box.width > 1 && box.height > 1 && !(shut && (box.top >= own.bottom - 2 || box.bottom <= own.top + 2))) out.push(box); });
     });
     return out;
   }
@@ -326,6 +331,66 @@
       if (far && free > EMPTY) out.add('empty', node, 'a card with all its words at one side, ' + Math.round(free * 100) + ' percent of it is empty');
     });
   }
+  /* The header of a board (BD39): two boxes of one width, then lines of choices that start at one edge, in one order, with no line left half empty while another follows. */
+  var SHARED = ['lang', 'theme', 'size', 'dev'], SPARE = 2;
+  function barOf(out) {
+    var lead = document.querySelector('.uix-lead'), rtl = document.documentElement.dir === 'rtl';
+    if (!lead) return;
+    var nav = lead.querySelector('.uix-nav').getBoundingClientRect(), gear = lead.querySelector('.uix-gear').getBoundingClientRect();
+    if (gear.top >= nav.bottom && Math.abs(nav.width - gear.width) > SPARE) out.add('bar', lead, 'the two boxes are ' + Math.round(nav.width) + ' and ' + Math.round(gear.width) + ' px wide');
+    var parts = Array.prototype.map.call(document.querySelectorAll('#uix-own > .grp:not([hidden]),#uix-ctl > .grp:not([hidden])'), function (node) { return { node: node, id: node.dataset.grp, box: node.getBoundingClientRect() }; }).filter(function (one) { return one.box.width; });
+    if (!parts.length) return;
+    var from = function (box) { return rtl ? -box.right : box.left; }, to = function (box) { return rtl ? -box.left : box.right; };
+    var lines = [];
+    parts.forEach(function (one) {
+      var line = lines[lines.length - 1];
+      if (line && one.box.top < line[0].box.bottom - 4) line.push(one); else lines.push([one]);
+    });
+    var home = document.querySelector('#uix-own:has(.grp:not([hidden]))') || document.getElementById('uix-ctl'), style = getComputedStyle(home), room = home.getBoundingClientRect(), gap = parseFloat(style.columnGap) || 0;
+    var edge = to(room) - parseFloat(rtl ? style.paddingLeft : style.paddingRight), start = from(lines[0][0].box);
+    lines.forEach(function (line, at) {
+      if (Math.abs(from(line[0].box) - start) > SPARE) out.add('bar', line[0].node, 'this line of choices starts ' + Math.round(Math.abs(from(line[0].box) - start)) + ' px away from the first one');
+      var next = lines[at + 1];
+      /* Two lines may stay short. With three, room for the next group at its longest must be used. */
+      if (next && lines.length > 2 && edge - to(line[line.length - 1].box) >= Math.max(next[0].box.width, Number(next[0].node.dataset.most) || 0) + gap + SPARE) out.add('bar', next[0].node, 'starts a new line while the line above has room for it');
+    });
+    var rank = function (id) { var at = SHARED.indexOf(id); return at !== -1 ? at : id === 'st' ? 90 : id === 'scr' ? 50 : id === 'ax-role' ? null : 10; }, last = -1;
+    parts.forEach(function (one) {
+      var now = rank(one.id);
+      if (now === null) return;
+      if (now < last) out.add('bar', one.node, 'stands after a group that must come later');
+      last = Math.max(last, now);
+    });
+    parts.forEach(function (one) {
+      var inside = one.node.querySelector('.seg'), all = inside ? inside.children : [];
+      if (!all.length) return;
+      var first = Infinity, end = -Infinity, rows = {};
+      Array.prototype.forEach.call(all, function (choice) { var box = choice.getBoundingClientRect(); first = Math.min(first, box.left); end = Math.max(end, box.right); rows[Math.round(box.top)] = 1; });
+      if (Object.keys(rows).length === 1 && one.box.width - (end - first) > 24) out.add('bar', one.node, 'is wider than its choices');
+    });
+  }
+  /* What a button opens stands on the side of that button (NV36). A part as wide as most of the window has no side. */
+  function sides(nodes, out) {
+    var page = window.innerWidth;
+    nodes.forEach(function (node) {
+      var id = node.getAttribute('aria-expanded') === 'true' && node.getAttribute('aria-controls'), part = id && document.getElementById(id.split(' ')[0]);
+      if (!part || !/^(fixed|absolute)$/.test(getComputedStyle(part).position)) return;
+      var a = node.getBoundingClientRect(), b = part.getBoundingClientRect();
+      if (!b.width || b.width > page * 0.6 || Math.min(a.right, b.right) > Math.max(a.left, b.left)) return;
+      if ((a.left + a.right < page) !== (b.left + b.right < page)) out.add('side', part, 'opens at the other side of the page than its button ' + path(node));
+    });
+  }
+  /* Parts of one kind in one row have one width and one top (LK15). Tables have their own columns. */
+  function evenOf(nodes, styleOf, out) {
+    nodes.forEach(function (node) {
+      if (styleOf(node).display !== 'grid' || node.children.length < 2) return;
+      var all = Array.prototype.filter.call(node.children, function (one) { return one.getBoundingClientRect().width && !/absolute|fixed/.test(styleOf(one).position); }), kind = all[0] && all[0].className;
+      if (all.length < 2 || !kind || typeof kind !== 'string' || all.some(function (one) { return one.className !== kind || styleOf(one).borderTopWidth === '0px' || styleOf(one).gridColumnEnd !== 'auto'; })) return;
+      var first = all[0].getBoundingClientRect();
+      var odd = all.filter(function (one) { return Math.abs(one.getBoundingClientRect().width - first.width) > SPARE; })[0];
+      if (odd && styleOf(node).justifyItems !== 'start') out.add('uneven', odd, 'is ' + Math.round(odd.getBoundingClientRect().width) + ' px wide and the first of its kind is ' + Math.round(first.width));
+    });
+  }
   function pageOf(nodes, styleOf, out) {
     nodes = nodes.filter(function (node) { return !within(node, '.uix-paper,.stage,.uix-vh'); });
     var texts = nodes.filter(function (node) { return ownText(node) && !hiddenText(node, styleOf(node)); }), filled = [];
@@ -344,6 +409,10 @@
     covered(texts.filter(function (node) { return !floats(node, styleOf) && !within(node, 'svg'); }), out);
     emptySide(nodes, filled, styleOf, out);
     oneSided(nodes, styleOf, out);
+    evenOf(nodes, styleOf, out);
+    barOf(out);
+    var heads = document.querySelectorAll('h1');
+    if (heads.length !== 1) out.add('order', heads[1] || document.body, 'the page has ' + heads.length + ' main headings, it needs one');
   }
 
   /* ---------------------------------------------------------------- run */
@@ -379,6 +448,7 @@
       }
     });
     typing(drawn, ctx, out);
+    sides(drawn, out);
     var page = document.scrollingElement;
     if (page.scrollWidth > page.clientWidth + 1 && document.body.getAttribute('data-scroll-x') !== 'ok') {
       issues.push({ kind: 'scroll', sel: 'html', msg: 'the page scrolls sideways: ' + page.scrollWidth + ' px in ' + page.clientWidth });

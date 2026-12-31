@@ -1,4 +1,4 @@
-"""The 17 checks of check.py: each one with an edit that must fail and a near miss that must pass."""
+"""The 19 checks of check.py: each one with an edit that must fail and a near miss that must pass."""
 import json
 import os
 import re
@@ -94,10 +94,10 @@ class Start(Case):
         found, not_checked = check.run_all(self.project)
         # A board in work says how many rules nobody decided. Nothing else may be found.
         self.assertEqual([(f.check, f.level, f.board) for f in found], [("R:W_UNDECIDED", "warning", "app/10-sample")])
-        self.assertEqual([i["check"] for i in not_checked], ["C06", "C07", "C09", "C16"])
+        self.assertEqual([i["check"] for i in not_checked], ["C06", "C07", "C09", "C16", "C19"])
 
-    def test_there_are_17_checks_in_order(self):
-        self.assertEqual([name for name, _, _ in check.CHECKS], ["C%02d" % n for n in range(1, 18)])
+    def test_there_are_19_checks_in_order(self):
+        self.assertEqual([name for name, _, _ in check.CHECKS], ["C%02d" % n for n in range(1, 20)])
 
 
 class TextChecks(Case):
@@ -549,6 +549,49 @@ class BoardChecks(Case):
         self.passes("C16")
 
 
+class Words(Case):
+    CARD = {"dialect": "Everyday", "address": "One person"}
+
+    def voice(self, **card):
+        self.write("data/voice.json", {"v": 1, "langs": {"en": dict(self.CARD, **card)}})
+
+    def test_c18_a_text_in_the_source(self):
+        self.html("<p>Hello there</p>")
+        self.assertEqual([(f.level, f.path, f.line) for f in self.found("C18")], [("error", HTML, 1)])
+        self.html("<p data-fixed>Hello there</p><p>Sample project</p><code>--space</code><p>12 / 34</p>")
+        self.assertEqual(self.found("C18"), [])
+
+    def test_c18_a_text_in_the_script_and_in_the_props(self):
+        self.write(JS, "UIX.page(function(ctx){ ctx.root.innerHTML = '<b title=\"x\">Save it</b>'; });\n")
+        self.edit(PAGE, lambda p: p.update(js="page.js", props={"title": "Written here", "other": "@list.title", "size": "large"}))
+        self.assertEqual(sorted((f.level, f.path) for f in self.found("C18")), [("error", JS), ("warning", PAGE)])
+
+    def test_c19_a_word_the_card_forbids(self):
+        self.edit(STRINGS, lambda s: s.update({"list.title": "Kindly submit", "list.more": "Submitted"}))
+        self.voice(avoid=[{"word": "submit", "use": "send"}])
+        found = self.found("C19")
+        self.assertEqual([(f.level, f.path) for f in found], [("error", STRINGS)])
+        self.assertIn("send", found[0].message)
+
+    def test_c19_an_arabic_word_with_the_article(self):
+        word = "\u0637\u0644\u0628"
+        for text, hit in (("\u0627\u0644" + word, True), ("\u0648\u0627\u0644" + word, True), (word + "\u0627\u062a", False), ("\u0645" + word, False)):
+            with self.subTest(text):
+                self.assertEqual(check.says(word, text), hit)
+
+    def test_c19_the_shape_of_the_card(self):
+        self.voice()
+        self.assertEqual(self.found("C19"), [])
+        for card in ({"dialect": ""}, {"mood": "x"}, {"avoid": ["submit"]}):
+            with self.subTest(card):
+                self.voice(**card)
+                self.assertEqual([f.level for f in self.found("C19")], ["error"])
+
+    def test_c19_a_dialect_was_chosen_and_nobody_wrote_the_card(self):
+        self.edit("board.config.json", lambda c: c["answers"].update(project={"voice_en": "simple"}))
+        self.assertEqual([f.level for f in self.found("C19")], ["warning"])
+
+
 class RunAndCli(Case):
     def cli(self, *args, **keys):
         return helpers.run("check", "--project", self.tmp, *args, **keys)
@@ -565,7 +608,7 @@ class RunAndCli(Case):
     def test_text_output_and_exit_codes(self):
         code, out, err = self.cli()
         self.assertEqual((code, err), (0, ""))
-        self.assertTrue(out.endswith("UIX-Map check: 17 checks, 0 errors, 1 warnings\n"))
+        self.assertTrue(out.endswith("UIX-Map check: 19 checks, 0 errors, 1 warnings\n"))
         self.assertIn("R:W_UNDECIDED warning", out)
         self.css(".p-sample-list b{color:red}")
         code, out, _ = self.cli()

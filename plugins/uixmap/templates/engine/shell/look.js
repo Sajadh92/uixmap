@@ -10,6 +10,7 @@
     moon: 'M20 14A8 8 0 1110 4a6.5 6.5 0 0010 10z', turn: 'M4 4h9v7M4 4v9h5M11 13h9v7H11zM17 5a4 4 0 013 4', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z',
     search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5', auto: 'M3 5h18v11H3zM9 20h6M12 16v4', check: 'M4 12.5l5 5L20 6.5', pen: 'M4 20l1-5L16 4l4 4L9 19zM13.5 6.5l4 4',
     keys: 'M3 6h18v12H3zM7 10h.01M12 10h.01M17 10h.01M8 14h8',
+    copy: 'M9 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM4 16V5a2 2 0 0 1 2-2h9', get: 'M12 4v11M7 11l5 5 5-5M4 20h16',
     rule: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'
   };
 
@@ -62,10 +63,22 @@
     return String(board.id).split('/')[0] === 'shared' ? 'shared' : 'pages';
   }
 
+  /* The first two boxes of every header, the same on every page: where the reader is, and the settings below it.
+     {wide: names that set the width, title, mark, project: the page is the index, back: [address, word], more: {title, said}, gear} */
+  function lead(given) {
+    var words = el('span', { class: 'uix-name-w', 'data-wide': given.wide || null }, [el('span', {}, [given.mark, el(given.project ? 'b' : 'strong', { dir: 'auto', text: given.title })])]);
+    var back = given.back ? el('a', { class: 'uix-home', href: given.back[0], 'aria-label': given.back[1], title: given.back[1] }, [icon('back')]) : null;
+    var name = given.project ? el('h1', { class: 'uix-name', title: given.title }, [words]) : given.more ? el('button', { type: 'button', class: 'uix-more', id: 'uix-more', 'aria-expanded': 'false', 'aria-controls': 'uix-menu', title: given.more.title }, [words, el('span', { class: 'uix-vh', text: given.more.said }), icon('down')])
+      : el('span', { class: 'uix-name', title: given.title }, [words]);
+    return el('div', { class: 'uix-lead' }, [el('div', { class: 'uix-nav' }, [back, name]), given.gear]);
+  }
+  /* The eight longest names, one below the other: the widest of them gives the box its width on every page. */
+  function longest(names) { return names.map(String).sort(function (a, b) { return b.length - a.length; }).slice(0, 8).join('\n'); }
+
   /* head: {part, title, line, figures: [[number, word]], link: {file, over, title}} */
   function head(given) {
     return el('header', { class: 'uix-head', 'data-part': given.part }, [
-      el('div', { class: 'uix-head-t' }, [wave(), el('h1', { dir: 'auto', text: given.title }), given.line ? el('p', { dir: 'auto', text: given.line }) : null]),
+      el('div', { class: 'uix-head-t' }, [wave(), el('h1', { dir: 'auto', text: given.title }), given.line ? el('p', { dir: 'auto', text: given.line }) : null, given.facts ? el('div', { class: 'uix-facts' }, given.facts) : null]),
       given.figures.length ? el('ul', { class: 'uix-head-n' }, given.figures.map(function (one) {
         var both = [el('b', { text: one[0] }), el('span', { text: one[1] })];
         return el('li', { class: 'uix-fold' }, one[2] ? [el('a', { href: one[2] }, both)] : both);
@@ -186,5 +199,16 @@
     hold();
   }
 
-  window.UIXLOOK = { el: el, notice: notice, mark: mark, icon: icon, wave: wave, head: head, chips: chips, partOf: partOf, lay: lay, layAll: layAll };
+  /* A panel opens from the side where its button stands, in both directions of writing. The side changes at once, only the opening moves. */
+  function from(panel, button) {
+    if (!button) return;
+    var box = button.getBoundingClientRect(), side = box.left + box.width / 2 < document.documentElement.clientWidth / 2 ? 'left' : 'right';
+    if (panel.dataset.from === side) return;
+    panel.dataset.from = side;
+    panel.style.transition = 'none';
+    panel.getBoundingClientRect();
+    panel.style.transition = '';
+  }
+
+  window.UIXLOOK = { el: el, from: from, lead: lead, longest: longest, notice: notice, mark: mark, icon: icon, wave: wave, head: head, chips: chips, partOf: partOf, lay: lay, layAll: layAll };
 })();

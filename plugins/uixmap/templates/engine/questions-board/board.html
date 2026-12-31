@@ -45,6 +45,7 @@
 .qz-opt b{font-size:15px;font-weight:600;overflow-wrap:anywhere}
 .qz-opt small{display:block;color:var(--wb-muted);font-size:13.5px;line-height:1.5}
 .qz-opt b{margin-inline-end:7px}
+.qz-opt q{display:grid;gap:3px;margin-block:6px 2px;padding-inline-start:10px;border-inline-start:2px solid var(--wb-edge);font-size:14.5px;line-height:1.6;quotes:none}
 .qz-opt em{display:inline-block;margin-inline-end:7px;color:var(--wb-link);font-size:12.5px;font-style:normal;font-weight:600}
 .qz-opt em[data-out]{color:var(--wb-warn)}
 .qz-opt[data-pic]{padding:7px 7px 10px}
@@ -290,7 +291,7 @@ var UXQ = (function () {
 
   /* ---- state ---- */
   var rows = UXQ.rows(data), byId = Object.create(null), storeOk = true, KEY = UXQ.storageKey(data);
-  var THEME_KEY = "uixmap:" + data.project + ":questions:theme";
+  var BOARDS_KEY = "uixmap:" + data.project + ":boards";      /* the look of the boards is one choice for every page */
   rows.forEach(function (r) { byId[r.id] = r; });
   function read(key) { try { return localStorage.getItem(key); } catch (e) { storeOk = false; return null; } }
   function write(key, value) { try { localStorage.setItem(key, value); storeOk = true; } catch (e) { storeOk = false; } }
@@ -394,7 +395,7 @@ var UXQ = (function () {
       el("span", {}, [words(o.label, "b"),
         now ? el("em", { text: t("current") }) : row.per.recommended.indexOf(o.key) >= 0 ? el("em", { text: t("recommended") }) : null,
         o.external ? el("em", { "data-out": true, text: t("external") }) : null,
-        o.hint ? words(o.hint, "small") : null, o.external ? el("small", { text: t("external_note") }) : null])]);
+        o.said ? el("q", { lang: row.q.said_lang, dir: "auto" }, o.said.map(function (line) { return el("span", { dir: "auto", text: line }); })) : null, o.hint ? words(o.hint, "small") : null, o.external ? el("small", { text: t("external_note") }) : null])]);
   }
   function part(row, single) {
     var q = row.q, per = row.per, n = "c" + rows.indexOf(row), only = q.kind === "text", hint = q.text && q.text.placeholder, from = per.imported;
@@ -568,24 +569,25 @@ var UXQ = (function () {
   function copy() { try { navigator.clipboard.writeText($("out").value).then(done, byHand); } catch (e) { byHand(); } }
 
   /* ---- the page ---- */
-  var theme = read(THEME_KEY);
+  var shared = {}, theme;
+  try { shared = JSON.parse(read(BOARDS_KEY)) || {}; } catch (e) { shared = {}; }
+  theme = shared.theme;
   if (["light", "dark"].indexOf(theme) < 0) theme = window.matchMedia && matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light";
   function themes() {
     var seg = el("div", { "class": "seg" }, ["light", "dark"].map(function (name) {
-      return button("", t("theme_" + name), function () { theme = name; write(THEME_KEY, name); paint(); });
+      return button("", t("theme_" + name), function () { theme = shared.theme = name; write(BOARDS_KEY, JSON.stringify(shared)); paint(); });
     }));
     function paint() {
       root.setAttribute("data-ui", theme);
       Array.prototype.forEach.call(seg.children, function (b, i) { b.setAttribute("aria-pressed", String(["light", "dark"][i] === theme)); });
     }
     paint();
-    return el("div", { "class": "uix-own" }, [el("div", { "class": "grp", role: "group", "aria-label": t("theme") }, [el("span", { text: t("theme") }), seg])]);
+    return el("div", { "class": "grp uix-look", role: "group", "aria-label": t("theme") }, [el("span", { text: t("theme") }), seg]);
   }
   function page() {
     root.lang = data.lang; root.dir = data.dir;
     document.title = data.title;
-    $("top").replaceChildren(el("div", { "class": "uix-nav" }, [data.home ? el("a", { "class": "uix-home", href: data.home }, [look.icon("back"), el("span", { text: t("home") })]) : null]),
-      el("div", { "class": "uix-who" }, [words(data.title, "strong")]), themes());
+    $("top").replaceChildren(look.lead({ wide: data.wide || "", title: data.title.split(" · ")[0], mark: null, back: data.home ? [data.home, t("home")] : null, gear: themes() }));
     var used = data.rounds.filter(function (r) { return data.questions.some(function (q) { return q.round === r.id; }); });
     $("main").replaceChildren.apply($("main"), [
       el("div", { id: "head" }, [look.head({ part: "start", title: data.title, line: t(rows.filter(open).length * 2 > rows.length ? "lead_open" : "lead"), figures: [[0, t("f_questions")], [0, t("f_changed")], [0, t("f_left")]] })])

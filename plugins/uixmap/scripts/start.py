@@ -116,6 +116,11 @@ class Start:
         except (OSError, KeyError, uixlib.BadJson):
             self.questions = {}
         self.boards = {row.get("id"): row for row in _list(_json(project, "boards.json").get("boards"))}
+        self.id = about.get("id") or ""
+        self.wide = {}                      # the longest names of the boards give the first box of the header its width, in the language of the boards
+        for lang in WORDS:
+            names = [str((row.get("titles") or {}).get(lang) or row.get("title") or row.get("id")) for row in self.boards.values()]
+            self.wide[lang] = "\n".join(sorted(names, key=len, reverse=True)[:8])
 
     def side(self, id, lang=None):
         row = next((one for one in self.interfaces if one["id"] == id), {})
@@ -130,7 +135,7 @@ class Start:
                 "file": file or "start--%s.html" % (id or key), "errors": 0, "dirty": False, "current": False, "version": 1}
 
     def page(self, row, sections, figures=()):
-        return {"v": 1, "lang": self.lang if self.lang in WORDS else "en", "dir": uixlib.lang_dir(self.lang, {}), "name": self.name,
+        return {"v": 1, "lang": self.lang if self.lang in WORDS else "en", "dir": uixlib.lang_dir(self.lang, {}), "name": self.name, "id": self.id, "wide": self.wide,
                 "row": row, "figures": [list(one) for one in figures], "sections": [one for one in sections if one]}
 
     # ---------------------------------------------------------------- what was understood

@@ -35,7 +35,8 @@ import uixlib
 SCRIPT_GATES = ("build", "check", "baseboards", "tokens", "rules", "backend")
 MAIN_REVIEWERS = ("uixmap-reviewer", "abofles-uiux")        # one of them must have reviewed this build
 LOOK_REVIEWERS = ("uixmap-style-reviewer", "abofles-uiux")   # and one of them must have been asked about the look
-REVIEWERS = MAIN_REVIEWERS + ("uixmap-style-reviewer", "abofles-qa", "better-design", "uixmap-backend")
+LANGUAGE_REVIEWER = "uixmap-language-reviewer"               # needed as soon as the project has a voice card
+REVIEWERS = MAIN_REVIEWERS + ("uixmap-style-reviewer", LANGUAGE_REVIEWER, "abofles-qa", "better-design", "uixmap-backend")
 LEVELS = ("critical", "high", "medium", "low")
 SERIOUS = LEVELS[:2]
 NAME = re.compile(r"[a-z][a-z0-9-]*")
@@ -387,14 +388,15 @@ def collect(project, board, change=None, sources=None):
                     and exception_problem(project, board, finding, finding.get("exception")):
                 finding["state"] = "open"
     shown = boards_of(project).get(board, {}).get("status") in ("proposed", "approved")
-    return _judge(record, now is not None and (sources or Sources(project)).changed(board), shown)
+    return _judge(record, now is not None and (sources or Sources(project)).changed(board), shown, os.path.isfile(project.path("data/voice.json")))
 
 
-def _judge(record, changed, shown):
+def _judge(record, changed, shown, speaks=False):
     """Add not_checked, open, result and why."""
     scripts, reviews, by = record["scripts"], record["reviews"], {r["by"]: r for r in record["reviews"]}
     missing = ["script gate %s: not checked" % n for n in SCRIPT_GATES if scripts[n] == "not checked"]
-    missing += ["%s: no review of this build" % name for name in REVIEWERS if name not in by]
+    missing += ["%s: no review of this build" % name for name in REVIEWERS
+                if name not in by and (speaks or name != LANGUAGE_REVIEWER)]
     missing += ["%s: partial review" % r["by"] for r in reviews if r["status"] == "partial"]
     missing += ["%s: the review file cannot be used (%s)" % (r["by"], r["message"]) for r in record["unreadable"]]
     if not any(r["seen_in_browser"] for r in reviews):
@@ -426,6 +428,8 @@ def _judge(record, changed, shown):
     # A look that could not be judged, because no picture could be taken, is said under "not checked" and stops nothing.
     if not any(name in by for name in LOOK_REVIEWERS):
         gaps.append("no review of the look of this build by %s" % " or ".join(LOOK_REVIEWERS))
+    if speaks and LANGUAGE_REVIEWER not in by:
+        gaps.append("no review of the language of this build by %s" % LANGUAGE_REVIEWER)
     gaps += ["the review of %s cannot be read" % r["by"] for r in record["unreadable"]]
     gaps += ["script gate %s was not run on this build" % n for n in SCRIPT_GATES if scripts[n] == "not checked"]
     record.update(not_checked=missing, open=count, result="fail" if fails else "incomplete" if gaps else "pass",

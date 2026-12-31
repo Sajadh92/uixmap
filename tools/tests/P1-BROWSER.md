@@ -46,8 +46,8 @@ Make a second project without `--demo`, write `interfaces.json`, one understandi
 
 | # | Do | Expect |
 |---|---|---|
-| C1 | Read the header | Back and next board, one place with number, name, status and time, then the choices of the design: language, theme, state, role, data, device. Each label sits in the border of its group. Both lines of choices start at the same edge, and Board settings stands alone at the far end. No list opens on a click |
-| C2 | Press each value | The screen changes at once. Restart and full size work |
+| C1 | Read the header | Two boxes of one width: back, number in the colour of its status and name, and Board settings below. A press on the name opens the menu. Then the choices of the design: device, size, language, theme, and below them state, role and data. Each label sits in the border of its group. Both lines of choices start at the same edge. No list opens on a click |
+| C2 | Press each value | The screen changes at once, and no other choice moves. Restart and full size work |
 | C3 | Choose a device and another model of it | The frame takes its size and shape. The sizes are the real ones of that model |
 | C4 | Press "See it on the screen" beside a point | The page goes to the screen and a border marks the exact part, with a small cross that takes it away |
 | C5 | Choose Arabic and one state, reload | Both are kept |
@@ -61,6 +61,17 @@ Make a second project without `--demo`, write `interfaces.json`, one understandi
 | D2 | Make it 1470 px, then 1920 px | The whole width is used. No side stays empty |
 | D3 | Set `project.barLang` to `ar` and build again | Everything starts at the right. File names and ids read from left to right |
 | D4 | Print a board | Every language, theme and device that was asked for, and the text. The menus are not printed |
+
+## Other projects than the sample
+
+The layout must hold for every project, not for the sample only. Two scripts prove it. They need Node with Playwright:
+
+```
+python3 tools/tests/browser/shapes.py SHAPES
+node tools/tests/browser/layout.js SHAPES all 1920,1440,1200,1024,820,390
+```
+
+The first makes seven projects that are unlike each other: one of everything, Arabic only, 90 boards in 7 languages, very long names, unusual groups of choices, steps with different states, and one that has only a television. The second opens every page in both languages, presses every choice, opens the settings and the menu, and prints each fault, or `clean`. Run both after every change of the shell. A new fault that a person finds by eye becomes a rule, a check here, and a shape that shows it.
 
 ## E. Keyboard, zoom, reduced motion
 

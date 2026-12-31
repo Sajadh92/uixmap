@@ -21,7 +21,7 @@ import tokens
 import uixlib
 from understanding import SCREEN_FACETS, UserError, bad_tags, load_tags, write_lock
 
-ENGINE_SCRIPTS = ("uixlib", "colour", "tokens", "build", "check", "glyphs", "rules", "start", "understanding")
+ENGINE_SCRIPTS = ("uixlib", "colour", "tokens", "build", "check", "glyphs", "rules", "start", "texts", "understanding")
 PICTURES = "styles/"      # pictures of the questions page, which only the plugin itself makes
 KINDS = ("index", "system", "brand", "texts", "flows", "backend", "screens")
 THEMES = {"light": "Light", "dark": "Dark", "dim": "Dim"}

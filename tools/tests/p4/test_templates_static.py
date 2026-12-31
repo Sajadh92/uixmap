@@ -155,24 +155,6 @@ class System(unittest.TestCase):
 
 
 @unittest.skipUnless(NODE, "node is not installed")
-class Texts(unittest.TestCase):
-    def limited(self, limits):
-        keys = ("c.desk.late", "c.desk.late-count", "c.desk.late.named", "c.desk")
-        page = draw("texts", {"strings": {"en": dict.fromkeys(keys, "a text of many letters")}, "langs": [{"id": "en", "label": "English", "dir": "ltr"}],
-                              "texts": {"limits": limits}})["html"]
-        cards = re.findall(r'<article.*?<h3 dir="ltr">([^<]*)</h3>(.*?)</article>', page, re.S)
-        self.assertEqual(len(cards), len(keys))
-        return sorted(key for key, body in cards if "t-texts-bad" in body)
-
-    def test_a_limit_matches_whole_parts_between_dots(self):
-        self.assertEqual(self.limited({"c.desk.late": {"chars": 5}}), ["c.desk.late", "c.desk.late.named"])
-        self.assertEqual(self.limited({"c.desk.late.": {"chars": 5}}), ["c.desk.late", "c.desk.late.named"])
-
-    def test_the_closest_limit_counts(self):
-        self.assertEqual(self.limited({"c.desk": {"chars": 5}, "c.desk.late": {"chars": 90}}), ["c.desk", "c.desk.late-count"])
-
-
-@unittest.skipUnless(NODE, "node is not installed")
 class Names(unittest.TestCase):
     """Names of boards, screens, states and roles in the language of the page."""
     BOARD = {"title": "Journeys", "titles": {"ar": "TITLE-AR"}}

@@ -119,7 +119,7 @@
     if (button) button.setAttribute('aria-expanded', String(list.open));
     if (!list.open) { menu.replaceChildren(); return; }
     var body = el('div'), last = [];
-    var top = Math.max(0, $('uix-top').getBoundingClientRect().bottom);
+    var top = Math.max(0, $('uix-more').getBoundingClientRect().bottom + 6);
     menu.style.insetBlockStart = top + 'px';
     menu.style.maxBlockSize = 'calc(100dvh - ' + (top + 12) + 'px)';
     menu.replaceChildren(finder(list, function (shown) { last = shown; if (body.isConnected) columns(body, shown); }), body);
@@ -174,6 +174,7 @@
       list.length ? el('section', {}, [el('h3', { text: w('devices') }), el('p', { text: w('devicesLead') }), el('ol', { class: 'uix-order', 'data-land': w('lands') }, list.map(deviceRow))]) : '',
       el('footer', {}, [list.length ? el('button', { type: 'button', 'data-restore': true, id: 'uix-restore', text: w('restore') }) : null, el('button', { type: 'button', 'data-print': true, id: 'uix-print', text: host().bar('print') })]));
     box.scrollTop = scroll;
+    look.from(box, $('uix-gear'));
     box.inert = !opened;
     box.toggleAttribute('data-on', opened);
     if ($('uix-gear')) $('uix-gear').setAttribute('aria-expanded', String(opened));

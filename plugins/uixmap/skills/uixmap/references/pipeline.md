@@ -73,6 +73,7 @@ backend.py check
 
 - **Who:** `uixmap-stylist` for the design system, header, menu, messages and components, `uixmap-designer` for the logo and the rest. One board at a time, in the order of `needs`.
 - **Steps:** skill `uixmap-board`.
+- **The voice card comes before the first texts:** `uixmap-writer` with `MODE: card`, from the answers `L1` to `L5`: `texts.md`, section 4.
 - **The look comes first.** After the logo board and before the design system, `uixmap-stylist` draws at least three directions on one real screen, and the user chooses: `look.md`. A design system without a chosen look only looks correct.
 - **Stop after each board.** Later boards inherit from these, so a mistake here is copied everywhere.
 - **Saved:** `look/`, `tokens/`, `components/`, `templates/`, `shell/`, `boards/shared/`, `dist/`.
@@ -97,7 +98,7 @@ backend.py check
 
 ## Stage 9. Checks and reviewers
 
-- **Who:** `check.py`, the self-check inside each board, `uixmap-reviewer` for the content, `uixmap-style-reviewer` for the pictures, and helpers if present.
+- **Who:** `check.py`, the self-check inside each board, `uixmap-reviewer` for the content, `uixmap-style-reviewer` for the pictures, `uixmap-language-reviewer` for the words, and helpers if present.
 - **Steps:** `gates.md`.
 - **Pass** means no error from `check.py` and no open critical or high finding.
 - **Stops when something fails.** Show what failed. Never call a skipped check a pass: write "not checked" and the reason.
@@ -154,7 +155,7 @@ What it means:
 | Missing | What happens |
 |---|---|
 | Python | Stop. Explain how to install it. There is no other way in this version |
-| abofles | The plugin's eight agents do all the work. Lost: choosing a model for each task, special reviewers, a cost receipt. The result file is the same |
+| abofles | The plugin's ten agents do all the work. Lost: choosing a model for each task, special reviewers, a cost receipt. The result file is the same |
 | Better Design | The plugin's own method and checks are enough. Lost: outside design system examples and outside checks. The result file is the same, with the line "not checked" |
 | Browser tool | The reviewer reads the board's code and does not see it drawn. The board says "nobody has recorded a check yet" until a person looks at this build and the check is saved |
 | Agents | One board as an artifact, and a list of what was skipped |
