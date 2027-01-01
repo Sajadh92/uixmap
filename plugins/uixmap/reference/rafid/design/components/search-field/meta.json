@@ -1,0 +1,79 @@
+{
+  "v": 1,
+  "name": "search-field",
+  "states": [
+    "default",
+    "hover",
+    "focus",
+    "filled",
+    "loading",
+    "disabled"
+  ],
+  "variants": [],
+  "strings": [
+    "c.search-field.label",
+    "c.search-field.clear",
+    "c.search-field.loading"
+  ],
+  "rules": [],
+  "a11y": {
+    "role": "searchbox",
+    "name": "the label, hidden by sight and repeated as placeholder",
+    "keys": [
+      {
+        "key": "Escape",
+        "does": "clear the text"
+      },
+      {
+        "key": "Enter",
+        "does": "search"
+      }
+    ],
+    "focus": "visible ring around the whole field; clear puts the focus back in the box",
+    "announces": "the result sentence in a status line",
+    "touch": "device touch minimum",
+    "reduced": "no movement in any state",
+    "source": "apg:landmarks"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": [
+      "the search icon"
+    ]
+  },
+  "sample": {
+    "value": "ceft",
+    "label": "@rx.find"
+  },
+  "native": {
+    "web": {
+      "name": "input type=search",
+      "checked": null,
+      "ref": null
+    },
+    "swiftui": {
+      "name": "searchable",
+      "checked": null,
+      "ref": null
+    },
+    "compose": {
+      "name": "SearchBar",
+      "checked": null,
+      "ref": null
+    },
+    "flutter": {
+      "name": "SearchBar",
+      "checked": null,
+      "ref": null
+    },
+    "react-native": {
+      "name": "TextInput",
+      "checked": null,
+      "ref": null
+    }
+  },
+  "starter": {
+    "from": "search-field",
+    "sha": "a3647104138bf729646662646a46b93055b2c7b936821318fbdfd92622c470b1"
+  }
+}

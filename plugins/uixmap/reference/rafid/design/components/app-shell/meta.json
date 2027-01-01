@@ -1,0 +1,86 @@
+{
+  "v": 1,
+  "name": "app-shell",
+  "states": [
+    "default"
+  ],
+  "variants": [],
+  "strings": [
+    "nav.emergency",
+    "nav.wards",
+    "nav.orders",
+    "nav.claims",
+    "nav.reports",
+    "nav.label",
+    "nav.skip",
+    "nav.search",
+    "nav.alerts",
+    "nav.elsewhere"
+  ],
+  "rules": [],
+  "a11y": {
+    "role": "navigation",
+    "name": {
+      "en": "the name of the place for each link",
+      "ar": "اسم القسم لكل رابط"
+    },
+    "keys": [
+      {
+        "key": "Tab",
+        "does": {
+          "en": "next place",
+          "ar": "القسم الجاي"
+        }
+      },
+      {
+        "key": "Enter",
+        "does": {
+          "en": "open it",
+          "ar": "يفتحه"
+        }
+      }
+    ],
+    "focus": {
+      "en": "visible ring inside the link; the first stop is the link to the page",
+      "ar": "حلقة واضحة داخل الرابط. أول محطة هي رابط المحتوى"
+    },
+    "announces": {
+      "en": "the current page",
+      "ar": "الصفحة الحالية"
+    },
+    "touch": {
+      "en": "device touch minimum",
+      "ar": "أصغر حجم لمس بالجهاز"
+    },
+    "reduced": {
+      "en": "no movement",
+      "ar": "ماكو حركة"
+    },
+    "source": "apg:landmarks"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": [
+      "numbers"
+    ]
+  },
+  "sample": {
+    "title": "@er.title",
+    "sub": "@er.sub",
+    "current": "emergency",
+    "name": "@rx.sig.doctor",
+    "role": "@role.doctor",
+    "count": 3
+  },
+  "native": {
+    "web": {
+      "name": "header, nav, main",
+      "checked": null,
+      "ref": null
+    }
+  },
+  "titles": {
+    "en": "Page frame",
+    "ar": "إطار الصفحة"
+  }
+}

@@ -1,0 +1,62 @@
+{
+ "v": 1,
+ "interfaces": [
+  {
+   "id": "staff",
+   "name": "تطبيق الكادر",
+   "names": {
+    "en": "Staff app"
+   },
+   "tech": "vue",
+   "devices": [
+    "phone-ios",
+    "phone-android",
+    "tablet",
+    "laptop"
+   ],
+   "roles": [
+    {
+     "id": "doctor",
+     "label": "طبيب",
+     "labels": {
+      "en": "Doctor"
+     }
+    },
+    {
+     "id": "nurse",
+     "label": "ممرض",
+     "labels": {
+      "en": "Nurse"
+     }
+    },
+    {
+     "id": "desk",
+     "label": "استقبال",
+     "labels": {
+      "en": "Front desk"
+     }
+    }
+   ]
+  },
+  {
+   "id": "hall",
+   "name": "شاشات الممر",
+   "names": {
+    "en": "Hall screens"
+   },
+   "tech": "vue",
+   "devices": [
+    "tv"
+   ],
+   "roles": [
+    {
+     "id": "visitor",
+     "label": "أي واحد بالممر",
+     "labels": {
+      "en": "Anyone in the hall"
+     }
+    }
+   ]
+  }
+ ]
+}

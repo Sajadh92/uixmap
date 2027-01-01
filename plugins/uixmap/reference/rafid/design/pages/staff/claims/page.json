@@ -1,0 +1,11 @@
+{
+ "v": 1,
+ "id": "staff/claims",
+ "level": "full",
+ "template": null,
+ "props": {},
+ "parts": {},
+ "html": null,
+ "css": "page.css",
+ "js": "page.js"
+}

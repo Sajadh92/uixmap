@@ -78,7 +78,7 @@ If the project's code changed since the last reading, run `understanding.py chan
 | 6 | Rules: match, settle conflicts and open facts, write the first project rules. The designer confirms each rule by its reason, board by board | [project-rules.md](references/project-rules.md) | **Stop 3**: the user settles what is in conflict |
 | 7 | Base boards, one by one: index, logo, **then the look** ([look.md](references/look.md), at least three drawn directions, the user chooses), design system, header, menu, messages and states, components | skill `uixmap-board` | Stop after **each board** |
 | 8 | Page boards in small batches (for example 3 to 5) | skill `uixmap-board` | Stop after **each batch** |
-| 9 | Checks and reviewers | `references/gates.md` | Stop when something fails |
+| 9 | Checks, the reference project ([reference.md](references/reference.md)) and reviewers | `references/gates.md` | Stop when something fails |
 | 10 | Delivery: gaps file or issues, token files for developers | `references/backend.md` | Stop **before any issue** is opened |
 
 If a reference in this table is not in the plugin folder, use the section of that stage in `pipeline.md` and tell the user that this part has less detail in this version.

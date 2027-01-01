@@ -606,7 +606,7 @@
 
   /* A value that the code never turned into words. */
   function codeWord(node, out) {
-    var found = /\[object \w+\]|(?:^|\s)(?:undefined|null|NaN)(?=$|[\s,.%])/.exec(Array.prototype.map.call(node.childNodes, function (one) { return one.nodeType === 3 ? one.nodeValue : ''; }).join(' '));
+    var found = /\[object \w+\]|<\/?(?:span|div|bdi|b|a|p|svg)\b|\b(?:data|aria)-[a-z]+=|(?:^|\s)(?:undefined|null|NaN)(?=$|[\s,.%])/.exec(Array.prototype.map.call(node.childNodes, function (one) { return one.nodeType === 3 ? one.nodeValue : ''; }).join(' '));
     if (found && !within(node, 'code,pre,[data-fixed],input,textarea')) out.add('draw', node, 'shows "' + found[0].trim() + '", a value of the code and not a text');
   }
 

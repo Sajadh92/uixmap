@@ -1,0 +1,2553 @@
+{
+  "v": 1,
+  "rules": {
+    "LY1": {
+      "h": "0e87eac4e5ab",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0e87eac4e5ab",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0e87eac4e5ab",
+          "library": "2026-12-28"
+        },
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0e87eac4e5ab",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0e87eac4e5ab",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0e87eac4e5ab",
+          "library": "2026-12-28"
+        },
+        "hall/10-queue": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0e87eac4e5ab",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "SP2": {
+      "h": "083dcab83bf6",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "token",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "083dcab83bf6",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "AX1": {
+      "h": "ae8701d855ac",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "token",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "ae8701d855ac",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "AX28": {
+      "h": "0d9ff232502a",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0d9ff232502a",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0d9ff232502a",
+          "library": "2026-12-28"
+        },
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0d9ff232502a",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0d9ff232502a",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0d9ff232502a",
+          "library": "2026-12-28"
+        },
+        "hall/10-queue": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0d9ff232502a",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "AC1": {
+      "h": "538e0b263276",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "538e0b263276",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "538e0b263276",
+          "library": "2026-12-28"
+        },
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "538e0b263276",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "538e0b263276",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "538e0b263276",
+          "library": "2026-12-28"
+        },
+        "hall/10-queue": {
+          "status": "na",
+          "reason": "الشاشة بالممر للقراءة بس، ماكو شي ينضغط.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "538e0b263276",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "AC3": {
+      "h": "bcb0f3e7e48b",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "bcb0f3e7e48b",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "bcb0f3e7e48b",
+          "library": "2026-12-28"
+        },
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "bcb0f3e7e48b",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "bcb0f3e7e48b",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "bcb0f3e7e48b",
+          "library": "2026-12-28"
+        },
+        "hall/10-queue": {
+          "status": "na",
+          "reason": "الشاشة بالممر للقراءة بس، ماكو شي ينضغط.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "bcb0f3e7e48b",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "MO8": {
+      "h": "1a3757775e2e",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "na",
+          "reason": "ماكو حركة تمشي وحدها أكثر من 5 ثواني.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "1a3757775e2e",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "na",
+          "reason": "ماكو حركة تمشي وحدها أكثر من 5 ثواني.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "1a3757775e2e",
+          "library": "2026-12-28"
+        },
+        "staff/10-emergency": {
+          "status": "na",
+          "reason": "ماكو حركة تمشي وحدها أكثر من 5 ثواني.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "1a3757775e2e",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "na",
+          "reason": "ماكو حركة تمشي وحدها أكثر من 5 ثواني.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "1a3757775e2e",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "na",
+          "reason": "ماكو حركة تمشي وحدها أكثر من 5 ثواني.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "1a3757775e2e",
+          "library": "2026-12-28"
+        },
+        "hall/10-queue": {
+          "status": "na",
+          "reason": "ماكو حركة تمشي وحدها أكثر من 5 ثواني.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "1a3757775e2e",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "FM1": {
+      "h": "271cd4926371",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "271cd4926371",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "271cd4926371",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "271cd4926371",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "271cd4926371",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "IN1": {
+      "h": "8a19be4080e4",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "token",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "8a19be4080e4",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "IN2": {
+      "h": "be4a86c94468",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "be4a86c94468",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "be4a86c94468",
+          "library": "2026-12-28"
+        },
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "be4a86c94468",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "be4a86c94468",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "be4a86c94468",
+          "library": "2026-12-28"
+        },
+        "hall/10-queue": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "be4a86c94468",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "AX30": {
+      "h": "cfbad8804eae",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "cfbad8804eae",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "cfbad8804eae",
+          "library": "2026-12-28"
+        },
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "cfbad8804eae",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "cfbad8804eae",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "cfbad8804eae",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "CL4": {
+      "h": "e80f0ce59d83",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "token",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "e80f0ce59d83",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "MO1": {
+      "h": "a24ae978791b",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "a24ae978791b",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "a24ae978791b",
+          "library": "2026-12-28"
+        },
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "a24ae978791b",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "a24ae978791b",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "a24ae978791b",
+          "library": "2026-12-28"
+        },
+        "hall/10-queue": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "a24ae978791b",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "MO10": {
+      "h": "925a1f5bcfdb",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "925a1f5bcfdb",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "925a1f5bcfdb",
+          "library": "2026-12-28"
+        },
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "925a1f5bcfdb",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "925a1f5bcfdb",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "925a1f5bcfdb",
+          "library": "2026-12-28"
+        },
+        "hall/10-queue": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "925a1f5bcfdb",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "AX29": {
+      "h": "3b396b2b81fb",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "3b396b2b81fb",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "3b396b2b81fb",
+          "library": "2026-12-28"
+        },
+        "hall/10-queue": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "3b396b2b81fb",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "AX32": {
+      "h": "0c08d0cd7d28",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0c08d0cd7d28",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0c08d0cd7d28",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0c08d0cd7d28",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0c08d0cd7d28",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "BD6": {
+      "h": "cf47ca99a59b",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "cf47ca99a59b",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "cf47ca99a59b",
+          "library": "2026-12-28"
+        },
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "cf47ca99a59b",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "cf47ca99a59b",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "cf47ca99a59b",
+          "library": "2026-12-28"
+        },
+        "hall/10-queue": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "cf47ca99a59b",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "BD8": {
+      "h": "08560f58bec5",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "08560f58bec5",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "08560f58bec5",
+          "library": "2026-12-28"
+        },
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "08560f58bec5",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "08560f58bec5",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "08560f58bec5",
+          "library": "2026-12-28"
+        },
+        "hall/10-queue": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "08560f58bec5",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "BD12": {
+      "h": "f5fa75af3b6c",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f5fa75af3b6c",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f5fa75af3b6c",
+          "library": "2026-12-28"
+        },
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f5fa75af3b6c",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f5fa75af3b6c",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f5fa75af3b6c",
+          "library": "2026-12-28"
+        },
+        "hall/10-queue": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f5fa75af3b6c",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "BD36": {
+      "h": "164ea66c4e1c",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "164ea66c4e1c",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "164ea66c4e1c",
+          "library": "2026-12-28"
+        },
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "164ea66c4e1c",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "164ea66c4e1c",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "164ea66c4e1c",
+          "library": "2026-12-28"
+        },
+        "hall/10-queue": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "164ea66c4e1c",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "BD42": {
+      "h": "a8f1cdbd5f2b",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "a8f1cdbd5f2b",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "a8f1cdbd5f2b",
+          "library": "2026-12-28"
+        },
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "a8f1cdbd5f2b",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "a8f1cdbd5f2b",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "a8f1cdbd5f2b",
+          "library": "2026-12-28"
+        },
+        "hall/10-queue": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "a8f1cdbd5f2b",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "LK1": {
+      "h": "f300e96c9568",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f300e96c9568",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f300e96c9568",
+          "library": "2026-12-28"
+        },
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f300e96c9568",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f300e96c9568",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f300e96c9568",
+          "library": "2026-12-28"
+        },
+        "hall/10-queue": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f300e96c9568",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "CL2": {
+      "h": "2a5519f4f88c",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "token",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "2a5519f4f88c",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "CL3": {
+      "h": "ccefd71d4c06",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "token",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "ccefd71d4c06",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "CL5": {
+      "h": "f2508a19d343",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f2508a19d343",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f2508a19d343",
+          "library": "2026-12-28"
+        },
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f2508a19d343",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f2508a19d343",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f2508a19d343",
+          "library": "2026-12-28"
+        },
+        "hall/10-queue": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f2508a19d343",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "ST1": {
+      "h": "98ce60247cf3",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "98ce60247cf3",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "98ce60247cf3",
+          "library": "2026-12-28"
+        },
+        "hall/10-queue": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "98ce60247cf3",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "ST70": {
+      "h": "b0d7b03a3669",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "b0d7b03a3669",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "b0d7b03a3669",
+          "library": "2026-12-28"
+        },
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "b0d7b03a3669",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "b0d7b03a3669",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "b0d7b03a3669",
+          "library": "2026-12-28"
+        },
+        "hall/10-queue": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "b0d7b03a3669",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "AX31": {
+      "h": "c4363e369750",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "c4363e369750",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "c4363e369750",
+          "library": "2026-12-28"
+        },
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "c4363e369750",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "c4363e369750",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "DT11": {
+      "h": "f438b4c963e7",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f438b4c963e7",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f438b4c963e7",
+          "library": "2026-12-28"
+        },
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f438b4c963e7",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f438b4c963e7",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f438b4c963e7",
+          "library": "2026-12-28"
+        },
+        "hall/10-queue": {
+          "status": "na",
+          "reason": "الشاشة بالممر للقراءة بس، ماكو شي ينضغط.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "f438b4c963e7",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "FM69": {
+      "h": "900db4c5791c",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "900db4c5791c",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "900db4c5791c",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "900db4c5791c",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "900db4c5791c",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "AX3": {
+      "h": "229c139ae188",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "229c139ae188",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "229c139ae188",
+          "library": "2026-12-28"
+        },
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "229c139ae188",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "229c139ae188",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "229c139ae188",
+          "library": "2026-12-28"
+        },
+        "hall/10-queue": {
+          "status": "na",
+          "reason": "الشاشة بالممر للقراءة بس، ماكو شي ينضغط.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "229c139ae188",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "DT19": {
+      "h": "af5e80211a65",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "na",
+          "reason": "ماكو سحب.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "af5e80211a65",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "af5e80211a65",
+          "library": "2026-12-28"
+        },
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "af5e80211a65",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "af5e80211a65",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "af5e80211a65",
+          "library": "2026-12-28"
+        },
+        "hall/10-queue": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "af5e80211a65",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "AX15": {
+      "h": "a5f187c9fc2c",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "na",
+          "reason": "ماكو زر توقف عند النهاية بهالصفحة.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "a5f187c9fc2c",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "component",
+          "component": "pagination",
+          "waiver": null,
+          "pulled": false,
+          "h": "a5f187c9fc2c",
+          "library": "2026-12-28"
+        },
+        "hall/10-queue": {
+          "status": "na",
+          "reason": "الشاشة بالممر للقراءة بس، ماكو شي ينضغط.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "a5f187c9fc2c",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "AX20": {
+      "h": "268f073f4096",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "na",
+          "reason": "ماكو طبقة فوك طبقة بهالنظام.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "268f073f4096",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "na",
+          "reason": "ماكو طبقة فوك طبقة بهالنظام.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "268f073f4096",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "AX36": {
+      "h": "ae7c54339c9c",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "na",
+          "reason": "ماكو محرر ولا خريطة ولا فيديو.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "ae7c54339c9c",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "na",
+          "reason": "ماكو محرر ولا خريطة ولا فيديو.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "ae7c54339c9c",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "CL18": {
+      "h": "b60c6fc2a6be",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "na",
+          "reason": "ماكو شي فوك صورة.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "b60c6fc2a6be",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "na",
+          "reason": "ماكو شي فوك صورة.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "b60c6fc2a6be",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "AU19": {
+      "h": "363119f0bfeb",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "na",
+          "reason": "ماكو رابط يندز بالبريد بهالنظام.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "363119f0bfeb",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "363119f0bfeb",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "AX4": {
+      "h": "b0dc9ef0c73b",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "na",
+          "reason": "ماكو نافذة فوك الصفحة، كلشي بمكانه.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "b0dc9ef0c73b",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "na",
+          "reason": "ماكو نافذة فوك الصفحة، كلشي بمكانه.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "b0dc9ef0c73b",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "AX14": {
+      "h": "0c09651dfda9",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "na",
+          "reason": "ما ينحذف شي من قائمة هنا.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0c09651dfda9",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0c09651dfda9",
+          "library": "2026-12-28"
+        },
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0c09651dfda9",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0c09651dfda9",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0c09651dfda9",
+          "library": "2026-12-28"
+        },
+        "hall/10-queue": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0c09651dfda9",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "AX37": {
+      "h": "6ccd6105321f",
+      "library": "2026-12-28",
+      "boards": {
+        "shared/02-design-system": {
+          "status": "na",
+          "reason": "ماكو وقت يخلص على المستخدم بهالصفحة.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "6ccd6105321f",
+          "library": "2026-12-28"
+        },
+        "shared/06-components": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "6ccd6105321f",
+          "library": "2026-12-28"
+        },
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "6ccd6105321f",
+          "library": "2026-12-28"
+        },
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "6ccd6105321f",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "6ccd6105321f",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "DT41": {
+      "h": "b7351ebe740f",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "b7351ebe740f",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "b7351ebe740f",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "LY46": {
+      "h": "00a229cedeee",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "00a229cedeee",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "00a229cedeee",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "TY6": {
+      "h": "d6e91dc4bddf",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "token",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "d6e91dc4bddf",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "token",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "d6e91dc4bddf",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "ST42": {
+      "h": "74a8ed03ed57",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "74a8ed03ed57",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "74a8ed03ed57",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "DT8": {
+      "h": "43ddf0e99bb6",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "43ddf0e99bb6",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "43ddf0e99bb6",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "SR45": {
+      "h": "ce3c405589c8",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "ce3c405589c8",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "IN21": {
+      "h": "613be635d2d1",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/10-emergency": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "613be635d2d1",
+          "library": "2026-12-28"
+        },
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "613be635d2d1",
+          "library": "2026-12-28"
+        },
+        "hall/10-queue": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "613be635d2d1",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "FM10": {
+      "h": "574e162fbdab",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "574e162fbdab",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "TY7": {
+      "h": "a19d530e04fa",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "a19d530e04fa",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "FM5": {
+      "h": "a97b00f4de6c",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "a97b00f4de6c",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "FM18": {
+      "h": "ded9290315f6",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "ded9290315f6",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "FM51": {
+      "h": "891b3da3c93c",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "891b3da3c93c",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "FM72": {
+      "h": "a0e0b5ca10d1",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "a0e0b5ca10d1",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "FM3": {
+      "h": "2bcdb9f53b2e",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "2bcdb9f53b2e",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "FM40": {
+      "h": "71feef1bd836",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "71feef1bd836",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "ST58": {
+      "h": "8ac149b8883c",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "8ac149b8883c",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "FM2": {
+      "h": "7fb28c794d2f",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "7fb28c794d2f",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "FM13": {
+      "h": "6fb8005a3b5a",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "6fb8005a3b5a",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "FM50": {
+      "h": "0bb4652cfb51",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0bb4652cfb51",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "FM85": {
+      "h": "45cd2aeca804",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "45cd2aeca804",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "FM86": {
+      "h": "fcfedb302ba9",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "fcfedb302ba9",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "AU9": {
+      "h": "788173599b9d",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "788173599b9d",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "LK7": {
+      "h": "42ff65d02ba0",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "42ff65d02ba0",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "LK8": {
+      "h": "4c32b9dbb38f",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "4c32b9dbb38f",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "AC13": {
+      "h": "a1989eff8246",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "a1989eff8246",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "FM19": {
+      "h": "0201b1e8eaa6",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/20-medicine-order": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "0201b1e8eaa6",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "DT57": {
+      "h": "5b36e2688cea",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "5b36e2688cea",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "SR2": {
+      "h": "fdc1071d49d8",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "fdc1071d49d8",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "DT46": {
+      "h": "70face4308bd",
+      "library": "2026-12-28",
+      "boards": {
+        "staff/30-claims": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "70face4308bd",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "NV5": {
+      "h": "d3cbf918650c",
+      "library": "2026-12-28",
+      "boards": {
+        "hall/10-queue": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "d3cbf918650c",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "CL17": {
+      "h": "26faaac42f65",
+      "library": "2026-12-28",
+      "boards": {
+        "hall/10-queue": {
+          "status": "na",
+          "reason": "ماكو شي ينباع بحد ويخلص هنا، والخطورة يحددها الطاقم.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "26faaac42f65",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "LY31": {
+      "h": "48d6db7f2689",
+      "library": "2026-12-28",
+      "boards": {
+        "hall/10-queue": {
+          "status": "applied",
+          "reason": null,
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "48d6db7f2689",
+          "library": "2026-12-28"
+        }
+      }
+    },
+    "NV33": {
+      "h": "fe171db37825",
+      "library": "2026-12-28",
+      "boards": {
+        "hall/10-queue": {
+          "status": "na",
+          "reason": "المستخدم بقسم واحد، وما يتبدل السياق.",
+          "as": "board",
+          "component": null,
+          "waiver": null,
+          "pulled": false,
+          "h": "fe171db37825",
+          "library": "2026-12-28"
+        }
+      }
+    }
+  }
+}

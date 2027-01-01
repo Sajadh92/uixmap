@@ -1,0 +1,82 @@
+{
+  "v": 1,
+  "name": "icon-button",
+  "states": [
+    "default",
+    "hover",
+    "focus",
+    "pressed",
+    "disabled",
+    "loading"
+  ],
+  "variants": [
+    "plain",
+    "framed"
+  ],
+  "strings": [
+    "c.icon-button.loading"
+  ],
+  "rules": [],
+  "a11y": {
+    "role": "button",
+    "name": "\"label\", always; it is also the tooltip",
+    "keys": [
+      {
+        "key": "Enter",
+        "does": "activate"
+      },
+      {
+        "key": "Space",
+        "does": "activate"
+      }
+    ],
+    "focus": "visible ring; stays in page order",
+    "announces": "pressed or not pressed when it is a toggle",
+    "touch": "device touch minimum",
+    "reduced": "the waiting ring stands still",
+    "source": "apg:button"
+  },
+  "dir": {
+    "mirrors": [
+      "c-icon-button-arrow"
+    ],
+    "fixed": [
+      "icons that do not point"
+    ]
+  },
+  "sample": {
+    "icon": "close",
+    "label": "@rx.back"
+  },
+  "native": {
+    "web": {
+      "name": "button",
+      "checked": null,
+      "ref": null
+    },
+    "swiftui": {
+      "name": "Button",
+      "checked": null,
+      "ref": null
+    },
+    "compose": {
+      "name": "IconButton",
+      "checked": null,
+      "ref": null
+    },
+    "flutter": {
+      "name": "IconButton",
+      "checked": null,
+      "ref": null
+    },
+    "react-native": {
+      "name": "Pressable",
+      "checked": null,
+      "ref": null
+    }
+  },
+  "starter": {
+    "from": "icon-button",
+    "sha": "e940bf4a57e32fab802a4daf7a7cd2c4c2400f088b27cc9fd7530c742a28e9c6"
+  }
+}

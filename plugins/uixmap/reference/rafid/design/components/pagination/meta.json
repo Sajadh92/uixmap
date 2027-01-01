@@ -1,0 +1,74 @@
+{
+  "v": 1,
+  "name": "pagination",
+  "states": [
+    "default",
+    "hover",
+    "focus",
+    "pressed",
+    "loading",
+    "disabled"
+  ],
+  "variants": [
+    "pages",
+    "short"
+  ],
+  "strings": [
+    "c.pagination.page",
+    "c.pagination.label",
+    "c.pagination.before",
+    "c.pagination.loading",
+    "c.pagination.now",
+    "c.pagination.after"
+  ],
+  "rules": [],
+  "a11y": {
+    "role": "navigation",
+    "name": "\"label\" for the group; \"Page 3\" for a number",
+    "keys": [
+      {
+        "key": "Enter",
+        "does": "activate"
+      },
+      {
+        "key": "Space",
+        "does": "activate"
+      }
+    ],
+    "focus": "visible ring; after a press it stays on the same control, or goes to the first one that still works",
+    "announces": "the current page (aria-current) and \"2 of 7\" in a status line",
+    "touch": "device touch minimum",
+    "reduced": "no movement in any state",
+    "source": "apg:landmarks"
+  },
+  "dir": {
+    "mirrors": [
+      "c-pagination-before",
+      "c-pagination-after"
+    ],
+    "fixed": [
+      "numbers"
+    ]
+  },
+  "sample": {
+    "label": "@c.pagination.label",
+    "page": 2,
+    "pages": 5
+  },
+  "native": {
+    "web": {
+      "name": "nav",
+      "checked": null,
+      "ref": null
+    },
+    "flutter": {
+      "name": "PaginatedDataTable",
+      "checked": null,
+      "ref": null
+    }
+  },
+  "starter": {
+    "from": "pagination",
+    "sha": "bae72b1728f015d59f71614e5ad6ac964a463245cc57cc2f78f10cdc1a294139"
+  }
+}

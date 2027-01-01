@@ -1,0 +1,22 @@
+{"v": 1, "pictures": [
+  {"name": "index", "file": "index.html", "shows": "The index: the map, the filters and every board with its state", "full": true},
+  {"name": "understanding", "file": "start--understanding-staff.html", "shows": "What was understood: each fact at one side, where it comes from at the other", "full": true},
+  {"name": "choices", "file": "start--choices.html", "shows": "What the owner decided, and when"},
+  {"name": "logo", "file": "shared--01-logo.html", "shows": "The logo first, its explanation below", "full": true},
+  {"name": "design-system", "file": "shared--02-design-system.html", "shows": "Colours, type, spacing and the other foundations", "height": 1800},
+  {"name": "components", "file": "shared--06-components.html", "shows": "Every shared part with its states and what it promises", "height": 1800},
+  {"name": "texts", "file": "staff--07-texts.html", "shows": "Every text with its code, in every language", "height": 1400},
+  {"name": "flows", "file": "staff--08-flows.html", "shows": "The journeys by the names of the work", "height": 1400},
+  {"name": "backend", "file": "shared--90-backend.html", "shows": "What serves each part, and what is missing", "height": 1400},
+  {"name": "page-head", "file": "staff--10-emergency.html", "shows": "The top of a page board: what it is for, its state, its numbers"},
+  {"name": "page-list", "file": "staff--10-emergency.html", "shows": "A working list with a side panel, on a laptop", "press": ["#wb [data-k=\"dev\"][data-v=\"laptop\"]"], "to": ".stage", "height": 1150},
+  {"name": "page-cards-dark", "file": "staff--10-emergency.html", "shows": "The same page as cards, in the dark", "press": ["#wb [data-k=\"dev\"][data-v=\"laptop\"]", "#wb [data-k=\"ax:view\"][data-v=\"beds\"]", "#wb [data-k=\"theme\"][data-v=\"dark\"]"], "to": ".stage", "height": 1150},
+  {"name": "page-phone", "file": "staff--10-emergency.html", "shows": "All the devices beside each other", "press": ["#wb [data-k=\"dev\"][data-v=\"all\"]"], "to": ".stage", "height": 1100},
+  {"name": "page-steps", "file": "staff--20-medicine-order.html", "shows": "A form in steps, with its checks", "press": ["#wb [data-k=\"dev\"][data-v=\"laptop\"]", "#wb [data-k=\"scr\"][data-v=\"check\"]", "#wb [data-k=\"st\"][data-v=\"allergy\"]"], "to": ".stage", "height": 1150},
+  {"name": "page-table", "file": "staff--30-claims.html", "shows": "A heavy table with groups, sums and picked rows, in English", "press": ["#wb [data-k=\"dev\"][data-v=\"laptop\"]", "#wb [data-k=\"st\"][data-v=\"picked\"]", "#wb [data-k=\"lang\"][data-v=\"en\"]"], "to": ".stage", "height": 1150},
+  {"name": "page-wall", "file": "hall--10-queue.html", "shows": "A screen on a wall, read from far", "to": ".stage", "height": 1150},
+  {"name": "explanation", "file": "staff--10-emergency.html", "shows": "The full explanation under a board, one section open", "press": ["#uix-part-text-f > header"], "to": "#uix-part-text-f", "lift": 150, "height": 1300},
+  {"name": "settings", "file": "staff--10-emergency.html", "shows": "The settings panel over a board", "press": ["#uix-gear"]},
+  {"name": "menu", "file": "staff--10-emergency.html", "shows": "The menu of the boards", "press": ["#uix-more"]},
+  {"name": "large-view", "file": "staff--10-emergency.html", "shows": "One device in the large view, with the explanation beside it", "press": ["#wb [data-k=\"dev\"][data-v=\"laptop\"]", ".uix-devbar [data-grow=\"laptop\"]"]}
+]}

@@ -1,0 +1,128 @@
+{
+  "v": 1,
+  "next": 5,
+  "gaps": [
+    {
+      "n": 1,
+      "key": "patient-tasks",
+      "what": "مهام المريض ومنو خلصها وشوكت",
+      "endpoint": "GET /api/patients/{id}/tasks",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "text",
+          "type": "string"
+        },
+        {
+          "name": "due",
+          "type": "string"
+        },
+        {
+          "name": "done",
+          "type": "string"
+        }
+      ],
+      "priority": "high",
+      "where": [
+        {
+          "interface": "staff",
+          "screen": "emergency"
+        }
+      ],
+      "why": "الممرض يشوف المهمة الجاية بدون ما يرجع للورقة",
+      "evidence": "server/openapi.yaml:15",
+      "boards": [
+        "staff/10-emergency"
+      ],
+      "status": "open",
+      "issue": null
+    },
+    {
+      "n": 2,
+      "key": "send-claims",
+      "what": "إرسال أكثر من مطالبة بطلب واحد، ورجوع الأرقام اللي ما انرسلت",
+      "endpoint": "POST /api/claims/send",
+      "fields": [
+        {
+          "name": "ids",
+          "type": "array"
+        },
+        {
+          "name": "failed",
+          "type": "array"
+        }
+      ],
+      "priority": "high",
+      "where": [
+        {
+          "interface": "staff",
+          "screen": "claims"
+        }
+      ],
+      "why": "1284 مطالبة بالشهر ما تنرسل وحدة وحدة",
+      "evidence": "server/openapi.yaml:59",
+      "boards": [
+        "staff/30-claims"
+      ],
+      "status": "open",
+      "issue": null
+    },
+    {
+      "n": 3,
+      "key": "waiting-times",
+      "what": "وقت انتظار كل مستوى، محسوب من آخر ساعتين",
+      "endpoint": "GET /api/hall/levels",
+      "fields": [
+        {
+          "name": "wait",
+          "type": "integer"
+        }
+      ],
+      "priority": "medium",
+      "where": [
+        {
+          "interface": "hall",
+          "screen": "queue"
+        }
+      ],
+      "why": "الناس تبطل تسأل الاستقبال كل شوية",
+      "evidence": "server/openapi.yaml:77",
+      "boards": [
+        "hall/10-queue"
+      ],
+      "status": "open",
+      "issue": null
+    },
+    {
+      "n": 4,
+      "key": "month-report",
+      "what": "أرقام الشهر للإدارة بورقة وحدة",
+      "endpoint": "GET /api/reports/month",
+      "fields": [
+        {
+          "name": "month",
+          "type": "string"
+        },
+        {
+          "name": "totals",
+          "type": "object"
+        }
+      ],
+      "priority": "low",
+      "where": [
+        {
+          "interface": "staff",
+          "screen": "claims"
+        }
+      ],
+      "why": "لوحة التقارير بعدها ما بدت",
+      "evidence": "server/openapi.yaml:59",
+      "boards": [],
+      "status": "open",
+      "issue": null
+    }
+  ]
+}

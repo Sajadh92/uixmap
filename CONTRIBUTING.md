@@ -111,3 +111,13 @@ Open the pull request with `?template=component.md` at the end of its address, a
 ## What you agree to
 
 You made the style or the component, or you have the right to give it, and you give it under the MIT license of this repository. Your name stays in the history of the file. We may refuse one that keeps every condition, for example because the library has enough of its kind.
+
+## A change of the boards themselves
+
+`plugins/uixmap/reference/` holds one whole project and a picture of every kind of board. After a change in the engine, the templates or the scripts, run
+
+```
+python3 tools/reference.py compare
+```
+
+It builds that project in a temporary folder and compares each board with its kept picture. Look at every difference in `tools/.reference/`: one that you did not want is a fault. Keep one that you want with `python3 tools/reference.py keep <name>`, and send the new picture with the change. Nothing is released while a difference is open.

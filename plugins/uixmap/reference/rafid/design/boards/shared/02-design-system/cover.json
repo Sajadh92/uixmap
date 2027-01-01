@@ -1,0 +1,84 @@
+{
+ "v": 1,
+ "base": "design-system",
+ "items": [
+  {
+   "id": "design-system.look",
+   "status": "covered",
+   "where": "spec:summary",
+   "reason": ""
+  },
+  {
+   "id": "design-system.scales",
+   "status": "covered",
+   "where": "DS-04",
+   "reason": ""
+  },
+  {
+   "id": "design-system.languages",
+   "status": "covered",
+   "where": "DS-03",
+   "reason": ""
+  },
+  {
+   "id": "design-system.glyphs",
+   "status": "covered",
+   "where": "DS-03",
+   "reason": ""
+  },
+  {
+   "id": "design-system.collisions",
+   "status": "covered",
+   "where": "DS-02",
+   "reason": ""
+  },
+  {
+   "id": "design-system.pairs",
+   "status": "covered",
+   "where": "DS-02",
+   "reason": ""
+  },
+  {
+   "id": "design-system.motion",
+   "status": "covered",
+   "where": "DS-07",
+   "reason": ""
+  },
+  {
+   "id": "design-system.base",
+   "status": "covered",
+   "where": "DS-08",
+   "reason": ""
+  },
+  {
+   "id": "design-system.touch",
+   "status": "covered",
+   "where": "DS-09",
+   "reason": ""
+  },
+  {
+   "id": "design-system.icons",
+   "status": "covered",
+   "where": "DS-11",
+   "reason": ""
+  },
+  {
+   "id": "design-system.icons-flip",
+   "status": "covered",
+   "where": "DS-11",
+   "reason": ""
+  },
+  {
+   "id": "design-system.fonts",
+   "status": "not-applicable",
+   "where": "",
+   "reason": "الخط هو خط الجهاز، فماكو ملف خط ولا رخصة."
+  },
+  {
+   "id": "design-system.themes",
+   "status": "covered",
+   "where": "DS-02",
+   "reason": ""
+  }
+ ]
+}

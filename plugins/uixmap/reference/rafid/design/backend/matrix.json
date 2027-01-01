@@ -1,0 +1,236 @@
+{
+  "v": 1,
+  "source": "openapi",
+  "mode": "ideal-gaps",
+  "rows": [
+    {
+      "board": "staff/10-emergency",
+      "interface": "staff",
+      "screen": "board",
+      "element": "patients",
+      "endpoint": "GET /api/emergency/patients",
+      "field": "items[]",
+      "status": "yes",
+      "gap": null,
+      "level": "element"
+    },
+    {
+      "board": "staff/10-emergency",
+      "interface": "staff",
+      "screen": "board",
+      "element": "levels",
+      "endpoint": "GET /api/emergency/patients",
+      "field": "items[].level",
+      "status": "yes",
+      "gap": null,
+      "level": "element"
+    },
+    {
+      "board": "staff/10-emergency",
+      "interface": "staff",
+      "screen": "board",
+      "element": "panel",
+      "endpoint": "GET /api/patients/{id}",
+      "field": "gap:patient-tasks",
+      "status": "partial",
+      "gap": 1,
+      "level": "element"
+    },
+    {
+      "board": "staff/20-medicine-order",
+      "interface": "staff",
+      "screen": "medicine",
+      "element": "steps",
+      "endpoint": "POST /api/orders/draft",
+      "field": "حالة المسودة",
+      "status": "yes",
+      "gap": null,
+      "level": "element"
+    },
+    {
+      "board": "staff/20-medicine-order",
+      "interface": "staff",
+      "screen": "medicine",
+      "element": "patient",
+      "endpoint": "GET /api/patients/{id}",
+      "field": "allergies, medicines",
+      "status": "yes",
+      "gap": null,
+      "level": "element"
+    },
+    {
+      "board": "staff/20-medicine-order",
+      "interface": "staff",
+      "screen": "dose",
+      "element": "steps",
+      "endpoint": "POST /api/orders/draft",
+      "field": "حالة المسودة",
+      "status": "yes",
+      "gap": null,
+      "level": "element"
+    },
+    {
+      "board": "staff/20-medicine-order",
+      "interface": "staff",
+      "screen": "dose",
+      "element": "patient",
+      "endpoint": "GET /api/patients/{id}",
+      "field": "allergies, medicines",
+      "status": "yes",
+      "gap": null,
+      "level": "element"
+    },
+    {
+      "board": "staff/20-medicine-order",
+      "interface": "staff",
+      "screen": "check",
+      "element": "steps",
+      "endpoint": "POST /api/orders/draft",
+      "field": "حالة المسودة",
+      "status": "yes",
+      "gap": null,
+      "level": "element"
+    },
+    {
+      "board": "staff/20-medicine-order",
+      "interface": "staff",
+      "screen": "check",
+      "element": "patient",
+      "endpoint": "GET /api/patients/{id}",
+      "field": "allergies, medicines",
+      "status": "yes",
+      "gap": null,
+      "level": "element"
+    },
+    {
+      "board": "staff/20-medicine-order",
+      "interface": "staff",
+      "screen": "sign",
+      "element": "steps",
+      "endpoint": "POST /api/orders/draft",
+      "field": "حالة المسودة",
+      "status": "yes",
+      "gap": null,
+      "level": "element"
+    },
+    {
+      "board": "staff/20-medicine-order",
+      "interface": "staff",
+      "screen": "sign",
+      "element": "patient",
+      "endpoint": "GET /api/patients/{id}",
+      "field": "allergies, medicines",
+      "status": "yes",
+      "gap": null,
+      "level": "element"
+    },
+    {
+      "board": "staff/20-medicine-order",
+      "interface": "staff",
+      "screen": "medicine",
+      "element": "medicines",
+      "endpoint": "GET /api/medicines?q=",
+      "field": "items[], stock",
+      "status": "yes",
+      "gap": null,
+      "level": "element"
+    },
+    {
+      "board": "staff/20-medicine-order",
+      "interface": "staff",
+      "screen": "dose",
+      "element": "dose",
+      "endpoint": "POST /api/orders/draft",
+      "field": "dose, every, days",
+      "status": "yes",
+      "gap": null,
+      "level": "element"
+    },
+    {
+      "board": "staff/20-medicine-order",
+      "interface": "staff",
+      "screen": "check",
+      "element": "checks",
+      "endpoint": "POST /api/orders/check",
+      "field": "checks[]",
+      "status": "yes",
+      "gap": null,
+      "level": "element"
+    },
+    {
+      "board": "staff/20-medicine-order",
+      "interface": "staff",
+      "screen": "sign",
+      "element": "signatures",
+      "endpoint": "POST /api/orders/{id}/sign",
+      "field": "doctor, pharmacist",
+      "status": "yes",
+      "gap": null,
+      "level": "element"
+    },
+    {
+      "board": "staff/30-claims",
+      "interface": "staff",
+      "screen": "list",
+      "element": "status filter",
+      "endpoint": "GET /api/claims?status=",
+      "field": "status",
+      "status": "yes",
+      "gap": null,
+      "level": "element"
+    },
+    {
+      "board": "staff/30-claims",
+      "interface": "staff",
+      "screen": "list",
+      "element": "claims",
+      "endpoint": "GET /api/claims",
+      "field": "items[], sums",
+      "status": "yes",
+      "gap": null,
+      "level": "element"
+    },
+    {
+      "board": "staff/30-claims",
+      "interface": "staff",
+      "screen": "list",
+      "element": "bulk bar",
+      "endpoint": "POST /api/claims/send",
+      "field": "gap:send-claims",
+      "status": "missing",
+      "gap": 2,
+      "level": "element"
+    },
+    {
+      "board": "hall/10-queue",
+      "interface": "hall",
+      "screen": "wall",
+      "element": "called now",
+      "endpoint": "GET /api/hall/calls",
+      "field": "calls[]",
+      "status": "yes",
+      "gap": null,
+      "level": "element"
+    },
+    {
+      "board": "hall/10-queue",
+      "interface": "hall",
+      "screen": "wall",
+      "element": "waiting",
+      "endpoint": "GET /api/hall/levels",
+      "field": "gap:waiting-times",
+      "status": "missing",
+      "gap": 3,
+      "level": "element"
+    }
+  ],
+  "screens": [],
+  "counts": {
+    "yes": 17,
+    "partial": 1,
+    "missing": 2,
+    "later": 0,
+    "changed": 0,
+    "done": 0
+  }
+}

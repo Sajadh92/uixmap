@@ -1,0 +1,48 @@
+{
+ "v": 1,
+ "base": "flows",
+ "items": [
+  {
+   "id": "flows.main",
+   "status": "covered",
+   "where": "care",
+   "reason": ""
+  },
+  {
+   "id": "flows.entry",
+   "status": "covered",
+   "where": "order",
+   "reason": ""
+  },
+  {
+   "id": "flows.errors",
+   "status": "covered",
+   "where": "order",
+   "reason": ""
+  },
+  {
+   "id": "flows.back",
+   "status": "covered",
+   "where": "order",
+   "reason": ""
+  },
+  {
+   "id": "flows.roles",
+   "status": "covered",
+   "where": "bills",
+   "reason": ""
+  },
+  {
+   "id": "flows.outside-steps",
+   "status": "covered",
+   "where": "turn",
+   "reason": ""
+  },
+  {
+   "id": "flows.outside",
+   "status": "not-applicable",
+   "where": "",
+   "reason": "كل شاشة مبنية داخلة برحلة."
+  }
+ ]
+}

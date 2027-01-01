@@ -1,0 +1,69 @@
+{
+  "v": 1,
+  "name": "checkbox",
+  "states": [
+    "default",
+    "hover",
+    "focus",
+    "pressed",
+    "checked",
+    "mixed",
+    "error",
+    "disabled"
+  ],
+  "variants": [],
+  "strings": [
+    "c.checkbox.wrong"
+  ],
+  "rules": [],
+  "a11y": {
+    "role": "checkbox",
+    "name": "the label beside the box; it can be hidden by sight only",
+    "keys": [
+      {
+        "key": "Space",
+        "does": "change"
+      }
+    ],
+    "focus": "visible ring on the box",
+    "announces": "checked, not checked or partly checked; the error",
+    "touch": "device touch minimum, label included",
+    "reduced": "no movement in any state",
+    "source": "apg:checkbox"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": [
+      "the check mark"
+    ]
+  },
+  "native": {
+    "web": {
+      "name": "input type=checkbox",
+      "checked": null,
+      "ref": null
+    },
+    "swiftui": {
+      "name": "Toggle",
+      "checked": null,
+      "ref": null
+    },
+    "compose": {
+      "name": "Checkbox",
+      "checked": null,
+      "ref": null
+    },
+    "flutter": {
+      "name": "Checkbox",
+      "checked": null,
+      "ref": null
+    }
+  },
+  "starter": {
+    "from": "checkbox",
+    "sha": "3912c2e89eefa2a893cf3428f38b590d07e7de9fa019ce483cf716bd23a81964"
+  },
+  "sample": {
+    "label": "@er.task.iv"
+  }
+}

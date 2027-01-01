@@ -1,0 +1,93 @@
+{
+  "v": 1,
+  "name": "choice-chips",
+  "states": [
+    "default",
+    "hover",
+    "focus",
+    "pressed",
+    "disabled"
+  ],
+  "variants": [],
+  "strings": [
+    "chips.label"
+  ],
+  "rules": [],
+  "a11y": {
+    "role": "group",
+    "name": {
+      "en": "\"label\" for the group, the words and the count of each",
+      "ar": "اسم للمجموعة، وكلمات كل زر وعدده"
+    },
+    "keys": [
+      {
+        "key": "Tab",
+        "does": {
+          "en": "next choice",
+          "ar": "الاختيار الجاي"
+        }
+      },
+      {
+        "key": "Space",
+        "does": {
+          "en": "choose or leave",
+          "ar": "يختار أو يشيل الاختيار"
+        }
+      }
+    ],
+    "focus": {
+      "en": "visible ring, in page order",
+      "ar": "حلقة واضحة بترتيب الصفحة"
+    },
+    "announces": {
+      "en": "pressed or not pressed",
+      "ar": "مضغوط أو لا"
+    },
+    "touch": {
+      "en": "device touch minimum",
+      "ar": "أصغر حجم لمس بالجهاز"
+    },
+    "reduced": {
+      "en": "no movement",
+      "ar": "ماكو حركة"
+    },
+    "source": "apg:landmarks"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": [
+      "numbers"
+    ]
+  },
+  "sample": {
+    "items": [
+      {
+        "id": "a",
+        "label": "@er.all",
+        "count": 11,
+        "on": true
+      },
+      {
+        "id": "b",
+        "level": 1,
+        "count": 2
+      },
+      {
+        "id": "c",
+        "level": 2,
+        "count": 3
+      }
+    ]
+  },
+  "native": {
+    "web": {
+      "name": "button",
+      "checked": null,
+      "ref": null
+    }
+  },
+  "titles": {
+    "en": "Filter chips",
+    "ar": "أزرار الفلترة"
+  }
+}

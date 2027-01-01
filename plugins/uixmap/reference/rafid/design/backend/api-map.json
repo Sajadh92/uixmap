@@ -1,0 +1,325 @@
+{
+  "v": 1,
+  "source": "openapi",
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/emergency/patients",
+      "what": "المرضى بالقسم هسه",
+      "in": [
+        {
+          "name": "level",
+          "type": "integer"
+        },
+        {
+          "name": "page",
+          "type": "integer"
+        }
+      ],
+      "out": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "level",
+          "type": "integer"
+        },
+        {
+          "name": "bed",
+          "type": "string"
+        },
+        {
+          "name": "wait",
+          "type": "integer"
+        },
+        {
+          "name": "vitals",
+          "type": "object"
+        },
+        {
+          "name": "next",
+          "type": "string"
+        }
+      ],
+      "roles": [
+        "doctor",
+        "nurse",
+        "desk"
+      ],
+      "list": [
+        "page"
+      ],
+      "evidence": "server/openapi.yaml:6"
+    },
+    {
+      "method": "GET",
+      "path": "/api/patients/{id}",
+      "what": "ملف مريض واحد",
+      "in": [
+        {
+          "name": "id",
+          "type": "string"
+        }
+      ],
+      "out": [
+        {
+          "name": "allergies",
+          "type": "array"
+        },
+        {
+          "name": "medicines",
+          "type": "array"
+        },
+        {
+          "name": "vitals",
+          "type": "object"
+        },
+        {
+          "name": "labs",
+          "type": "array"
+        }
+      ],
+      "roles": [
+        "doctor",
+        "nurse"
+      ],
+      "list": [],
+      "evidence": "server/openapi.yaml:15"
+    },
+    {
+      "method": "GET",
+      "path": "/api/medicines",
+      "what": "البحث بالأدوية الموجودة",
+      "in": [
+        {
+          "name": "q",
+          "type": "string"
+        }
+      ],
+      "out": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "way",
+          "type": "string"
+        },
+        {
+          "name": "stock",
+          "type": "integer"
+        },
+        {
+          "name": "price",
+          "type": "integer"
+        }
+      ],
+      "roles": [
+        "doctor"
+      ],
+      "list": [
+        "search"
+      ],
+      "evidence": "server/openapi.yaml:23"
+    },
+    {
+      "method": "POST",
+      "path": "/api/orders/draft",
+      "what": "حفظ مسودة الأمر",
+      "in": [
+        {
+          "name": "medicine",
+          "type": "string"
+        },
+        {
+          "name": "dose",
+          "type": "number"
+        },
+        {
+          "name": "every",
+          "type": "integer"
+        },
+        {
+          "name": "days",
+          "type": "integer"
+        }
+      ],
+      "out": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "saved",
+          "type": "string"
+        }
+      ],
+      "roles": [
+        "doctor"
+      ],
+      "list": [],
+      "evidence": "server/openapi.yaml:31"
+    },
+    {
+      "method": "POST",
+      "path": "/api/orders/check",
+      "what": "فحوص السلامة الستة",
+      "in": [
+        {
+          "name": "order",
+          "type": "string"
+        }
+      ],
+      "out": [
+        {
+          "name": "checks",
+          "type": "array"
+        }
+      ],
+      "roles": [
+        "doctor"
+      ],
+      "list": [],
+      "evidence": "server/openapi.yaml:42"
+    },
+    {
+      "method": "POST",
+      "path": "/api/orders/{id}/sign",
+      "what": "توقيع الطبيب أو الصيدلي",
+      "in": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "role",
+          "type": "string"
+        }
+      ],
+      "out": [
+        {
+          "name": "doctor",
+          "type": "string"
+        },
+        {
+          "name": "pharmacist",
+          "type": "string"
+        }
+      ],
+      "roles": [
+        "doctor"
+      ],
+      "list": [],
+      "evidence": "server/openapi.yaml:50"
+    },
+    {
+      "method": "GET",
+      "path": "/api/claims",
+      "what": "مطالبات التأمين مجمعة حسب الشركة",
+      "in": [
+        {
+          "name": "status",
+          "type": "string"
+        },
+        {
+          "name": "month",
+          "type": "string"
+        },
+        {
+          "name": "page",
+          "type": "integer"
+        }
+      ],
+      "out": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "patient",
+          "type": "string"
+        },
+        {
+          "name": "amount",
+          "type": "integer"
+        },
+        {
+          "name": "insurer",
+          "type": "integer"
+        },
+        {
+          "name": "status",
+          "type": "string"
+        },
+        {
+          "name": "sums",
+          "type": "object"
+        }
+      ],
+      "roles": [
+        "desk"
+      ],
+      "list": [
+        "page"
+      ],
+      "evidence": "server/openapi.yaml:59"
+    },
+    {
+      "method": "GET",
+      "path": "/api/hall/calls",
+      "what": "الأرقام اللي تنادت هسه",
+      "in": [
+        {
+          "name": "department",
+          "type": "string"
+        }
+      ],
+      "out": [
+        {
+          "name": "no",
+          "type": "integer"
+        },
+        {
+          "name": "room",
+          "type": "string"
+        }
+      ],
+      "roles": [
+        "any"
+      ],
+      "list": [],
+      "evidence": "server/openapi.yaml:69"
+    },
+    {
+      "method": "GET",
+      "path": "/api/hall/levels",
+      "what": "شكد ينتظرون بكل مستوى",
+      "in": [
+        {
+          "name": "department",
+          "type": "string"
+        }
+      ],
+      "out": [
+        {
+          "name": "level",
+          "type": "integer"
+        },
+        {
+          "name": "n",
+          "type": "integer"
+        }
+      ],
+      "roles": [
+        "any"
+      ],
+      "list": [],
+      "evidence": "server/openapi.yaml:77"
+    }
+  ]
+}

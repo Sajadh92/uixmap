@@ -1,0 +1,79 @@
+{
+  "v": 1,
+  "name": "steps",
+  "states": [
+    "default"
+  ],
+  "variants": [
+    "side",
+    "line"
+  ],
+  "strings": [
+    "steps.label",
+    "steps.now",
+    "steps.done",
+    "steps.stop"
+  ],
+  "rules": [],
+  "a11y": {
+    "role": "navigation",
+    "name": {
+      "en": "\"label\", the step now, and done or stopped for the others",
+      "ar": "اسم المجموعة، والخطوة الحالية، وكلمة كملت أو توقفت للباقي"
+    },
+    "keys": [],
+    "focus": {
+      "en": "does not take the focus",
+      "ar": "ما ياخذ التركيز"
+    },
+    "announces": {
+      "en": "the step now, when it changes",
+      "ar": "الخطوة الحالية من تتبدل"
+    },
+    "touch": {
+      "en": "not a control",
+      "ar": "ما ينضغط"
+    },
+    "reduced": {
+      "en": "no movement",
+      "ar": "ماكو حركة"
+    },
+    "source": "apg:landmarks"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": [
+      "numbers"
+    ]
+  },
+  "sample": {
+    "now": 3,
+    "items": [
+      {
+        "label": "@rx.step.medicine",
+        "note": "Ceftriaxone 1 g"
+      },
+      {
+        "label": "@rx.step.dose",
+        "note": "@rx.step.dose.done"
+      },
+      {
+        "label": "@rx.step.check"
+      },
+      {
+        "label": "@rx.step.sign"
+      }
+    ]
+  },
+  "native": {
+    "web": {
+      "name": "ol",
+      "checked": null,
+      "ref": null
+    }
+  },
+  "titles": {
+    "en": "Steps of an order",
+    "ar": "خطوات الأمر"
+  }
+}

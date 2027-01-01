@@ -14,12 +14,13 @@ BOARD: <id>
 SEEN: <folder reviews/<board stem>/seen and the id of this build>
 STYLE: <look/look.json, and the pictures of the chosen direction, or none>
 FAMILY: <the newest pictures of the design system and components boards, or none>
+REFERENCE: <the picture of the same kind of board in the reference project of the plugin, or none>
 LOOK: <references/look.md>
 SIGNS: <output of look.py signs, or none>
 NOTES: <earlier notes of the owner about how things look, unchanged, or none>
 ```
 
-Read STYLE and NOTES first, then open **every** picture of this build. Do not open a `page.css`, a `component.css` or the built HTML: code does not tell how something looks.
+Read STYLE and NOTES first, then open **every** picture of this build. REFERENCE is the measure of quality for the board around the product: order, full width, weight of the explanation, real data. A board that is poorer than it is a `high` finding. Never ask for its colours, look or layout: they belong to another product. Do not open a `page.css`, a `component.css` or the built HTML: code does not tell how something looks.
 
 **No pictures: nothing was judged.** Reply `STATUS: partial`, `SEEN IN BROWSER: no`, one finding `low | look | not checked, there are no pictures`, and `VERDICT: pass`. Never describe a look that you did not see.
 

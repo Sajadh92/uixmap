@@ -1,0 +1,77 @@
+{
+  "v": 1,
+  "name": "task-list",
+  "states": [
+    "default"
+  ],
+  "variants": [],
+  "strings": [
+    "tasks.label"
+  ],
+  "rules": [],
+  "a11y": {
+    "role": "list",
+    "name": {
+      "en": "the words of the task",
+      "ar": "كلمات المهمة"
+    },
+    "keys": [
+      {
+        "key": "Space",
+        "does": {
+          "en": "done or not done",
+          "ar": "كملت أو بعدها"
+        }
+      }
+    ],
+    "focus": {
+      "en": "visible ring around the line",
+      "ar": "حلقة واضحة حول السطر"
+    },
+    "announces": {
+      "en": "checked or not checked",
+      "ar": "مأشرة أو لا"
+    },
+    "touch": {
+      "en": "device touch minimum",
+      "ar": "أصغر حجم لمس بالجهاز"
+    },
+    "reduced": {
+      "en": "no movement",
+      "ar": "ماكو حركة"
+    },
+    "source": "apg:landmarks"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": [
+      "numbers"
+    ]
+  },
+  "sample": {
+    "items": [
+      {
+        "id": "a",
+        "label": "@er.task.iv",
+        "note": "9:14",
+        "done": true
+      },
+      {
+        "id": "b",
+        "label": "@er.task.blood",
+        "note": "9:40"
+      }
+    ]
+  },
+  "native": {
+    "web": {
+      "name": "button",
+      "checked": null,
+      "ref": null
+    }
+  },
+  "titles": {
+    "en": "Tasks of a patient",
+    "ar": "مهام المريض"
+  }
+}

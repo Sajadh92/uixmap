@@ -1,0 +1,71 @@
+{
+  "v": 1,
+  "name": "level",
+  "states": [
+    "default"
+  ],
+  "variants": [
+    "small",
+    "large",
+    "wall"
+  ],
+  "strings": [
+    "level.1",
+    "level.2",
+    "level.3",
+    "level.4",
+    "level.5"
+  ],
+  "rules": [],
+  "a11y": {
+    "role": "text",
+    "name": {
+      "en": "the name of the level, read instead of the bare number",
+      "ar": "اسم المستوى، ينقرأ بدل الرقم وحده"
+    },
+    "keys": [],
+    "focus": {
+      "en": "does not take the focus",
+      "ar": "ما ياخذ التركيز"
+    },
+    "announces": {
+      "en": "nothing by itself",
+      "ar": "ماكو"
+    },
+    "touch": {
+      "en": "not a control",
+      "ar": "ما ينضغط"
+    },
+    "reduced": {
+      "en": "no movement",
+      "ar": "ماكو حركة"
+    },
+    "source": "apg:landmarks"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": [
+      "numbers"
+    ]
+  },
+  "sample": {
+    "value": 2
+  },
+  "native": {
+    "web": {
+      "name": "span",
+      "checked": null,
+      "ref": null
+    }
+  },
+  "titles": {
+    "en": "Level of danger",
+    "ar": "مستوى الخطورة"
+  },
+  "words": {
+    "wall": {
+      "en": "For the hall screen",
+      "ar": "لشاشة الممر"
+    }
+  }
+}

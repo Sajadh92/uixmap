@@ -108,6 +108,13 @@
     if (to && to.closest('[hidden]')) { chosen = []; pick(); window.UIXLOOK.layAll(document); }
   }, true);
 
+  /* The words of a title, without the marks of its language: a name for a chip of the board around this page. */
+  function bare(title) {
+    var box = document.createElement('template');
+    if (!/^<(?:span|bdi)\b/.test(String(title))) return title;
+    box.innerHTML = String(title);
+    return box.content.textContent;
+  }
   /* given: {kind, say: speak(), lead, tools, blocks: [{id, code, title, lead, n, body, short}], none}. "short" is a section with little in it. */
   function page(given) {
     var html = UIX.html, say = given.say, own = WORDS[say.lang], blocks = given.blocks;
@@ -117,7 +124,7 @@
       ${blocks.length ? '' : html`<p class="uix-none">${given.none || ''}</p>`}
       ${blocks.map(function (one) {
         var id = 't-' + given.kind + '-' + one.id;
-        return html`<section class="uix-sec" id="${id}" data-part-id="${one.id}" data-chip="${one.chip || one.title}"${one.n === undefined ? '' : html` data-n="${one.n}"`}${one.short ? UIX.raw(' data-short') : ''} aria-labelledby="${id}-h"><header><div><h2 id="${id}-h">${one.code ? html`<span class="uix-no">${one.code}</span> ` : ''}${one.title}</h2>${one.lead ? html`<p>${one.lead}</p>` : ''}</div></header>${one.body}</section>`;
+        return html`<section class="uix-sec" id="${id}" data-part-id="${one.id}" data-chip="${bare(one.chip || one.title)}"${one.n === undefined ? '' : html` data-n="${one.n}"`}${one.short ? UIX.raw(' data-short') : ''} aria-labelledby="${id}-h"><header><div><h2 id="${id}-h">${one.code ? html`<span class="uix-no">${one.code}</span> ` : ''}${one.title}</h2>${one.lead ? html`<p>${one.lead}</p>` : ''}</div></header>${one.body}</section>`;
       })}</main>`;
   }
   /* A box that holds things of the project in its own font and colours. "ctx" gives the language and the theme. */

@@ -1,0 +1,63 @@
+{
+  "v": 1,
+  "name": "toast",
+  "states": [
+    "default",
+    "open"
+  ],
+  "variants": [
+    "info",
+    "success",
+    "danger",
+    "loading"
+  ],
+  "strings": [
+    "c.toast.close"
+  ],
+  "rules": [],
+  "a11y": {
+    "role": "status; alert for danger",
+    "name": "the text",
+    "keys": [
+      {
+        "key": "Tab",
+        "does": "move to the action and the close button"
+      }
+    ],
+    "focus": "never taken; if it was inside, it returns to the button that opened the message",
+    "announces": "the text, without moving the focus",
+    "touch": "device touch minimum on its buttons",
+    "reduced": "it appears at once",
+    "source": "wcag:4.1.3"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": []
+  },
+  "sample": {
+    "text": "@rx.sent",
+    "action": "@rx.back",
+    "inline": true
+  },
+  "native": {
+    "web": {
+      "name": "div role=status",
+      "checked": null,
+      "ref": null
+    },
+    "compose": {
+      "name": "Snackbar",
+      "checked": null,
+      "ref": null
+    },
+    "flutter": {
+      "name": "SnackBar",
+      "checked": null,
+      "ref": null
+    }
+  },
+  "starter": {
+    "from": "toast",
+    "sha": "e8cf90282844559a7919d3bfb49c03c3cfcadd0f715e9b33fea62792dece740f"
+  }
+}

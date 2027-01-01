@@ -1,0 +1,33 @@
+{
+ "v": 1,
+ "id": "staff/08-flows",
+ "step": 8,
+ "title": "الرحلات",
+ "titles": {
+  "en": "Journeys"
+ },
+ "profile": {
+  "part": [],
+  "job": [],
+  "stakes": [],
+  "shape": [],
+  "volume": []
+ },
+ "screens": [],
+ "components": [],
+ "rules": [],
+ "motion": [],
+ "elements": [],
+ "summary": [
+  "أربع رحلات بأسماء الشغل، مو بأسماء الشاشات.",
+  "كل رحلة تبين هم شنو يصير من توكف خطوة."
+ ],
+ "log": [
+  {
+   "version": 1,
+   "date": "2027-01-01",
+   "text": "أول نسخة."
+  }
+ ],
+ "seen": null
+}

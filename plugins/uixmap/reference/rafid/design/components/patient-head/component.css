@@ -1,0 +1,5 @@
+.c-patient-head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3)}
+.c-patient-head-words{flex:1;min-inline-size:0}
+.c-patient-head-name{margin:0;font-size:var(--type-size-lg);line-height:1.35;overflow-wrap:anywhere}
+.c-patient-head-line{margin:0;color:var(--text-muted);overflow-wrap:anywhere}
+.c-patient-head-alert{display:flex;flex:1 0 100%;align-items:center;gap:var(--space-2);margin:0;padding-block:var(--space-1);padding-inline:var(--space-3);border-radius:var(--radius-md);background-color:var(--status-danger-bg);color:var(--status-danger-text);font-weight:var(--type-weight-medium)}
