@@ -17,7 +17,7 @@ const is = (name, ok, more) => { if (!ok) { bad += 1; console.log('FAIL', name, 
     await page.reload();
     await page.waitForTimeout(700);
     const state = () => page.evaluate(() => { const box = document.querySelector('.dev[data-big]'); if (!box) return null; const f = box.querySelector('iframe').getBoundingClientRect(), b = box.getBoundingClientRect(), t = document.getElementById('uix-big').getBoundingClientRect(), w = document.getElementById('wb').getBoundingClientRect();
-      return { id: box.dataset.dev, z: UIXHOST.frames()[box.dataset.dev].scale, f: [f.left, f.top, f.right, f.bottom].map(Math.round), b: [b.left, b.top, b.right, b.bottom].map(Math.round), t: [t.top, t.bottom].map(Math.round), wb: Math.round(w.bottom), over: document.documentElement.scrollWidth - innerWidth, tool: document.getElementById('uix-big').scrollWidth - document.getElementById('uix-big').clientWidth, now: document.querySelector('.uix-now').textContent }; });
+      return { id: box.dataset.dev, z: UIXHOST.frames()[box.dataset.dev].scale, f: [f.left, f.top, f.right, f.bottom].map(Math.round), b: [b.left, b.top, b.right, b.bottom].map(Math.round), t: [t.top, t.bottom].map(Math.round), wb: Math.round(w.bottom), over: document.documentElement.scrollWidth - innerWidth, tool: document.getElementById('uix-big').scrollWidth - document.getElementById('uix-big').clientWidth, now: document.querySelector('.uix-now').value }; });
     const ids = await page.evaluate(() => UIXHOST.devices().map(one => one.id));
     for (const id of ids) {
       if (!await page.locator('[data-grow="' + id + '"]').count()) continue;
@@ -88,9 +88,10 @@ const is = (name, ok, more) => { if (!ok) { bad += 1; console.log('FAIL', name, 
         }
         await page.evaluate(() => document.activeElement.blur());
         await page.keyboard.press('Escape');
+        if (await state()) await page.keyboard.press('Escape');      /* the first one closed the list of points */
       } else if (id === ids[1]) await page.goBack(); else await page.locator('#uix-big-x').click();
       await page.waitForTimeout(250);
-      const after = await page.evaluate(() => [scrollY, document.querySelectorAll('[data-big]:not(button)').length, document.querySelectorAll('[inert]:not(#uix-set)').length, document.getElementById('uix-big').hidden, document.activeElement.dataset.grow || '']);
+      const after = await page.evaluate(() => [scrollY, document.querySelectorAll('[data-big]:not(button)').length, document.querySelectorAll('[inert]:not(#uix-set,#uix-up)').length, document.getElementById('uix-big').hidden, document.activeElement.dataset.grow || '']);
       is(at + ' ' + id + ' leaves everything as it was', Math.abs(after[0] - before) < 3 && !after[1] && !after[2] && after[3] && after[4], [before, after]);
     }
     const next = page.locator('#uix-big a[href*="big="]').last();

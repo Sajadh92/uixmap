@@ -27,7 +27,7 @@ class ShellObeysTheRules(unittest.TestCase):
     def test_every_rule_named_here_exists(self):
         with open(os.path.join(ROOT, "data", "rules", "index.json"), encoding="utf-8") as fh:
             known = {one["id"] for one in json.load(fh)["rules"]}
-        self.assertEqual(set(), {"ST10", "ST49", "LY45", "AC52", "CL27", "CL10", "DT1", "DT42", "LK13", "BD39", "BD41", "BD45", "BD46", "BD47", "BD48", "BD49", "BD50", "BD51", "BD52", "NV36"} - known)
+        self.assertEqual(set(), {"ST10", "ST49", "LY45", "AC52", "CL27", "CL10", "DT1", "DT42", "LK13", "BD39", "BD41", "BD45", "BD46", "BD47", "BD48", "BD49", "BD50", "BD51", "BD52", "BD53", "BD54", "BD55", "BD56", "BD57", "BD58", "BD59", "BD60", "BD61", "SR45", "LY46", "NV36"} - known)
 
     def test_st10_a_message_stands_at_the_top_centre(self):
         news = block(".uix-news")
@@ -100,9 +100,9 @@ class ShellObeysTheRules(unittest.TestCase):
         self.assertIn("'uix-key'", SCRIPTS["panel.js"])
 
     def test_cl10_what_clears_turns_red_for_mouse_finger_and_keyboard(self):
-        found = re.search(r":is\(\[data-clear\],\[data-restore\]\):is\(([^)]*)\)\{([^}]*)\}", LOOK)
+        found = re.search(r":is\(\[data-clear\],\[data-restore\]\)(?::not\(:disabled\))?:is\(([^)]*)\)\{([^}]*)\}", LOOK)
         self.assertEqual({":hover", ":focus-visible", ":active"}, set(found.group(1).split(",")))
-        self.assertIn("color:var(--wb-bad)", found.group(2))
+        self.assertIn("background:var(--wb-clear);color:var(--wb-clear-fg)", found.group(2))
         self.assertRegex(LOOK, r"search-cancel-button:is\(:hover,:active\)")
 
     def test_dt1_the_index_has_three_views_and_remembers_the_choice(self):
@@ -180,6 +180,25 @@ class ShellObeysTheRules(unittest.TestCase):
         self.assertIn("function choices(", SCRIPTS["selfcheck.js"])
         for name in ("pages.js", "look.js"):
             self.assertIn("radiogroup", SCRIPTS[name], name)
+
+    def test_bd40_a_row_is_never_without_a_choice(self):
+        self.assertIn("press(button, button.dataset.id ? chosen.indexOf(button.dataset.id) !== -1 : !chosen.length, one())", SCRIPTS["look.js"])
+        self.assertIn("nothing is chosen, not even", SCRIPTS["selfcheck.js"])
+
+    def test_bd58_nothing_changes_while_the_page_moves(self):
+        """The line of a section has its last shape from the start: no part of it is set from the scroll."""
+        for text in (LOOK, SHELL_CSS):
+            self.assertNotRegex(text, r"data-stuck|clip-path:inset\(0 0 calc")
+        self.assertNotIn("data-stuck", SCRIPTS["read.js"])
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "browser", "read.js"), encoding="utf-8") as fh:
+            self.assertIn("moved sideways", fh.read())
+
+    def test_bd61_the_border_is_asked_again_after_every_change(self):
+        text = SCRIPTS["host.js"]
+        self.assertIn("function follow()", text)
+        change = text[text.index("function set(key, value)"):text.index("document.addEventListener('click'", text.index("function set(key, value)"))]
+        self.assertNotIn("dropSpot()", change)
+        self.assertIn("follow()", change)
 
 
 class OneOfAKind(unittest.TestCase):

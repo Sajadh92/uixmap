@@ -79,10 +79,11 @@
 [data-fold="out in"]{clip-path:polygon(0 var(--_z),50% 0,100% var(--_z),100% calc(100% - var(--_z)),50% 100%,0 calc(100% - var(--_z)))}
 
 /* A head without colour: the start of the text under the frames, and of each section */
-.uix-title{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between;margin:52px 0 14px}
-.uix-title > div{flex:1 1 300px;min-inline-size:0}
+.uix-title{display:flex;gap:10px 24px;align-items:center;justify-content:space-between;margin:52px 0 0}
 .uix-title h2{margin:0;font-size:26px;font-weight:700;line-height:1.3}
-.uix-title p{max-inline-size:90ch;margin:4px 0 0;color:var(--wb-muted)}
+.uix-title h2{flex:1 1 0;min-inline-size:0}
+.uix-title-p{max-inline-size:90ch;margin:2px 0 0;color:var(--wb-muted)}
+.uix-title-p + .uix-chips{margin-block:24px 18px}
 .uix-sec{min-inline-size:0;margin:0 0 34px;scroll-margin-block-start:calc(var(--_s1,var(--_bar,0px)) + 16px)}
 .uix-sec > header{display:flex;flex-wrap:wrap;gap:2px 20px;align-items:end;justify-content:space-between;margin:0 0 12px}
 .uix-sec > header > div{flex:1 1 300px;min-inline-size:0}
@@ -92,20 +93,26 @@
 .uix-sec h3{margin:20px 0 8px;font-size:16.5px;font-weight:650;line-height:1.4}
 
 /* A section that opens and closes (BD57). The whole head is the button. */
-.uix-ui .uix-all{display:inline-flex;flex:none;align-items:center;gap:8px;min-block-size:40px;margin:0;padding:0 14px;border:1px solid var(--wb-edge);border-radius:11px;background:var(--wb-card);color:var(--wb-link);font:inherit;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer}
+.uix-ui .uix-all{display:inline-flex;flex:none;align-items:center;gap:8px;min-block-size:34px;margin:0;padding:0 11px;border:1px solid var(--wb-edge);border-radius:9px;background:var(--wb-card);color:var(--wb-link);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}
 .uix-ui .uix-all:hover{border-color:var(--wb-link);background:var(--wb-soft)}
 :is(.uix-all,.uix-leaf > header) > .uix-ic{flex:none;inline-size:20px;block-size:20px;transition:transform .18s}
 :is(.uix-all[data-open],.uix-leaf[data-open] > header) > .uix-ic{transform:rotate(180deg)}
-.uix-leaf{margin:0}
-.uix-leaf > header{position:relative;flex-wrap:nowrap;align-items:center;margin:0;padding:15px 12px;border-block-end:1px solid var(--wb-edge);border-radius:12px 12px 0 0;cursor:pointer}
-.uix-leaf > header > div{flex:1 1 0}
+.uix-leaf{margin:0;border-block-end:1px solid var(--wb-edge)}
+.uix-leaf[data-open]{border-block-end:0}
+.uix-leaf > header{position:relative;flex-wrap:nowrap;align-items:center;min-block-size:50px;box-sizing:border-box;margin:0;padding:8px 12px;cursor:pointer}
+.uix-leaf > header > h2{flex:1 1 0;min-inline-size:0}
+.uix-leaf > header:has(> .uix-own-rows) > h2{flex:1 0 auto}
+.uix-leaf:not([data-open]) > .uix-under{margin-block-end:14px;cursor:pointer}
+.uix-leaf:not([data-open]):has(> .uix-under) > header{min-block-size:0;padding-block-end:0}
 .uix-leaf > header > .uix-ic{color:var(--wb-muted)}
 .uix-leaf > header:hover{background:color-mix(in srgb,var(--wb-link) 8%,var(--wb-bg))}
+.uix-under{max-inline-size:95ch;margin:0 0 12px;color:var(--wb-muted);font-size:15px}
+.uix-leaf > .uix-under{margin-block:2px 0;padding-inline:12px}
+.uix-leaf[data-open] > .uix-under{margin-block-start:12px}
 .uix-leaf > header:hover > .uix-ic{color:var(--wb-link)}
-.uix-leaf[data-open] > header{border-block-end:2px solid var(--wb-fg)}
-.uix-leaf[data-open] h2{font-size:24px}
+.uix-leaf[data-open] > header,[data-stack] .uix-sec:not(.uix-leaf) > header{border-block-end:2px solid var(--wb-fg)}
 .uix-ui .uix-leaf h2 button{display:inline;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
-.uix-ui .uix-leaf h2 button::after{content:"";position:absolute;inset:0;border-radius:12px}
+.uix-ui .uix-leaf h2 button::after{content:"";position:absolute;inset:0}
 .uix-ui .uix-leaf h2 button:focus-visible{outline:none}
 .uix-ui .uix-leaf h2 button:focus-visible::after{outline:2px solid var(--wb-focus);outline-offset:-3px}
 .uix-leaf-b{padding:20px 0 44px}
@@ -122,22 +129,18 @@
 .uix-here > p{display:flex;gap:20px;align-items:center;justify-content:space-between;margin:0;padding:9px 2px;border-block-end:2px solid var(--wb-fg);background:var(--wb-bg);font-size:21px;font-weight:700;line-height:1.35}
 [data-low] > .uix-held > .uix-here > p{font-size:18px}
 [data-stack] .uix-sec{scroll-margin-block-start:calc(var(--_s1,0px) - 1px)}
-[data-stack] .uix-sec > header{position:sticky;z-index:6;inset-block-start:var(--_s1,0px);align-items:start;padding-block-start:14px;background:var(--wb-bg)}
-[data-stack] .uix-sec > header > :is(small,.uix-ic){margin-block-start:6px}
-[data-stack] .uix-sec > header[data-stuck]{clip-path:inset(0 0 calc(100% - var(--_line)))}
-[data-stack] .uix-sec > header[data-stuck]::after{content:"";position:absolute;inset-block-start:calc(var(--_line) - 2px);inset-inline:0;block-size:2px;background:var(--wb-fg)}
-[data-stack] .uix-sec > header[data-stuck] p{visibility:hidden}
+:is([data-stack] .uix-sec:not(.uix-leaf),[data-stack] .uix-leaf[data-open]) > header{position:sticky;z-index:6;inset-block-start:var(--_s1,0px);background:var(--wb-bg)}
+[data-stack] .uix-sec:not(.uix-leaf) > header{padding-block:10px}
 [data-stack] :is(.uix-card,.uix-table tr){scroll-margin-block-start:calc(var(--_s2,0px) + 14px)}
-.uix-ui .uix-chips button[aria-current]{text-decoration:underline 3px var(--wb-link);text-underline-offset:7px}
-.uix-ui .uix-chips button[aria-current] small{display:inline-block;text-decoration:none}
-.uix-own-rows{display:flex;flex-wrap:wrap;gap:10px 14px;max-inline-size:100%;margin:0 0 16px;padding-block-start:8px}
-.uix-own-rows .uix-chips{margin:0}
+/* The filters of one section. In its line on a wide page, below it on a narrow one. */
+.uix-own-rows{display:flex;gap:10px 14px;max-inline-size:100%;min-inline-size:0;margin:0}
+.uix-own-rows .uix-chips{flex:0 1 auto;min-inline-size:0;margin:0}
+.uix-sec > .uix-own-rows{flex-wrap:wrap;padding-block-start:22px}
+.uix-sec > header > .uix-own-rows{position:relative;z-index:1;flex:0 1 auto;padding-block-start:5px;cursor:default}
+.uix-sec > header > .uix-own-rows .uix-chips{padding-block:7px 3px}
+.uix-sec > header > .uix-own-rows > :first-child:not(:last-child){flex:none}
+.uix-leaf:not([data-open]) .uix-own-rows{display:none}
 @media (min-width:1000px) and (min-height:700px){
-  [data-stack] .uix-sec > header[data-stuck] h2{white-space:nowrap}
-  .uix-own-rows{position:sticky;z-index:7;inset-block-start:calc(var(--_s1,0px) + 3px);flex-wrap:nowrap;inline-size:fit-content;pointer-events:none}
-  .uix-own-rows .uix-chips{flex:0 1 auto;min-inline-size:0;pointer-events:auto}
-  .uix-own-rows .uix-chips:first-child:not(:last-child){flex:none}
-  .uix-own-rows[data-stuck]{margin-inline:auto var(--_end);max-inline-size:calc(100% - var(--_name) - var(--_end))}
   [data-stack] .uix-table thead th{position:sticky;z-index:4;inset-block-start:calc(var(--_s2,0px) - 1px)}
 }
 
@@ -158,9 +161,9 @@ main h1:focus{outline:none}
 .uix-run{--_s:0px;--_e:0px;--_to:90deg;display:flex;gap:3px;margin:-7px;padding:7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-padding-inline:42px}
 .uix-run::-webkit-scrollbar{display:none}
 .uix-run:dir(rtl){--_to:270deg}
-.uix-run[data-before]{--_s:38px}
-.uix-run[data-after]{--_e:38px}
-.uix-run:is([data-before],[data-after]){-webkit-mask:linear-gradient(var(--_to),transparent var(--_s),#000000 calc(var(--_s)*1.9),#000000 calc(100% - var(--_e)*1.9),transparent calc(100% - var(--_e)));mask:linear-gradient(var(--_to),transparent var(--_s),#000000 calc(var(--_s)*1.9),#000000 calc(100% - var(--_e)*1.9),transparent calc(100% - var(--_e)))}
+.uix-run[data-before]{--_s:44px}
+.uix-run[data-after]{--_e:44px}
+.uix-run:is([data-before],[data-after]){-webkit-mask:linear-gradient(var(--_to),transparent var(--_s),#000000 calc(var(--_s)*1.7),#000000 calc(100% - var(--_e)*1.7),transparent calc(100% - var(--_e)));mask:linear-gradient(var(--_to),transparent var(--_s),#000000 calc(var(--_s)*1.7),#000000 calc(100% - var(--_e)*1.7),transparent calc(100% - var(--_e)))}
 .uix-run > button{flex:none;white-space:nowrap}
 .uix-chips{--_on:var(--wb-bg);position:relative;display:flex;flex-wrap:nowrap;gap:0;align-items:center;box-sizing:border-box;inline-size:fit-content;max-inline-size:100%;margin:16px 0 20px;padding:8px 6px 5px;border:1px solid var(--wb-edge);border-radius:12px}
 /* The name of the row stands on its edge, as on the groups of the header. */
@@ -176,8 +179,9 @@ main h1:focus{outline:none}
 .uix-ui .uix-chips [data-st="wip"]{--_k:var(--_do)}
 .uix-ui .uix-chips :is([data-st="todo"],[data-st="retired"],[data-st="info"]){--_k:var(--wb-muted)}
 .uix-ui .uix-chips button:is([aria-pressed="true"],[aria-checked="true"]){border-color:var(--_k);background:color-mix(in srgb,var(--_k) 13%,var(--_on));box-shadow:inset 0 0 0 .75px var(--_k)}
-.uix-chips button[aria-pressed="true"]::after{content:"";position:absolute;inset-block-start:-5px;inset-inline-end:-4px;box-sizing:border-box;inline-size:15px;block-size:15px;border:2px solid var(--_on);border-radius:50%;background:var(--_k)}
-.uix-chips button[aria-pressed="true"]::before{content:"";position:absolute;z-index:1;inset-block-start:-1.5px;inset-inline-end:1.5px;box-sizing:border-box;inline-size:4px;block-size:7px;border:solid var(--wb-card);border-width:0 1.7px 1.7px 0;rotate:42deg}
+.uix-ui .uix-chips button[aria-current]{background-image:linear-gradient(var(--wb-link),var(--wb-link));background-position:50% calc(100% - 2px);background-size:calc(100% - 26px) 3px;background-repeat:no-repeat}
+.uix-chips button[aria-pressed="true"]::after{content:"";position:absolute;inset-block-start:-3px;inset-inline-end:-4px;box-sizing:border-box;inline-size:15px;block-size:15px;border:2px solid var(--_on);border-radius:50%;background:var(--_k)}
+.uix-chips button[aria-pressed="true"]::before{content:"";position:absolute;z-index:1;inset-block-start:.5px;inset-inline-end:1.5px;box-sizing:border-box;inline-size:4px;block-size:7px;border:solid var(--wb-card);border-width:0 1.7px 1.7px 0;rotate:42deg}
 /* Every row of more than three says at its end how it chooses: one or several (BD54). On a phone only the chosen sign stays. */
 .uix-chips .uix-way{display:flex;flex:none;gap:2px;margin-inline-start:6px;padding:2px;border-radius:11px;background:var(--wb-soft)}
 .uix-ui .uix-chips .uix-way button{justify-content:center;inline-size:32px;min-inline-size:32px;min-block-size:30px;padding:0;border:0;border-radius:8px;background:none;box-shadow:none;color:var(--wb-muted)}
@@ -190,7 +194,7 @@ main h1:focus{outline:none}
 .uix-chips p{display:flex;flex:none;gap:4px;align-items:center;margin:0;padding-inline-start:8px;color:var(--wb-muted);font-size:14px;white-space:nowrap}
 .uix-chips p > span{position:relative;min-inline-size:calc(var(--_w,0ch) + 14px);text-align:center}
 .uix-ui .uix-chips [data-clear]{justify-content:center;inline-size:36px;padding:0;color:var(--wb-link)}
-.uix-ui .uix-chips [data-clear]:disabled{background:none;color:var(--wb-muted);opacity:.38;cursor:default}
+.uix-chips p[data-off]{opacity:0;pointer-events:none}
 .uix-ui .uix-chips .uix-past{position:absolute;inset-block-start:50%;justify-content:center;inline-size:32px;min-inline-size:0;block-size:32px;min-block-size:0;padding:0;border-color:var(--wb-edge);border-radius:50%;background:var(--wb-card);color:var(--wb-link);font-size:13px;font-weight:650;translate:0 -50%}
 .uix-ui .uix-chips .uix-past:hover{border-color:var(--wb-link)}
 .uix-past[data-past="before"]{inset-inline-start:0}
@@ -239,6 +243,7 @@ main h1:focus{outline:none}
 .uix-ui .uix-table :is(th,td){padding:11px 16px;border:0;border-block-start:1px solid var(--wb-line);text-align:start;vertical-align:top;overflow-wrap:anywhere}
 .uix-ui .uix-table thead th{border:0;background:var(--wb-soft);color:var(--wb-muted);font-size:14px;font-weight:600;overflow-wrap:normal}
 .uix-ui .uix-table tbody th{font-weight:600}
+.uix-texts td > .uix-said{display:block}
 .uix-line{display:block}
 @media (max-width:820px){
   .uix-table thead{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
@@ -247,6 +252,7 @@ main h1:focus{outline:none}
   .uix-ui .uix-table tr + tr{border-block-start:1px solid var(--wb-line)}
   .uix-ui .uix-table :is(th,td){border:0;padding:3px 0}
   .uix-ui .uix-table td:is(:empty,:has(> :only-child:empty)){display:none}
+  .uix-texts td > .uix-said{display:inline}
   .uix-table td[data-l]::before{content:attr(data-l) ": ";color:var(--wb-muted);font-size:13.5px}
 }
 /* The texts of a board: what goes in the file, the two ways to take it, then the table. */
@@ -339,7 +345,8 @@ main h1:focus{outline:none}
 }
 @media (max-width:640px){
   .uix-chips p{gap:0;padding-inline-start:4px;font-size:13px}
-  .uix-chips p:has([data-clear]:disabled){display:none}
+  .uix-chips p[data-off]{display:none}
+  .uix-chips p > span{position:absolute;inline-size:1px;min-inline-size:0;block-size:1px;overflow:hidden;clip-path:inset(50%)}
   .uix-chips .uix-way{margin-inline-start:3px;padding:1px}
   .uix-ui .uix-chips .uix-way button[aria-pressed="false"],.uix-ui .uix-chips .uix-past[data-past="before"]{display:none}
   .uix-run[data-before]{--_s:12px}

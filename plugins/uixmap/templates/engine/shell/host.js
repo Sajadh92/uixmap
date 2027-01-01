@@ -105,6 +105,7 @@
     keepFocus(chrome);
     if (key === 'order') buildStage(); else fit();
     if (key === 'lang' || key === 'theme') sendAll(S); else if (key === 'models') render();
+    follow();
   }
 
   /* ---------------------------------------------------------------- what the board offers */
@@ -731,8 +732,28 @@
   /* ---------------------------------------------------------------- "see it on the screen" */
 
   /* The right screen and state come first, then a border around the exact part, with the code and the name of the point.
-     The border lies over the page, so nothing in the design moves. It stays until the reader removes it. */
-  var spot = null, spots = 0;      /* {n, target, code, title, back, seen: {device id: rect}, id} */
+     The border lies over the page, so nothing in the design moves. It stays through every change while the part it names is there, follows it, and leaves with it (BD61). */
+  var spot = null, spots = 0;      /* {n, target, code, title, back, own: what the point is about, seen: {device id: rect}, id, quiet: the border follows a change} */
+  /* A point belongs to the step, the role and the view it names. It belongs to a state only when it speaks about it: not for the first one, where everything is as usual, unless that is its very name.
+     A text that is marked belongs to nothing but itself. */
+  function ownOf(where, title) {
+    var own = { ax: where.ax || {} }, list = screenOf(where.screen || S.scr).states || [], usual = list[0], said = list.filter(function (one) { return one.id === where.state; })[0];
+    if (String(where.part).charAt(0) === '@') return { ax: {} };
+    if (where.screen) own.scr = where.screen;
+    if (where.state && said && (said !== usual || said.label === title)) own.st = where.state;
+    return own;
+  }
+  function holds(own) { return (!own.scr || own.scr === S.scr) && (!own.st || own.st === S.st) && Object.keys(own.ax).every(function (id) { return S.ax[id] === own.ax[id]; }); }
+  /* After any change on the board: another step or state than the point is about takes the border away, everything else is asked again. */
+  function follow() {
+    if (!spot) return;
+    if (!holds(spot.own)) { dropSpot(); return; }
+    var all = window.UIXSPEC.points(), now = spot.back ? all.filter(function (one) { return one.code === spot.code && one.show.part === spot.target; })[0] : all[Number(spot.code) - 1];
+    if (now) { spot.title = now.title; if (spot.back) spot.back = now.back; }
+    spots += 1;
+    Object.assign(spot, { n: spots, seen: {}, id: '', quiet: true });
+    ask();
+  }
   function see(point) {
     var where = point.show, change = false;
     if (where.screen && where.screen !== S.scr && has(screens, where.screen)) { S.scr = where.screen; S.st = ''; change = true; }
@@ -742,16 +763,23 @@
     if (first) S.dev = 'all';
     if (window.UIXBIG.on && where.device && has(devices, where.device)) window.UIXBIG.show(where.device);
     spots += 1;
-    spot = { n: spots, target: where.part, code: point.code, title: point.title, back: point.back, wanted: where.device, seen: {}, id: '', silent: point.silent, lost: point.lost };
+    spot = { n: spots, target: where.part, code: point.code, title: point.title, back: point.back, own: ownOf(where, point.title), wanted: where.device, seen: {}, id: '', silent: point.silent, lost: point.lost };
     if (change) forgetAddress();
     if (change || first) render(first);
     ask();
   }
   function ask() {
     if (!spot) return;
-    Object.keys(frames).forEach(function (id) { if (frames[id].ready) frames[id].iframe.contentWindow.postMessage({ uix: 1, type: 'where', n: spot.n, target: spot.target }, '*'); });
-    var mine = spot;
-    setTimeout(function () { if (spot === mine && !mine.id) choose(true); }, 700);
+    Object.keys(frames).forEach(askOne);
+    var mine = spot, n = spot.n, tries = 0, wait = function () {
+      if (spot !== mine || mine.n !== n || mine.id) return;
+      tries += 1;
+      if (tries < 6 && Object.keys(frames).some(function (id) { return !frames[id].ready; })) { setTimeout(wait, 700); return; }      /* a device that was just put on the board is still loading */
+      choose(true);
+    };
+    setTimeout(wait, 700);
+  }
+  function askOne(id) { if (frames[id].ready) frames[id].iframe.contentWindow.postMessage({ uix: 1, type: 'where', n: spot.n, target: spot.target }, '*');
   }
   /* The answers of the frames. The first device that shows most of the part gets the border. */
   function heard(id, message) {
@@ -769,7 +797,9 @@
     var best = ids.filter(function (id) { return rank(id) > 0.2; }).sort(function (a, b) { return rank(b) - rank(a); })[0];
     if (!best) {
       if (!late && ids.some(function (id) { return !(id in spot.seen); })) return;
-      var back = spot.lost || spot.back;
+      /* One device that does not show the part only hides the border. It is back with a device that does. */
+      if (spot.quiet && (S.dev !== 'all' || window.UIXBIG.on)) { $('uix-spot').hidden = true; return; }
+      var back = !spot.quiet && (spot.lost || spot.back);
       dropSpot();
       if (back) back(word('nowhere'));
       return;
@@ -777,11 +807,12 @@
     spot.id = best;
     var close = el('button', { type: 'button', 'aria-label': word('unmark'), title: word('unmark') }, [icon('close')]);
     var again = el('button', { type: 'button' }, [icon('up'), word('toText')]), old = spot.back;
-    close.addEventListener('click', function () { dropSpot(); if (old) old(); });
-    again.addEventListener('click', function () { dropSpot(); if (!old) return; if (window.UIXBIG.on) window.UIXBIG.back(function () { old('', 'now'); }); else old('', true); });
+    close.addEventListener('click', function () { old = spot && spot.back; dropSpot(); if (old) old(); });
+    again.addEventListener('click', function () { old = spot && spot.back; dropSpot(); if (!old) return; if (window.UIXBIG.on) window.UIXBIG.back(function () { old('', 'now'); }); else old('', true); });
     $('uix-spot').replaceChildren(el('div', { role: 'group', 'aria-label': [spot.code, spot.title].join(' ') }, [el('i', { dir: 'ltr', text: spot.code }), el('b', { dir: 'auto', text: spot.title }), old ? again : null, close]));
     $('uix-spot').hidden = false;
     placeSpot();
+    if (spot.quiet) return;
     var box = $('uix-spot').getBoundingClientRect(), top = ($('wb').hasAttribute('data-stick') ? $('wb').offsetHeight : 0) + 56, room = window.innerHeight - top - 40;
     var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (window.UIXBIG.on) { window.UIXBIG.reach(box); placeSpot(); }
@@ -838,14 +869,15 @@
     if (message.type === 'ready') {
       frames[id].ready = true;
       send(id, S);
+      if (spot && !spot.id) askOne(id);
     } else if (message.type === 'go') {
       if (!has(screens, message.screen)) return;
       var changed = message.screen !== S.scr;
       forgetAddress();
-      dropSpot();
       S.scr = message.screen;
       S.st = message.state || (changed ? '' : S.st);
       render();
+      follow();
     } else if (message.type === 'parts' && id === 'fluid') {
       window.UIXREAD.parts($('uix-parts'), frames[id].iframe, message, function (on) { frames[id].iframe.contentWindow.postMessage({ uix: 1, type: 'parts', chosen: on }, '*'); });
     } else if (message.type === 'places') {
@@ -1240,7 +1272,7 @@
 
   function set(key, value) {
     var rebuild = false;
-    if (key === 'dev' && window.UIXBIG.on) { dropSpot(); window.UIXBIG.show(value); return; }
+    if (key === 'dev' && window.UIXBIG.on) { window.UIXBIG.show(value); follow(); return; }
     if (key === 'lang' || key === 'theme' || key === 'st' || key === 'size') S[key] = value;
     else if (key === 'scr') { S.scr = value; S.st = ''; }
     else if (key === 'dev') { rebuild = value !== S.dev; S.dev = value; }
@@ -1249,25 +1281,25 @@
     else if (key in A11Y) S.a11y[key] = key === 'text' ? Number(value) : value;
     else return;
     if (key === 'scr' || key === 'st') forgetAddress();
-    if (key !== 'size') dropSpot();
     render(rebuild);
+    if (key !== 'size') follow();
   }
   document.addEventListener('click', function (event) {
     var button = event.target.closest('.seg button[data-k]'), turned = event.target.closest('[data-turn]'), typed = event.target.closest('[data-keys]');
     if (button) set(button.dataset.k, button.dataset.v);
     if (typed) S.keys[typed.dataset.keys] = !S.keys[typed.dataset.keys];
-    if (typed) { dropSpot(); keepFocus(function () { render(); }); }
+    if (typed) { keepFocus(function () { render(); }); follow(); }
     if (!turned) return;
     S.turned[turned.dataset.turn] = !S.turned[turned.dataset.turn];
-    dropSpot();
     keepFocus(function () { render(); });
+    follow();
   });
   document.addEventListener('change', function (event) {
     var id = event.target.dataset && event.target.dataset.model;
     if (!id) return;
     S.models[id] = event.target.value;
-    dropSpot();
     keepFocus(function () { render(); });
+    follow();
   });
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape' && spot && !window.UIXPANEL.open()) { var back = spot.back; event.preventDefault(); dropSpot(); if (back) back(); }

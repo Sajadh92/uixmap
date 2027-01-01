@@ -455,6 +455,11 @@
       var radio = row.getAttribute('role') === 'radiogroup', top = all[0].getBoundingClientRect().top, more = run.scrollWidth - run.clientWidth > 2;
       if (all.length <= 3 && !radio) out.add('choice', row, all.length + ' choices work as check boxes, they need to work as a radio');
       if (radio && on.length !== 1) out.add('choice', row, on.length + ' of the choices of one are chosen');
+      var lit = Array.prototype.filter.call(all, function (one) { return one.matches('[aria-checked="true"],[aria-pressed="true"]'); });
+      if (!lit.length || (lit.length > 1 && lit.indexOf(all[0]) !== -1)) out.add('choice', row, lit.length ? '"All" is chosen together with others' : 'nothing is chosen, not even "All"');
+      /* The filters of a section stand in the line of its title, never on it (BD58). */
+      var head = row.closest('.uix-sec > header'), name = head && head.querySelector('h2 button,h2');
+      if (name) { var a = name.getBoundingClientRect(), b = row.getBoundingClientRect(); if (a.left < b.right - 1 && b.left < a.right - 1) out.add('choice', row, 'stands on the title of its section'); }
       if (all.length > 3 && !row.querySelector('.uix-way')) out.add('choice', row, 'no switch between one choice and several');
       if (Array.prototype.some.call(all, function (one) { return Math.abs(one.getBoundingClientRect().top - top) > 1; })) out.add('choice', row, 'the choices stand on more than one line');
       if (more && !row.querySelector('.uix-past:not([hidden])')) out.add('choice', row, 'choices are hidden and nothing says how many');

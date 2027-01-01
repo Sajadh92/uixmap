@@ -61,11 +61,12 @@
     if (!high) return;
     Array.prototype.forEach.call(document.querySelectorAll('.uix-sec > iframe'), function (one) { if (one.contentWindow === event.source) one.style.blockSize = Math.min(20000, Math.max(200, high)) + 'px'; });
   });
+  function under(note) { var line = note ? words(note, 'p') : null; if (line) line.className = 'uix-under'; return line; }
   function section(one) {
     var wide = !one.items || one.items.length > 5 || Boolean(one.picture);
     var frame = one.frame === undefined ? null : inside(one);
     if (one.compare) {
-      return el('section', { class: 'uix-sec', id: 's-' + one.id, 'data-wide': true }, [el('header', {}, [el('div', {}, [words(one.title, 'h2'), one.note ? words(one.note, 'p') : null])]),
+      return el('section', { class: 'uix-sec', id: 's-' + one.id, 'data-wide': true }, [el('header', {}, [words(one.title, 'h2')]), under(one.note),
         el('div', { class: 'uix-compare', 'data-narrow': Boolean(one.narrow), 'data-pairs': Boolean(one.pairs) }, one.compare.map(function (each) {
           return el('article', { 'data-taken': Boolean(each.taken) }, [el('h3', {}, [each.title, each.taken ? el('em', { text: each.taken }) : null]), each.note ? words(each.note, 'p') : null, each.picture ? picture(each.picture) : inside(each)]);
         })), one.table ? table(one.table) : null]);
@@ -74,9 +75,9 @@
       var list = one.items && one.items.length ? el('ol', { class: 'uix-lines uix-read' }, one.items.map(function (item, at) { return el('li', { 'data-part-n': at + 1, tabindex: 0 }, [el('i', { text: at + 1 }), el('div', {}, [words(item.text, 'b'), item.tag ? ' ' : null, tag(item.tag), item.note ? words(item.note, 'p') : null, item.ask ? el('p', { class: 'uix-ask', text: item.ask }) : null])]); })) : null;
       var both = el('div', { class: 'uix-beside', }, [picture(one.picture), list]);
       ['pointerover', 'pointerleave', 'focusin'].forEach(function (name) { if (list) both.addEventListener(name, point); });
-      return el('section', { class: 'uix-sec', id: 's-' + one.id, 'data-wide': true }, [el('header', {}, [el('div', {}, [words(one.title, 'h2'), one.note ? words(one.note, 'p') : null])]), both, one.table ? table(one.table) : null]);
+      return el('section', { class: 'uix-sec', id: 's-' + one.id, 'data-wide': true }, [el('header', {}, [words(one.title, 'h2')]), under(one.note), both, one.table ? table(one.table) : null]);
     }
-    return el('section', { class: 'uix-sec', id: 's-' + one.id, 'data-wide': wide }, [one.plain ? null : el('header', {}, [el('div', {}, [words(one.title, 'h2'), one.note ? words(one.note, 'p') : null])]),
+    return el('section', { class: 'uix-sec', id: 's-' + one.id, 'data-wide': wide }, [one.plain ? null : el('header', {}, [words(one.title, 'h2')]), one.plain ? null : under(one.note),
       one.text ? el('p', { class: 'uix-none', text: one.text }) : null,
       one.items && !one.items.length ? el('p', { class: 'uix-none', text: w.empty }) : null,
       one.items && one.items.length ? el('ul', { class: 'uix-lines' }, one.items.map(function (item) { return el('li', {}, [words(item.text), item.tag ? ' ' : null, tag(item.tag)].concat(codes(item.code))); })) : null,

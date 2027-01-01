@@ -20,7 +20,7 @@
     var id = given.node, name = id + '-h', body = el('div', { class: 'uix-leaf-b', id: id + '-b' }, given.body);
     var button = el('button', { type: 'button', 'aria-expanded': 'false', 'aria-controls': body.id, dir: 'auto', text: given.title });
     return el('section', { class: 'uix-sec uix-leaf', id: id, 'aria-labelledby': name }, [
-      el('header', {}, [el('div', {}, [el('h2', { id: name }, [button]), given.lead ? el('p', { dir: 'auto', text: given.lead }) : null]), given.small ? el('small', { text: given.small }) : null, look.icon('down')]), body]);
+      el('header', {}, [el('h2', { id: name }, [button]), given.small ? el('small', { text: given.small }) : null, look.icon('down')]), given.lead ? el('p', { class: 'uix-under', dir: 'auto', text: given.lead }) : null, body]);
   }
   /* What the reader pressed stays where it is on the screen while the rest of the page opens or closes. */
   function still(node, run) {
@@ -28,52 +28,70 @@
     run();
     window.scrollBy({ top: node.getBoundingClientRect().top - was, behavior: 'instant' });
   }
-  /* rows: [{id, label, n, node: a leaf}]. words: those of look.chips. chosen: the ids of the open sections, kept by the caller. title: the head above the list.
-     count(open ids) returns [shown, total]. The row of choices and the heads say the same thing at all times. Returns {bar, open(node), set(ids)}. */
-  function sections(rows, words, chosen, title, count) {
-    var all = el('button', { type: 'button', class: 'uix-all' }, [look.icon('down'), el('span')]);
-    var draw = function (on) {
+  /* rows: [{id, label, n, node: a leaf}]. words: those of look.chips. state: {on: the sections singled out in the row, open: the open ones}, kept by the caller.
+     Choosing opens a section and goes to it, and what is no longer chosen closes. Opening one by hand singles nothing out, so "All" stays lit.
+     title: the line above the list. count(on) returns [shown, total]. Returns {bar, open(node)}. */
+  function sections(rows, words, state, title, count) {
+    var all = el('button', { type: 'button', class: 'uix-all' }, [look.icon('down'), el('span')]), was = state.on.slice(), ids = rows.map(function (row) { return row.id; });
+    var one = function () { return rows.length <= 2 || look.alone(words.key); };
+    var paint = function () {
       rows.forEach(function (row) {
-        var open = on.indexOf(row.id) !== -1, body = row.node.querySelector('.uix-leaf-b');
+        var open = state.open.indexOf(row.id) !== -1, body = row.node.querySelector('.uix-leaf-b');
         row.node.toggleAttribute('data-open', open);
         row.node.querySelector('h2 button').setAttribute('aria-expanded', String(open));
         if (open) body.removeAttribute('hidden'); else body.setAttribute('hidden', 'until-found');
       });
-      var every = on.length >= rows.length;
+      var every = state.open.length >= rows.length;
       all.toggleAttribute('data-open', every);
       all.lastChild.textContent = w(every ? 'close' : 'open');
       look.layAll(document);
       stack();
+    };
+    var bar = look.chips(rows, Object.assign({ opened: function (id) { go(rows[ids.indexOf(id)].node); } }, words), state.on, function (on) {
+      state.open = state.open.filter(function (id) { return was.indexOf(id) === -1 || on.indexOf(id) !== -1; });
+      on.forEach(function (id) { if (was.indexOf(id) !== -1) return; if (one()) state.open = [id]; else if (state.open.indexOf(id) === -1) state.open.push(id); });
+      was = on.slice();
+      paint();
       return count(on);
-    };
-    var bar = look.chips(rows, Object.assign({ opens: true, opened: function (id) { go(rows.filter(function (row) { return row.id === id; })[0].node); } }, words), chosen, draw);
-    var set = function (ids) { chosen.splice.apply(chosen, [0, chosen.length].concat(ids)); bar.redraw(); };
-    /* Where the row takes one choice, opening one closes the others. */
+    });
+    /* A change that did not come from the row: the row only follows. */
+    var set = function (open, on) { state.open = open; was = on.slice(); state.on.splice.apply(state.on, [0, state.on.length].concat(on)); bar.redraw(); };
+    /* Where the row takes one choice, opening one closes the others and is that choice. */
     var open = function (node) {
-      var row = node && rows.filter(function (one) { return one.node.contains(node); })[0];
-      if (!row || chosen.indexOf(row.id) !== -1) return;
-      set(rows.length <= 2 || look.alone(words.key) ? [row.id] : chosen.concat(row.id));
+      var row = node && rows.filter(function (each) { return each.node.contains(node); })[0];
+      if (!row || state.open.indexOf(row.id) !== -1) return;
+      if (rows.length > 1 && one()) set([row.id], [row.id]); else set(state.open.concat(row.id), state.on.slice());
     };
+    var without = function (list, id) { return list.filter(function (each) { return each !== id; }); };
     rows.forEach(function (row) {
-      row.node.querySelector('header').addEventListener('click', function (event) {
+      row.node.addEventListener('click', function (event) {
+        var head = event.target.closest('.uix-leaf > header,.uix-leaf:not([data-open]) > .uix-under');
+        if (!head || event.target.closest('.uix-own-rows')) return;
         if (!event.target.closest('button') && String(window.getSelection())) return;      /* somebody marks the words of the head */
-        still(row.node.hasAttribute('data-open') ? row.node : row.node.querySelector('header'), function () { if (chosen.indexOf(row.id) === -1) open(row.node); else set(chosen.filter(function (id) { return id !== row.id; })); });
+        still(row.node.hasAttribute('data-open') ? row.node : head, function () { if (state.open.indexOf(row.id) === -1) open(row.node); else set(without(state.open, row.id), without(state.on, row.id)); });
       });
       row.node.querySelector('.uix-leaf-b').addEventListener('beforematch', function () { open(row.node); });
     });
-    all.addEventListener('click', function () { still(all, function () { set(chosen.length >= rows.length ? [] : rows.map(function (row) { return row.id; })); }); });
+    all.addEventListener('click', function () { still(all, function () { if (state.open.length >= rows.length) set([], []); else set(ids.slice(), one() ? [] : state.on.slice()); }); });
     if (rows.length > 1) title.append(all);
-    return { bar: bar, open: open, set: set };
+    return { bar: bar, open: open };
   }
   function go(node) { stack(); node.scrollIntoView({ block: 'start', behavior: calm() ? 'instant' : 'smooth' }); }
 
   /* ---------------------------------------------------------------- what stays under the header (BD58) */
 
-  /* In a box with data-stack, the row of choices stays under the header, then the head of the section being read, in the same line the filters of that section, then the head of its table.
+  /* In a box with data-stack, the row of choices stays under the header, then the head of the open section being read, then the head of its table.
+     The head of a section is one line from the start, with the filters of that section in it, so nothing changes its place, its size or its shape while the page moves.
+     Where the line has no room for the filters they stand below it and leave with the page.
      Everything is placed with position:sticky; this only says how high each part is and which section is being read. On a low window and on a phone only what fits stays. */
+  function seat(part, head, wide) {
+    var own = part.querySelector('.uix-own-rows');
+    if (!own || own.parentElement === (wide ? head : part)) return;
+    if (wide) head.querySelector('h2').after(own); else (part.querySelector(':scope > .uix-under') || head).after(own);
+  }
   function stack() {
     if (big()) return;
-    var wide = window.matchMedia('(min-width:1000px) and (min-height:700px)').matches, bar = px(root, '--_bar');
+    var wide = window.matchMedia('(min-width:1000px)').matches, bar = px(root, '--_bar');
     document.querySelectorAll('[data-stack]').forEach(function (box) {
       var row = box.querySelector(':scope > .uix-chips,:scope > .uix-held > .uix-chips'), high = row ? row.offsetHeight + 22 : 0, low = bar + high + 54 > window.innerHeight * 0.47, first = bar + (low ? 0 : high), now = '';
       box.toggleAttribute('data-low', low);
@@ -83,18 +101,9 @@
       box.querySelectorAll('.uix-sec').forEach(function (part) {
         var head = part.querySelector(':scope > header'), at = part.getBoundingClientRect();
         if (!head || !at.height) return;
-        var own = wide && part.querySelector('.uix-own-rows'), name = head.querySelector('h2'), line = Math.max(own ? 66 : 0, name.offsetTop + name.offsetHeight + 9), open = !part.classList.contains('uix-leaf') || part.hasAttribute('data-open');
-        var stuck = open && head.getBoundingClientRect().top <= first + 1 && at.top < first - 1 && at.bottom > first + line;
-        head.toggleAttribute('data-stuck', stuck);
-        head.style.setProperty('--_line', line + 'px');
-        part.style.setProperty('--_s2', first + (open ? line : 0) + 'px');
+        seat(part, head, wide);
+        part.style.setProperty('--_s2', first + (getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0) + 'px');
         if (at.top <= first + 30 && at.bottom > first + 10) now = part.id;
-        if (!own) return;
-        var end = 36;
-        head.querySelectorAll(':scope > small,:scope > .uix-ic').forEach(function (one) { end += one.offsetWidth + 20; });
-        own.toggleAttribute('data-stuck', stuck && own.getBoundingClientRect().top <= first + 12);
-        part.style.setProperty('--_name', (name.firstElementChild || name).offsetWidth + 44 + 'px');
-        part.style.setProperty('--_end', end + 'px');
       });
       if (row) mark(row, now);
     });
@@ -113,7 +122,7 @@
         return [on.length || given.rows.length, given.rows.length];
       });
       held = { key: key, frame: frame };
-      box.replaceChildren(bar, el('div', { class: 'uix-here', hidden: true, 'aria-hidden': 'true' }, [el('p', { dir: 'auto' })]));
+      box.replaceChildren(bar, el('div', { class: 'uix-here', hidden: true, 'aria-hidden': 'true' }, [el('p')]));
       bar.addEventListener('click', function (event) {
         if (!event.target.closest('[data-id],[data-clear]')) return;
         setTimeout(function () { var at = frame.getBoundingClientRect().top, start = px(box.parentElement, '--_s1'); if (at < start) window.scrollBy({ top: at - start - 8, behavior: calm() ? 'instant' : 'smooth' }); }, 60);
@@ -138,7 +147,7 @@
       if (first && first.getBoundingClientRect().top < px(box, '--_s1') - 1) go(first);
     }, 0);
   });
-  /* The choice of the section being read is underlined and comes into view in its row. */
+  /* The choice of the section being read gets one line under it and comes into view in its row. */
   function mark(row, now) {
     row.querySelectorAll('.uix-run > button').forEach(function (button) {
       var on = Boolean(now) && Boolean(button.dataset.id) && [button.dataset.id, 'uix-part-' + button.dataset.id, 's-' + button.dataset.id].indexOf(now) !== -1;
@@ -146,7 +155,8 @@
       if (!on) { button.removeAttribute('aria-current'); return; }
       button.setAttribute('aria-current', 'location');
       var run = button.parentElement, a = button.getBoundingClientRect(), b = run.getBoundingClientRect();
-      if (a.left < b.left + 30 || a.right > b.right - 30) run.scrollBy({ left: (a.left + a.right - b.left - b.right) / 2, behavior: calm() ? 'instant' : 'smooth' });
+      var ends = a.width > b.width - 110, rtl = getComputedStyle(run).direction === 'rtl';      /* one that is longer than the free run shows its start */
+      if (a.left < b.left + 52 || a.right > b.right - 52) run.scrollBy({ left: !ends ? (a.left + a.right - b.left - b.right) / 2 : rtl ? a.right - b.right + 15 : a.left - b.left - 15, behavior: calm() ? 'instant' : 'smooth' });
     });
   }
   /* Where the free page starts for this element. */

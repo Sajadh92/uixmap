@@ -346,10 +346,14 @@
   function post(message) { window.parent.postMessage(Object.assign({ uix: 1 }, message), '*'); }
   function ownId() { try { return window.frameElement.dataset.f; } catch (error) { return ''; } }
   /* A fluid frame is as high as its content. The body may be stretched, so the children are measured. */
+  var sizes = window.ResizeObserver ? new ResizeObserver(size) : null, known = new WeakSet();
   function size() {
     if (!ctx || ctx.device.id !== 'fluid') return;
     var end = 0;
-    Array.prototype.forEach.call(document.body.children, function (child) { end = Math.max(end, child.getBoundingClientRect().bottom); });
+    Array.prototype.forEach.call(document.body.children, function (child) {
+      if (sizes && !known.has(child)) { known.add(child); sizes.observe(child); }      /* the page itself never gets lower than its frame, so what it holds is watched */
+      end = Math.max(end, child.getBoundingClientRect().bottom);
+    });
     var padding = parseFloat(getComputedStyle(document.body).paddingBlockEnd) || 0;
     post({ type: 'size', device: 'fluid', height: Math.ceil(end + window.scrollY + padding) });
   }
@@ -478,7 +482,7 @@
     var sprite = document.getElementById('uix-sprite');
     try { readData(); } catch (error) { console.error(error); }
     if (sprite) document.documentElement.append(sprite);
-    if (window.ResizeObserver) new ResizeObserver(size).observe(document.documentElement);
+    if (sizes) sizes.observe(document.documentElement);
     post({ type: 'ready', device: ownId() });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

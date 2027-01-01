@@ -5,7 +5,7 @@
 
   var WORDS = {
     en: { waits: 'Waits for you', waitsLead: 'Each of these needs a word from you, or somebody has to fix it.', waitRule: 'A new rule, approved with this board.', waitAsk: 'A question about a rule.', waitException: 'An exception that is not approved.', waitGap: 'Missing in the backend.',
-      spec: 'The full text', lead: 'Every point says what happens, why, and where to see it.', parts: 'Choose the sections to open', sections: 'Sections', all: 'All', clear: 'Clear choice', count: '{n} of {m} shown', every: 'Everything is showing',
+      spec: 'The full text', lead: 'Everything the AI reads to build this board.', parts: 'Choose the sections to open', sections: 'Sections', all: 'All', clear: 'Clear choice', count: '{n} of {m} shown', every: 'Everything is showing',
       points_one: '1 point', points_other: '{n} points', see: 'See it on the screen', figures: 'Figures', never: 'Never', everyone: 'For everyone', server: 'Server', empty: 'Nothing is written for: {n}',
       s_owner: 'Your words', s_project: 'From the project', s_rule: 'UIX-Map rule {n}', s_proposed: 'Proposed, waiting for you', s_agreed: 'Proposed, you approved', s_missing: 'Missing in the backend',
       contents: 'What is on this board', owner: 'Rules of the owner', ownerLead: 'This list wins over every other rule.', method: 'Design rules used',
@@ -32,7 +32,7 @@
       gap: 'Gap', asks: 'What it needs', priority: 'Priority', issue: 'Issue', noIssue: 'none', closed: 'closed',
       high: 'high', medium: 'medium', low: 'low' },
     ar: { waits: 'ينتظرك', waitsLead: 'كل نقطة هنا تحتاج كلمة منك، أو يجب أن يصلحها أحد.', waitRule: 'قاعدة جديدة، تُعتمد مع هذه اللوحة.', waitAsk: 'سؤال عن قاعدة.', waitException: 'استثناء لم يُعتمد.', waitGap: 'ناقص في الخادم.',
-      spec: 'الشرح الكامل', lead: 'كل نقطة تقول ماذا يحدث، ولماذا، وأين تراها.', parts: 'اختر الأقسام التي تُفتح', sections: 'الأقسام', all: 'الكل', clear: 'امسح الاختيار', count: 'المعروض {n} من {m}', every: 'كل الأقسام معروضة',
+      spec: 'الشرح الكامل', lead: 'كل ما يقرؤه الذكاء الاصطناعي ليبني هذه اللوحة.', parts: 'اختر الأقسام التي تُفتح', sections: 'الأقسام', all: 'الكل', clear: 'امسح الاختيار', count: 'المعروض {n} من {m}', every: 'كل الأقسام معروضة',
       points_one: 'نقطة واحدة', points_two: 'نقطتان', points_few: '{n} نقاط', points_other: '{n} نقطة', see: 'شاهدها على الشاشة', figures: 'الأرقام', never: 'لا يحدث', everyone: 'للجميع', server: 'الخادم', empty: 'لم يُكتب شيء عن: {n}',
       s_owner: 'كلامك', s_project: 'من المشروع', s_rule: 'قاعدة UIX-Map رقم {n}', s_proposed: 'اقتراح ينتظر موافقتك', s_agreed: 'اقتراح وافقت عليه', s_missing: 'ناقص في الخادم',
       contents: 'ما الموجود في هذه اللوحة', owner: 'قواعد صاحب المشروع', ownerLead: 'هذه القائمة تغلب كل قاعدة أخرى.', method: 'قواعد التصميم المستخدمة',
@@ -116,14 +116,22 @@
   var points = [];       /* every point that names a place on the screen, for the big view */
   function see(show, name, part) {
     if (!show || !(data.screens || []).length) return null;
-    var point = { part: part || '', title: name.title, show: show, box: null, go: function (n, lost) { window.UIXHOST.see({ code: n, title: name.title, show: show, lost: lost }); } };
-    points.push(point);
+    var point = { part: part || '', code: name.code, title: name.title, show: show, box: null, back: null, go: function (n, lost) { window.UIXHOST.see({ code: n, title: name.title, show: show, lost: lost }); } };
+    if (String(show.part).charAt(0) !== '@') points.push(point);      /* a text of the table is marked too, and it is not a point */
     var go = function (box, button) {
-      window.UIXHOST.see({ code: name.code, title: name.title, show: show, back: function (missing, home) {
+      point.box = box;
+      point.button = button;
+      window.UIXHOST.see({ code: name.code, title: name.title, show: show, back: point.back });
+    };
+    point.back = function (missing, home) {
+        /* The board may be drawn again since, in another language. A row of the table is found by its code. */
+        if (point.box && !point.box.isConnected) point.box = Array.prototype.filter.call(document.querySelectorAll('#spec tbody tr'), function (row) { var code = row.querySelector('.uix-stack > .uix-num'); return code && code.textContent === name.code; })[0] || null;
+        var box = point.box, button = point.button && point.button.isConnected ? point.button : box && box.querySelector('footer button,.uix-go');
+        if (!box) return;
         if (home) { reach(box); read.came(box, home === 'now'); } else if (missing) read.came(box, 'stay');
+        if (!button) return;
         button.focus({ preventScroll: true });
         if (missing) { button.after(el('small', { class: 'uix-gone', role: 'alert', text: missing })); setTimeout(function () { var old = box.querySelector('.uix-gone'); if (old) old.remove(); }, 4000); }
-      } });
     };
     go.point = point;
     return go;
@@ -369,18 +377,18 @@
       if (body.length) add(part[0], w(part[0]), part[1] ? w(part[1]) : '', body); else empty.push(w(part[0]));
     });
     /* Every section starts closed, so the whole text is first a list of its names. What is the point of the board itself, or stands alone, is open. */
-    if (!chosen) chosen = rows.length === 1 || data.board.kind === 'texts' ? [(rows.filter(function (row) { return row.id === 'texts'; })[0] || rows[0] || {}).id] : [];
-    chosen = chosen.filter(function (id) { return rows.some(function (row) { return row.id === id; }); });
-    var title = el('div', { class: 'uix-title' }, [el('div', {}, [el('h2', { id: 'uix-spec-h', text: w('spec') }), el('p', { text: w('lead') })])]);
+    if (!chosen) chosen = { on: [], open: rows.length === 1 || data.board.kind === 'texts' ? [(rows.filter(function (row) { return row.id === 'texts'; })[0] || rows[0] || {}).id] : [] };
+    ['on', 'open'].forEach(function (key) { chosen[key] = chosen[key].filter(function (id) { return rows.some(function (row) { return row.id === id; }); }); });
+    var title = el('div', { class: 'uix-title' }, [el('h2', { id: 'uix-spec-h', text: w('spec') })]);
     list = read.sections(rows, { key: 'text', short: w('sections'), all: w('all'), clear: w('clear'), name: w('parts'), count: function (n, m) { return n === m ? w('every') : w('count').replace('{n}', n).replace('{m}', m); } }, chosen, title, function (on) {
       /* Points are counted as on the buttons. A part without a number turns the count into one of parts. */
       var left = 0, every = 0, points = rows.every(function (row) { return row.n !== undefined; }), worth = function (row) { return points ? Number(row.n) : 1; };
-      rows.forEach(function (row) { every += worth(row); if (on.indexOf(row.id) !== -1) left += worth(row); });
+      rows.forEach(function (row) { every += worth(row); if (!on.length || on.indexOf(row.id) !== -1) left += worth(row); });
       return [left, every];
     });
     box.setAttribute('aria-labelledby', 'uix-spec-h');
     box.dataset.stack = '';
-    box.replaceChildren(title, rows.length > 1 ? list.bar : '');
+    box.replaceChildren(title, el('p', { class: 'uix-title-p', text: w('lead') }), rows.length > 1 ? list.bar : '');
     rows.forEach(function (row) { box.append(row.node); });
     if (empty.length) box.append(el('p', { class: 'uix-quiet', id: 'uix-empty', text: w('empty').replace('{n}', empty.join(', ')) }));
   }

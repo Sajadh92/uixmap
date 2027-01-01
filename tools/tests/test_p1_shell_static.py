@@ -16,15 +16,15 @@ import uixlib
 ENGINE = os.path.join(h.PLUGIN, "templates", "engine")
 SHELL = os.path.join(ENGINE, "shell")
 KINDS = ("system", "brand", "texts", "flows", "backend")
-HOST = ("shell/look.js", "shell/devices.js", "shell/host.js", "shell/texts.js", "shell/spec.js", "shell/panel.js", "shell/map.js")
+HOST = ("shell/look.js", "shell/read.js", "shell/devices.js", "shell/host.js", "shell/texts.js", "shell/spec.js", "shell/panel.js", "shell/map.js")
 INSIDE = ("shell/frame.js", "shell/selfcheck.js", "shell/spot.js", "shell/pages.js")
 SCRIPTS = HOST + INSIDE + tuple("templates/%s/template.js" % k for k in KINDS)
 STYLES = ("shell/look.css", "shell/shell.css") + tuple("templates/%s/template.css" % k for k in KINDS)
 
 BOARD_PLACEHOLDERS = {"TITLE", "BARLANG", "BARDIR", "SHELL_CSS", "FILTERS", "DATA", "HOST_JS"}
 FRAME_PLACEHOLDERS = {"FRAME_CSS", "FONTS", "SPRITE", "FRAME_JS", "PARTS_JS"}
-PAGE_ORDER = ["uix-skip", "wb", "uix-top", "uix-ctl", "uix-rule", "uix-review", "uix-menu", "uix-big", "uix-main", "uix-banner", "uix-head",
-              "uix-note", "stage", "spec", "uix-foot", "uix-set", "uix-spot", "uix-say"]
+PAGE_ORDER = ["uix-skip", "wb", "uix-top", "uix-ctl", "uix-rule", "uix-review", "uix-menu", "uix-big", "uix-pins", "uix-ways", "uix-main", "uix-banner", "uix-head",
+              "uix-note", "uix-desk", "uix-parts", "stage", "spec", "uix-foot", "uix-set", "uix-spot", "uix-say"]
 OWN_LINKS = re.compile(r"'https://uixmap\.com/'")
 BAR_KEYS = set("""grp.lang grp.theme grp.dev grp.scr grp.st grp.role grp.data grp.rules grp.motion grp.text grp.vision
 theme.system dev.all data.normal data.long data.big data.empty data.one data.many motion.full motion.reduce text.100

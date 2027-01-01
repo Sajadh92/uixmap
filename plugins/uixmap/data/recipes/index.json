@@ -1,8 +1,8 @@
 {
  "version": "2026-12-28",
- "hash": "8c9469805f4f3c5474d544baef6cd00621eac1316a208ba5c9dfd4ff46f8b7e8",
+ "hash": "97b590c494188666acae01335d007cbe79bc453433b325bf3f16c8cc5270eb26",
  "counts": {
-  "recipes": 167,
+  "recipes": 169,
   "families": 20,
   "with_when": 44
  },
@@ -44,9 +44,10 @@
     "page-head-priority-fold",
     "quick-find",
     "overlay-layers",
-    "glass-control"
+    "glass-control",
+    "folded-long-page"
    ],
-   "bytes": 38951
+   "bytes": 43160
   },
   {
    "slug": "guide",
@@ -86,9 +87,10 @@
     "explore-hub",
     "basic-filters",
     "advanced-filter-builder",
-    "condition-groups"
+    "condition-groups",
+    "one-line-filter-row"
    ],
-   "bytes": 69603
+   "bytes": 73788
   },
   {
    "slug": "picker",
@@ -515,10 +517,12 @@
   {"key":"dark-surface-kit","f":"brand","en":"What changes in dark mode besides colour","ar":"ما يتغير في الوضع الداكن غير اللون","guard":false,"about":{"part":["colour","space"]},"when":{},"suits":{"pull":["choice"],"habit":["heavy"],"shape":["visual"],"screen":["far"]},"rules":["CL8","CL14","SP5","IC4","CL18"],"instead":[],"h":"fbabccb0a68f"},
   {"key":"data-gap-decisions","f":"board-method","en":"What we show if information is missing","ar":"ماذا نعرض إذا كانت المعلومة ناقصة","guard":false,"about":{"part":["board","status"]},"when":{},"suits":{"shape":["records","visual"],"people":["roles"],"lang":["multilang"]},"rules":["ST64","BD12","BD16","TY16","ST43","ST53","DT33"],"instead":[],"h":"5006dd7f66b1"},
   {"key":"glass-control","f":"nav","en":"Glass button over an image","ar":"زر زجاجي فوق صورة","guard":false,"about":{"part":["button","media"]},"when":{"shape":["visual"]},"suits":{"job":["browse"],"pull":["choice"],"input":["touch"],"screen":["far"]},"rules":["SP9","CL18","SP5"],"instead":[],"h":"b65abe4c469a"},
+  {"key":"folded-long-page","f":"nav","en":"Long page as folded sections","ar":"صفحة طويلة بأقسام تنطوي","guard":false,"about":{"part":["nav","layout"],"job":["read"]},"when":{},"suits":{"job":["read","find"],"habit":["rare"]},"rules":["LY21","LY46","AX24","LY42","SR45"],"instead":[],"h":"27c53ebbd1f3"},
   {"key":"bulk-select-bar","f":"table","en":"Selecting rows and a bar of bulk actions","ar":"اختيار الأسطر وشريط الأفعال الجماعية","guard":false,"about":{"part":["list","table"],"job":["bulk"]},"when":{},"suits":{"habit":["heavy"],"volume":["many","huge"],"shape":["records"],"input":["pointer"],"stakes":["costly"]},"rules":["AC3","AC5","AC31","ST37","AC17","DT57"],"instead":["review-queue"],"h":"e0d123c99c14"},
   {"key":"saved-views","f":"table","en":"Saved filter views","ar":"عروض محفوظة للتصفية","guard":false,"about":{"part":["filter"]},"when":{"volume":["many","huge"]},"suits":{"job":["track","find"],"pull":["duty"],"people":["shared","roles"],"shape":["records"],"habit":["regular","heavy"]},"rules":["BD16","AC27","NV7","NV5"],"instead":[],"h":"fdaa33aaa3d9"},
   {"key":"column-control","f":"table","en":"Choosing table columns, and the column head menu","ar":"اختيار أعمدة الجدول وقائمة رأس العمود","guard":false,"about":{"part":["table","menu"]},"when":{},"suits":{"job":["compare"],"habit":["heavy"],"screen":["desktop"],"shape":["records"],"people":["roles"],"input":["pointer"]},"rules":["DT41","DT42","DT19","SR11"],"instead":[],"h":"4a25b2fd2987"},
   {"key":"condition-groups","f":"search","en":"Nested groups of conditions","ar":"مجموعات شروط متداخلة","guard":false,"about":{"part":["filter"]},"when":{"shape":["records"]},"suits":{"job":["find"],"volume":["huge"],"shape":["tree"],"screen":["desktop"],"pull":["duty"],"habit":["heavy"]},"rules":["SR8","SR38","SR39","DT19","SR5"],"instead":[],"h":"0c1cfcb7e588"},
+  {"key":"one-line-filter-row","f":"search","en":"Filter row on one line","ar":"صف الفلترة في سطر واحد","guard":false,"about":{"part":["filter"]},"when":{},"suits":{"job":["find","read"],"volume":["many"]},"rules":["SR45","LY31","AC36","CL10"],"instead":[],"h":"e3ced6196cb3"},
   {"key":"date-field","f":"picker","en":"Date field, calendar and range","ar":"حقل التاريخ والتقويم والمدى","guard":false,"about":{"part":["field","picker"]},"when":{},"suits":{"shape":["periods"],"input":["keys","touch"],"job":["plan","find"]},"rules":["FM27","FM87","IN8","IN14","FM69","FM50"],"instead":["wheel-date"],"h":"4acce2b97b83"},
   {"key":"file-upload","f":"form","en":"File upload","ar":"رفع الملفات","guard":false,"about":{"part":["field","media"]},"when":{},"suits":{"screen":["phone","desktop"],"input":["touch","pointer"],"net":["weak"],"shape":["visual"]},"rules":["FM60","FM50","FM69","ST17","DT19","AC3"],"instead":[],"h":"f5eb980175b2"},
   {"key":"cut-text-dots","f":"card","en":"Cutting text with three dots","ar":"قطع النص بثلاث نقاط","guard":false,"about":{"part":["type"]},"when":{},"suits":{"shape":["records"],"lang":["bidi","multilang"],"screen":["desktop","phone"],"volume":["many"]},"rules":["TY9","TY17","IN19","AX33"],"instead":["cut-text-fade"],"h":"5063c3e7a2b3"},

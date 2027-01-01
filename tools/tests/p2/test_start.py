@@ -216,7 +216,9 @@ class WhereItOpens(StartCase):
             opened = lambda name=None: "\n".join(build.open_page(self.project, name, lambda command, **_: ran.append(command))[0])
             self.assertIn("nobody asked the owner", opened())
             self.answer("local")
-            self.assertEqual(opened(), "opened " + self.project.path("dist/index.html"))
+            said = opened()
+            self.assertEqual(said.split("\n")[0], "opened " + self.project.path("dist/index.html"))
+            self.assertIn("one private page in Claude", said)           # and the offer to put the boards on the one artifact
             self.answer("artifact")
             self.assertIn("private page", opened())
             self.assertEqual(len(ran), 2)           # nothing opens on this computer when the owner chose Claude

@@ -305,7 +305,7 @@ def stand_in_assets(tmp):
         "shell/filters.svg": '<svg xmlns="http://www.w3.org/2000/svg" hidden></svg>\n',
         "shell/bar.en.json": '{"step":"Step"}\n',
         "shell/bar.ar.json": '{"step":"خطوة"}\n'}
-    for name in ("host", "big", "spec", "texts", "frame", "selfcheck", "look", "devices", "panel", "map", "spot", "pages"):
+    for name in ("host", "big", "spec", "texts", "frame", "selfcheck", "look", "read", "devices", "panel", "map", "spot", "pages"):
         files["shell/%s.js" % name] = "/* stand-in %s */\n" % name
     for name in ("system", "brand", "texts", "flows", "backend"):
         files["templates/%s/template.js" % name] = "/* stand-in %s */\n" % name

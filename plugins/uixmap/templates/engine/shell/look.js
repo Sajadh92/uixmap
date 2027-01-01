@@ -181,7 +181,7 @@
     if (!both) box.querySelector('[data-way="' + next + '"]').focus({ preventScroll: true });
     return next === 'one' ? chosen.slice(-1) : chosen;
   }
-  /* What is chosen after a press on one choice. Where a choice opens a section, "All" means every one of them by its name. */
+  /* What is chosen after a press on one choice. */
   function taken(id, chosen, one, most) {
     if (!id) return [];
     if (one) return [id];
@@ -295,29 +295,27 @@
   function label(text) { return el('em', { 'aria-hidden': 'true', text: text }); }
   function chips(rows, words, chosen, changed) {
     var only = single(rows.length), key = words.key || words.name, one = function () { return only || alone(key); };
-    var every = rows.map(function (row) { return row.id; }), whole = function () { return words.opens ? rows.length > 0 && chosen.length >= rows.length : !chosen.length; };
-    if (only && chosen.length > 1 && !whole()) chosen.length = 0;
+    /* "All" means that nothing is singled out. The row is never without a choice: taking the last one away, or the cross, returns to "All" (BD53). */
+    if (only && chosen.length > 1) chosen.length = 0;
     var said = el('span', { role: 'status' }), clear = el('button', { type: 'button', 'data-clear': true, 'aria-label': words.clear, title: words.clear }, [icon('close')]), end = el('p', {}, [said, clear]);
     var sum = rows.reduce(function (all, row) { return all === null || row.n === undefined ? null : all + Number(row.n); }, 0);
     var buttons = [el('button', { type: 'button', 'data-id': '' }, [words.all, sum === null ? null : el('small', { text: words.total === undefined ? sum : words.total })])].concat(rows.map(function (row) {
       return el('button', { type: 'button', 'data-id': row.id, 'data-st': row.st }, [row.st ? mark(row.st, undefined, words.pin) : null, el('span', { dir: 'auto', text: row.label }), row.n === undefined ? null : el('small', { text: row.n })]);
     }));
-    var box = el('div', { class: 'uix-chips', 'aria-label': words.name, 'data-opens': words.opens }, [label(words.short || words.name), el('div', { class: 'uix-rail' }, [el('div', { class: 'uix-run', 'data-scroll-x': 'ok' }, buttons)]), only ? null : end, only ? null : way(key, document.documentElement.lang)]);
+    var box = el('div', { class: 'uix-chips', 'aria-label': words.name, 'data-opens': words.opened && true }, [label(words.short || words.name), el('div', { class: 'uix-rail' }, [el('div', { class: 'uix-run', 'data-scroll-x': 'ok' }, buttons)]), only ? null : end, only ? null : way(key, document.documentElement.lang)]);
     var draw = function () {
-      if (one() && chosen.length > 1 && !whole()) chosen.splice(0, chosen.length - 1);
+      if (one() && chosen.length > 1) chosen.splice(0, chosen.length - 1);
       var now = changed(chosen);
       box.setAttribute('role', one() ? 'radiogroup' : 'group');
-      buttons.forEach(function (button) { press(button, button.dataset.id ? chosen.indexOf(button.dataset.id) !== -1 && !(words.opens && whole()) : whole(), one()); });
-      if (one() && !chosen.length && words.opens) buttons[0].tabIndex = 0;      /* nothing is open, and the keyboard still needs a way in */
+      buttons.forEach(function (button) { press(button, button.dataset.id ? chosen.indexOf(button.dataset.id) !== -1 : !chosen.length, one()); });
       clear.disabled = !chosen.length;
+      end.toggleAttribute('data-off', !chosen.length);      /* nothing to count and nothing to clear: out of sight, and the room stays */
       tally(said, now, words.count(now[0], now[1]));
     };
     box.addEventListener('click', function (event) {
       var button = event.target.closest('button');
       if (!button) return;
-      var was = words.opens && whole() && !button.dataset.way ? [] : chosen, id = button.dataset.id;
-      var next = button.dataset.way ? turn(button, whole() && words.opens ? [] : chosen) : words.opens && id === '' ? every : words.opens && id ? taken(id, was, one(), 0) : taken(id, was, one(), rows.length);
-      if (button.dataset.way && words.opens && whole()) next = every.slice();
+      var id = button.dataset.id, next = button.dataset.way ? turn(button, chosen) : taken(id, chosen, one(), words.opened ? 0 : rows.length);
       chosen.splice.apply(chosen, [0, chosen.length].concat(next));
       draw();
       if (button === clear) buttons[0].focus({ preventScroll: true });
