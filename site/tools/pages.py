@@ -1,6 +1,9 @@
 """The pages of the public site that are plain HTML: privacy, terms and a list of the library.
 The home page and the library are drawn by a script. These can be read without one, by a person, a search engine or a tool."""
-import html
+import html, json, shutil, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
 
 esc = lambda s: html.escape(s, quote=True)
 CHANGED = "2026-12-29"      # the day the words of privacy or terms last changed
@@ -15,7 +18,7 @@ footer{display:flex;flex-wrap:wrap;gap:6px 22px;padding-block:22px 40px;border-b
 
 
 def page(links, path, title, about, body):
-    foot = [("/", "uixmap.com"), ("/components/", "Components"), ("/privacy/", "Privacy"), ("/terms/", "Terms"), ("/llms.txt", "llms.txt"), (links["github"], "GitHub")]
+    foot = [("/", "uixmap.com"), ("/components/", "Components"), ("/reference/", "A whole project"), ("/privacy/", "Privacy"), ("/terms/", "Terms"), ("/llms.txt", "llms.txt"), (links["github"], "GitHub")]
     return """<!doctype html>
 <html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%(title)s | UIX-Map</title>
 <meta name="description" content="%(about)s"><link rel="canonical" href="%(url)s"><meta property="og:type" content="website"><meta property="og:site_name" content="UIX-Map"><meta property="og:title" content="%(title)s | UIX-Map"><meta property="og:description" content="%(about)s"><meta property="og:url" content="%(url)s"><meta property="og:image" content="%(site)s/og.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="640"><meta name="twitter:card" content="summary_large_image">
@@ -93,12 +96,36 @@ def components(links, groups, looks):
     return page(links, "/components/", "Every component", "The %d components and %d finished screens of the UIX-Map library, what each one is for, and the %d styles they are drawn in." % (count, len(screens), len(looks)), body)
 
 
+def reference(links):
+    """One whole project that the plugin built: what it is, the boards to open, and a picture of each kind."""
+    shots = json.loads((ROOT / "tools/reference.json").read_text(encoding="utf-8"))["pictures"]
+    body = """<style>.ref{display:grid;gap:28px 24px;grid-template-columns:repeat(auto-fill,minmax(min(100%%,390px),1fr));margin-block-start:36px}.ref figure{margin:0}.ref a{display:block;border:1px solid var(--line);border-radius:12px;overflow:hidden}.ref img{display:block;inline-size:100%%;aspect-ratio:36/25;object-fit:cover;object-position:top}.ref figcaption{margin-block-start:8px;color:var(--ink-2);line-height:1.5}.ref figcaption span{display:block}.ref-go{display:inline-block;padding:12px 20px;border-radius:12px;background:var(--ink);color:var(--page);font-weight:700;text-decoration:none}.ref-go:hover{text-decoration:underline}article+article{margin-block-start:36px;padding-block-start:28px}</style>
+<article lang="en"><h1>One whole project, from the first question to the last board</h1><p>Rafid is an invented hospital. UIX-Map built all of it: what it understood, the logo, the design system, the shared parts, the texts in two languages, the journeys, what the server must give, and the pages for phone, tablet, laptop and a screen on a wall. The names and the numbers are invented.</p><p>The same project ships inside the plugin. Claude lays each board of yours beside it before you see it, and we compare every picture here before each release. It is a measure of quality, not a template: your product gets its own look.</p><p><a class="ref-go" href="/reference/boards/">Open the boards</a></p></article>
+<article lang="ar" dir="rtl"><h1>مشروع كامل، من أول سؤال إلى آخر لوحة</h1><p>رافد مستشفى مخترع، بنته UIX-Map كله: ما فهمته، والشعار، ونظام التصميم، والأجزاء المشتركة، والنصوص بلغتين، والرحلات، وما يجب أن يعطيه الخادم، والصفحات على الهاتف والجهاز اللوحي والحاسوب وشاشة معلقة. الأسماء والأرقام مخترعة.</p><p>المشروع نفسه موجود داخل الإضافة. يضع Claude كل لوحة من لوحاتك بجانبه قبل أن تراها، ونقارن كل صورة هنا قبل كل إصدار. هو مقياس للجودة وليس قالبا: لمنتجك شكله الخاص.</p><p><a class="ref-go" href="/reference/boards/">افتح اللوحات</a></p></article>
+<div class="ref">%s</div>""" % "".join('<figure><a href="/reference/pictures/%s.webp"><img src="/reference/pictures/%s.webp" alt="%s" width="1200" height="833" loading="lazy"></a><figcaption><span>%s</span><span lang="ar" dir="rtl">%s</span></figcaption></figure>' % (esc(s["name"]), esc(s["name"]), esc(s["shows"]), esc(s["shows"]), esc(s["ar"])) for s in shots)
+    return page(links, "/reference/", "One whole project", "An invented hospital that UIX-Map designed from the first question to the last board: open every board, or look at a picture of each kind.", body)
+
+
+def boards(out):
+    """The boards themselves, built now with the plugin of today, so that the site never shows an older one."""
+    import tempfile
+    sys.path.insert(0, str(ROOT / "tools"))
+    import reference as project
+    with tempfile.TemporaryDirectory() as folder:
+        made = project.build(Path(folder) / "rafid")
+        for one in made.glob("*.html"):
+            (out / "reference/boards").mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(one, out / "reference/boards" / one.name)
+    shutil.copytree(project.PICTURES, out / "reference/pictures")
+
+
 def write(out, links, groups, looks):
     """Writes the pages and gives back their addresses, for the site map."""
-    made = {"/privacy/": privacy(links), "/terms/": terms(links), "/components/": components(links, groups, looks)}
+    made = {"/privacy/": privacy(links), "/terms/": terms(links), "/components/": components(links, groups, looks), "/reference/": reference(links)}
     for path, text in made.items():
         (out / path.strip("/")).mkdir()
         (out / path.strip("/") / "index.html").write_text(text, encoding="utf-8")
+    boards(out)
     return list(made)
 
 

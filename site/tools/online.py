@@ -54,6 +54,10 @@ def fonts(out, wanted):
     return len(own)
 
 
+# The boards of the reference project draw themselves with their own scripts, each in one file. They load nothing from elsewhere.
+BOARDS = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; media-src data: blob:; frame-src 'self' data: blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+
+
 def write(out, page, site, wanted, more=()):
     count = fonts(out, wanted)
     # Only the scripts of the page may run: each one is named by its hash.
@@ -75,9 +79,12 @@ def write(out, page, site, wanted, more=()):
   Cache-Control: public, max-age=86400
 /library/*
   Access-Control-Allow-Origin: *
+/reference/boards/*
+  ! Content-Security-Policy
+  Content-Security-Policy: %s
 /llms.txt
   Content-Type: text/plain; charset=utf-8
-""" % policy, encoding="utf-8")
+""" % (policy, BOARDS), encoding="utf-8")
     (out / "404.html").write_text("""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Not found | UIX-Map</title>
 <style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;font:18px/1.6 system-ui,sans-serif;background:light-dark(#fbfaff,#0b0720);color:light-dark(#160f3d,#f3f0ff)}h1,p{margin:0}h1{font-size:30px;line-height:1.3}a{color:inherit;font-weight:700;padding:12px;display:inline-block}</style>
 <img src="/icon.png" width="112" height="112" alt="UIX-Map"><h1>This page is not on the map</h1><p lang="ar" dir="rtl">هذه الصفحة غير موجودة</p><a href="/">uixmap.com</a></html>

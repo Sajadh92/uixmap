@@ -27,7 +27,7 @@ They are in `${CLAUDE_PLUGIN_ROOT}/reference/pictures/`. Open only the one or tw
 | `explanation.webp` | The full explanation under a board, one section open |
 | `settings.webp` | The settings panel over a board |
 | `menu.webp` | The menu of the boards |
-| `large-view.webp` | One device in the large view, with the explanation beside it |
+| `large-view.webp` | One device in the large view, with its own zoom and the same choices above it |
 
 ## Compare before you show
 

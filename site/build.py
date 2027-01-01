@@ -154,7 +154,7 @@ def main():
             sys.exit("%s is not empty and is not a build (it has no %s). Name another folder." % (OUT, MARK))
         for made in [OUT / "index.html", OUT / "icon.png", OUT / "llms.txt", OUT / "robots.txt", OUT / "og.jpg", OUT / "_headers", OUT / "404.html", OUT / "sitemap.xml", OUT / MARK]:
             made.unlink(missing_ok=True)
-        for made in ("library", "fonts", "privacy", "terms", "components"):
+        for made in ("library", "fonts", "privacy", "terms", "components", "reference"):
             shutil.rmtree(OUT / made, ignore_errors=True)
     (OUT / VERSION).mkdir(parents=True)
     (OUT / MARK).write_text("Made by site/build.py, which replaces what it made here.\n", encoding="utf-8")

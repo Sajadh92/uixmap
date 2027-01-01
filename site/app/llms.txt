@@ -9,6 +9,7 @@ Latest version: {{version}}. Made by Jamkhana LLC (https://jamkhana.com).
 - [Source on GitHub]({{github}}): the plugin, the library, issues, how to contribute
 {{market}}
 - [Every component]({{site}}/components/): the whole library as one plain page
+- [One whole project]({{site}}/reference/): an invented hospital designed with UIX-Map, every board to open, and a picture of each kind
 - [Privacy]({{site}}/privacy/) and [Terms]({{site}}/terms/)
 - [How to take part]({{github}}/blob/main/CONTRIBUTING.md): the conditions for a new style, and for a new component, which must be there for every style
 
