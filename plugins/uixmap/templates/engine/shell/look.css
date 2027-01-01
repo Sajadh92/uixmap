@@ -131,8 +131,30 @@
 .uix-held{display:contents}
 /* The sections of a page inside a frame: their row stands here, and the name of the one being read follows it. */
 .uix-here{position:sticky;z-index:8;inset-block-start:var(--_s1,0px);block-size:0}
-.uix-here > p{display:flex;gap:20px;align-items:center;justify-content:space-between;margin:0;padding:9px 2px;border-block-end:2px solid var(--wb-fg);background:var(--wb-bg);font-size:21px;font-weight:700;line-height:1.35}
-[data-low] > .uix-held > .uix-here > p{font-size:18px}
+/* The line of a section in a frame: its name, then its filter at the end. The page in the frame and the board above it draw the same line, so the one takes over from the other unseen. */
+.uix-named{display:flex;flex-wrap:wrap;gap:2px 20px;align-items:end;justify-content:space-between}
+.uix-named > h2{flex:0 1 auto;min-inline-size:0}
+.uix-named > .uix-own-rows{flex:0 1 auto;padding-block-start:9px}
+.uix-named .uix-chips{padding-block:7px 3px}
+.uix-here > .uix-named{position:relative;z-index:1;flex-wrap:nowrap;box-sizing:border-box;min-block-size:48px;padding:0 0 8px;border-block-end:2px solid var(--wb-fg);background:var(--wb-bg)}
+.uix-here > .uix-named > p{display:flex;flex:1 1 0;gap:0 8px;min-inline-size:0;margin:0;font-size:21px;font-weight:700;line-height:1.35;white-space:nowrap}
+.uix-here > .uix-named > .uix-own-rows{max-inline-size:72%}
+[data-low] > .uix-held > .uix-here > .uix-named > p{font-size:18px}
+/* The group being read, after the name of its section. */
+.uix-of{flex:0 1 auto;min-inline-size:0;overflow:hidden;text-overflow:ellipsis}
+.uix-at:not(:empty){color:var(--wb-link);font-weight:600}
+.uix-here .uix-at{flex:0 1 auto;min-inline-size:0;overflow:hidden;text-overflow:ellipsis}
+.uix-at:not(:empty)::before{content:"\203a" / "";margin-inline:2px 8px;color:var(--wb-muted);font-weight:400}
+h2 .uix-at:not(:empty)::before{margin-inline-start:8px}
+/* The heads of the tables being read, each over its own columns. */
+.uix-heads{position:relative;block-size:0}
+.uix-heads > div{position:absolute;inset-block-start:-1px;box-sizing:border-box;overflow:hidden;border:1px solid var(--wb-line);border-block-start:0;background:var(--wb-soft)}
+.uix-heads span{position:absolute;inset-block:0;display:flex;align-items:center;box-sizing:border-box;color:var(--wb-muted);font-size:14px;font-weight:600;line-height:1.35}
+@media (max-width:699px){
+  .uix-here > .uix-named > p:has(> .uix-at) > .uix-of{display:none}
+  :is(.uix-here,.uix-sec h2) .uix-at:not(:empty)::before{display:none}
+  .uix-ui .uix-sec h2:has(.uix-at:not(:empty)) button{font-size:0}      /* still the button, and still read aloud */
+}
 [data-stack] .uix-sec{scroll-margin-block-start:calc(var(--_s1,0px) - 1px)}
 :is([data-stack] .uix-sec:not(.uix-leaf),[data-stack] .uix-leaf[data-open]) > header{position:sticky;z-index:6;inset-block-start:var(--_s1,0px);background:var(--wb-bg)}
 [data-stack] .uix-sec:not(.uix-leaf) > header{padding-block:10px}
@@ -181,6 +203,7 @@ main h1:focus{outline:none}
 .uix-run[data-after]{--_e:44px}
 .uix-run:is([data-before],[data-after]){-webkit-mask:linear-gradient(var(--_to),transparent var(--_s),#000000 calc(var(--_s)*1.7),#000000 calc(100% - var(--_e)*1.7),transparent calc(100% - var(--_e)));mask:linear-gradient(var(--_to),transparent var(--_s),#000000 calc(var(--_s)*1.7),#000000 calc(100% - var(--_e)*1.7),transparent calc(100% - var(--_e)))}
 .uix-run > button{flex:none;white-space:nowrap}
+.uix-ui.uix-ui .uix-chips [data-hand]:focus-visible{outline-color:transparent}
 .uix-chips{--_on:var(--wb-bg);position:relative;display:flex;flex-wrap:nowrap;gap:0;align-items:center;box-sizing:border-box;inline-size:fit-content;max-inline-size:100%;margin:16px 0 20px;padding:8px 6px 5px;border:1px solid var(--wb-edge);border-radius:12px}
 /* The name of the row stands on its edge, as on the groups of the header. */
 .uix-chips > em{position:absolute;inset-block-start:-9px;inset-inline-start:11px;padding:0 5px;background:var(--_on);color:var(--wb-muted);font-size:12.5px;font-style:normal;line-height:16px;white-space:nowrap;pointer-events:none;user-select:none}

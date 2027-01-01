@@ -78,6 +78,7 @@
     if (bars[lang]) data.bar = bars[lang];
     data.project.barLang = lang;
     data.project.barDir = lang === first ? data.project.barDir : /^(ar|ckb|fa|he|ur|ps|sd|ug|yi|dv)\b/.test(lang) ? 'rtl' : 'ltr';
+    look.spoken(data, (data.words || {})[lang]);
     board = data.board || {};
     [data.project, board, data.nav, data.screens, data.axes, (data.spec || {}).contents].forEach(function (one) { look.rename(one, lang); });
     /* The number of a board is its place in the list, so it is the same here, in the list and on the index. */
@@ -834,7 +835,7 @@
       render();
       follow();
     } else if (message.type === 'parts' && id === 'fluid') {
-      window.UIXREAD.parts($('uix-parts'), frames[id].iframe, message, function (on) { frames[id].iframe.contentWindow.postMessage({ uix: 1, type: 'parts', chosen: on }, '*'); });
+      window.UIXREAD.parts($('uix-parts'), frames[id].iframe, message, function (on) { frames[id].iframe.contentWindow.postMessage({ uix: 1, type: 'parts', chosen: on }, '*'); }, function (press) { frames[id].iframe.contentWindow.postMessage(Object.assign({ uix: 1, type: 'press' }, press), '*'); });
     } else if (message.type === 'places') {
       window.UIXBIG.pins(id, message);
     } else if (message.type === 'where') {

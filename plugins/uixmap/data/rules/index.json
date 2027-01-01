@@ -1,9 +1,9 @@
 {
  "version": "2026-12-28",
  "source_date": "2026-12-28",
- "hash": "6f23cdc7356a34d46b935cf29ba39753112190891edd7b8f735d1d90b2b58c52",
+ "hash": "f7cf21cdb25b9f53c781d02ebb835f9d6bd172291e8b0372c0b976560196faee",
  "counts": {
-  "rules": 703,
+  "rules": 704,
   "groups": 21,
   "core": 32,
   "guard": 18,
@@ -155,7 +155,7 @@
    "en": "Lists, tables and cards",
    "ar": "القوائم والجداول والبطاقات",
    "file": "DT.json",
-   "rules": 61,
+   "rules": 62,
    "bytes": 44500
   },
   {
@@ -265,7 +265,7 @@
   {"id":"BD55","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"0df0e0cabae2"},
   {"id":"BD56","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"63dbf8703003"},
   {"id":"BD57","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"2e46ee5ad173"},
-  {"id":"BD58","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"54e33ea18c69"},
+  {"id":"BD58","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"a2913abe0b47"},
   {"id":"BD59","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"9cd48ce7f617"},
   {"id":"BD60","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"3be349e8f68c"},
   {"id":"BD61","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"14f46cd05cd6"},
@@ -764,6 +764,7 @@
   {"id":"DT59","g":"DT","level":"recommended","guard":false,"about":{"part":["card","layout"],"job":["track"]},"when":{},"suits":{"job":["approve"],"pull":["duty"],"habit":["heavy"]},"h":"8641a94a7046"},
   {"id":"DT60","g":"DT","level":"recommended","guard":false,"about":{"part":["card","status"],"job":["track"]},"when":{},"suits":{"job":["track","approve"],"volume":["many"]},"h":"9101c0768c16"},
   {"id":"DT61","g":"DT","level":"recommended","guard":false,"about":{"part":["table"]},"when":{},"suits":{"job":["track"]},"h":"3f2aaa16efd4"},
+  {"id":"DT62","g":"DT","level":"recommended","guard":false,"about":{"part":["table"]},"when":{},"suits":{"job":["compare"]},"h":"2391d1656d5f"},
   {"id":"SR1","g":"SR","level":"recommended","guard":false,"about":{"part":["search"]},"when":{},"suits":{"job":["find"],"volume":["huge"],"net":["weak"],"shape":["records"]},"h":"0c9db6eaae07"},
   {"id":"SR2","g":"SR","level":"recommended","guard":false,"about":{"part":["filter"]},"when":{},"suits":{"job":["browse","compare"],"volume":["many","huge"],"stakes":["undoable"]},"h":"fdc1071d49d8"},
   {"id":"SR3","g":"SR","level":"recommended","guard":false,"about":{"part":["filter","picker"]},"when":{},"suits":{"volume":["huge"],"shape":["records"],"job":["browse","track"]},"h":"fcf8d73dda04"},

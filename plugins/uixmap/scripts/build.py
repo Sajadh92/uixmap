@@ -44,6 +44,7 @@ for _folder in reversed(_script_dirs()):
     sys.path.insert(0, _folder)
 
 import share
+import spoken
 import start
 import texts as wording
 import uixlib
@@ -442,11 +443,23 @@ class Content:
         self.js += [c["js"] for c in self.components] + [t["js"] for t in self.templates]
         self.js += [p["jsText"] for p in self.pages.values()]
         self.hash, self.groups, self.screens = self._hashes()
+        self.said = self._said()
 
     # reading
 
     def _fault(self, path, message):
         self.findings.append(Finding("B02", "error", path, 0, message, self.id))
+
+    def _said(self):
+        """The words of the project in the other languages of the boards. They are no part of an approval: what they say was approved."""
+        self.around.update((spoken.FILE, spoken.FILE + "/?"))
+        words = self._json(spoken.FILE).get("words") or {}
+        self.findings += [spoken.finding(text, lang, self.id) for text, lang in spoken.lost([self.data, self._drawn()], words, list(self.bars), self.bar_lang)]
+        return words
+
+    def _drawn(self):
+        """What the frame draws itself in the language of the boards. A screen of the product speaks its own."""
+        return self.frame if self.kind in ENGINE_KINDS else {}
 
     def _text(self, rel):
         return self.reader.text(rel) if self.reader.exists(rel) else ""
@@ -468,7 +481,7 @@ class Content:
         """The words of the board page in the language of the project. The reader may pick any other one of self.bars."""
         lang = self.source.config["project"].get("barLang") or "en"
         self.bar_lang, self.bars = lang, {}
-        for one in dict.fromkeys(("en", "ar", lang)):
+        for one in sorted(spoken.offered(self.source.config, {}), key=lambda one: one == lang):
             bar = json.loads(asset(self.reader, "shell/bar.en.json"))
             if one != "en" and os.path.isfile(os.path.join(uixlib.assets_dir(), "shell", "bar.%s.json" % one)):
                 bar.update(json.loads(asset(self.reader, "shell/bar.%s.json" % one)))
@@ -1344,6 +1357,8 @@ def render(content, state):
     shell = content.shell
     frame = dict(content.frame)
     frame.update(state["frame"])
+    if content.kind in ENGINE_KINDS:
+        frame["words"] = spoken.used(frame, content.said, content.bars, content.bar_lang)
     frame_doc = "" if content.kind == "index" else fill(with_frame_data(shell["frame.html"]), {
         "FRAME_DATA": uixlib.script_json(frame),
         "FRAME_CSS": inline_css(*content.css), "FONTS": content.fonts, "SPRITE": content.sprite,
@@ -1351,6 +1366,7 @@ def render(content, state):
     data = dict(content.data, build=content.hash, nav=state["nav"], errors=state["errors"], frameDoc=frame_doc)
     data["board"] = dict(data["board"], **state["board"])
     data["spec"] = dict(data["spec"], report=state["report"], boards=state.get("texts"))
+    data["words"] = spoken.used(data, content.said, content.bars, content.bar_lang)
     esc = lambda text: html.escape(str(text), quote=True)
     text = fill(shell["board.html"], {
         "TITLE": esc("%s · %s" % (name_in(data["board"], data["project"]["barLang"]), data["project"]["name"])),
@@ -2061,6 +2077,9 @@ def _run(project, only, every, dirty_only, discard_edits):
     if scope:
         import check
         findings += [f for f in check.run(project, boards=list(scope)) if f.check != "C16"]
+        home = next((b["id"] for b in source.boards if b["kind"] == "index"), None)
+        if home in scope and not source.demo:
+            findings += uixlib.for_later(project, [spoken.finding(text, lang, home) for text, lang in start.lost(project)])
 
     # The Index shows all boards, so it is looked at in every build that may write it.
     index = next((b["id"] for b in source.boards if b["kind"] == "index"), None)

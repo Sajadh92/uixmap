@@ -247,12 +247,33 @@ class ShellObeysTheRules(unittest.TestCase):
         self.assertIn("nothing is chosen, not even", SCRIPTS["selfcheck.js"])
 
     def test_bd58_nothing_changes_while_the_page_moves(self):
-        """The line of a section has its last shape from the start: no part of it is set from the scroll."""
+        """The line of a section has its last shape from the start: the scroll only says which border is drawn."""
         for text in (LOOK, SHELL_CSS):
-            self.assertNotRegex(text, r"data-stuck|clip-path:inset\(0 0 calc")
-        self.assertNotIn("data-stuck", SCRIPTS["read.js"])
+            self.assertNotRegex(text, r"clip-path:inset\(0 0 calc")
+            for rule in re.findall(r"[^{}]*\[data-(?:stuck|gone)\][^{}]*\{([^}]*)\}", text):
+                self.assertRegex(rule, r"^(?:border-block-end-color:[^;]+|opacity:0)$")
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "browser", "read.js"), encoding="utf-8") as fh:
             self.assertIn("moved sideways", fh.read())
+
+    def test_bd58_the_group_the_columns_and_the_filter_stay_too(self):
+        """The first check looked at sections in the page only. A page inside a frame, its groups and its tables were never asked about."""
+        for word in ("groups: groups, tables: tables, row:", "type === 'press'"):
+            self.assertIn(word, SCRIPTS["pages.js"])
+        for word in ("uix-at", "uix-heads", "function twin(row)"):
+            self.assertIn(word, SCRIPTS["read.js"])
+        folder = os.path.dirname(os.path.abspath(__file__))
+        with open(os.path.join(folder, "browser", "stick.js"), encoding="utf-8") as fh:
+            text = fh.read()
+        for word in ("the group is not said", "heads of columns are gone", "filter pressed under the header"):
+            self.assertIn(word, text)
+
+    def test_dt62_tables_of_groups_share_their_columns(self):
+        folder = os.path.join(SHELL, "..", "templates")
+        for name, word in (("backend", ".t-backend-group table{table-layout:fixed}"), ("system", ".t-system-table{table-layout:fixed}")):
+            with open(os.path.join(folder, name, "template.css"), encoding="utf-8") as fh:
+                self.assertIn(word, fh.read())
+        with open(os.path.join(folder, "backend", "template.js"), encoding="utf-8") as fh:
+            self.assertIn("<colgroup>", fh.read())
 
     def test_bd61_the_border_is_asked_again_after_every_change(self):
         text = SCRIPTS["host.js"]

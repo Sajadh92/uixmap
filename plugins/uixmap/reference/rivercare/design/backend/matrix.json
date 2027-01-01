@@ -42,7 +42,7 @@
       "screen": "medicine",
       "element": "steps",
       "endpoint": "POST /api/orders/draft",
-      "field": "حالة المسودة",
+      "field": "draft.step",
       "status": "yes",
       "gap": null,
       "level": "element"
@@ -64,7 +64,7 @@
       "screen": "dose",
       "element": "steps",
       "endpoint": "POST /api/orders/draft",
-      "field": "حالة المسودة",
+      "field": "draft.step",
       "status": "yes",
       "gap": null,
       "level": "element"
@@ -86,7 +86,7 @@
       "screen": "check",
       "element": "steps",
       "endpoint": "POST /api/orders/draft",
-      "field": "حالة المسودة",
+      "field": "draft.step",
       "status": "yes",
       "gap": null,
       "level": "element"
@@ -108,7 +108,7 @@
       "screen": "sign",
       "element": "steps",
       "endpoint": "POST /api/orders/draft",
-      "field": "حالة المسودة",
+      "field": "draft.step",
       "status": "yes",
       "gap": null,
       "level": "element"

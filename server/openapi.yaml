@@ -1,0 +1,84 @@
+openapi: 3.1.0
+info:
+  title: RiverCare (an invented hospital, for the reference project of UIX-Map)
+  version: 1.0.0
+paths:
+  /api/emergency/patients:
+    get:
+      summary: المرضى بالقسم هسه
+      x-roles: [doctor, nurse, desk]
+      x-in-level: integer
+      x-in-page: integer
+      responses:
+        '200':
+          description: id:string, name:string, level:integer, bed:string, wait:integer, vitals:object, next:string
+  /api/patients/{id}:
+    get:
+      summary: ملف مريض واحد
+      x-roles: [doctor, nurse]
+      x-in-id: string
+      responses:
+        '200':
+          description: allergies:array, medicines:array, vitals:object, labs:array
+  /api/medicines:
+    get:
+      summary: البحث بالأدوية الموجودة
+      x-roles: [doctor]
+      x-in-q: string
+      responses:
+        '200':
+          description: name:string, way:string, stock:integer, price:integer
+  /api/orders/draft:
+    post:
+      summary: حفظ مسودة الأمر
+      x-roles: [doctor]
+      x-in-medicine: string
+      x-in-dose: number
+      x-in-every: integer
+      x-in-days: integer
+      responses:
+        '200':
+          description: id:string, saved:string
+  /api/orders/check:
+    post:
+      summary: فحوص السلامة الستة
+      x-roles: [doctor]
+      x-in-order: string
+      responses:
+        '200':
+          description: checks:array
+  /api/orders/{id}/sign:
+    post:
+      summary: توقيع الطبيب أو الصيدلي
+      x-roles: [doctor]
+      x-in-id: string
+      x-in-role: string
+      responses:
+        '200':
+          description: doctor:string, pharmacist:string
+  /api/claims:
+    get:
+      summary: مطالبات التأمين مجمعة حسب الشركة
+      x-roles: [desk]
+      x-in-status: string
+      x-in-month: string
+      x-in-page: integer
+      responses:
+        '200':
+          description: id:string, patient:string, amount:integer, insurer:integer, status:string, sums:object
+  /api/hall/calls:
+    get:
+      summary: الأرقام اللي تنادت هسه
+      x-roles: [any]
+      x-in-department: string
+      responses:
+        '200':
+          description: no:integer, room:string
+  /api/hall/levels:
+    get:
+      summary: شكد ينتظرون بكل مستوى
+      x-roles: [any]
+      x-in-department: string
+      responses:
+        '200':
+          description: level:integer, n:integer

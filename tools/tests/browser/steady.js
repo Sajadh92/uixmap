@@ -34,7 +34,7 @@ const places = () => [...document.querySelectorAll('.uix-leaf')].map(one => { co
     for (let y = 0; y <= end && y < 9000; y += 137) {
       await page.evaluate(y => scrollTo(0, y), y);
       await page.evaluate(() => new Promise(go => requestAnimationFrame(() => requestAnimationFrame(go))));
-      const lost = await page.evaluate(() => [...document.querySelectorAll('[data-stack] .uix-sec > header')].filter(one => { const a = one.getBoundingClientRect(), name = one.querySelector('h2').getBoundingClientRect(), row = one.closest('[data-stack]').querySelector(':scope > .uix-chips,:scope > .uix-held > .uix-chips'), low = row && getComputedStyle(row).position === 'sticky' ? row.getBoundingClientRect().bottom : 0; return getComputedStyle(one).opacity !== '0' && a.height && low && a.bottom > low + 12 && name.top + name.height / 2 < low; }).map(one => one.textContent));
+      const lost = await page.evaluate(() => [...document.querySelectorAll('[data-stack] .uix-sec > header')].filter(one => { const a = one.getBoundingClientRect(), name = one.querySelector('h2').getBoundingClientRect(), row = one.closest('[data-stack]').querySelector(':scope > .uix-chips,:scope > .uix-held > .uix-chips'), low = row && getComputedStyle(row).position === 'sticky' ? row.getBoundingClientRect().bottom : 0; return getComputedStyle(one).position === 'sticky' && getComputedStyle(one).opacity !== '0' && a.height && low && a.bottom > low + 12 && name.top + name.height / 2 < low; }).map(one => one.textContent));
       if (lost.length) { is(at + ' at ' + y + ' a border without its name', false, lost); break; }
     }
     await page.evaluate(() => scrollTo(0, 0));

@@ -16,6 +16,7 @@ import glob
 import os
 import re
 
+import spoken
 import understanding
 import uixlib
 
@@ -505,13 +506,26 @@ def rows(project, totals=None):
     return [row for row, _ in Start(project).all(totals)]
 
 
+def _pages(project, totals=None):
+    """{language: {id: (row, page)}} in the languages of the boards, each page with the words of the project in its language."""
+    config, words = _json(project, "board.config.json"), spoken.table(project)
+    return {lang: {row["id"]: (row, spoken.say(page, words, lang) if page else page) for row, page in Start(project, lang).all(totals)} for lang in spoken.offered(config, words)}
+
+
+def lost(project):
+    """[(text, language)]: what would stand on these pages in the wrong language."""
+    first = table(_json(project, "board.config.json").get("project")).get("barLang") or "en"
+    return list(dict.fromkeys(pair for lang, pages in _pages(project).items() for _, page in pages.values() if page for pair in spoken.lost(page, {}, [lang], first)))
+
+
 def write(project, shell, nav, totals=None):
     """Write the pages whose content changed, and take away those that have no source any more."""
-    kept, spoken = set(), {lang: {row["id"]: (row, page) for row, page in Start(project, lang).all(totals)} for lang in WORDS}
-    for id, (row, page) in spoken["en"].items():
+    kept, every = set(), _pages(project, totals)
+    first = list(every)[0]
+    for id, (row, page) in every[first].items():
         if page:
             kept.add(row["file"])
-            path, text = project.path("dist", row["file"]), render(row, shell, nav, {lang: spoken[lang][id][1] for lang in WORDS})
+            path, text = project.path("dist", row["file"]), render(row, shell, nav, {lang: every[lang][id][1] for lang in every})
             if _text(path) != text:
                 uixlib.write_text(path, text)
     for path in glob.glob(os.path.join(glob.escape(project.path("dist")), "start--*.html")):

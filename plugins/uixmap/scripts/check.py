@@ -1504,6 +1504,10 @@ def c15(ctx):
             if row.get("backend") not in uixlib.BACKEND_WORDS:
                 found.append(ctx.error("C15", rel, ctx.line(rel, "elements", row.get("element")), "Element \"%s\" on "
                                        "screen \"%s\" has no backend decision." % (row.get("element"), row.get("screen"))))
+            if re.search(r"[^\x00-\x7f]", str(row.get("field") or "")):
+                found.append(ctx.warning("C15", rel, ctx.line(rel, "elements", row.get("element")), "The field of \"%s\" is a "
+                                         "phrase. Write the name that the backend uses, such as draft.step, and put words "
+                                         "in the note of its gap." % row.get("element")))
         if board.get("kind") == "screens" and board.get("status") in ("proposed", "approved") and not elements \
                 and ctx.exists(rel):
             found.append(ctx.error("C15", rel, 0, "Board \"%s\" is %s, but its list of elements is empty."

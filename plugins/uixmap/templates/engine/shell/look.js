@@ -109,6 +109,16 @@
     var parts = String(name).split(/\s*[|·]\s*|\s+\/\s+/).filter(Boolean), right = /^(ar|ckb|fa|ur)/.test(lang), mine = parts.filter(function (one) { return /[\u0600-\u06ff]/.test(one) === right; });
     return parts.length === 2 && mine.length === 1 ? mine[0] : name;
   }
+  /* The words of the project in the language of the reader: data.words[language][text], written by the build (spoken.py has the same list). */
+  var SILENT = /^(?:langs|values|strings|data|pages|bar|bars|frameDoc|uri|svg|logos?|fonts|report|words|wrong|right|word|use|file|path|url|id|key|endpoint|token|props|html|media|frame|en|ar)$/;
+  function spoken(value, words) {
+    if (!words || !value || typeof value !== 'object') return;
+    Object.keys(value).forEach(function (key) {
+      var one = value[key];
+      if (SILENT.test(key) && !(/^(?:en|ar)$/.test(key) && one && typeof one === 'object' && !Array.isArray(one))) return;
+      if (typeof one === 'string') { if (Object.prototype.hasOwnProperty.call(words, one)) value[key] = words[one]; } else if (key !== 'text') spoken(one, words);
+    });
+  }
   /* Every name in the language of the reader: the one written for it, else the part of the name that is in it. */
   function rename(value, lang) {
     if (!value || typeof value !== 'object') return;
@@ -203,6 +213,18 @@
     button.setAttribute(one ? 'aria-checked' : 'aria-pressed', String(on));
     if (one) button.tabIndex = on ? 0 : -1; else button.removeAttribute('tabindex');
   }
+  /* After a press with a pointer the ring of the keyboard stays away, also when a key is pressed later for something else: beside a chosen one it reads as a second choice (BD53).
+     The first key that moves or presses brings it back. */
+  document.addEventListener('click', function (event) {
+    var one = event.detail && event.target.closest && event.target.closest('.uix-chips button');
+    if (one) one.setAttribute('data-hand', '');
+  }, true);
+  ['keydown', 'focusout'].forEach(function (name) {
+    document.addEventListener(name, function (event) {
+      if (name === 'keydown' && !/^(Tab|Enter| |Arrow.*)$/.test(event.key)) return;
+      if (event.target.removeAttribute) event.target.removeAttribute('data-hand');
+    }, true);
+  });
   document.addEventListener('keydown', function (event) {
     var one = event.target.closest && event.target.closest('.uix-chips [role="radio"]'), step = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 1, ArrowLeft: -1 }[event.key];
     if (!one || !step) return;
@@ -424,5 +446,5 @@
     panel.style.transition = '';
   }
 
-  window.UIXLOOK = { el: el, from: from, lead: lead, longest: longest, same: same, gear: gear, foot: foot, nice: nice, rename: rename, gather: gather, notice: notice, mark: mark, nil: nil, icon: icon, wave: wave, fold: fold, head: head, chips: chips, label: label, tally: tally, single: single, alone: alone, way: way, turn: turn, taken: taken, press: press, partOf: partOf, lay: lay, layAll: layAll };
+  window.UIXLOOK = { el: el, from: from, lead: lead, longest: longest, same: same, gear: gear, foot: foot, nice: nice, rename: rename, spoken: spoken, gather: gather, notice: notice, mark: mark, nil: nil, icon: icon, wave: wave, fold: fold, head: head, chips: chips, label: label, tally: tally, single: single, alone: alone, way: way, turn: turn, taken: taken, press: press, partOf: partOf, lay: lay, layAll: layAll };
 })();

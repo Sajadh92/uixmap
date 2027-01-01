@@ -74,25 +74,31 @@
     var count = function (word) { return every.filter(function (row) { return row.status === word; }).length; };
     var open = gaps.filter(function (gap) { return gap.status !== 'closed'; }), closed = gaps.filter(function (gap) { return gap.status === 'closed'; });
 
-    var picks = function () {
-      var held = ORDER.filter(count);
-      return html`${window.UIXPAGE.row({ key: 'backend', act: 't-backend-pick', lang: speak.lang, name: w('filter'), total: every.length, chosen: chosen, rows: held.map(function (word) { return { id: word, label: w(word), n: count(word) }; }) })}
-        <p class="t-backend-legend">${held.map(function (word) { return html`<span>${state(word)} ${w('m_' + word)}</span>`; })}</p>`;
+    var held = ORDER.filter(count), picks = function () {
+      return window.UIXPAGE.row({ key: 'backend', act: 't-backend-pick', lang: speak.lang, name: w('filter'), total: every.length, chosen: chosen, rows: held.map(function (word) { return { id: word, label: w(word), n: count(word) }; }) });
     };
+    var legend = function () {
+      return html`<p class="t-backend-legend">${held.map(function (word) { return html`<span>${state(word)} ${w('m_' + word)}</span>`; })}</p>`;
+    };
+    /* Every group has the same columns at the same places, and a column with nothing in it on the whole board is left out (DT62). */
+    var fieldOf = function (row) { return String(row.field || '').replace(/\bgap:\s*[a-z0-9-]+/, '').trim(); }, noteOf = function (row) { return filled(row.note) && !/^gap:/.test(row.note) ? row.note : ''; };
+    var ROOM = { element: 15, status: 12, screen: 12, endpoint: 29, field: 20, gap: 7, note: 18 };
+    var columns = Object.keys(ROOM).filter(function (key) { return key === 'element' || key === 'status' || every.some(function (row) { return filled(key === 'field' ? fieldOf(row) : key === 'note' ? noteOf(row) : row[key]); }); });
+    var room = columns.reduce(function (sum, key) { return sum + ROOM[key]; }, 0);
     var line = function (row) {
-      var field = String(row.field || '').replace(/\bgap:\s*[a-z0-9-]+/, '').trim(), cell = function (key, value) { return html`<td data-l="${w(key)}">${value}</td>`; };
+      var field = fieldOf(row), cell = function (key, value) { return columns.indexOf(key) === -1 ? '' : html`<td data-l="${w(key)}">${value}</td>`; };
       var or = function (value) { return filled(value) ? code(value) : ''; };
       return html`<tr class="t-backend-row" data-word="${row.status}"><th scope="row"><bdi>${row.element}</bdi></th>${cell('status', state(row.status))}${cell('screen', or(row.screen))}${cell('endpoint', or(row.endpoint))}${cell('field', or(field))}${
-        cell('gap', row.gap ? html`<a href="#t-backend-gap-${row.gap}" dir="ltr">#${row.gap}</a>` : '')}${cell('note', filled(row.note) && !/^gap:/.test(row.note) ? html`<bdi>${row.note}</bdi>` : '')}</tr>`;
+        cell('gap', row.gap ? html`<a href="#t-backend-gap-${row.gap}" dir="ltr">#${row.gap}</a>` : '')}${cell('note', noteOf(row) ? html`<bdi>${noteOf(row)}</bdi>` : '')}</tr>`;
     };
     var group = function (title, list) {
-      return html`<div class="t-backend-group"><h3>${title}</h3><div class="uix-table"><table><thead><tr>${['element', 'status', 'screen', 'endpoint', 'field', 'gap', 'note'].map(function (key) { return html`<th scope="col">${w(key)}</th>`; })}</tr></thead><tbody>${list.map(line)}</tbody></table></div></div>`;
+      return html`<div class="t-backend-group"><h3>${title}</h3><div class="uix-table"><table><colgroup>${columns.map(function (key) { return html`<col style="inline-size:${(ROOM[key] * 100 / room).toFixed(2)}%">`; })}</colgroup><thead><tr>${columns.map(function (key) { return html`<th scope="col">${w(key)}</th>`; })}</tr></thead><tbody>${list.map(line)}</tbody></table></div></div>`;
     };
     var matrix = function () {
       var names = [], sides = [];
       rows.forEach(function (row) { if (names.indexOf(row.board) === -1) names.push(row.board); });
       early.forEach(function (row) { if (sides.indexOf(row.interface) === -1) sides.push(row.interface); });
-      return html`${picks()}${names.map(function (name) { return group(place(name), rows.filter(function (row) { return row.board === name; })); })}${
+      return html`${legend()}${names.map(function (name) { return group(place(name), rows.filter(function (row) { return row.board === name; })); })}${
         sides.map(function (side) { return group(html`${w('early')}: ${code(side)}`, early.filter(function (row) { return row.interface === side; })); })}<p class="t-backend-none" hidden>${w('nothing')}</p>`;
     };
     var fields = function (gap) {
@@ -127,12 +133,12 @@
     };
 
     var blocks = [];
-    if (every.length) blocks.push({ id: 'matrix', title: w('matrix'), note: w('matrixT'), body: matrix() });
+    if (every.length) blocks.push({ id: 'matrix', title: w('matrix'), note: w('matrixT'), row: picks(), body: matrix() });
     if (every.length || gaps.length) blocks.push({ id: 'gaps', title: w('gaps'), note: gaps.length ? w('gapsT') : '', body: gaps.length ? cards(open.concat(closed)) : html`<p>${w('noGaps')}</p>` });
     if (none && open.length) blocks.push({ id: 'contract', title: w('contract'), note: w('contractT'), body: contract() });
     if (given.source) blocks.push({ id: 'facts', title: w('facts'), note: '', body: facts() });
     setTimeout(filter, 0);
     return window.UIXPAGE.page({ kind: 'backend', say: speak, lead: every.length ? html`${w('lead')} <b>${w('sum', count('yes') + count('done'), every.length)}</b>` : w('lead'), none: w('empty'),
-      blocks: blocks.map(function (one) { return { id: one.id, title: one.title, lead: one.note, n: { matrix: every.length, gaps: open.length }[one.id], body: one.body }; }) });
+      blocks: blocks.map(function (one) { return { id: one.id, title: one.title, lead: one.note, n: { matrix: every.length, gaps: open.length }[one.id], row: one.row, body: one.body }; }) });
   });
 })();

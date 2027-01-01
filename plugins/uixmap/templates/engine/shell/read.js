@@ -103,6 +103,12 @@
         if (!head || !at.height) return;
         seat(part, head, wide);
         part.style.setProperty('--_s2', first + (getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0) + 'px');
+        var name = head.querySelector('.uix-at'), on = passed(Array.prototype.filter.call(part.querySelectorAll('h3,h4'), function (one) { return !one.closest('.uix-card,article') && one.getClientRects().length && one.parentElement.offsetWidth > part.offsetWidth * 0.85; }).map(function (one, n, all) {
+          var next = all[n + 1];
+          return { title: one.textContent.trim(), top: one.getBoundingClientRect().top, end: next ? next.getBoundingClientRect().top : at.bottom };
+        }), px(part, '--_s2') - 8);
+        if (on && !name) head.querySelector('h2').append(name = el('span', { class: 'uix-at', 'aria-hidden': 'true', dir: 'auto' }));
+        if (name && name.textContent !== on) { var was = head.offsetHeight; name.textContent = on; if (head.offsetHeight > was) name.textContent = ''; }
         part.toggleAttribute('data-stuck', getComputedStyle(head).position === 'sticky' && at.top < first - 1);
         part.toggleAttribute('data-gone', getComputedStyle(head).position === 'sticky' && at.top < first && at.bottom < first + head.offsetHeight);
         if (at.top <= first + 30 && at.bottom > first + 60) now = part.id;
@@ -111,9 +117,10 @@
     });
   }
   /* A page inside a frame cannot hold anything under this header, so the frame says where its sections are, and the board holds the row and the name for it.
-     given: {name, all, clear, count(n, m), rows: [{id, label, n}], chosen, heads: [{id, title, top, end}]}. send(chosen) tells the frame. */
+     given: {name, all, clear, count(n, m), rows: [{id, label, n}], chosen, heads: [{id, code, title, top, end, line, row, groups: [{title, level, top, end}], tables: [{top, end, high, x, w, cells}]}]}.
+     send(chosen) tells the frame which sections are singled out, and press({key, what, id}) which button of the filter of a section. */
   var held = null;
-  function parts(box, frame, given, send) {
+  function parts(box, frame, given, send, press) {
     var key = JSON.stringify([given.rows, given.name, root.lang]);
     if (!given.rows || given.rows.length < 2) { box.replaceChildren(); held = null; return; }
     if (!held || held.key !== key || held.frame !== frame || !box.firstChild) {
@@ -124,21 +131,105 @@
         return [on.length || given.rows.length, given.rows.length];
       });
       held = { key: key, frame: frame };
-      box.replaceChildren(bar, el('div', { class: 'uix-here', hidden: true, 'aria-hidden': 'true' }, [el('p')]));
+      box.replaceChildren(bar, el('div', { class: 'uix-here', hidden: true }, [el('div', { class: 'uix-named' }, [el('p', { 'aria-hidden': 'true' })]), el('div', { class: 'uix-heads', 'aria-hidden': 'true' })]));
       bar.addEventListener('click', function (event) {
         if (!event.target.closest('[data-id],[data-clear]')) return;
         setTimeout(function () { var at = frame.getBoundingClientRect().top, start = px(box.parentElement, '--_s1'); if (at < start) window.scrollBy({ top: at - start - 8, behavior: calm() ? 'instant' : 'smooth' }); }, 60);
       });
     }
     held.heads = given.heads;
+    held.press = press;
     later();
+  }
+  /* What is drawn only again when it changed. */
+  function fresh(node, what, draw) {
+    var key = JSON.stringify(what);
+    if (node.dataset.now === key) return;
+    node.dataset.now = key;
+    draw();
+  }
+  /* The filter of a section in a frame. Its buttons press those in the frame, which answers with how the row looks now. */
+  function twin(row) {
+    var one = row.role === 'radiogroup', said = el('span'), press = function (what, id) {
+      return function () {
+        held.press({ key: row.key, what: what, id: id });
+        var at = held.frame.getBoundingClientRect().top, now = held.heads.filter(function (two) { return two.row && two.row.key === row.key; })[0];      /* the answer is read from its start */
+        if (now) window.scrollBy({ top: at + now.line - held.at - 1, behavior: calm() ? 'instant' : 'smooth' });
+      };
+    };
+    var box = el('div', { class: 'uix-chips', role: row.role, 'aria-label': row.name }, [look.label(row.label), el('div', { class: 'uix-rail' }, [el('div', { class: 'uix-run', 'data-scroll-x': 'ok' }, row.rows.map(function (each) {
+      var button = el('button', { type: 'button', 'data-id': each.id }, [el('span', { dir: 'auto', text: each.label }), each.n ? el('small', { text: each.n }) : null]);
+      look.press(button, each.on, one);
+      button.addEventListener('click', press('id', each.id));
+      return button;
+    }))])]);
+    if (row.ways.length) {
+      var clear = el('button', { type: 'button', 'data-clear': true, 'aria-label': row.clear, title: row.clear }, [look.icon('close')]);
+      clear.disabled = row.off;
+      clear.addEventListener('click', press('clear'));
+      if (row.now) look.tally(said, row.now.split('/'), row.said);
+      box.append(el('p', { 'data-off': row.off }, [said, clear]), el('span', { class: 'uix-way', role: 'group' }, row.ways.map(function (way) {
+        var button = el('button', { type: 'button', 'data-way': way.id, title: way.title, 'aria-label': way.title, 'aria-pressed': String(way.on) }, [look.icon(way.id)]);
+        button.addEventListener('click', press('way', way.id));
+        return button;
+      })));
+    }
+    return box;
+  }
+  /* The name of the group being read follows the name of its section. Where both do not fit, the group is the nearer answer. */
+  function said(node, title, group) {
+    fresh(node, [title, group], function () { node.replaceChildren(el('span', { class: 'uix-of' }, title.map(function (one, at) { return el('bdi', { dir: root.dir }, [at ? ' \u00b7 ' : null, one[0] ? el('span', { class: 'uix-no', text: one[0] }) : null, one[0] ? ' ' : null, one[1]]); })), group ? el('span', { class: 'uix-at', dir: root.dir, text: group }) : ''); });
+  }
+  /* Of the headings that were passed, the last one. Inside a larger group the smaller one follows it. */
+  function passed(groups, line) {
+    var on = groups.filter(function (one) { return one.top < line && one.end > line; });
+    return on.map(function (one) { return one.title; }).join(' \u203a ');
   }
   function here(node, first) {
     if (!held || !held.heads) return '';
-    var top = held.frame.getBoundingClientRect().top, now = held.heads.filter(function (one) { return top + one.top <= first + 1 && top + one.end > first + 60; })[0];
-    node.hidden = !now || top + now.top > first - 24;
-    if (now && node.firstChild.textContent !== now.title) node.firstChild.textContent = now.title;
-    return now ? now.id : '';
+    var box = held.frame.getBoundingClientRect(), top = box.top, now = held.heads.filter(function (one) { return top + one.top <= first + 1 && top + one.end > first + 60; })[0], bar = node.firstChild, cols = node.lastChild, name = bar.firstChild;
+    if (!now) { node.hidden = true; return ''; }
+    var wide = window.matchMedia('(min-width:1000px)').matches, row = wide && now.row;
+    bar.toggleAttribute('data-row', Boolean(row));
+    fresh(bar, row, function () {
+      var on = bar.contains(document.activeElement) && document.activeElement, was = on && [on.dataset.id, on.dataset.way, on.hasAttribute('data-clear')], left = bar.querySelector('.uix-run');
+      left = left && left.scrollLeft;
+      while (name.nextSibling) name.nextSibling.remove();
+      if (!row) return;
+      bar.append(el('div', { class: 'uix-own-rows' }, [twin(row)]));
+      bar.querySelector('.uix-run').scrollLeft = left || 0;
+      if (!was) return;      /* the button that was pressed keeps the keyboard */
+      var back = Array.prototype.filter.call(bar.querySelectorAll('button'), function (one) { return one.dataset.id === was[0] && one.dataset.way === was[1] && one.hasAttribute('data-clear') === was[2] && !one.disabled; })[0] || bar.querySelector('button');
+      back.focus({ preventScroll: true });
+    });
+    /* Two short sections can share one row, and then both are being read. */
+    var title = held.heads.filter(function (one) { return Math.abs(one.top - now.top) < 4; }).map(function (one) { return [one.code, one.title]; });
+    node.hidden = false;
+    said(name, title, '');
+    /* The line here takes over when the words in the page reach the place of the words in it, so the change is not seen. */
+    held.at = first + name.getBoundingClientRect().top - bar.getBoundingClientRect().top;
+    if (top + now.line > held.at) { node.hidden = true; return now.id; }
+    var line = first + bar.offsetHeight, high = window.matchMedia('(min-width:1000px) and (min-height:700px)').matches;
+    said(name, title, passed(now.groups, line - top - 8));
+    var over = high ? now.tables.filter(function (one) { return top + one.top < line && top + one.end > line + 8; }) : [], left = node.getBoundingClientRect().left;
+    fresh(cols, [over, Math.round(box.left - left)], function () {
+      cols.replaceChildren.apply(cols, over.map(function (one) {
+        var strip = el('div', {}, one.cells.map(function (cell) {
+          var text = el('span', { dir: cell.mono ? 'ltr' : 'auto', text: cell.text });
+          text.style.left = cell.x + 'px';
+          text.style.width = cell.w + 'px';
+          text.style.paddingInline = cell.start + 'px';
+          return text;
+        }));
+        strip.style.left = box.left - left + one.x - 1 + 'px';
+        strip.style.width = one.w + 2 + 'px';
+        strip.style.height = one.high + 'px';
+        return strip;
+      }));
+    });
+    /* The head of a table leaves with its last row. */
+    over.forEach(function (one, at) { cols.children[at].style.transform = 'translateY(' + Math.min(0, Math.round(top + one.end - line - one.high)) + 'px)'; });
+    return now.id;
   }
   /* A filter that is used from under the header shows its answer from the start, not from where the page happened to be. */
   document.addEventListener('click', function (event) {

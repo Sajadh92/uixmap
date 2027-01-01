@@ -80,7 +80,8 @@ h3 + p + .t-system-ramps{margin-block-start:10px}
 .t-system-table th:first-child{padding-inline-start:0}
 .t-system-table thead th{color:var(--wb-muted);font-size:14px}
 .t-system-table th > .t-system-quiet{display:block}
-.t-system-jobs{table-layout:fixed}
+.t-system-table{table-layout:fixed}
+.t-system-table:not(.t-system-jobs) :is(th,td):first-child{inline-size:30%}
 .t-system-jobs + .t-system-jobs{margin-block-start:14px}
 .t-system-jobs tbody tr{border-block-start:1px solid var(--wb-line)}
 .t-system-value{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
