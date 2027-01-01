@@ -13,6 +13,7 @@
     hand: 'M8 12.500V6a1.500 1.500 0 0 1 3 0v5V4.500a1.500 1.500 0 0 1 3 0V11V6a1.500 1.500 0 0 1 3 0v8.500a6.500 6.500 0 0 1-6.500 6.500c-3 0-4.500-1.500-6-4L4 13.500a1.500 1.500 0 0 1 2.500-1.500L8 14',
     keys: 'M3 6h18v12H3zM7 10h.01M12 10h.01M17 10h.01M8 14h8',
     copy: 'M9 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM4 16V5a2 2 0 0 1 2-2h9', get: 'M12 4v11M7 11l5 5 5-5M4 20h16',
+    one: 'M12 3.500a8.500 8.500 0 1 0 0 17a8.500 8.500 0 0 0 0-17zM12 10a2 2 0 1 0 0 4a2 2 0 0 0 0-4zM12 11.500a.5.5 0 1 0 0 1a.5.5 0 0 0 0-1z', many: 'M8 3.500h8a4.500 4.500 0 0 1 4.500 4.500v8a4.500 4.500 0 0 1-4.500 4.500H8a4.500 4.500 0 0 1-4.500-4.500V8A4.500 4.500 0 0 1 8 3.500zM8 12.300l2.800 2.800L16.200 9.400',
     rule: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01'
   };
 
@@ -77,8 +78,8 @@
   }
   /* What stands at the same place on every page of UIX-Map, with its words. */
   var SAME = {
-    en: { settings: 'Board settings', menu: 'Open the list of boards', nav: 'All boards', powered: 'Powered by', site: 'Website', library: 'Component library', style: 'Style of this project: {n}', foot: 'About UIX-Map', version: 'Version', next: 'Next board' },
-    ar: { settings: 'إعدادات اللوحات', menu: 'افتح قائمة اللوحات', nav: 'كل اللوحات', powered: 'صُنع بواسطة', site: 'الموقع', library: 'مكتبة المكونات', style: 'ستايل هذا المشروع: {n}', foot: 'عن UIX-Map', version: 'النسخة', next: 'اللوحة التالية' }
+    en: { settings: 'Board settings', menu: 'Open the list of boards', nav: 'All boards', powered: 'Powered by', site: 'Website', library: 'Component library', style: 'Style of this project: {n}', foot: 'About UIX-Map', version: 'Version', next: 'Next board', way: 'How this row chooses', one: 'One choice', many: 'Several choices' },
+    ar: { settings: 'إعدادات اللوحات', menu: 'افتح قائمة اللوحات', nav: 'كل اللوحات', powered: 'صُنع بواسطة', site: 'الموقع', library: 'مكتبة المكونات', style: 'ستايل هذا المشروع: {n}', foot: 'عن UIX-Map', version: 'النسخة', next: 'اللوحة التالية', way: 'طريقة الاختيار في هذا السطر', one: 'اختيار واحد', many: 'أكثر من اختيار' }
   };
   function same(lang) { return SAME[lang] || SAME.en; }
   function gear(lang) { return el('button', { type: 'button', class: 'uix-gear', id: 'uix-gear', 'aria-expanded': 'false', 'aria-controls': 'uix-set' }, [icon('set'), el('span', { text: same(lang).settings })]); }
@@ -160,10 +161,40 @@
 
   /* A row with "All" and two others is a choice of one (BD40): a press moves the choice, as a radio does, and there is nothing to clear. */
   function single(others) { return others <= 2; }
-  function press(button, on) {
-    if (button.getAttribute('role') !== 'radio') { button.setAttribute('aria-pressed', String(on)); return; }
-    button.setAttribute('aria-checked', String(on));
-    button.tabIndex = on ? 0 : -1;
+  /* In a longer row the reader says how it chooses: one or several (BD54). Each row keeps its own answer, by its key. */
+  var WAYS = 'uixmap-ways', ways = {};
+  try { ways = JSON.parse(localStorage.getItem(WAYS)) || {}; } catch (error) { /* nothing was kept, or a frame without storage */ }
+  function alone(key) { return ways[key] === 'one'; }
+  function way(key, lang) {
+    var w = same(lang);
+    return el('span', { class: 'uix-way', role: 'group', 'data-key': key, 'aria-label': w.way }, [['one', 'one'], ['many', 'many']].map(function (one) {
+      return el('button', { type: 'button', 'data-way': one[0], title: w[one[0]], 'aria-label': w[one[0]], 'aria-pressed': String(alone(key) === (one[0] === 'one')) }, [icon(one[1])]);
+    }));
+  }
+  /* A press on the switch. On a phone only the chosen sign is shown, and a press on it turns to the other one.
+     From several to one the last choice stays; the way back keeps it. Returns what is chosen now. */
+  function turn(button, chosen) {
+    var box = button.parentElement, both = Array.prototype.filter.call(box.children, function (one) { return one.getBoundingClientRect().width; }).length > 1, next = both ? button.dataset.way : alone(box.dataset.key) ? 'many' : 'one';
+    ways[box.dataset.key] = next;
+    try { localStorage.setItem(WAYS, JSON.stringify(ways)); } catch (error) { /* only this visit */ }
+    Array.prototype.forEach.call(box.children, function (one) { one.setAttribute('aria-pressed', String(one.dataset.way === next)); });
+    if (!both) box.querySelector('[data-way="' + next + '"]').focus({ preventScroll: true });
+    return next === 'one' ? chosen.slice(-1) : chosen;
+  }
+  /* What is chosen after a press on one choice. */
+  function taken(id, chosen, one, most) {
+    if (!id) return [];
+    if (one) return [id];
+    var next = chosen.indexOf(id) === -1 ? chosen.concat(id) : chosen.filter(function (two) { return two !== id; });
+    return next.length === most ? [] : next;                  /* all of them one by one is the same as "All" */
+  }
+  /* A row of one choice is a radio for the keyboard and the ear; the eye sees the light move, with no circle beside the words. */
+  function press(button, on, one) {
+    if (one === undefined) one = button.getAttribute('role') === 'radio';
+    if (one) button.setAttribute('role', 'radio'); else button.removeAttribute('role');
+    button.removeAttribute(one ? 'aria-pressed' : 'aria-checked');
+    button.setAttribute(one ? 'aria-checked' : 'aria-pressed', String(on));
+    if (one) button.tabIndex = on ? 0 : -1; else button.removeAttribute('tabindex');
   }
   document.addEventListener('keydown', function (event) {
     var one = event.target.closest && event.target.closest('.uix-chips [role="radio"]'), step = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 1, ArrowLeft: -1 }[event.key];
@@ -218,11 +249,11 @@
   }
   if (window.ResizeObserver && window.MutationObserver) {
     var sizes = new ResizeObserver(function (all) { new Set(all.map(function (one) { return one.target.closest('.uix-run'); })).forEach(function (run) { if (run && run.isConnected) fit(run); }); }), known = new WeakSet(), soon = 0;
-    var watch = function () {
+    var find = function () {
       soon = 0;
       document.querySelectorAll('.uix-run').forEach(function (run) { if (!known.has(run)) { known.add(run); sizes.observe(run); Array.prototype.forEach.call(run.children, function (one) { sizes.observe(one); }); } });
     };
-    new MutationObserver(function () { if (!soon) soon = requestAnimationFrame(watch); }).observe(document.documentElement, { childList: true, subtree: true });
+    new MutationObserver(function () { if (!soon) soon = requestAnimationFrame(find); }).observe(document.documentElement, { childList: true, subtree: true });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(rails);
     document.addEventListener('scroll', function (event) { if (event.target.classList && event.target.classList.contains('uix-run')) fit(event.target); }, true);
     document.addEventListener('click', function (event) {
@@ -253,37 +284,33 @@
   }
 
   /* A row of filters. rows: [{id, label, n, st}]. Nothing chosen means that everything is shown.
-     words: {all, clear, name, count(shown, total), total: how many there are when one thing stands under several filters}.
+     words: {key: the name under which the way of choosing is kept, all, clear, name, count(shown, total), total: how many there are when one thing stands under several filters}.
      changed(chosen) returns [shown, total]. The eye reads "12/40", and a screen reader hears the sentence of count(). */
-  function tally(said, now, words) { said.replaceChildren(el('span', { 'aria-hidden': 'true', class: 'uix-num', text: now[0] + '/' + now[1] }), el('span', { class: 'uix-vh', text: words })); }
+  function tally(said, now, words) { said.replaceChildren(el('span', { 'aria-hidden': 'true', class: 'uix-num', dir: 'ltr', text: now[0] + '/' + now[1] }), el('span', { class: 'uix-vh', text: words })); }
   function chips(rows, words, chosen, changed) {
-    var only = single(rows.length), kind = only ? 'radio' : null;
+    var only = single(rows.length), key = words.key || words.name, one = function () { return only || alone(key); };
     if (only && chosen.length > 1) chosen.length = 0;
     var said = el('span', { role: 'status' }), clear = el('button', { type: 'button', 'data-clear': true, 'aria-label': words.clear, title: words.clear }, [icon('close')]), end = el('p', {}, [said, clear]);
     var sum = rows.reduce(function (all, row) { return all === null || row.n === undefined ? null : all + Number(row.n); }, 0);
-    var buttons = [el('button', { type: 'button', role: kind, 'data-id': '' }, [words.all, sum === null ? null : el('small', { text: words.total === undefined ? sum : words.total })])].concat(rows.map(function (row) {
-      return el('button', { type: 'button', role: kind, 'data-id': row.id, 'data-st': row.st }, [row.st ? mark(row.st, undefined, words.pin) : null, el('span', { dir: 'auto', text: row.label }), row.n === undefined ? null : el('small', { text: row.n })]);
+    var buttons = [el('button', { type: 'button', 'data-id': '' }, [words.all, sum === null ? null : el('small', { text: words.total === undefined ? sum : words.total })])].concat(rows.map(function (row) {
+      return el('button', { type: 'button', 'data-id': row.id, 'data-st': row.st }, [row.st ? mark(row.st, undefined, words.pin) : null, el('span', { dir: 'auto', text: row.label }), row.n === undefined ? null : el('small', { text: row.n })]);
     }));
-    var box = el('div', { class: 'uix-chips', role: only ? 'radiogroup' : 'group', 'aria-label': words.name }, [el('div', { class: 'uix-rail' }, [el('div', { class: 'uix-run' }, buttons)]), only ? null : end]);
+    var box = el('div', { class: 'uix-chips', 'aria-label': words.name }, [el('div', { class: 'uix-rail' }, [el('div', { class: 'uix-run', 'data-scroll-x': 'ok' }, buttons)]), only ? null : end, only ? null : way(key, document.documentElement.lang)]);
     var draw = function () {
+      if (one() && chosen.length > 1) chosen.splice(0, chosen.length - 1);
       var now = changed(chosen);
-      buttons.forEach(function (one) { press(one, one.dataset.id ? chosen.indexOf(one.dataset.id) !== -1 : !chosen.length); });
+      box.setAttribute('role', one() ? 'radiogroup' : 'group');
+      buttons.forEach(function (button) { press(button, button.dataset.id ? chosen.indexOf(button.dataset.id) !== -1 : !chosen.length, one()); });
       clear.hidden = !chosen.length;
       end.hidden = !chosen.length && now[0] === now[1];
       tally(said, now, words.count(now[0], now[1]));
     };
     box.addEventListener('click', function (event) {
-      var one = event.target.closest('button');
-      if (!one) return;
-      var id = one.dataset.id, at = chosen.indexOf(id);
-      if (!id) chosen.length = 0;
-      else if (only) chosen.splice(0, chosen.length, id);
-      else if (at === -1) chosen.push(id);
-      else chosen.splice(at, 1);
-      /* All of them one by one is the same as "All". */
-      if (!only && chosen.length === rows.length) chosen.length = 0;
+      var button = event.target.closest('button');
+      if (!button) return;
+      chosen.splice.apply(chosen, [0, chosen.length].concat(button.dataset.way ? turn(button, chosen) : taken(button.dataset.id, chosen, one(), rows.length)));
       draw();
-      if (!chosen.length && one === clear) buttons[0].focus();
+      if (button === clear) buttons[0].focus();
     });
     box.redraw = draw;
     draw();
@@ -381,5 +408,5 @@
     panel.style.transition = '';
   }
 
-  window.UIXLOOK = { el: el, from: from, lead: lead, longest: longest, same: same, gear: gear, foot: foot, nice: nice, rename: rename, gather: gather, notice: notice, mark: mark, icon: icon, wave: wave, fold: fold, head: head, chips: chips, tally: tally, single: single, press: press, partOf: partOf, lay: lay, layAll: layAll };
+  window.UIXLOOK = { el: el, from: from, lead: lead, longest: longest, same: same, gear: gear, foot: foot, nice: nice, rename: rename, gather: gather, notice: notice, mark: mark, icon: icon, wave: wave, fold: fold, head: head, chips: chips, tally: tally, single: single, alone: alone, way: way, turn: turn, taken: taken, press: press, partOf: partOf, lay: lay, layAll: layAll };
 })();

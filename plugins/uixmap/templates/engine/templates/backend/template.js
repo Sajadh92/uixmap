@@ -31,28 +31,29 @@
       mode: 'التعامل مع النواقص', d_existing: 'التصميم يستخدم الموجود فقط', d_gaps: 'التصميم مثالي، وتُسلّم قائمة النواقص', d_issues: 'التصميم مثالي، وتُفتح طلبات المتابعة بعد الموافقة',
       endpoints: 'نقاط الاتصال الموجودة', lists: 'فيها بحث أو ترتيب أو صفحات', drafts: 'طلبات لم تُفتح بعد', opened: 'طلبات مفتوحة' }
   };
-  var ORDER = ['missing', 'partial', 'changed', 'later', 'done', 'yes'], chosen = 'all';
+  var ORDER = ['missing', 'partial', 'changed', 'later', 'done', 'yes'], chosen = [];
 
   /* Hides the rows of the other statuses, and a board where no row is left. */
   function filter() {
-    var page = document.querySelector('.t-backend-page'), left = 0;
+    var page = document.querySelector('.t-backend-page'), left = 0, all = 0, box = page && page.querySelector('.uix-chips[data-key="backend"]');
     if (!page) return;
-    page.querySelectorAll('.t-backend-pick').forEach(function (button) { window.UIXLOOK.press(button, button.dataset.word === chosen); });
     page.querySelectorAll('.t-backend-group').forEach(function (group) {
       var shown = 0;
       group.querySelectorAll('.t-backend-row').forEach(function (row) {
-        row.hidden = chosen !== 'all' && row.dataset.word !== chosen;
+        row.hidden = chosen.length > 0 && chosen.indexOf(row.dataset.word) === -1;
+        all += 1;
         shown += row.hidden ? 0 : 1;
       });
       group.hidden = !shown;
       left += shown;
     });
+    if (box) window.UIXPAGE.light(box, chosen, left, all);
     var none = page.querySelector('.t-backend-none');
     if (none) none.hidden = left > 0;
   }
 
   UIX.action('t-backend-pick', function (button) {
-    chosen = button.dataset.word;
+    chosen = window.UIXPAGE.next(button, chosen);
     filter();
   });
 
@@ -74,10 +75,8 @@
     var open = gaps.filter(function (gap) { return gap.status !== 'closed'; }), closed = gaps.filter(function (gap) { return gap.status === 'closed'; });
 
     var picks = function () {
-      var one = function (word, label, n) {
-        return html`<button type="button" class="t-backend-pick" data-act="t-backend-pick" data-word="${word}" role="radio" aria-checked="${String(word === chosen)}" tabindex="${word === chosen ? 0 : -1}">${label} <small>${n}</small></button>`;
-      }, held = ORDER.filter(count);
-      return html`<div class="uix-chips" role="radiogroup" aria-label="${w('filter')}"><div class="uix-rail"><div class="uix-run">${one('all', w('all'), every.length)}${held.map(function (word) { return one(word, w(word), count(word)); })}</div></div></div>
+      var held = ORDER.filter(count);
+      return html`${window.UIXPAGE.row({ key: 'backend', act: 't-backend-pick', lang: speak.lang, name: w('filter'), total: every.length, chosen: chosen, rows: held.map(function (word) { return { id: word, label: w(word), n: count(word) }; }) })}
         <p class="t-backend-legend">${held.map(function (word) { return html`<span>${state(word)} ${w('m_' + word)}</span>`; })}</p>`;
     };
     var line = function (row) {

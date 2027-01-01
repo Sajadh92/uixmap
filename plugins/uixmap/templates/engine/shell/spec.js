@@ -109,20 +109,24 @@
       (one.body || []).length ? el('div', { class: 'uix-body' }, one.body.map(function (part) { return part.nodeType ? part : el('p', { dir: 'auto' }, inline(part)); })) : null,
       facts.length ? el('dl', {}, facts.map(function (row) { return el('div', { 'data-k': row[0] }, [el('dt', { text: row[1] }), el('dd', { dir: 'auto' }, row[2].nodeType ? [row[2]] : inline(plain(row[2])))]); })) : null,
       one.foot || button ? el('footer', {}, [el('small', {}, one.foot ? [one.foot] : []), button]) : null]);
+    if (one.go && one.go.point) one.go.point.box = box;
     return box;
   }
   function cards(list) { return el('div', { class: 'uix-cards' }, list); }
   var points = [];       /* every point that names a place on the screen, for the big view */
-  function see(show, name) {
+  function see(show, name, part) {
     if (!show || !(data.screens || []).length) return null;
-    points.push({ code: name.code, title: name.title, go: function () { window.UIXHOST.see({ code: name.code, title: name.title, show: show }); } });
-    return function (box, button) {
+    var point = { part: part || '', title: name.title, show: show, box: null, go: function (n, lost) { window.UIXHOST.see({ code: n, title: name.title, show: show, lost: lost }); } };
+    points.push(point);
+    var go = function (box, button) {
       window.UIXHOST.see({ code: name.code, title: name.title, show: show, back: function (missing, home) {
         if (home) box.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         button.focus({ preventScroll: true });
         if (missing) { button.after(el('small', { class: 'uix-gone', role: 'alert', text: missing })); setTimeout(function () { var old = box.querySelector('.uix-gone'); if (old) old.remove(); }, 4000); }
       } });
     };
+    go.point = point;
+    return go;
   }
   function sourceOf(text) {
     var rule = /^rule\s+(.+)$/i.exec(text || ''), key = String(text || '').toLowerCase();
@@ -140,7 +144,7 @@
     var flush = function () { if (run.length) out.push(cards(run)); run = []; };
     part.items.forEach(function (one) {
       if (one.table) { flush(); out.push(table(part.title, one.table[0], one.table.slice(1).map(function (row) { return row.map(function (cell) { return el('span', { dir: 'auto' }, inline(cell)); }); }))); return; }
-      run.push(card({ code: one.code, title: one.title, body: one.text, foot: sourceOf(one.source), go: see(one.show, one),
+      run.push(card({ code: one.code, title: one.title, body: one.text, foot: sourceOf(one.source), go: see(one.show, one, part.title),
         facts: (one.facts || []).map(function (row) { return [row[0], row[0] === 'try' ? w('tryIt') : w(row[0]), row[1]]; }) }));
     });
     flush();
@@ -210,7 +214,7 @@
     return [cards(rows.map(function (rule) {
       var name = { code: rule.id, title: rule.name || rule.text }, demo = (data.rules || []).some(function (one) { return one.id === rule.id && one.demo; });
       return card({ code: rule.id, title: name.title, body: rule.name ? [plain(rule.text)] : [], facts: [['why', w('why'), rule.why], ['try', w('tryIt'), rule.try]],
-        foot: el('span', {}, [origin(rule.source), rule.status ? ' · ' + w(rule.status) : '']), go: see(rule.show, name) || (demo ? function () { window.UIXHOST.set('rule', rule.id); document.getElementById('stage').scrollIntoView({ block: 'start' }); } : null) });
+        foot: el('span', {}, [origin(rule.source), rule.status ? ' · ' + w(rule.status) : '']), go: see(rule.show, name, w('method')) || (demo ? function () { window.UIXHOST.set('rule', rule.id); document.getElementById('stage').scrollIntoView({ block: 'start' }); } : null) });
     }))];
   }
   /* The rules that came up on this board first. */
@@ -368,7 +372,7 @@
       if (body.length) add(part[0], w(part[0]), part[1] ? w(part[1]) : '', body); else empty.push(w(part[0]));
     });
     chosen = chosen.filter(function (id) { return rows.some(function (row) { return row.id === id; }); });
-    var bars = look.chips(rows, { all: w('all'), clear: w('clear'), name: w('parts'), count: function (n, m) { return n === m ? w('every') : w('count').replace('{n}', n).replace('{m}', m); } }, chosen, function (on) {
+    var bars = look.chips(rows, { key: 'text', all: w('all'), clear: w('clear'), name: w('parts'), count: function (n, m) { return n === m ? w('every') : w('count').replace('{n}', n).replace('{m}', m); } }, chosen, function (on) {
       /* Points are counted as on the buttons. A part without a number turns the count into one of parts. */
       var left = 0, every = 0, points = rows.every(function (row) { return row.n !== undefined; }), worth = function (row) { return points ? Number(row.n) : 1; };
       rows.forEach(function (row) { row.node.hidden = on.length > 0 && on.indexOf(row.id) === -1; every += worth(row); if (!row.node.hidden) left += worth(row); });

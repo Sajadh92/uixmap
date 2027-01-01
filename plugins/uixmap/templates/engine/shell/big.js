@@ -5,14 +5,14 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var look = window.UIXLOOK, el = look.el, icon = look.icon;
-  var STEPS = [50, 75, 100, 125, 150, 200], LEAST = 0.1, MOST = 4;
+  var STEPS = [50, 75, 100, 125, 150, 200], STEP = 25, LEAST = 0.1, MOST = 4;
   var WORDS = {
     en: { tools: 'Expanded view', board: 'Board', of: '{n} of {m}', prev: 'Previous board', next: 'Next board', none: 'This is the last one', zoom: 'Zoom', fit: 'Fit', out: 'Zoom out', in: 'Zoom in', real: '100% is the real size', hand: 'Move the design by hand. Holding Space does the same', bare: 'Hide the choices', full: 'Show the choices',
-      close: 'Leave the expanded view', device: 'Device', here: 'This phone', points: 'Points', pointsT: 'Points of the explanation. Choose one to see it on the screen', shut: 'Close the list' },
+      close: 'Leave the expanded view', device: 'Device', here: 'This phone', typed: 'Zoom in percent, from 10 to 400', points: 'Explanation', pointsT: 'The explanation beside the design. Choose a point to read it and see its place', pick: 'Points: {n}. Choose one to read it and see its place.', home: 'Open it on the board' },
     ar: { tools: 'العرض الموسّع', board: 'اللوحة', of: '{n} من {m}', prev: 'اللوحة السابقة', next: 'اللوحة التالية', none: 'لا لوحة بعدها', zoom: 'التكبير', fit: 'ملائم', out: 'صغّر', in: 'كبّر', real: 'الحجم الحقيقي هو 100%', hand: 'حرّك التصميم باليد. الضغط المستمر على المسافة يفعل الشيء نفسه', bare: 'أخفِ الاختيارات', full: 'أظهر الاختيارات',
-      close: 'اخرج من العرض الموسّع', device: 'الجهاز', here: 'هذا الهاتف', points: 'النقاط', pointsT: 'نقاط الشرح. اختر نقطة لتراها على الشاشة', shut: 'أغلق القائمة' }
+      close: 'اخرج من العرض الموسّع', device: 'الجهاز', here: 'هذا الهاتف', typed: 'نسبة التكبير، من 10 إلى 400', points: 'الشرح', pointsT: 'الشرح بجانب التصميم. اختر نقطة لتقرأها وترى مكانها', pick: 'عدد النقاط: {n}. اختر نقطة لتقرأها وترى مكانها.', home: 'افتحها في اللوحة' }
   };
-  var on = '', zoom = 'fit', bare = false, hand = false, space = false, list = false, kept = null, late = 0;   /* on: the id of the device. kept: how the page was before. */
+  var on = '', zoom = 'fit', bare = false, hand = false, space = false, list = false, chosen = -1, after = null, rects = [], kept = null, late = 0;   /* on: the id of the device. kept: how the page was before. */
   function host() { return window.UIXHOST; }
   function w(key) { return (WORDS[document.documentElement.lang] || WORDS.en)[key]; }
   function small() { return window.innerWidth <= 640; }
@@ -31,13 +31,13 @@
     if (!box) return;
     var top = bare ? 0 : wb.getBoundingClientRect().height;
     bar.style.insetBlockStart = top + 'px';
-    box.style.setProperty('--_top', top + bar.offsetHeight + 'px');
+    document.documentElement.style.setProperty('--_top', top + bar.offsetHeight + 'px');
   }
   function fit() {
     var box = section(), frame = host().frames()[on];
     if (!box) return false;
     place();
-    var device = frame.device = host().real(host().device(on)), room = { w: box.clientWidth, h: window.innerHeight - parseFloat(box.style.getPropertyValue('--_top')) }, space = 24, z = zoom;
+    var device = frame.device = host().real(host().device(on)), room = { w: box.clientWidth, h: box.clientHeight }, space = 24, z = zoom;
     var bareGlass = inHand(device);
     box.toggleAttribute('data-hand', bareGlass);
     if (bareGlass) {
@@ -54,19 +54,85 @@
     if (Math.abs(old - z) > 0.0001) { box.scrollLeft = mid[0] / full[0] * box.scrollWidth - box.clientWidth / 2; box.scrollTop = mid[1] / full[1] * box.scrollHeight - box.clientHeight / 2; }
     said();
     host().placeSpot();
+    pinned();
     return true;
   }
   function percent() { return Math.round((host().frames()[on] || { scale: 1 }).scale * 100); }
   function said() {
     var now = $('uix-big').querySelector('.uix-now');
-    if (now) now.textContent = percent() + '%';
+    if (now && now !== document.activeElement) now.value = percent() + '%';
     Array.prototype.forEach.call($('uix-big').querySelectorAll('[data-zoom]'), function (one) { one.setAttribute('aria-pressed', String(one.dataset.zoom === String(zoom === 'fit' ? 'fit' : Math.round(zoom * 100)))); });
   }
   function to(value) { zoom = value; fit(); }
-  /* One step of the buttons goes to the next size of the row, from wherever the zoom is. */
-  function step(way) {
-    var now = percent(), row = [25].concat(STEPS, [300, 400]), next = way > 0 ? row.filter(function (one) { return one > now + 1; })[0] : row.filter(function (one) { return one < now - 1; }).pop();
-    if (next) to(next / 100);
+  /* One step of the buttons goes to the next multiple of 25, from wherever the zoom is. */
+  function step(way) { to(Math.max(LEAST, Math.min(MOST, (way > 0 ? Math.floor(percent() / STEP) + 1 : Math.ceil(percent() / STEP) - 1) * STEP / 100))); }
+  /* A typed size, in digits of any kind. Nothing readable puts the real one back. */
+  function typed(field) {
+    var n = parseFloat(String(field.value).replace(/[\u0660-\u0669\u06f0-\u06f9]/g, function (one) { return one.charCodeAt(0) & 15; }).replace(/[^\d.]/g, ''));
+    if (n) to(Math.max(LEAST, Math.min(MOST, Math.round(n) / 100)));
+    field.value = percent() + '%';
+  }
+  /* The hand moves the design in every direction at any size, so there is free room around it while the hand is on. What is in the middle stays there. */
+  function grab() {
+    var box = section(), body = box && box.querySelector('.uix-body-of'), was = body && body.getBoundingClientRect();
+    if (!box || box.hasAttribute('data-grab') === (hand || space)) return;
+    box.toggleAttribute('data-grab', hand || space);
+    var now = body.getBoundingClientRect();
+    box.scrollLeft += now.left - was.left;
+    box.scrollTop += now.top - was.top;
+    host().placeSpot();
+    pinned();
+  }
+
+  /* ---------------------------------------------------------------- the explanation beside the design */
+
+  /* The points stand under the names of their sections, numbered from 1, and a pin with the same number stands on the place. Either one opens the text. */
+  function shown(point) {
+    var s = host().view(), show = point.show;
+    return (!show.screen || show.screen === s.scr) && (!show.state || show.state === s.st) && Object.keys(show.ax || {}).every(function (id) { return s.ax[id] === show.ax[id]; });
+  }
+  function explain() {
+    var panel = $('uix-ways'), all = window.UIXSPEC.points(), last = null, out = [], frame = on && host().frames()[on];
+    document.documentElement.toggleAttribute('data-ways', Boolean(on && list));
+    panel.hidden = $('uix-pins').hidden = !(on && list);
+    if (frame && frame.ready) frame.iframe.contentWindow.postMessage({ uix: 1, type: 'places', targets: list ? all.map(function (one) { return shown(one) ? one.show.part : ''; }) : null }, '*');
+    if (panel.hidden) { panel.replaceChildren(); rects = []; pinned(); return; }
+    all.forEach(function (one, n) {
+      if (one.part !== last) out.push(el('h3', { dir: 'auto', text: one.part }));
+      last = one.part;
+      out.push(el('button', { type: 'button', 'data-point': n, 'aria-expanded': String(n === chosen) }, [el('i', { text: n + 1 }), el('span', { dir: 'auto', text: one.title })]));
+      if (n !== chosen) return;
+      var text = el('div', { class: 'uix-way-t' });
+      if (one.box) one.box.querySelectorAll(':scope > .uix-body,:scope > dl').forEach(function (part) { text.append(part.cloneNode(true)); });
+      text.append(el('button', { type: 'button', class: 'uix-go', 'data-home': n }, [icon('back'), w('home')]));
+      out.push(text);
+    });
+    panel.replaceChildren.apply(panel, [el('h2', { id: 'uix-ways-h', text: w('points') }), el('p', { text: w('pick').replace('{n}', all.length) })].concat(out));
+  }
+  function open(n) {
+    chosen = n === chosen ? -1 : n;
+    host().drop();
+    explain();
+    var panel = $('uix-ways'), button = panel.querySelector('[data-point="' + n + '"]');
+    button.focus({ preventScroll: true });
+    button.scrollIntoView({ block: 'nearest' });
+    if (chosen !== -1) window.UIXSPEC.points()[n].go(n + 1, function (missing) { var text = panel.querySelector('.uix-way-t'); if (text && chosen === n) text.prepend(el('p', { role: 'alert', text: missing })); });
+    pinned();
+  }
+  function pins(id, message) { if (id === on && list) { rects = message.rects || []; pinned(); } }
+  function pinned() {
+    var box = $('uix-pins'), frame = on && host().frames()[on];
+    if (!frame || !list) { box.replaceChildren(); return; }
+    var at = frame.iframe.getBoundingClientRect(), taken = [], rtl = document.documentElement.dir === 'rtl', page = document.documentElement.clientWidth;
+    var all = window.UIXSPEC.points(), made = [];
+    rects.forEach(function (rect, n) {
+      if (!rect || !all[n]) return;
+      var x = at.left + rect.x * frame.scale - 8, y = at.top + rect.y * frame.scale - 10;
+      while (taken.some(function (one) { return Math.abs(one[0] - x) < 28 && Math.abs(one[1] - y) < 24; })) x += 28;
+      taken.push([x, y]);
+      made.push(el('button', { type: 'button', 'data-point': n, 'aria-pressed': String(n === chosen), title: all[n].title, 'aria-label': n + 1 + ' ' + all[n].title, style: 'inset-block-start:' + y + 'px;inset-inline-start:' + (rtl ? page - x - 26 : x) + 'px', text: n + 1 }));
+    });
+    box.replaceChildren.apply(box, made);
   }
 
   /* ---------------------------------------------------------------- the row of tools */
@@ -81,7 +147,7 @@
     html.toggleAttribute('data-big', Boolean(on));
     html.toggleAttribute('data-bare', Boolean(on && bare));
     bar.hidden = !on;
-    if (!on) { bar.replaceChildren(); return; }
+    if (!on) { bar.replaceChildren(); explain(); return; }
     bar.setAttribute('aria-label', w('tools'));
     var row = boards(), at = row.map(function (one) { return Boolean(one.current); }).indexOf(true), hop = function (one, sign, label) {
       return one ? el('a', { href: with_(one.file), title: label + ': ' + one.step + ' ' + one.title, 'aria-label': label + ': ' + one.step + ' ' + one.title }, [sign ? icon(sign) : el('span', { class: 'uix-flip' }, [icon('next')])])
@@ -92,15 +158,14 @@
       bar.replaceChildren.apply(bar, [
         group(w('board'), 'board', [hop(row[at - 1], '', w('prev')), el('b', { class: 'uix-num', text: w('of').replace('{n}', at + 1).replace('{m}', row.length) }), hop(row[at + 1], 'next', w('next'))]),
         group(w('device'), 'device', host().tools(host().real(device))),
-        group(w('zoom'), 'zoom', [tool('out', 'less', w('out'))].concat(el('b', { class: 'uix-num uix-now', role: 'status', title: w('real') }), tool('in', 'more', w('in')), el('button', { type: 'button', 'data-zoom': 'fit', 'data-k': 'zoom', 'data-v': 'fit', text: w('fit') }),
+        group(w('zoom'), 'zoom', [tool('out', 'less', w('out'))].concat(el('input', { class: 'uix-num uix-now', type: 'text', inputmode: 'numeric', dir: 'ltr', autocomplete: 'off', 'data-k': 'zoom', 'data-v': 'typed', 'aria-label': w('typed'), title: w('typed') }), tool('in', 'more', w('in')), el('button', { type: 'button', 'data-zoom': 'fit', 'data-k': 'zoom', 'data-v': 'fit', text: w('fit') }),
           STEPS.map(function (one) { return el('button', { type: 'button', 'data-zoom': one, 'data-k': 'zoom', 'data-v': one, text: one + '%' }); }), tool('hand', 'hand', w('hand'), hand))),
         points.length ? el('button', { type: 'button', class: 'uix-side', id: 'uix-points', 'data-big': 'points', 'aria-expanded': String(list), 'aria-controls': 'uix-ways', title: w('pointsT') }, [icon('eye'), el('span', {}, [w('points') + ' ', el('small', { text: points.length })])]) : null,
         el('div', { class: 'uix-end' }, [el('button', { type: 'button', class: 'uix-side', 'data-big': 'bare', 'data-k': 'big', 'data-v': 'bare', 'aria-pressed': String(bare), title: bare ? w('full') : w('bare'), 'aria-label': bare ? w('full') : w('bare') }, [icon(bare ? 'down' : 'up'), el('span', { text: bare ? w('full') : w('bare') })]),
-          el('button', { type: 'button', class: 'uix-side uix-out-x', id: 'uix-big-x', 'data-big': 'leave', title: w('close'), 'aria-label': w('close') }, [icon('close')])]),
-        list ? el('div', { class: 'uix-ways', id: 'uix-ways' }, points.map(function (one, n) { return el('button', { type: 'button', 'data-point': n }, [el('i', { dir: 'ltr', text: one.code }), el('b', { dir: 'auto', text: one.title })]); })) : null].filter(Boolean));
+          el('button', { type: 'button', class: 'uix-side uix-out-x', id: 'uix-big-x', 'data-big': 'leave', title: w('close'), 'aria-label': w('close') }, [icon('close')])])].filter(Boolean));
     });
-    var box = section();
-    if (box) box.toggleAttribute('data-grab', hand || space);
+    grab();
+    explain();
     said();
   }
   /* The next board opens in the same view and on the same device. */
@@ -139,7 +204,9 @@
     on = ''; hand = space = list = false;
     mark('');
     aside(false);
-    if (box) { box.removeAttribute('data-hand'); box.removeAttribute('data-grab'); box.style.removeProperty('--_top'); }
+    if (box) { box.removeAttribute('data-hand'); box.removeAttribute('data-grab'); }
+    document.documentElement.style.removeProperty('--_top');
+    chosen = -1;
     draw();
     tell(false);
     host().settle();
@@ -147,6 +214,8 @@
     window.scrollTo({ top: y, behavior: 'instant' });
     var button = document.querySelector('[data-grow="' + CSS.escape(last) + '"]') || document.querySelector('[data-grow]');
     if (button) button.focus({ preventScroll: true });
+    if (after) after();
+    after = null;
   }
   /* Leaving by a button also takes the step out of the history. */
   function out() {
@@ -212,11 +281,11 @@
     event.preventDefault();
     pinch(Math.exp(-event.deltaY / 300));
   }, { passive: false });
-  document.addEventListener('scroll', function () { if (on) host().placeSpot(); }, true);
+  document.addEventListener('scroll', function () { if (on) { host().placeSpot(); pinned(); } }, true);
   function hold(value) {
     if (space === value || !on) return;
     space = value;
-    section().toggleAttribute('data-grab', hand || space);
+    grab();
   }
   function key(name) {
     if (name === 'Escape') out();
@@ -230,6 +299,7 @@
     if (!on || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === 'Escape' && list) { list = false; draw(); $('uix-points').focus(); return; }
     if (event.key === ' ' && !event.target.closest('button,a,select,input,textarea')) { event.preventDefault(); hold(true); return; }
+    if (event.key === 'Enter' && event.target.classList.contains('uix-now')) { typed(event.target); event.target.select(); return; }
     if (event.target.closest('input,textarea,select') && event.key !== 'Escape') return;
     if (key(event.key)) event.preventDefault();
   });
@@ -242,27 +312,30 @@
     else if (message.type === 'two') { by(Number(message.x) || 0, Number(message.y) || 0); if (message.times && Math.abs(message.times - 1) > 0.001) pinch(Number(message.times) || 1); }
   }
   document.addEventListener('click', function (event) {
-    var grow = event.target.closest('[data-grow]'), button = event.target.closest('#uix-big button'), link = on && event.target.closest('#uix-menu a[href],.uix-nav a[href]');
+    var grow = event.target.closest('[data-grow]'), button = event.target.closest('#uix-big button,#uix-ways button,#uix-pins button'), link = on && event.target.closest('#uix-menu a[href],.uix-nav a[href]');
     if (grow) { enter(grow.dataset.grow, 'press'); return; }
     if (link && link.closest('#uix-menu')) { var goal = boards().filter(function (one) { return one.file === link.getAttribute('href'); })[0]; if (goal) link.setAttribute('href', with_(goal.file)); return; }
     if (!on) return;
-    if (!button) { if (list) { list = false; draw(); } return; }
+    if (!button) return;
     var name = button.dataset.big;
     if (button.dataset.zoom) to(button.dataset.zoom === 'fit' ? 'fit' : Number(button.dataset.zoom) / 100);
-    else if (button.dataset.point) { list = false; draw(); window.UIXSPEC.points()[button.dataset.point].go(); }
+    else if (button.dataset.point) open(Number(button.dataset.point));
+    else if (button.dataset.home) { var card = window.UIXSPEC.points()[button.dataset.home].box; host().drop(); list = false; after = function () { window.UIXSPEC.only([]); if (card) { card.scrollIntoView({ block: 'center', behavior: 'instant' }); card.tabIndex = -1; card.focus({ preventScroll: true }); } }; out(); }
     else if (name === 'in' || name === 'out') step(name === 'in' ? 1 : -1);
     else if (name === 'leave') out();
     else if (name) {
       if (name === 'hand') hand = !hand;
-      if (name === 'points') list = !list;
+      if (name === 'points') { list = !list; chosen = -1; host().drop(); if (list && small()) bare = true; }
       if (name === 'bare') bare = !bare;
       draw();
       fit();
     }
   });
+  document.addEventListener('change', function (event) { if (on && event.target.classList.contains('uix-now')) typed(event.target); });
+  document.addEventListener('focusin', function (event) { if (event.target.classList && event.target.classList.contains('uix-now')) event.target.select(); });
   window.addEventListener('resize', function () { if (on) fit(); });
 
-  window.UIXBIG = { get on() { return on; }, fit: function () { return Boolean(on) && fit(); }, show: show, start: start, draw: function () { if (on) draw(); }, place: function () { if (on) fit(); }, hear: hear, leave: leave, with: function (file) { return on ? with_(file) : file; },
+  window.UIXBIG = { get on() { return on; }, fit: function () { return Boolean(on) && fit(); }, show: show, start: start, draw: function () { if (on) draw(); }, place: function () { if (on) fit(); }, hear: hear, leave: leave, pins: pins, with: function (file) { return on ? with_(file) : file; },
     reach: function (rect) {
       var box = section(), at = box.getBoundingClientRect();
       box.scrollLeft += rect.left + rect.width / 2 - at.left - box.clientWidth / 2;

@@ -444,13 +444,36 @@
       if (words.top < figure.bottom - 1) out.add('head', one, 'the words of this figure do not start below it');
     });
   }
-  /* "All" with one or two others is a choice of one: a press moves it (BD40). */
+  /* "All" with one or two others is a choice of one (BD40). A longer row stays one line with its count and X outside the moving part (BD53),
+     and has the switch between one and several (BD54). No choice has a circle drawn beside its words. */
   function choices(out) {
     document.querySelectorAll('.uix-chips').forEach(function (row) {
-      var all = row.querySelectorAll('.uix-run > button'), on = row.querySelectorAll('[aria-checked="true"]');
-      if (!all.length || row.closest('[hidden]')) return;
-      if (all.length <= 3 && row.getAttribute('role') !== 'radiogroup') out.add('choice', row, all.length + ' choices work as check boxes, they need to work as a radio');
-      if (row.getAttribute('role') === 'radiogroup' && on.length !== 1) out.add('choice', row, on.length + ' of the choices of one are chosen');
+      var run = row.querySelector('.uix-run'), all = row.querySelectorAll('.uix-run > button'), on = row.querySelectorAll('[aria-checked="true"]');
+      if (row.closest('[hidden]') || !row.getBoundingClientRect().width) return;
+      if (!run) { out.add('choice', row, 'a row of choices that is not on the one-line rail'); return; }
+      if (!all.length) return;
+      var radio = row.getAttribute('role') === 'radiogroup', top = all[0].getBoundingClientRect().top, more = run.scrollWidth - run.clientWidth > 2;
+      if (all.length <= 3 && !radio) out.add('choice', row, all.length + ' choices work as check boxes, they need to work as a radio');
+      if (radio && on.length !== 1) out.add('choice', row, on.length + ' of the choices of one are chosen');
+      if (all.length > 3 && !row.querySelector('.uix-way')) out.add('choice', row, 'no switch between one choice and several');
+      if (Array.prototype.some.call(all, function (one) { return Math.abs(one.getBoundingClientRect().top - top) > 1; })) out.add('choice', row, 'the choices stand on more than one line');
+      if (more && !row.querySelector('.uix-past:not([hidden])')) out.add('choice', row, 'choices are hidden and nothing says how many');
+      Array.prototype.forEach.call(row.querySelectorAll(':scope > p:not([hidden]),:scope > .uix-way'), function (end) {
+        var box = end.getBoundingClientRect(), edge = row.getBoundingClientRect();
+        if (box.left < edge.left - 1 || box.right > edge.right + 1 || Math.abs(box.top + box.height / 2 - edge.top - edge.height / 2) > 4) out.add('choice', end, 'the end of the row left its place');
+      });
+    });
+  }
+  /* One bar over every device: one height, one width and one middle with its device, and no name cut (BD55). */
+  function devices(out) {
+    var first = null;
+    document.querySelectorAll('.uix-devbar').forEach(function (bar) {
+      var box = bar.getBoundingClientRect(), body = bar.closest('.dev').querySelector('.uix-body-of').getBoundingClientRect(), name = bar.querySelector('b'), room = bar.querySelector('.uix-pick');
+      if (!box.width) return;
+      if (!first) first = box;
+      if (Math.abs(box.width - first.width) > 1 || Math.abs(box.height - first.height) > 1) out.add('device', bar, 'is ' + Math.round(box.width) + ' x ' + Math.round(box.height) + ' px and the first one is ' + Math.round(first.width) + ' x ' + Math.round(first.height));
+      if (Math.abs(box.left + box.right - body.left - body.right) > 6) out.add('device', bar, 'does not stand over the middle of its device');
+      if (name.scrollWidth > room.clientWidth) out.add('device', name, 'the name of the device does not fit');
     });
   }
   /* What a button opens stands on the side of that button (NV36). A part as wide as most of the window has no side. */
@@ -490,7 +513,7 @@
       filled.push({ node: node, left: box.left, right: box.right });
     });
     headings(nodes, out);
-    covered(texts.filter(function (node) { return !floats(node, styleOf) && !within(node, 'svg'); }), out);
+    covered(texts.filter(function (node) { return !floats(node, styleOf) && !within(node, 'svg,.uix-past,.uix-pins,.uix-spot'); }), out);
     emptySide(nodes, filled, styleOf, out);
     oneSided(nodes, styleOf, out);
     evenOf(nodes, styleOf, out);
@@ -500,6 +523,7 @@
     blank(nodes, styleOf, out);
     seams(out);
     choices(out);
+    devices(out);
     heading(out);
     var heads = document.querySelectorAll('h1');
     if (heads.length !== 1) out.add('order', heads[1] || document.body, 'the page has ' + heads.length + ' main headings, it needs one');

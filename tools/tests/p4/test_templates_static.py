@@ -31,7 +31,7 @@ var UIX = { data: given.data, host: { board: given.board, ui: given.ui || undefi
   html: function (parts) { var out = parts[0]; for (var i = 1; i < parts.length; i += 1) out += put(arguments[i]) + parts[i]; return new Safe(out); } };
 var style = { length: 0, getPropertyValue: function () { return ''; } };
 var world = vm.createContext({ UIX: UIX, console: console, setTimeout: setTimeout,
-  getComputedStyle: function () { return style; }, document: { documentElement: { style: style, setAttribute: function () {} }, styleSheets: [], addEventListener: function () {}, querySelectorAll: function () { return []; } }, window: { addEventListener: function () {}, UIXLOOK: { single: function (n) { return n <= 2; }, press: function () {} } } });
+  getComputedStyle: function () { return style; }, document: { documentElement: { style: style, setAttribute: function () {} }, styleSheets: [], addEventListener: function () {}, querySelectorAll: function () { return []; } }, window: { addEventListener: function () {}, UIXLOOK: { single: function (n) { return n <= 2; }, press: function () {}, tally: function () {}, alone: function () { return false; }, way: function () { return { children: [], outerHTML: '' }; } } } });
 [process.argv[2], process.argv[1]].forEach(function (file) { vm.runInContext(fs.readFileSync(file, 'utf8'), world); });
 var asked = [], ctx = { lang: given.lang, dir: given.lang === 'en' ? 'ltr' : 'rtl', data: {}, motion: 'full', theme: 'light', t: function (k) { return k; }, n: String,
   icon: function (id) { return new Safe('<svg data-icon="' + id + '"></svg>'); },

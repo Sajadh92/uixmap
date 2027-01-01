@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var now = null, waiting = 0;     /* {n, target} */
+  var now = null, all = null, waiting = 0;     /* now: {n, target}. all: the targets of every point, for the pins of the large view */
 
   /* A part is named with data-el="name" in the page, or with a selector that starts with . # or [ */
   /* A text is named with @key: the smallest boxes that hold its words, or have them as their name or hint. */
@@ -50,11 +50,17 @@
     }
     window.parent.postMessage({ uix: 1, type: 'where', n: now.n, rect: rect }, '*');
   }
-  function later() { clearTimeout(waiting); waiting = setTimeout(function () { tell(false); }, 30); }
+  function places() {
+    if (all) window.parent.postMessage({ uix: 1, type: 'places', rects: all.map(function (target) { var list = target ? parts(target) : []; return list.length ? seen(list) : null; }) }, '*');
+  }
+  function later() { clearTimeout(waiting); waiting = setTimeout(function () { tell(false); places(); }, 30); }
   /* The page may still be drawing: a render comes just before the question. */
   window.addEventListener('message', function (event) {
     var message = event.data;
-    if (event.source !== window.parent || !message || message.uix !== 1 || message.type !== 'where') return;
+    if (event.source !== window.parent || !message || message.uix !== 1) return;
+    if (message.type === 'places') { all = message.targets || null; if (all) requestAnimationFrame(places); return; }
+    if (message.type === 'render') later();
+    if (message.type !== 'where') return;
     now = message.n ? { n: message.n, target: String(message.target) } : null;
     if (now) requestAnimationFrame(function () { tell(true); });
   });

@@ -132,7 +132,7 @@
     var total = Object.keys(used).length;
     /* The look of a filter row is the one of every board: the name of the group stands in its border. */
     var group = function (name, list, on, total) {
-      return el('div', { class: 'grp' }, [el('span', { 'aria-hidden': 'true', text: w(name) }), look.chips(list, { all: w('all'), total: total, clear: w('clear'), name: w(name), count: function (n, m) { return w('some', { n: n, m: m }); } }, on, function (now) {
+      return el('div', { class: 'grp' }, [el('span', { 'aria-hidden': 'true', text: w(name) }), look.chips(list, { key: 'texts-' + name, all: w('all'), total: total, clear: w('clear'), name: w(name), count: function (n, m) { return w('some', { n: n, m: m }); } }, on, function (now) {
         if (place.childElementCount) draw();
         if (total === undefined) return [now.length || list.length, list.length];
         var held = {};

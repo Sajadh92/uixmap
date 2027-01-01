@@ -589,18 +589,20 @@
     var id = device.id, choice = el('select', { 'data-model': id, 'data-k': 'model', 'data-v': id, 'aria-label': word('model') + ': ' + device.label },
       window.UIXDEVICES.modelsOf(device0(id)).map(function (one) { return el('option', { value: one.name, selected: one.name === device.model, text: one.name }); }));
     var flip = function (key, name, state) { return el('button', { type: 'button', class: 'uix-turn', ['data-' + key]: id, 'data-k': key, 'data-v': id, 'aria-pressed': String(Boolean(state[id])), title: word(name), 'aria-label': word(name) }, [icon(key)]); };
-    return [el('span', { class: 'uix-pick' }, [choice, icon('down')]), canTurn(device) ? flip('turn', 'turn', S.turned) : '', hasKeys(device) ? flip('keys', 'keys', S.keys) : ''].filter(Boolean);
+    return [canTurn(device) ? flip('turn', 'turn', S.turned) : '', hasKeys(device) ? flip('keys', 'keys', S.keys) : '', el('span', { class: 'uix-pick' }, [choice, icon('down')])].filter(Boolean);
   }
-  /* The line above a device: its tools and its size. */
+  /* The bar above a device. It is one joined bar with the same parts, height and width on every kind of device (BD55): turn, keyboard, the name with its
+     size and scale as a quiet line inside the same button, then expand. A part that a device does not have is left out, and the name takes its room. */
   function captions() {
     Object.keys(frames).forEach(function (id) {
       var frame = frames[id];
       if (id === 'fluid') { frame.iframe.title = board.title; return; }
       var device = frame.device = real(devices.filter(function (one) { return one.id === id; })[0]), line = frame.section.firstElementChild;
       frame.badge = REVIEW ? el('em', { class: 'dev-chk', 'data-level': 'none', text: '…' }) : null;
-      line.replaceChildren.apply(line, tools(device).concat(el('button', { type: 'button', class: 'uix-turn', 'data-grow': id, 'data-k': 'grow', 'data-v': id, title: word('grow'), 'aria-label': word('grow') + ': ' + device.label }, [icon('grow')]),
-        el('span', { class: 'uix-sizes' }, [el('span', { class: 'uix-num', dir: 'ltr', text: device.w + ' × ' + device.h }),
-        pane(device).h < device.h ? el('span', { class: 'uix-num', title: word('roomT'), text: word('room', { n: pane(device).w + ' × ' + pane(device).h }) }) : '', el('span', { class: 'uix-num uix-scale' }), frame.badge || ''])));
+      var parts = tools(device), pick = parts.pop(), room = pane(device), less = room.h < device.h ? word('roomT') + ': ' + word('room', { n: room.w + ' × ' + room.h }) : null;
+      pick.append(el('b', { dir: 'auto' }, [device.model, pick.lastChild]), el('small', { dir: 'ltr', title: less }, [el('span', { class: 'uix-num', text: device.w + ' × ' + device.h }), el('span', { class: 'uix-num uix-scale' })]));
+      if (less) pick.firstChild.title = less;
+      line.replaceChildren.apply(line, [el('div', { class: 'uix-devbar' }, parts.concat(pick, el('button', { type: 'button', class: 'uix-turn', 'data-grow': id, 'data-k': 'grow', 'data-v': id, title: word('grow'), 'aria-label': word('grow') + ': ' + device.label }, [icon('grow')]))), frame.badge].filter(Boolean));
       frame.iframe.title = device.model + ', ' + device.w + ' × ' + device.h;
       frame.section.setAttribute('aria-label', device.label);
     });
@@ -626,13 +628,16 @@
     var kind = window.UIXDEVICES.kindOf(device);
     return device.w + 2 * EDGE[kind] + (kind === 'desk' && !isMonitor(device) ? 2 * BASE : 0);
   }
+  var BAR = 262;      /* the bar is 288 wide, and 30 is free between two devices */
   function rowsOf(list, room, gap) {
     var rows = [], big = function (device) { return device.group === 'desk' || device.group === 'tv'; };
     var sum = function (row) { return row.reduce(function (all, device) { return all + widthOf(device); }, 0); };
     var scale = function (row) { return Math.min(1, (room - gap * (row.length - 1) - 1) / sum(row)); };
     list.forEach(function (device) {
       var last = rows[rows.length - 1], more = last && last.concat(device);
-      if (more && (S.size === 'real' ? sum(more) + gap * (more.length - 1) <= room : scale(more) >= (more.some(big) ? 0.8 : 0.6))) rows[rows.length - 1] = more;
+      /* The bar above a device needs its own width too. */
+      var least = more && S.size !== 'real' ? Math.min.apply(null, more.map(widthOf)) * scale(more) : BAR;
+      if (more && least >= BAR && (S.size === 'real' ? sum(more) + gap * (more.length - 1) <= room : scale(more) >= (more.some(big) ? 0.8 : 0.6))) rows[rows.length - 1] = more;
       else rows.push([device]);
     });
     return rows.map(function (row) { return { list: row, scale: S.size === 'real' ? Math.min(1, (room - 1) / Math.max.apply(null, row.map(widthOf))) : scale(row) }; });
@@ -737,7 +742,7 @@
     if (first) S.dev = 'all';
     if (window.UIXBIG.on && where.device && has(devices, where.device)) window.UIXBIG.show(where.device);
     spots += 1;
-    spot = { n: spots, target: where.part, code: point.code, title: point.title, back: point.back, wanted: where.device, seen: {}, id: '', silent: point.silent };
+    spot = { n: spots, target: where.part, code: point.code, title: point.title, back: point.back, wanted: where.device, seen: {}, id: '', silent: point.silent, lost: point.lost };
     if (change) forgetAddress();
     if (change || first) render(first);
     ask();
@@ -764,7 +769,7 @@
     var best = ids.filter(function (id) { return rank(id) > 0.2; }).sort(function (a, b) { return rank(b) - rank(a); })[0];
     if (!best) {
       if (!late && ids.some(function (id) { return !(id in spot.seen); })) return;
-      var back = spot.back;
+      var back = spot.lost || spot.back;
       dropSpot();
       if (back) back(word('nowhere'));
       return;
@@ -841,6 +846,8 @@
       S.scr = message.screen;
       S.st = message.state || (changed ? '' : S.st);
       render();
+    } else if (message.type === 'places') {
+      window.UIXBIG.pins(id, message);
     } else if (message.type === 'where') {
       heard(id, message);
     } else if (message.type === 'key' || message.type === 'two') {
@@ -1315,7 +1322,7 @@
   window.UIXHOST = { S: S, set: set, render: render, report: report, get data() { return data; }, tool: tool, setTool: setTool, toolTheme: toolTheme, see: see, whereTexts: whereTexts, copyText: copyText,
     review: REVIEW, statusOf: statusOf, statusLabel: statusLabel, nice: nice, bar: bar, print: printBoard, devices: function () { return ordered(); },
     /* for the big view */
-    frames: function () { return frames; }, device: device0, real: real, lay: lay, widthOf: widthOf, isMonitor: isMonitor, EDGE: EDGE, tools: tools, ensure: ensure, settle: settle, placeSpot: placeSpot, choices: controls, refocus: keepFocus };
+    frames: function () { return frames; }, device: device0, real: real, lay: lay, widthOf: widthOf, isMonitor: isMonitor, EDGE: EDGE, tools: tools, ensure: ensure, settle: settle, placeSpot: placeSpot, drop: dropSpot, view: function () { return S; }, choices: controls, refocus: keepFocus };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else setTimeout(start, 0);
 })();

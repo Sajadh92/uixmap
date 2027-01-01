@@ -145,7 +145,7 @@
     /* The filters stand under the page head, as on every board. */
     if (boxes.length > 2) {
       $('uix-pick').replaceChildren(look.chips(page.sections.map(function (one) { return { id: one.id, label: one.title, n: (one.items || one.cards || (one.table || {}).rows || []).length || undefined }; }),
-        { all: w.all, clear: w.clear, name: w.show, count: function (n, m) { return w.shown.replace('{n}', n).replace('{m}', m); } }, chosen, function () {
+        { key: 'start', all: w.all, clear: w.clear, name: w.show, count: function (n, m) { return w.shown.replace('{n}', n).replace('{m}', m); } }, chosen, function () {
           boxes.forEach(function (box, i) { box.hidden = chosen.length > 0 && chosen.indexOf(page.sections[i].id) === -1; });
           var shown = boxes.filter(function (box) { return !box.hidden; });
           pair(shown);

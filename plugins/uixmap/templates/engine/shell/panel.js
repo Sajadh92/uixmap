@@ -63,7 +63,7 @@
       draw(groups(left));
       return [left.length, boards.length];
     };
-    var bar = look.chips(rows, { pin: state === list ? null : 'pin', all: w('all'), clear: w('clear'), name: w('statuses'), count: function (n, m) { return n === m ? w('every') : w('shown', { n: n, m: m }); } }, state.on, run);
+    var bar = look.chips(rows, { key: state === list ? 'menu' : 'index', pin: state === list ? null : 'pin', all: w('all'), clear: w('clear'), name: w('statuses'), count: function (n, m) { return n === m ? w('every') : w('shown', { n: n, m: m }); } }, state.on, run);
     input.addEventListener('input', function () { state.text = input.value; bar.redraw(); });
     return el('div', { class: 'uix-find' }, [el('label', { class: 'uix-q' }, [icon('search'), input]), bar]);
   }

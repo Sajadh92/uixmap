@@ -47,25 +47,41 @@
       shown += part.hidden ? 0 : 1;
     });
     pair(page);
-    var box = page.querySelector('[data-sections]');
+    var box = page.querySelector('.uix-chips[data-key="sections"]');
     if (!box) return;
-    box.querySelectorAll('[data-id]').forEach(function (button) {
-      window.UIXLOOK.press(button, button.dataset.id ? chosen.indexOf(button.dataset.id) !== -1 : !chosen.length);
-    });
-    if (box.getAttribute('role') === 'radiogroup') return;
-    box.querySelector('[data-clear]').hidden = !chosen.length;
-    box.querySelector('[role="status"]').parentNode.hidden = !chosen.length;
-    window.UIXLOOK.tally(box.querySelector('[role="status"]'), [shown, all], fill(box.dataset.count, shown, all));
+    light(box, chosen, shown, all);
+  }
+  /* The row of choices of a page, the same as on every board: {key, act, lang, name, rows: [{id, label, n}], all, total, chosen}. */
+  function row(given) {
+    var html = UIX.html, look = window.UIXLOOK, own = WORDS[given.lang], only = look.single(given.rows.length), one = only || look.alone(given.key);
+    var button = function (id, label, n) {
+      var on = id ? given.chosen.indexOf(id) !== -1 : !given.chosen.length;
+      return html`<button type="button" data-act="${given.act}" data-id="${id}"${UIX.raw(one ? ' role="radio" aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '"' : ' aria-pressed="' + on + '"')}><span>${label}</span>${n === undefined ? '' : html`<small>${n}</small>`}</button>`;
+    }, way = look.way(given.key, given.lang);
+    Array.prototype.forEach.call(way.children, function (two) { two.setAttribute('data-act', given.act); });
+    return html`<div class="uix-chips" data-key="${given.key}" role="${one ? 'radiogroup' : 'group'}" aria-label="${given.name}" data-count="${own.count}"><div class="uix-rail"><div class="uix-run" data-scroll-x="ok">${button('', given.all || own.all, given.total)}${given.rows.map(function (two) { return button(two.id, two.label, two.n); })}</div></div>${
+      only ? '' : html`<p hidden><span role="status"></span><button type="button" data-act="${given.act}" data-clear hidden aria-label="${own.clear}" title="${own.clear}">${UIX.raw(CLOSE)}</button></p>${UIX.raw(way.outerHTML)}`}</div>`;
+  }
+  /* The row after a press: what is lit, how many are shown, and the X. */
+  function light(box, chosen, shown, all) {
+    var one = window.UIXLOOK.single(box.querySelectorAll('[data-id]').length - 1) || window.UIXLOOK.alone(box.dataset.key), end = box.querySelector('p');
+    box.setAttribute('role', one ? 'radiogroup' : 'group');
+    box.querySelectorAll('[data-id]').forEach(function (button) { window.UIXLOOK.press(button, button.dataset.id ? chosen.indexOf(button.dataset.id) !== -1 : !chosen.length, one); });
+    if (!end) return;
+    end.hidden = end.querySelector('[data-clear]').hidden = !chosen.length;
+    window.UIXLOOK.tally(end.querySelector('[role="status"]'), [shown, all], fill(box.dataset.count, shown, all));
+  }
+  /* What is chosen after a press on any button of the row. */
+  function next(button, chosen) {
+    var look = window.UIXLOOK, box = button.closest('.uix-chips'), most = box.querySelectorAll('[data-id]').length - 1;
+    if (button.dataset.way) return look.turn(button, chosen);
+    if (button.hasAttribute('data-clear')) box.querySelector('[data-id=""]').focus();
+    return look.taken(button.dataset.id, chosen, look.single(most) || look.alone(box.dataset.key), most);
   }
   UIX.action('uix-pick', function (button) {
-    var id = button.dataset.id, at = chosen.indexOf(id), box = button.closest('.uix-chips');
-    if (!id) chosen = [];
-    else if (box.getAttribute('role') === 'radiogroup') chosen = [id];
-    else if (at === -1) chosen.push(id);
-    else chosen.splice(at, 1);
+    chosen = next(button, chosen);
     pick();
     window.UIXLOOK.layAll(document);
-    if (button.hidden) box.querySelector('[data-id=""]').focus();
   });
 
   /* A link to a place in a hidden section shows everything first. It runs before the frame follows the link. */
@@ -76,14 +92,10 @@
 
   /* given: {kind, say: speak(), lead, tools, blocks: [{id, code, title, lead, n, body, short}], none}. "short" is a section with little in it. */
   function page(given) {
-    var html = UIX.html, say = given.say, own = WORDS[say.lang], blocks = given.blocks, only = window.UIXLOOK.single(blocks.length);
-    var state = function (on) { return UIX.raw(only ? ' role="radio" aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '"' : ' aria-pressed="' + on + '"'); };
+    var html = UIX.html, say = given.say, own = WORDS[say.lang], blocks = given.blocks;
     return html`<main class="uix-ui uix-fluid t-${given.kind}-page" lang="${say.lang}" dir="${say.dir}">
       ${given.lead ? html`<p class="uix-page-lead">${given.lead}</p>` : ''}${given.tools || ''}
-      ${blocks.length > 1 ? html`<div class="uix-chips" data-sections role="${only ? 'radiogroup' : 'group'}" aria-label="${own.name}" data-count="${own.count}"><div class="uix-rail"><div class="uix-run">
-        <button type="button" data-act="uix-pick" data-id=""${state(true)}>${own.all}</button>${blocks.map(function (one) {
-          return html`<button type="button" data-act="uix-pick" data-id="${one.id}"${state(false)}><span>${one.chip || one.title}</span>${one.n === undefined ? '' : html`<small>${one.n}</small>`}</button>`;
-        })}</div></div>${only ? '' : html`<p hidden><span role="status"></span><button type="button" data-act="uix-pick" data-clear hidden aria-label="${own.clear}" title="${own.clear}">${UIX.raw(CLOSE)}</button></p>`}</div>` : ''}
+      ${blocks.length > 1 ? row({ key: 'sections', act: 'uix-pick', lang: say.lang, name: own.name, chosen: [], rows: blocks.map(function (one) { return { id: one.id, label: one.chip || one.title, n: one.n }; }) }) : ''}
       ${blocks.length ? '' : html`<p class="uix-none">${given.none || ''}</p>`}
       ${blocks.map(function (one) {
         var id = 't-' + given.kind + '-' + one.id;
@@ -96,7 +108,7 @@
     return UIX.html`class="uix-paper ${name || ''}" lang="${ctx.lang}" dir="${ctx.dir}" style="color-scheme:${theme.kind === 'dark' || theme.kind === 'dim' ? 'dark' : 'light'}"`;
   }
 
-  window.UIXPAGE = { speak: speak, page: page, paper: paper };
+  window.UIXPAGE = { speak: speak, page: page, paper: paper, row: row, light: light, next: next };
   if (window.MutationObserver && document.documentElement) {
     var ready = function () {
       new MutationObserver(function () { pick(); window.UIXLOOK.layAll(document); }).observe(document.body, { childList: true });
