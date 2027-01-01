@@ -84,6 +84,27 @@
     }
     return false;
   }
+  /* A bar that stays at an edge of the screen: no scroll brings out what another bar hides of it. */
+  function stays(bar) {
+    var style = getComputedStyle(bar), box = bar.getBoundingClientRect(), near = function (at, gap) { return gap !== 'auto' && Math.abs(at - parseFloat(gap)) < 2; };
+    return style.position === 'fixed' || style.position === 'sticky' && (near(box.top, style.top) || near(window.innerHeight - box.bottom, style.bottom));
+  }
+  function buried(node, x, y, out) {
+    if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) return;
+    var bar = chain(node).filter(stays)[0], hit = document.elementFromPoint(x, y), over = hit && chain(hit).filter(stays)[0];
+    if (!bar || !over || bar === over || bar.contains(over) || over.contains(bar) || over.getBoundingClientRect().height > window.innerHeight / 2) return;
+    out.add('touch', node, 'always behind another bar that stays on the screen, so it can never be pressed');
+  }
+  /* How far a press still lands on the control, along one line through its middle. */
+  function reach(node, x, y, across, down, min, page, high) {
+    return [-1, 1].reduce(function (sum, way) {
+      for (var step = 0, px, py; step < min; step += 2) {
+        px = x + way * across * (step + 2); py = y + way * down * (step + 2);
+        if (probe(node, px, py, page, high) === 0 && !underBar(node, px, py)) break;
+      }
+      return sum + step;
+    }, 0);
+  }
   function touch(node, style, ctx, out) {
     if (within(node, '[aria-hidden="true"],[inert]') || inSentence(node, style)) return;
     var box = node.getBoundingClientRect(), page = pageBox(), high = window.innerHeight;
@@ -92,14 +113,16 @@
     var x = box.left + box.width / 2, y = box.top + box.height / 2;
     var centre = probe(node, x, y, page, high);
     /* A control that is out of view, or covered by a sheet, cannot be pressed now. */
-    if (centre !== 1) { out.unmeasured += 1; return; }
+    if (centre !== 1) { buried(node, x, y, out); out.unmeasured += 1; return; }
     var around = [probe(node, x - half, y, page, high), probe(node, x + half, y, page, high),
       probe(node, x, y - half, page, high), probe(node, x, y + half, page, high)];
     var big = box.width >= min && box.height >= min;
     /* The last choice in sight of a rail stands half under "+4", which brings it in on a press. */
     if (big && within(node, '.uix-run')) { out.unmeasured += 1; return; }
-    /* A control of a good size that is half under a sticky bar is free again after a small scroll. */
-    if (around.indexOf(0) !== -1 && big && [[-half, 0], [half, 0], [0, -half], [0, half]].every(function (step, at) {
+    /* The part that answers may be larger than the box, such as a whole row whose name is the button. */
+    if (around.indexOf(0) !== -1 && !big && Math.min(reach(node, x, y, 1, 0, min, page, high), reach(node, x, y, 0, 1, min, page, high)) >= min - 2) return;
+    /* A control that is half under a sticky bar is free again after a small scroll. */
+    if (around.indexOf(0) !== -1 && [[-half, 0], [half, 0], [0, -half], [0, half]].every(function (step, at) {
       return around[at] !== 0 || underBar(node, x + step[0], y + step[1]);
     })) { out.unmeasured += 1; return; }
     if (around.indexOf(0) !== -1) {
@@ -544,6 +567,8 @@
       var box = node.getBoundingClientRect();
       filled.push({ node: node, left: box.left, right: box.right });
     });
+    /* What stands on the stage is measured by itself, and here it only counts as a place that is used. */
+    document.querySelectorAll('.stage').forEach(function (stage) { var box = stage.getBoundingClientRect(); if (box.height) filled.push({ node: stage, left: box.left, right: box.right }); });
     headings(nodes, out);
     covered(texts.filter(function (node) { return !floats(node, styleOf) && !within(node, 'svg,.uix-past,.uix-pins,.uix-spot'); }), out);
     emptySide(nodes, filled, styleOf, out);
@@ -561,6 +586,22 @@
     heading(out);
     var heads = document.querySelectorAll('h1');
     if (heads.length !== 1) out.add('order', heads[1] || document.body, 'the page has ' + heads.length + ' main headings, it needs one');
+  }
+
+  /* A common word split over two lines without a hyphen: the box is too narrow for its words. */
+  function broken(node, style, out) {
+    if (!/anywhere|break-word/.test(style.overflowWrap + style.wordBreak) || rows(node).length < 2 || within(node, 'code,pre,[data-fixed]')) return;
+    Array.prototype.some.call(node.childNodes, function (child) {
+      if (child.nodeType !== 3) return false;
+      var find = /[A-Za-z\u00C0-\u024F\u0620-\u06FF]{2,16}/g, word, range = document.createRange();
+      while ((word = find.exec(child.nodeValue))) {
+        if (/\S/.test(child.nodeValue.charAt(word.index - 1) + child.nodeValue.charAt(find.lastIndex)) && /[\w@/._-]/.test(child.nodeValue.charAt(word.index - 1) + child.nodeValue.charAt(find.lastIndex))) continue;
+        range.setStart(child, word.index); range.setEnd(child, find.lastIndex);
+        var tops = Array.prototype.map.call(range.getClientRects(), function (box) { return box.top; });
+        if (Math.max.apply(null, tops) - Math.min.apply(null, tops) > 4) { out.add('cut', node, 'the word "' + word[0] + '" is split over two lines'); return true; }
+      }
+      return false;
+    });
   }
 
   /* A value that the code never turned into words. */
@@ -589,10 +630,12 @@
         touch(node, style, ctx, out);
         if (!within(node, '[aria-hidden="true"],[inert]') && !named(node)) out.add('name', node, 'a control without a name');
       }
-      if (ownText(node)) {
+      /* Words kept for a screen reader only, also deep inside the box that hides them, are not looked at. */
+      if (ownText(node) && !chain(node).slice(1).some(function (one) { return hiddenText(one, styleOf(one)); })) {
         cutText(node, styleOf, seen, out);
         contrast(node, style, styleOf, out);
         codeWord(node, out);
+        broken(node, style, out);
       }
       if (ctx.device.safe && (ownText(node) || node.matches(CONTROLS)) && !hiddenText(node, style)) system(node, node.getBoundingClientRect(), floats(node, styleOf), ctx, out);
       sideways(node, style, out);

@@ -2,6 +2,8 @@
    node tools/tests/browser/layout.js FOLDER [name] [width,width]   Needs Playwright with Chromium. Prints one line for each kind of fault, and "clean" when there is none. */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const root = path.resolve(process.argv[2]), only = process.argv[3], widths = (process.argv[4] || '1920,1440,1200,1024,820,390').split(',').map(Number);
+/* A board of an interface, whatever the project calls it. */
+const isPage = one => !/^(?:shared--|start--|index\b)/.test(one);
 const faults = new Map();
 const tell = (text, where) => { const key = text.replace(/\d+(\.\d+)?/g, '#'); if (!faults.has(key)) faults.set(key, { text, places: [] }); faults.get(key).places.push(where); };
 
@@ -17,7 +19,7 @@ const places = () => [...document.querySelectorAll('.uix-nav,.uix-gear,#uix-own 
   let pages = 0, presses = 0;
   for (const name of fs.readdirSync(root).filter(one => !only || only === 'all' || one === only)) {
     const dist = path.join(root, name, 'design/dist'), all = fs.readdirSync(dist).filter(one => one.endsWith('.html'));
-    const boards = all.filter(one => /^app--/.test(one)), some = [...boards.slice(0, 4), ...boards.slice(-1), ...all.filter(one => !/^app--/.test(one))].filter((one, at, list) => list.indexOf(one) === at);
+    const boards = all.filter(one => isPage(one)), some = [...boards.slice(0, 4), ...boards.slice(-1), ...all.filter(one => !isPage(one))].filter((one, at, list) => list.indexOf(one) === at);
     for (const width of widths) for (const lang of ['en', 'ar']) {
       const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width < 700, isMobile: width < 700 });
       const page = await context.newPage(), boxes = new Set();
@@ -73,7 +75,7 @@ const places = () => [...document.querySelectorAll('.uix-nav,.uix-gear,#uix-own 
           return out;
         })).forEach(text => tell(text, where()));
         /* Pressing any choice moves no group before it, and no group at all on a wide window. */
-        if (/^app--/.test(file) && file === some[Math.min(1, some.length - 1)] || name === 'steps-differ') {
+        if (isPage(file) && file === some[Math.min(1, some.length - 1)] || name === 'steps-differ') {
           const before = await page.evaluate(places), count = await page.locator('#wb .seg button:visible').count();
           for (let at = 0; at < Math.min(count, 40); at += 1) {
             const button = page.locator('#wb .seg button:visible').nth(at);

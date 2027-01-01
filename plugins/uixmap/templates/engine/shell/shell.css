@@ -212,6 +212,7 @@ div.uix-row > b{color:var(--wb-muted);font-weight:450}
 .uix-host .uix-turn[aria-pressed="true"]{border-color:var(--wb-on);background:var(--wb-on);color:var(--wb-on-fg)}
 .uix-devbar{display:flex;flex:none;align-items:stretch;box-sizing:border-box;inline-size:min(288px,100vw - 24px);block-size:50px;border:1px solid var(--wb-edge);border-radius:13px;background:var(--wb-card);color:var(--wb-fg)}
 .uix-host .uix-devbar .uix-turn{flex:none;inline-size:40px;min-inline-size:40px;block-size:auto;border:0;border-radius:0;background:none}
+@media (max-width:700px){.uix-host .uix-devbar .uix-turn{inline-size:44px;min-inline-size:44px}}
 .uix-host .uix-devbar .uix-turn + *{border-inline-start:1px solid var(--wb-edge)}
 .uix-host .uix-devbar .uix-pick + .uix-turn{border-inline-start:1px solid var(--wb-edge)}
 .uix-host .uix-devbar > :first-child{border-start-start-radius:12px;border-end-start-radius:12px}

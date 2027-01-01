@@ -189,6 +189,12 @@ class ShellObeysTheRules(unittest.TestCase):
         for word in ("'wall'", "'stuck'", "'number'"):
             self.assertIn(word, SCRIPTS["selfcheck.js"])
 
+    def test_what_a_page_hides_or_breaks_is_reported(self):
+        for part in ("function buried(", "function broken(", "function reach("):
+            self.assertIn(part, SCRIPTS["selfcheck.js"])
+        self.assertIn("uix-soon", SCRIPTS["frame.js"], "a board nobody began says so, and is not an error")
+        self.assertRegex(SCRIPTS["look.js"], r"all === null", "the sum of a filter row counts whole numbers only")
+
     def test_bd51_the_sides_of_a_folded_sheet_are_counted_together(self):
         self.assertIn("function seams(", SCRIPTS["selfcheck.js"])
         self.assertRegex(SCRIPTS["look.js"], r"fold\(Array\.prototype\.slice\.call\(box\.querySelectorAll\('\.uix-head-t,\.uix-head-n li,\.uix-head-l'")

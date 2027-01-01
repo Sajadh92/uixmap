@@ -249,6 +249,10 @@
     var board = frameData.board || {}, page = ctx.page;
     if (!page) {
       var engine = kinds.template[board.kind];
+      if (!engine && !(frameData.screens || []).length) {
+        var soon = /^(ar|fa|ur|ckb)/.test(ctx.lang) ? ['هذه اللوحة لم تبدأ بعد', 'تظهر شاشاتها هنا عندما تُرسم.'] : ['This board has not begun yet', 'Its screens show here once they are drawn.'];
+        return { html: '<div class="uix-soon" dir="auto" data-fixed><b>' + soon[0] + '</b>' + soon[1] + '</div>', done: true };
+      }
       if (!engine) throw new Error('No page is set for the screen "' + ctx.screen + '".');
       return { html: String(engine({ id: board.id, props: {} }, ctx)), done: true };
     }

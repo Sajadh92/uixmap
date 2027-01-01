@@ -5,8 +5,8 @@
   var $ = function (id) { return document.getElementById(id); }, root = document.documentElement, look = window.UIXLOOK, el = look.el;
   var raw = $('doc-data').textContent, data = JSON.parse(raw), row, page, first = data.project.barLang;
   var WORDS = {
-    en: { all: 'All', clear: 'Clear', show: 'Show only', sections: 'Sections', shown: '{n} of {m}', unknown: 'Not known yet', unsure: 'Not sure', open: 'Not answered', proposed: 'Waiting for your answer', chosen: 'You chose this one', empty: 'Nothing is written here.', source_one: '1 source', source_other: '{n} sources' },
-    ar: { all: 'الكل', clear: 'مسح', show: 'عرض', sections: 'الأقسام', shown: '{n} من {m}', unknown: 'لا نعرفه بعد', unsure: 'غير متأكدين', open: 'بلا جواب', proposed: 'تنتظر جوابك', chosen: 'اخترت هذا', empty: 'لم يُكتب شيء هنا.', source_one: 'مصدر واحد', source_two: 'مصدران', source_few: '{n} مصادر', source_other: '{n} مصدرا' }
+    en: { all: 'All', clear: 'Clear', show: 'Show only', sections: 'Sections', shown: '{n} of {m}', unknown: 'Not known yet', unsure: 'Not sure', open: 'Not answered', proposed: 'Waiting for your answer', chosen: 'You chose this one', empty: 'Nothing is written here.', said: 'Your words', source_one: '1 source', source_other: '{n} sources' },
+    ar: { all: 'الكل', clear: 'مسح', show: 'عرض', sections: 'الأقسام', shown: '{n} من {m}', unknown: 'لا نعرفه بعد', unsure: 'غير متأكدين', open: 'بلا جواب', proposed: 'تنتظر جوابك', chosen: 'اخترت هذا', empty: 'لم يُكتب شيء هنا.', said: 'من كلامك', source_one: 'مصدر واحد', source_two: 'مصدران', source_few: '{n} مصادر', source_other: '{n} مصدرا' }
   }, w;
 
   function nice(text) { return look.nice(text, data.project.barLang); }
@@ -21,7 +21,8 @@
     var out = marks(all.filter(function (one) { return !isSource(one); }));
     return from.length ? out.concat(el('details', { class: 'uix-from' }, [el('summary', { text: (w[form] || w.source_other).replace('{n}', from.length) })].concat(marks(from)))) : out;
   }
-  function marks(list) { return list.map(function (one) { return el('span', { class: 'uix-code', dir: 'ltr' }, [/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(one) ? el('i', { class: 'uix-dot', 'aria-hidden': 'true', style: 'background:' + one }) : null, one]); }); }
+  /* What the owner said is a sentence, not a piece of code. */
+  function marks(list) { return list.map(function (one) { var said = /^user:\s*(.+)$/.exec(one); return said ? el('span', { class: 'uix-said' }, [el('small', { text: w.said }), ' ', el('q', { dir: 'auto', text: said[1] })]) : el('span', { class: 'uix-code', dir: 'ltr' }, [/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(one) ? el('i', { class: 'uix-dot', 'aria-hidden': 'true', style: 'background:' + one }) : null, one]); }); }
   function tag(name) { return name ? el('span', { class: 'uix-st', 'data-st': name === 'chosen' ? 'approved' : 'proposed', text: w[name] || name }) : null; }
   function cell(one) {
     if (typeof one === 'string') return [words(one)];
@@ -80,7 +81,7 @@
     return el('section', { class: 'uix-sec', id: 's-' + one.id, 'data-wide': wide }, [one.plain ? null : el('header', {}, [words(one.title, 'h2')]), one.plain ? null : under(one.note),
       one.text ? el('p', { class: 'uix-none', text: one.text }) : null,
       one.items && !one.items.length ? el('p', { class: 'uix-none', text: w.empty }) : null,
-      one.items && one.items.length ? el('ul', { class: 'uix-lines' }, one.items.map(function (item) { return el('li', {}, [words(item.text), item.tag ? ' ' : null, tag(item.tag)].concat(codes(item.code))); })) : null,
+      one.items && one.items.length ? el('ul', { class: 'uix-lines' }, one.items.map(function (item) { var from = codes(item.code); return el('li', {}, [el('div', {}, [words(item.text), item.tag ? ' ' : null, tag(item.tag)]), from.length ? el('div', { class: 'uix-where' }, from) : null]); })) : null,
       one.cards ? el('div', { class: 'uix-cards' }, one.cards.map(card)) : null, one.table ? table(one.table) : null, frame]);
   }
 

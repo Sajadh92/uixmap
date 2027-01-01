@@ -285,9 +285,11 @@
       var sizes = sorted('--type-size-'), weights = sorted('--type-weight-');
       var sentence = function (id) { return SENTENCES[id] || ((data.strings || {})[id] || {})[Object.keys((data.strings || {})[id] || {})[0]] || SENTENCES.en; };
       var brief = function (id) { return sentence(id).split(':')[0]; }, both = langs.length ? langs.slice(0, 3) : [{ id: ctx.lang, dir: ctx.dir, label: ctx.lang }];
-      var line = function (one, style) { return html`<span lang="${one.id}" dir="${one.dir}" style="font-family:${langRead(one.id, '--type-family')};line-height:${langRead(one.id, '--type-leading')};${style}">${brief(one.id)}</span>`; };
+      /* A size for a wall needs one large figure to be judged. A sentence of it would fill the board. */
+      var fit = function (id, px) { return px >= 80 ? '128' : px >= 40 ? brief(id).split(' ').slice(0, 2).join(' ') : brief(id); };
+      var line = function (one, style, px) { return html`<span lang="${one.id}" dir="${one.dir}" style="font-family:${langRead(one.id, '--type-family')};line-height:${langRead(one.id, '--type-leading')};${style}">${fit(one.id, px)}</span>`; };
       return html`<h3>${w('sizes')}</h3><ul class="uix-box t-system-sizes">${sizes.slice().reverse().map(function (name) {
-        return html`<li><p>${code(short(name, '--type-size-'))}${quiet(size(name))}</p><div ${paper('t-system-lines')}>${both.map(function (one) { return line(one, 'font-size:var(' + name + ')'); })}</div></li>`;
+        return html`<li><p>${code(short(name, '--type-size-'))}${quiet(size(name))}</p><div ${paper('t-system-lines')}>${both.map(function (one) { return line(one, 'font-size:var(' + name + ')', amount(name)); })}</div></li>`;
       })}</ul><h3>${w('weights')}</h3><div data-even="260">${weights.map(function (name) {
         return html`<div class="uix-box t-system-cell"><div ${paper('t-system-weight')}><span style="font-weight:var(${name})">${brief(ctx.lang)}</span></div><span class="t-system-row">${code(short(name, '--type-weight-'))}${quiet(read(name))}</span></div>`;
       })}</div><h3>${w('langs')}</h3><div data-even="260">${langs.map(function (one) {

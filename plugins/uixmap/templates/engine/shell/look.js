@@ -303,7 +303,7 @@
     /* "All" means that nothing is singled out. The row is never without a choice: taking the last one away, or the cross, returns to "All" (BD53). */
     if (only && chosen.length > 1) chosen.length = 0;
     var said = el('span', { role: 'status' }), clear = el('button', { type: 'button', 'data-clear': true, 'aria-label': words.clear, title: words.clear }, [icon('close')]), end = el('p', {}, [said, clear]);
-    var sum = rows.reduce(function (all, row) { return all === null || row.n === undefined ? null : all + Number(row.n); }, 0);
+    var sum = rows.reduce(function (all, row) { return all === null || !/^\d+$/.test(String(row.n)) ? null : all + Number(row.n); }, 0);      /* "2/3" has no sum */
     var buttons = [el('button', { type: 'button', 'data-id': '' }, [words.all, sum === null ? null : el('small', { text: words.total === undefined ? sum : words.total })])].concat(rows.map(function (row) {
       return el('button', { type: 'button', 'data-id': row.id, 'data-st': row.st }, [row.st ? mark(row.st, undefined, words.pin) : null, el('span', { dir: 'auto', text: row.label }), row.n === undefined ? null : el('small', { text: row.n })]);
     }));

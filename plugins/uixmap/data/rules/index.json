@@ -1,7 +1,7 @@
 {
  "version": "2026-12-28",
  "source_date": "2026-12-28",
- "hash": "a84bbb0b7268d9945b319b333db81845c4d3141339500a28617d7f91643c9447",
+ "hash": "f9835496e36b8f9ba1e0dfa84653e8a27a52141d473cb0f22436e837c197a574",
  "counts": {
   "rules": 702,
   "groups": 21,
@@ -356,7 +356,7 @@
   {"id":"NV28","g":"NV","level":"optional","guard":false,"about":{"part":["shell","nav"]},"when":{},"suits":{"screen":["phone"],"job":["read"],"shape":["visual","prose"]},"h":"b1b355b0a038"},
   {"id":"NV29","g":"NV","level":"recommended","guard":false,"about":{"part":["nav","list"]},"when":{"volume":["many","huge"]},"suits":{"screen":["phone"],"job":["browse"],"input":["touch"],"shape":["feed"]},"h":"9d4bc0060f37"},
   {"id":"NV30","g":"NV","level":"optional","guard":false,"about":{"part":["nav"]},"when":{},"suits":{"habit":["rare"],"job":["browse"],"pull":["choice"]},"h":"63723ad2e5e3"},
-  {"id":"NV31","g":"NV","level":"recommended","guard":false,"about":{"part":["shell","space"]},"when":{},"suits":{"host":["web","app-mobile"],"screen":["phone"]},"h":"a12db227a220"},
+  {"id":"NV31","g":"NV","level":"recommended","guard":false,"about":{"part":["shell","space"]},"when":{},"suits":{"host":["web","app-mobile"],"screen":["phone"]},"h":"a703446a8fc7"},
   {"id":"NV32","g":"NV","level":"recommended","guard":false,"about":{"part":["shell","nav"]},"when":{},"suits":{"habit":["rare"],"job":["track","read"],"shape":["records","tree"]},"h":"92e9af79db33"},
   {"id":"NV33","g":"NV","level":"recommended","guard":false,"x":"wcag","about":{"part":["shell","status"]},"when":{},"suits":{"stakes":["costly"],"pull":["duty"],"people":["shared","roles"],"job":["enter"],"shape":["periods"]},"h":"fe171db37825"},
   {"id":"NV34","g":"NV","level":"recommended","guard":false,"about":{"part":["nav","picker"]},"when":{},"suits":{"job":["plan","track"],"shape":["grid","periods"],"pull":["duty"]},"h":"52752267120b"},
@@ -760,7 +760,7 @@
   {"id":"DT55","g":"DT","level":"recommended","guard":false,"about":{"part":["media","card"]},"when":{},"suits":{"job":["browse"],"pull":["choice"],"shape":["visual"],"screen":["phone"]},"h":"7635a823d3d3"},
   {"id":"DT56","g":"DT","level":"recommended","guard":false,"about":{"part":["card"]},"when":{},"suits":{"job":["browse","read"],"people":["roles"],"host":["web"]},"h":"cb4ed71eb522"},
   {"id":"DT57","g":"DT","level":"recommended","guard":false,"about":{"part":["list","table"],"job":["bulk"]},"when":{"volume":["many","huge"]},"suits":{"stakes":["costly"],"pull":["duty"]},"h":"5b36e2688cea"},
-  {"id":"DT58","g":"DT","level":"recommended","guard":false,"about":{"part":["card","list"]},"when":{},"suits":{"job":["track","compare"],"pull":["duty"]},"h":"80c0a2a380d0"},
+  {"id":"DT58","g":"DT","level":"recommended","guard":false,"about":{"part":["card","list"]},"when":{},"suits":{"job":["track","compare"],"pull":["duty"]},"h":"a9724a06ce27"},
   {"id":"DT59","g":"DT","level":"recommended","guard":false,"about":{"part":["card","layout"],"job":["track"]},"when":{},"suits":{"job":["approve"],"pull":["duty"],"habit":["heavy"]},"h":"cf5f0c683fa8"},
   {"id":"DT60","g":"DT","level":"recommended","guard":false,"about":{"part":["card","status"],"job":["track"]},"when":{},"suits":{"job":["track","approve"],"volume":["many"]},"h":"9101c0768c16"},
   {"id":"SR1","g":"SR","level":"recommended","guard":false,"about":{"part":["search"]},"when":{},"suits":{"job":["find"],"volume":["huge"],"net":["weak"],"shape":["records"]},"h":"0c9db6eaae07"},
