@@ -1,9 +1,9 @@
 {
  "version": "2026-12-28",
  "source_date": "2026-12-28",
- "hash": "c1abd43fd5227915b7c77d9d86c49993bdd9dce79aa0eb2ff032d772c66ea54e",
+ "hash": "1dbc499c8841e55ad84842a5430d5dec9310cc788f7bcb0212363ac170f6fd47",
  "counts": {
-  "rules": 699,
+  "rules": 700,
   "groups": 21,
   "core": 32,
   "guard": 18,
@@ -155,8 +155,8 @@
    "en": "Lists, tables and cards",
    "ar": "القوائم والجداول والبطاقات",
    "file": "DT.json",
-   "rules": 59,
-   "bytes": 43301
+   "rules": 60,
+   "bytes": 44500
   },
   {
    "id": "SR",
@@ -760,6 +760,7 @@
   {"id":"DT57","g":"DT","level":"recommended","guard":false,"about":{"part":["list","table"],"job":["bulk"]},"when":{"volume":["many","huge"]},"suits":{"stakes":["costly"],"pull":["duty"]},"h":"5b36e2688cea"},
   {"id":"DT58","g":"DT","level":"recommended","guard":false,"about":{"part":["card","list"]},"when":{},"suits":{"job":["track","compare"],"pull":["duty"]},"h":"80c0a2a380d0"},
   {"id":"DT59","g":"DT","level":"recommended","guard":false,"about":{"part":["card","layout"],"job":["track"]},"when":{},"suits":{"job":["approve"],"pull":["duty"],"habit":["heavy"]},"h":"cf5f0c683fa8"},
+  {"id":"DT60","g":"DT","level":"recommended","guard":false,"about":{"part":["card","status"],"job":["track"]},"when":{},"suits":{"job":["track","approve"],"volume":["many"]},"h":"9101c0768c16"},
   {"id":"SR1","g":"SR","level":"recommended","guard":false,"about":{"part":["search"]},"when":{},"suits":{"job":["find"],"volume":["huge"],"net":["weak"],"shape":["records"]},"h":"0c9db6eaae07"},
   {"id":"SR2","g":"SR","level":"recommended","guard":false,"about":{"part":["filter"]},"when":{},"suits":{"job":["browse","compare"],"volume":["many","huge"],"stakes":["undoable"]},"h":"fdc1071d49d8"},
   {"id":"SR3","g":"SR","level":"recommended","guard":false,"about":{"part":["filter","picker"]},"when":{},"suits":{"volume":["huge"],"shape":["records"],"job":["browse","track"]},"h":"fcf8d73dda04"},

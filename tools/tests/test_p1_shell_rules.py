@@ -27,7 +27,7 @@ class ShellObeysTheRules(unittest.TestCase):
     def test_every_rule_named_here_exists(self):
         with open(os.path.join(ROOT, "data", "rules", "index.json"), encoding="utf-8") as fh:
             known = {one["id"] for one in json.load(fh)["rules"]}
-        self.assertEqual(set(), {"ST10", "ST49", "LY45", "AC52", "CL27", "CL10", "DT1", "DT42", "LK13", "BD39", "BD41", "BD45", "BD46", "BD47", "BD48", "BD49", "BD50", "BD51", "BD52", "BD53", "BD54", "BD55", "BD56", "BD57", "BD58", "BD59", "BD60", "BD61", "SR45", "LY46", "NV36"} - known)
+        self.assertEqual(set(), {"ST10", "ST49", "LY45", "AC52", "CL27", "CL10", "DT1", "DT42", "DT60", "LK13", "BD39", "BD41", "BD45", "BD46", "BD47", "BD48", "BD49", "BD50", "BD51", "BD52", "BD53", "BD54", "BD55", "BD56", "BD57", "BD58", "BD59", "BD60", "BD61", "SR45", "LY46", "NV36"} - known)
 
     def test_st10_a_message_stands_at_the_top_centre(self):
         news = block(".uix-news")
@@ -111,6 +111,10 @@ class ShellObeysTheRules(unittest.TestCase):
 
     def test_dt42_the_sorted_column_says_so(self):
         self.assertIn("'aria-sort'", SCRIPTS["map.js"])
+
+    def test_dt60_a_bar_of_progress_has_no_holes(self):
+        self.assertIn("list.filter(ok).concat(", SCRIPTS["map.js"])
+        self.assertIn("holes(out)", SCRIPTS["selfcheck.js"])
 
     def test_lk13_a_card_uses_both_sides(self):
         self.assertIn("grid-template-columns:38px minmax(0,1fr) auto 18px", block(".uix-board > span"))

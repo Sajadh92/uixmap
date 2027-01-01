@@ -404,6 +404,10 @@
       if (box.width > 160 && box.height > 28 && (style.borderTopWidth !== '0px' || !/^rgba\(0, 0, 0, 0\)$/.test(style.backgroundColor))) out.add('empty', node, 'a box with nothing in it');
     });
   }
+  /* A bar of progress fills from the start, and what is empty stands at the end (DT60). */
+  function holes(out) {
+    document.querySelectorAll('.uix-pills').forEach(function (bar) { if (bar.querySelector('i:not([data-on]) + i[data-on]')) out.add('number', bar, 'a hole in the bar of progress: the full parts come first'); });
+  }
   /* Sides of one folded sheet that meet have the same height where they meet (BD51). Read from what is drawn, not from how it was made. */
   function seams(out) {
     var long = function (text, size) {
@@ -527,6 +531,7 @@
     stuck(texts, styleOf, out);
     blank(nodes, styleOf, out);
     seams(out);
+    holes(out);
     choices(out);
     devices(out);
     heading(out);

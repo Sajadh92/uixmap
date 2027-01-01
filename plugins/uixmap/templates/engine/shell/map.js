@@ -37,9 +37,11 @@
     return w(words['count_' + form] ? 'count_' + form : 'count_other', { n: n });
   }
   function done(list) { return list.filter(function (one) { return panel.status(one) === 'approved'; }).length; }
-  /* One pill is one board: full when it is approved, empty when it is not. Never half. */
+  /* One pill is one board: full when it is approved, empty when it is not. Never half. The full ones come first, so the bar fills from the start and has no holes (DT60). */
   function pills(list) {
-    return el('span', { class: 'uix-pills', 'aria-hidden': 'true', 'data-many': list.length > 24 }, list.map(function (one) { return el('i', { 'data-on': panel.status(one) === 'approved', title: one.title + ': ' + host.bar('status.' + panel.status(one)) }); }));
+    var ok = function (one) { return panel.status(one) === 'approved'; };
+    list = list.filter(ok).concat(list.filter(function (one) { return !ok(one); }));
+    return el('span', { class: 'uix-pills', 'aria-hidden': 'true', 'data-many': list.length > 24 }, list.map(function (one) { return el('i', { 'data-on': ok(one), title: one.title + ': ' + host.bar('status.' + panel.status(one)) }); }));
   }
 
   function figures(boards) {

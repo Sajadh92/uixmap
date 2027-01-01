@@ -61,7 +61,7 @@ Or call a skill by name: `/uixmap:uixmap`, `/uixmap:uixmap-board`, `/uixmap:uixm
 | Part | What it does |
 | --- | --- |
 | 3 skills, 11 agents | Plan, read, move a finished design in, draw the look, design, write the words in the dialect you chose, review, change a setting |
-| 699 design rules, 169 page and component recipes | Matched to your product by its users, tasks and risks. In English and Arabic |
+| 700 design rules, 169 page and component recipes | Matched to your product by its users, tasks and risks. In English and Arabic |
 | 20 starter components, 3 starter pages | Working keyboard use, right to left and dark theme. They must be redesigned for your product |
 | Exports | Tokens for CSS, Tailwind, Dart, Swift, Kotlin and JSON. Texts for developers. PDF of a board |
 
