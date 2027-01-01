@@ -101,6 +101,15 @@ class TheBoards(unittest.TestCase):
         spoken.add(self.project, {LINE: {"en": "The manager sees the orders here."}})
         self.assertEqual(sign(), was)
 
+    def test_the_kinds_of_devices_have_a_name_in_arabic(self):
+        import build
+        uixlib.write_json(self.project.path("data", "viewports.json"), {"v": 1, "devices": [{"id": "pad", "label": "Tablet", "w": 834, "h": 1210, "touch": True, "touchMin": 44, "group": "hand"}]})
+        self.assertEqual(build.Source(self.project).devices[0]["labels"], {"ar": "جهاز لوحي"})       # an old project has no names there
+        with open(os.path.join(ROOT, "scripts", "build.py"), encoding="utf-8") as fh:
+            self.assertIn('**translated(d, "labels")) for d in devices]', fh.read())
+        with open(os.path.join(ROOT, "templates", "engine", "shell", "host.js"), encoding="utf-8") as fh:
+            self.assertIn("data.axes, data.devices,", fh.read())
+
     def test_a_wrong_list_is_refused(self):
         with self.assertRaises(ValueError):
             spoken.add(self.project, {LINE: "Here"})

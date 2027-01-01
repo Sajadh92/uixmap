@@ -80,7 +80,7 @@
     data.project.barDir = lang === first ? data.project.barDir : /^(ar|ckb|fa|he|ur|ps|sd|ug|yi|dv)\b/.test(lang) ? 'rtl' : 'ltr';
     look.spoken(data, (data.words || {})[lang]);
     board = data.board || {};
-    [data.project, board, data.nav, data.screens, data.axes, (data.spec || {}).contents].forEach(function (one) { look.rename(one, lang); });
+    [data.project, board, data.nav, data.screens, data.axes, data.devices, (data.spec || {}).contents].forEach(function (one) { look.rename(one, lang); });
     /* The number of a board is its place in the list, so it is the same here, in the list and on the index. */
     var mine = look.gather(data.nav || {}).filter(function (one) { return one.current; })[0];
     if (mine) { board.step = mine.step; board.part = mine.part; board.title = mine.title; }

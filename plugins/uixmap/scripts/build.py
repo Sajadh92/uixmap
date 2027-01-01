@@ -614,7 +614,7 @@ class Content:
             devices = [d for d in self.source.devices if d["id"] in wanted]
         keys = ("id", "label", "w", "h", "touch", "touchMin", "group")
         self.projected["interfaces.json"] = used
-        return [{k: d.get(k) for k in keys} for d in devices], (own or {}).get("roles") or []
+        return [dict({k: d.get(k) for k in keys}, **translated(d, "labels")) for d in devices], (own or {}).get("roles") or []
 
     def _rules(self):
         """(rules of this board in full, JSON of `rules.py spec` or None)."""

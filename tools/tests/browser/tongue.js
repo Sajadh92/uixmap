@@ -11,6 +11,7 @@ const look = ([lang, main]) => {
   const names = new Set(Array.from(document.querySelectorAll('.uix-pair button,button.uix-pair,.uix-texts th')).map(one => one.textContent.trim()).concat(['العربية', 'English']));
   const wrong = text => {
     if (lang === 'en') return arabic.test(text);
+    if (/^(?:Tablet|Laptop|TV|Light|Dark|All|None|Yes|No)$/.test(text)) return true;      /* one word is enough when it is ours */
     if (arabic.test(text)) return false;
     return (text.replace(/\bpx\b/g, ' ').replace(/\S*[\d/_.:{}<>@#\\\-]\S*/g, ' ').match(/(?<![\w-])[a-z]{2,}(?![\w-])/g) || []).length >= 2;
   };

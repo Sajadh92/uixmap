@@ -101,6 +101,7 @@
     data.project.barDir = lang === first ? data.project.barDir : lang === 'ar' ? 'rtl' : 'ltr';
     look.rename(data.project, lang);
     look.rename(data.nav, lang);
+    look.rename(data.devices, lang);
     row = look.gather(data.nav).filter(function (one) { return one.current; })[0];
     row.line = (row.lines || {})[lang] || row.line;
     page = data.pages[lang] || data.pages.en;
