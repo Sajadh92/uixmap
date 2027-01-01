@@ -103,7 +103,9 @@
         if (!head || !at.height) return;
         seat(part, head, wide);
         part.style.setProperty('--_s2', first + (getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0) + 'px');
-        if (at.top <= first + 30 && at.bottom > first + 10) now = part.id;
+        part.toggleAttribute('data-stuck', getComputedStyle(head).position === 'sticky' && at.top < first - 1);
+        part.toggleAttribute('data-gone', getComputedStyle(head).position === 'sticky' && at.top < first && at.bottom < first + head.offsetHeight);
+        if (at.top <= first + 30 && at.bottom > first + 60) now = part.id;
       });
       if (row) mark(row, now);
     });

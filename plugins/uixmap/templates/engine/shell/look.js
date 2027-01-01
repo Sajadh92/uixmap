@@ -158,7 +158,7 @@
         var both = [el('b', { text: one[0] }), el('span', { text: one[1] })];
         return el('li', {}, one[2] ? [el('a', { href: one[2] }, both)] : both);
       })) : null,
-      given.link ? el('a', { class: 'uix-head-l', href: given.link.file }, [el('span', {}, [el('small', { text: given.link.over }), el('b', { dir: 'auto', text: given.link.title })]), icon('next')]) : null
+      given.link ? el('a', { class: 'uix-head-l', href: given.link.file }, [given.link.no ? mark(given.link.status, given.link.no) : null, el('span', {}, [el('small', { text: given.link.over }), el('b', { dir: 'auto', text: given.link.title })]), icon('next')]) : null
     ]);
     fold(Array.prototype.slice.call(box.querySelectorAll('.uix-head-t,.uix-head-n li,.uix-head-l')));
     return box;
@@ -186,6 +186,8 @@
     if (!both) box.querySelector('[data-way="' + next + '"]').focus({ preventScroll: true });
     return next === 'one' ? chosen.slice(-1) : chosen;
   }
+  /* A count of nothing in a table: a dash for the eye, a 0 for everything else. */
+  function nil(text) { return String(text) === '0' ? el('span', { class: 'uix-nil' }, [el('span', { class: 'uix-vh', text: '0' })]) : null; }
   /* What is chosen after a press on one choice. */
   function taken(id, chosen, one, most) {
     if (!id) return [];
@@ -422,5 +424,5 @@
     panel.style.transition = '';
   }
 
-  window.UIXLOOK = { el: el, from: from, lead: lead, longest: longest, same: same, gear: gear, foot: foot, nice: nice, rename: rename, gather: gather, notice: notice, mark: mark, icon: icon, wave: wave, fold: fold, head: head, chips: chips, label: label, tally: tally, single: single, alone: alone, way: way, turn: turn, taken: taken, press: press, partOf: partOf, lay: lay, layAll: layAll };
+  window.UIXLOOK = { el: el, from: from, lead: lead, longest: longest, same: same, gear: gear, foot: foot, nice: nice, rename: rename, gather: gather, notice: notice, mark: mark, nil: nil, icon: icon, wave: wave, fold: fold, head: head, chips: chips, label: label, tally: tally, single: single, alone: alone, way: way, turn: turn, taken: taken, press: press, partOf: partOf, lay: lay, layAll: layAll };
 })();

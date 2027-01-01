@@ -98,7 +98,7 @@ A new build with another hash makes the old files count for nothing. Take new on
 | Safety | Contrast, touch size, focus, keyboard, reduced motion, no meaning by colour alone |
 | Not the default | Scroll bar, cursor, selection, focus, menus, fields and toasts are designed. No starter is left as it came |
 | Layout | BD37 to BD61 and NV36 hold on this board, seen one by one. The self-check names no `bar`, `side`, `uneven`, `empty`, `cut`, `scroll`, `number`, `stuck`, `wall`, `seam`, `choice` or `head`. If it does, correct it and build again before the owner sees the board |
-| Small parts | Toasts leave by themselves (ST10, ST49), what clears turns red (CL10), a status has one mark everywhere (CL27), a chosen filter keeps the colour of its status, both sides of a card are used (LK13), a bar of progress fills from the start with no holes (DT60) |
+| Small parts | Toasts leave by themselves (ST10, ST49), what clears turns red (CL10), a status has one mark everywhere (CL27), a chosen filter keeps the colour of its status, both sides of a card are used (LK13), a bar of progress fills from the start with no holes (DT60), a count of nothing is a dash (DT61), what opens from the header stays with it (NV36) |
 | Backend | Every element is served, or listed as a gap. Read `backend/matrix.json` and `backend/gaps.json` |
 | Explanation | An owner understands it without help. A developer can build from it |
 | Agreement | Nothing clashes with an approved board or a project rule |

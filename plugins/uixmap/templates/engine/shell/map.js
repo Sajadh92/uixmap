@@ -154,7 +154,7 @@
   }
   function table(heads, rows) {
     return el('div', { class: 'uix-table' }, [el('table', {}, [el('thead', {}, [el('tr', {}, heads.map(function (text) { return el('th', { scope: 'col', text: text }); }))]),
-      el('tbody', {}, rows.map(function (cells) { return el('tr', {}, cells.map(function (cell, at) { return el(at ? 'td' : 'th', at ? { 'data-l': heads[at] } : { scope: 'row' }, [cell && cell.nodeType ? cell : el('span', { dir: 'auto', text: cell })]); })); }))])]);
+      el('tbody', {}, rows.map(function (cells) { return el('tr', {}, cells.map(function (cell, at) { return el(at ? 'td' : 'th', at ? { 'data-l': heads[at] } : { scope: 'row' }, [cell && cell.nodeType ? cell : look.nil(cell) || el('span', { dir: 'auto', text: cell })]); })); }))])]);
   }
   function report(boards) {
     var given = (host.data.spec || {}).report, names = function (ids) {

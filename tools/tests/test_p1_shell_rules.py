@@ -27,7 +27,7 @@ class ShellObeysTheRules(unittest.TestCase):
     def test_every_rule_named_here_exists(self):
         with open(os.path.join(ROOT, "data", "rules", "index.json"), encoding="utf-8") as fh:
             known = {one["id"] for one in json.load(fh)["rules"]}
-        self.assertEqual(set(), {"ST10", "ST49", "LY45", "AC52", "CL27", "CL10", "DT1", "DT42", "DT60", "NV37", "CL28", "LK13", "BD39", "BD41", "BD45", "BD46", "BD47", "BD48", "BD49", "BD50", "BD51", "BD52", "BD53", "BD54", "BD55", "BD56", "BD57", "BD58", "BD59", "BD60", "BD61", "SR45", "LY46", "NV36"} - known)
+        self.assertEqual(set(), {"ST10", "ST49", "LY45", "AC52", "CL27", "CL10", "DT1", "DT42", "DT60", "DT61", "NV37", "CL28", "LK13", "BD39", "BD41", "BD45", "BD46", "BD47", "BD48", "BD49", "BD50", "BD51", "BD52", "BD53", "BD54", "BD55", "BD56", "BD57", "BD58", "BD59", "BD60", "BD61", "SR45", "LY46", "NV36"} - known)
 
     def test_st10_a_message_stands_at_the_top_centre(self):
         news = block(".uix-news")
@@ -202,6 +202,23 @@ class ShellObeysTheRules(unittest.TestCase):
         for name, text in (("look.css", LOOK), ("shell.css", SHELL_CSS)):
             for rule in re.findall(r"([^{}]+)\{[^{}]*clip-path:polygon", text):
                 self.assertNotIn("nth-child", rule, name + ": a fold that is counted by its place among its own kind breaks with another number of sides")
+
+    def test_bd51_what_stands_on_the_head_shares_one_middle_line(self):
+        self.assertIn("justify-content:center", block(".uix-head-t", LOOK))
+        self.assertIn("1fr auto auto 1fr", block(".uix-head-n", LOOK), "figures on one line, their words on the next")
+        self.assertIn("subgrid", block(".uix-head-n li", LOOK))
+        self.assertIn("stands off the middle line of the head", SCRIPTS["selfcheck.js"])
+
+    def test_nv36_what_opens_from_the_header_stays_with_it(self):
+        for name in (".uix-host .uix-menu", ".uix-set"):
+            self.assertIn("position:fixed", block(name), name)
+        self.assertRegex(SCRIPTS["panel.js"], r"\['scroll', 'resize'\]")
+        self.assertIn("scrolls away while its button stays", SCRIPTS["selfcheck.js"])
+
+    def test_dt61_a_count_of_nothing_is_a_dash(self):
+        for name in ("doc.js", "spec.js", "map.js"):
+            self.assertIn("look.nil(", SCRIPTS[name], name)
+        self.assertRegex(SCRIPTS["look.js"], r"uix-nil' \}, \[el\('span', \{ class: 'uix-vh', text: '0'", "read aloud and copied as 0")
 
     def test_bd52_the_head_says_what_the_bar_does_not(self):
         figures = SCRIPTS["host.js"].split("function figures()")[1].split("function related()")[0]

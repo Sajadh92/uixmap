@@ -483,6 +483,15 @@
       var id = { '#rules': 'method', '#new': 'owner', '#waits': 'waits' }[one.getAttribute('href')];
       if (!id || !document.getElementById('uix-part-' + id)) out.add('head', one, 'this figure opens a list that is not on the page');
     });
+    /* Title, figures and related board stand on one middle line: each group has as much room above it as below (BD51). */
+    [['.uix-head-t', 'h1,p,.uix-facts'], ['.uix-head-n', 'b,span'], ['.uix-head-l', '.uix-ring,span']].forEach(function (one) {
+      var side = box.querySelector(one[0]), all = side ? Array.prototype.map.call(side.querySelectorAll(one[1]), function (node) { return node.getBoundingClientRect(); }) : [];
+      if (!all.length) return;
+      var whole = side.getBoundingClientRect(), above = Math.min.apply(null, all.map(function (a) { return a.top; })) - whole.top, below = whole.bottom - Math.max.apply(null, all.map(function (a) { return a.bottom; }));
+      if (Math.abs(above - below) > 4) out.add('head', side, 'stands off the middle line of the head: ' + Math.round(above) + ' px above it and ' + Math.round(below) + ' px below');
+    });
+    /* A table of counts shows nothing as a dash (DT61). */
+    document.querySelectorAll('.uix-table td').forEach(function (one) { if (one.textContent.trim() === '0' && !one.querySelector('.uix-nil')) out.add('zero', one, 'a 0 in a table of counts, write it with look.nil'); });
     /* All figures stand on one line, and no word of one is beside or above its figure. */
     var first = null;
     box.querySelectorAll('.uix-head-n li').forEach(function (one) {
@@ -531,13 +540,14 @@
       if (name.scrollWidth > room.clientWidth) out.add('device', name, 'the name of the device does not fit');
     });
   }
-  /* What a button opens stands on the side of that button (NV36). A part as wide as most of the window has no side. */
+  /* What a button opens stands on the side of that button, and stays where the button stays (NV36). A part as wide as most of the window has no side. */
   function sides(nodes, out) {
     var page = window.innerWidth;
     nodes.forEach(function (node) {
       var id = node.getAttribute('aria-expanded') === 'true' && node.getAttribute('aria-controls'), part = id && document.getElementById(id.split(' ')[0]);
       if (!part || !/^(fixed|absolute)$/.test(getComputedStyle(part).position)) return;
-      var a = node.getBoundingClientRect(), b = part.getBoundingClientRect();
+      var a = node.getBoundingClientRect(), b = part.getBoundingClientRect(), stays = function (one) { for (; one && one.nodeType === 1; one = one.parentElement) if (/^(fixed|sticky)$/.test(getComputedStyle(one).position)) return true; return false; };
+      if (b.width && stays(node) && !stays(part)) out.add('side', part, 'scrolls away while its button stays: ' + path(node));
       if (!b.width || b.width > page * 0.6 || Math.min(a.right, b.right) > Math.max(a.left, b.left)) return;
       if ((a.left + a.right < page) !== (b.left + b.right < page)) out.add('side', part, 'opens at the other side of the page than its button ' + path(node));
     });

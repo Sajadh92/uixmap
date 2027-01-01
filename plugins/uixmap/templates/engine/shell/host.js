@@ -393,7 +393,8 @@
     /* No rule here and no new rule here help nobody, so those folds stay away. "0 points wait for you" is an answer, and stays (DT59). */
     var out = [], add = function (noun, n, to) { if (n || noun === 'wait') out.push([n, amount('f_' + noun, n), n ? '#' + to : null]); };
     var given = (data.spec || {}).rules, sum = (given || {}).coverage, fresh = window.UIXSPEC.fresh(data).length;
-    if (sum) add('rule', (sum.applied || 0) + (sum.inherited || 0) + (sum.kept || 0), 'rules');
+    /* On a board nobody began, the rules of the base boards are not yet applied to anything. */
+    if (sum && board.status !== 'todo') add('rule', (sum.applied || 0) + (sum.inherited || 0) + (sum.kept || 0), 'rules');
     if (given || fresh) add('new', fresh, 'new');
     add('wait', window.UIXSPEC.waits(data).length, 'waits');
     return out;
@@ -402,7 +403,7 @@
     var nav = data.nav || {}, list = nav.boards || [], at = list.map(function (row) { return row.current; }).indexOf(true);
     if (nav.twin) return { file: nav.twin.file, over: word('twin'), title: nav.twin.title };
     var next = at === -1 ? null : list.slice(at + 1).filter(function (row) { return statusOf(row).effective !== 'todo' && statusOf(row).effective !== 'retired'; })[0];
-    return next ? { file: next.file, over: word('next'), title: next.step + ' ' + next.title } : null;
+    return next ? { file: next.file, over: word('next'), title: next.title, no: next.step, status: statusOf(next).effective } : null;
   }
   /* What the board is now and since when: made, last changed, approved. A time nobody recorded is not shown. */
   function times() {

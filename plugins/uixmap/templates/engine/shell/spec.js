@@ -6,7 +6,7 @@
   var WORDS = {
     en: { waits: 'Waits for you', waitsLead: 'Each of these needs a word from you, or somebody has to fix it.', waitRule: 'A new rule, approved with this board.', waitAsk: 'A question about a rule.', waitException: 'An exception that is not approved.', waitGap: 'Missing in the backend.',
       spec: 'The full text', lead: 'Everything the AI reads to build this board.', parts: 'Choose the sections to open', sections: 'Sections', all: 'All', clear: 'Clear choice', count: '{n} of {m} shown', every: 'Everything is showing',
-      points_one: '1 point', points_other: '{n} points', see: 'See it on the screen', figures: 'Figures', never: 'Never', everyone: 'For everyone', server: 'Server', empty: 'Nothing is written for: {n}',
+      points_one: '1 point', points_other: '{n} points', see: 'See it on the screen', figures: 'Figures', never: 'Never', everyone: 'For everyone', server: 'Server', empty: 'Sections with nothing in them on this board: {n}.',
       s_owner: 'Your words', s_project: 'From the project', s_rule: 'UIX-Map rule {n}', s_proposed: 'Proposed, waiting for you', s_agreed: 'Proposed, you approved', s_missing: 'Missing in the backend',
       contents: 'What is on this board', owner: 'Rules of the owner', ownerLead: 'This list wins over every other rule.', method: 'Design rules used',
       methodLead: 'Rules from the library that were applied to this board, and the ones left out with the reason.', components: 'Components used',
@@ -14,7 +14,8 @@
       sizesLead: 'Each frame has the real size of its device and is scaled to fit your window.', motion: 'Motion',
       motionLead: 'Every movement, what starts it, and what a person sees who asked for less motion.', texts: 'Texts in every language',
       textsLead: 'The exact words, with a code for each text. The code never changes, so anyone can name a text by it.', exceptions: 'Exceptions', exceptionsLead: 'Where the design leaves a rule on purpose, and who decided it.',
-      log: 'Change log', logLead: 'What changed in each version, and what the last build did.', summary: 'Summary for the owner',
+      log: 'Change log', logLead: 'What changed in each version, and what the last build did.', summary: 'Summary for the owner', summaryLead: 'What this board is for, in a few lines.',
+      contentsLead: 'Its screens, states, roles and languages, and the boards it builds on.',
       noExceptions: 'No exceptions.',
      
       behaviour: 'Behaviour', behaviourLead: 'What happens when a person does something, and what a still picture cannot show.', does: 'What happens', act: 'When',
@@ -33,7 +34,7 @@
       high: 'high', medium: 'medium', low: 'low' },
     ar: { waits: 'ينتظرك', waitsLead: 'كل نقطة هنا تحتاج كلمة منك، أو يجب أن يصلحها أحد.', waitRule: 'قاعدة جديدة، تُعتمد مع هذه اللوحة.', waitAsk: 'سؤال عن قاعدة.', waitException: 'استثناء لم يُعتمد.', waitGap: 'ناقص في الخادم.',
       spec: 'الشرح الكامل', lead: 'كل ما يقرؤه الذكاء الاصطناعي ليبني هذه اللوحة.', parts: 'اختر الأقسام التي تُفتح', sections: 'الأقسام', all: 'الكل', clear: 'امسح الاختيار', count: 'المعروض {n} من {m}', every: 'كل الأقسام معروضة',
-      points_one: 'نقطة واحدة', points_two: 'نقطتان', points_few: '{n} نقاط', points_other: '{n} نقطة', see: 'شاهدها على الشاشة', figures: 'الأرقام', never: 'لا يحدث', everyone: 'للجميع', server: 'الخادم', empty: 'لم يُكتب شيء عن: {n}',
+      points_one: 'نقطة واحدة', points_two: 'نقطتان', points_few: '{n} نقاط', points_other: '{n} نقطة', see: 'شاهدها على الشاشة', figures: 'الأرقام', never: 'لا يحدث', everyone: 'للجميع', server: 'الخادم', empty: 'أقسام ليس فيها شيء في هذه اللوحة: {n}.',
       s_owner: 'كلامك', s_project: 'من المشروع', s_rule: 'قاعدة UIX-Map رقم {n}', s_proposed: 'اقتراح ينتظر موافقتك', s_agreed: 'اقتراح وافقت عليه', s_missing: 'ناقص في الخادم',
       contents: 'ما الموجود في هذه اللوحة', owner: 'قواعد صاحب المشروع', ownerLead: 'هذه القائمة تغلب كل قاعدة أخرى.', method: 'قواعد التصميم المستخدمة',
       methodLead: 'قواعد المكتبة التي طُبقت على هذه اللوحة، والقواعد المتروكة مع السبب.', components: 'المكونات المستخدمة',
@@ -41,7 +42,8 @@
       sizesLead: 'كل إطار بالحجم الحقيقي لجهازه، ومصغر حسب عرض نافذتك.', motion: 'الحركة',
       motionLead: 'كل حركة، وما الذي يبدأها، وماذا يرى من طلب تقليل الحركة.', texts: 'النصوص بكل اللغات',
       textsLead: 'الكلام كما هو، ولكل نص رمز لا يتغير، فيمكن لأي شخص أن يشير إلى النص برمزه.', exceptions: 'الاستثناءات', exceptionsLead: 'أين يترك التصميم قاعدة عن قصد، ومن قرر ذلك.',
-      log: 'سجل التغيير', logLead: 'ما الذي تغير في كل نسخة، وماذا فعل آخر بناء.', summary: 'ملخص لصاحب المشروع',
+      log: 'سجل التغيير', logLead: 'ما الذي تغير في كل نسخة، وماذا فعل آخر بناء.', summary: 'ملخص لصاحب المشروع', summaryLead: 'غاية هذه اللوحة في بضعة أسطر.',
+      contentsLead: 'الشاشات والحالات والأدوار واللغات، واللوحات التي تعتمد عليها.',
       noExceptions: 'لا توجد استثناءات.',
      
       behaviour: 'السلوك', behaviourLead: 'ماذا يحدث عندما يفعل الشخص شيئا، وما لا تظهره الصورة الثابتة.', does: 'ماذا يحدث', act: 'عندما',
@@ -96,7 +98,7 @@
     var head = el('tr', {}, heads.map(function (text) { return el('th', { scope: 'col', text: text }); }));
     var body = el('tbody', {}, rows.map(function (cells) {
       return el('tr', {}, cells.map(function (cell, at) {
-        return el(at ? 'td' : 'th', at ? { 'data-l': heads[at] } : { scope: 'row' }, cell && cell.nodeType ? [cell] : plain(cell) ? [auto(cell)] : []);
+        return el(at ? 'td' : 'th', at ? { 'data-l': heads[at] } : { scope: 'row' }, cell && cell.nodeType ? [cell] : look.nil(cell) ? [look.nil(cell)] : plain(cell) ? [auto(cell)] : []);
       }));
     }));
     return el('div', { class: 'uix-table' }, [el('table', { 'aria-label': label }, [el('thead', {}, [head]), body])]);
@@ -356,7 +358,7 @@
     return (words['points_' + form] || words.points_other || WORDS.en.points_other).replace('{n}', n);
   }
   /* First what people need most: the summary and the written points. What the build adds by itself comes after them. */
-  var PARTS = [['waits', 'waitsLead', waiting], ['owner', 'ownerLead', ownerRules], ['behaviour', 'behaviourLead', behaviour], ['contents', '', contents], ['motion', 'motionLead', motion], ['access', 'accessLead', access],
+  var PARTS = [['waits', 'waitsLead', waiting], ['owner', 'ownerLead', ownerRules], ['behaviour', 'behaviourLead', behaviour], ['contents', 'contentsLead', contents], ['motion', 'motionLead', motion], ['access', 'accessLead', access],
     ['texts', 'textsLead', texts], ['sizes', 'sizesLead', sizes], ['components', 'componentsLead', components], ['api', 'apiLead', api], ['gaps', 'gapsLead', gaps],
     ['method', 'methodLead', methodRules], ['exceptions', 'exceptionsLead', exceptions], ['log', 'logLead', log]];
 
@@ -374,11 +376,11 @@
     words = WORDS[data.project.barLang] || WORDS.en;
     var rules = (data.spec || {}).rules || null, box = document.getElementById('spec'), own = written(), rows = [], empty = [];
     var add = function (id, title, lead, body, n) { rows.push({ id: id, label: title, n: n || undefined, node: section(id, title, lead, body, n) }); };
-    if ((data.summary || []).length) add('summary', w('summary'), '', [cards([el('article', { class: 'uix-card' }, [el('div', { class: 'uix-body' }, [bullets(data.summary)])])])]);
+    if ((data.summary || []).length) add('summary', w('summary'), w('summaryLead'), [cards([el('article', { class: 'uix-card' }, [el('div', { class: 'uix-body' }, [bullets(data.summary)])])])]);
     if (own) own.sections.forEach(function (part) { add('text-' + part.id, part.title, part.line, pointsOf(part), part.items.filter(function (one) { return !one.table; }).length); });
     PARTS.filter(function (part) { return fits(part[0]); }).forEach(function (part) {
       var body = part[2](data, rules);
-      if (body.length) add(part[0], w(part[0]), part[1] ? w(part[1]) : '', body); else empty.push(w(part[0]));
+      if (body.length) add(part[0], w(part[0]), w(part[1]), body); else if (part[0] !== 'waits') empty.push(w(part[0]));      /* that nothing waits is said at the head */
     });
     /* Every section starts closed, so the whole text is first a list of its names. What is the point of the board itself, or stands alone, is open. */
     if (!chosen) chosen = { on: [], open: rows.length === 1 || data.board.kind === 'texts' ? [(rows.filter(function (row) { return row.id === 'texts'; })[0] || rows[0] || {}).id] : [] };
@@ -394,7 +396,7 @@
     box.dataset.stack = '';
     box.replaceChildren(title, el('p', { class: 'uix-title-p', text: w('lead') }), rows.length > 1 ? list.bar : '');
     rows.forEach(function (row) { box.append(row.node); });
-    if (empty.length) box.append(el('p', { class: 'uix-quiet', id: 'uix-empty', text: w('empty').replace('{n}', empty.join(', ')) }));
+    if (empty.length) box.append(el('p', { class: 'uix-quiet', id: 'uix-empty', text: w('empty').replace('{n}', new Intl.ListFormat(WORDS[data.project.barLang] ? data.project.barLang : 'en').format(empty)) }));
   }
   function intro(given) { data = given; var own = written(); return own ? own.intro : ''; }
 

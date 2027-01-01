@@ -113,6 +113,13 @@
     grid.style.setProperty('--_n', ready.length);
     grid.replaceChildren.apply(grid, ready.map(function (column) { return el('div', {}, column); }));
   }
+  /* Under the whole header where the header stays in sight. Where it does not, or takes half the window, under the button, and at the top of the window once the button has left it. */
+  function place() {
+    var menu = $('uix-menu'), wrap = $('wb'), low = wrap.getBoundingClientRect().bottom, fits = wrap.hasAttribute('data-stick') && low < window.innerHeight / 2;
+    var top = Math.max(8, Math.round((fits ? low : $('uix-more').getBoundingClientRect().bottom) + 6));
+    menu.style.insetBlockStart = top + 'px';
+    menu.style.maxBlockSize = 'calc(100dvh - ' + (top + 12) + 'px)';
+  }
   function drawList() {
     var menu = $('uix-menu'), button = $('uix-more');
     menu.hidden = !list.open;
@@ -120,9 +127,7 @@
     if (button) button.setAttribute('aria-expanded', String(list.open));
     if (!list.open) { menu.replaceChildren(); return; }
     var body = el('div'), last = [];
-    var top = Math.max(0, $('uix-more').getBoundingClientRect().bottom + 6);
-    menu.style.insetBlockStart = top + 'px';
-    menu.style.maxBlockSize = 'calc(100dvh - ' + (top + 12) + 'px)';
+    place();
     menu.replaceChildren(finder(list, function (shown) { last = shown; if (body.isConnected) columns(body, shown); }), body);
     columns(body, last);
   }
@@ -245,6 +250,7 @@
     d.box.style.setProperty('--_y', land + 'px');
     d.box.style.setProperty('--_h', d.size[d.from].high + 'px');
   }
+  ['scroll', 'resize'].forEach(function (name) { window.addEventListener(name, function () { if (list.open) place(); }, { passive: true }); });
   document.addEventListener('pointerdown', dragStart);
   document.addEventListener('pointermove', dragMove);
   document.addEventListener('pointerup', function (event) { if (held && event.pointerId === held.pointer) release(true); });

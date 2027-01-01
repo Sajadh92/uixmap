@@ -25,7 +25,7 @@
   function marks(list) { return list.map(function (one) { var said = /^user:\s*(.+)$/.exec(one); return said ? el('span', { class: 'uix-said' }, [el('small', { text: w.said }), ' ', el('q', { dir: 'auto', text: said[1] })]) : el('span', { class: 'uix-code', dir: 'ltr' }, [/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(one) ? el('i', { class: 'uix-dot', 'aria-hidden': 'true', style: 'background:' + one }) : null, one]); }); }
   function tag(name) { return name ? el('span', { class: 'uix-st', 'data-st': name === 'chosen' ? 'approved' : 'proposed', text: w[name] || name }) : null; }
   function cell(one) {
-    if (typeof one === 'string') return [words(one)];
+    if (typeof one === 'string') return [look.nil(one) || words(one)];
     if (one.links) return one.links.map(function (link) { return el('span', { class: 'uix-line' }, cell(link)); });
     if (one.token) return marks([one.token]);   /* the name of a value, never a file */
     if (one.href) return [el('a', { href: one.href, dir: 'auto', text: one.text })];
@@ -126,7 +126,7 @@
   }
   function next() {
     var one = data.nav.boards.filter(function (one) { return one.step > row.step && one.effective !== 'todo' && one.effective !== 'retired'; })[0];
-    return one ? { file: one.file, over: look.same(data.project.barLang).next, title: one.step + ' ' + one.title } : null;
+    return one ? { file: one.file, over: look.same(data.project.barLang).next, title: one.title, no: one.step, status: one.effective } : null;
   }
 
   function draw() {

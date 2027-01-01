@@ -45,30 +45,32 @@
 .uix-facts a{display:inline-flex;align-items:center;min-block-size:24px}
 .uix-head h1 i{flex:none;min-inline-size:38px;padding:0 7px;border-radius:19px;background:#ffffff;color:#14142b;font-size:18px;font-style:normal;line-height:38px;text-align:center;font-variant-numeric:tabular-nums}
 .uix-head h1 span{min-inline-size:0}
-.uix-head .uix-facts{align-items:center;gap:6px 20px;margin-block-start:12px}
+.uix-head .uix-facts{align-items:center;gap:6px 20px;margin-block:12px 0}
 .uix-head .uix-facts small{font-size:13.5px;font-weight:400}
 .uix-ui .uix-said{display:inline-flex;align-items:center;gap:7px;padding-block:2px;padding-inline:8px 12px;border-radius:15px;background:var(--wb-card);color:var(--wb-fg)}
 .uix-ui .uix-said .uix-ring{inline-size:18px;block-size:18px;min-inline-size:0}
 .uix-facts{display:flex;flex-wrap:wrap;gap:2px 16px;margin-block-start:7px;font-size:14px;font-weight:600;line-height:1.5}
-.uix-head-t{position:relative;flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-start;min-inline-size:0;padding-block:24px;padding-inline:24px 28px;background:linear-gradient(90deg,var(--_a),var(--_b))}
+/* One middle line for the whole sheet: the title with its line and times, the figures with their words, and the related board each stand centred on it as one group (BD51). */
+.uix-head-t{position:relative;flex:1 1 0;display:flex;flex-direction:column;justify-content:center;min-inline-size:0;padding-block:24px;padding-inline:24px 28px;background:linear-gradient(90deg,var(--_a),var(--_b))}
 .uix-head-t:dir(rtl){background:linear-gradient(270deg,var(--_a),var(--_b))}
 .uix-head-t > :not(svg){position:relative}
 .uix-wave{position:absolute;inset:0;inline-size:100%;block-size:100%;fill:none;stroke:#ffffff;stroke-width:7;opacity:.12}
 [dir="rtl"] .uix-wave{transform:scaleX(-1)}
-.uix-head-n{display:flex;list-style:none}
-/* The figures stand on the line of the title, and their words start below them and wrap down. So no long word moves a figure. */
-.uix-head-n li{display:flex;flex-direction:column;justify-content:flex-start;inline-size:142px;padding-block:24px 20px;padding-inline:18px 10px;background:var(--_b)}
+/* Figures share one line and their words the next, which is as high as the longest words. So a long word moves no figure. */
+.uix-head-n{display:grid;grid-template-rows:1fr auto auto 1fr;grid-auto-flow:column;grid-auto-columns:142px;list-style:none}
+.uix-head-n li{display:grid;grid-row:1/-1;grid-template-rows:subgrid;align-content:center;padding-block:20px;padding-inline:18px 10px;background:var(--_b)}
 .uix-head-n li:nth-child(odd){background:color-mix(in srgb,var(--_b),#000000 16%)}
-.uix-head-n b{font-size:27px;font-weight:700;line-height:38px;font-variant-numeric:tabular-nums}
-.uix-head-n span{font-size:14.5px;line-height:1.35}
+.uix-head-n b{grid-row:2;font-size:27px;font-weight:700;line-height:36px;font-variant-numeric:tabular-nums}
+.uix-head-n span{grid-row:3;font-size:14.5px;line-height:1.35}
 .uix-ui .uix-head-n a{display:contents;color:inherit}
 .uix-head-n a span{text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor,transparent 45%);text-underline-offset:.25em}
 .uix-head-n li:has(a):hover span{text-decoration-color:currentColor}
 .uix-head-n li:has(a:focus-visible){outline:3px solid currentColor;outline-offset:-6px}
-.uix-ui .uix-head-l{display:flex;align-items:center;justify-content:space-between;gap:14px;inline-size:276px;padding:18px 22px;background:var(--wb-card);color:var(--wb-fg);text-decoration:none}
+.uix-ui .uix-head-l{display:flex;align-items:center;gap:12px;inline-size:276px;padding:18px 22px;background:var(--wb-card);color:var(--wb-fg);text-decoration:none}
 :root[data-ui="dark"] .uix-ui .uix-head-l{background:var(--wb-soft)}
 .uix-head-l small{display:block;color:var(--wb-muted);font-size:13.5px}
-.uix-head-l > span{min-inline-size:0;overflow-wrap:anywhere}
+.uix-ui .uix-head-l > .uix-ring{inline-size:36px;block-size:36px;font-size:15px}
+.uix-head-l > span{flex:1 1 0;min-inline-size:0;overflow-wrap:anywhere}
 .uix-head-l b{font-weight:600;line-height:1.35}
 .uix-head-l:hover b{text-decoration:underline;text-underline-offset:4px}
 .uix-ui .uix-head-l:focus-visible{outline-offset:-8px}
@@ -99,22 +101,25 @@
 :is(.uix-all[data-open],.uix-leaf[data-open] > header) > .uix-ic{transform:rotate(180deg)}
 .uix-leaf{margin:0;border-block-end:1px solid var(--wb-edge)}
 .uix-leaf[data-open]{border-block-end:0}
-.uix-leaf > header{position:relative;flex-wrap:nowrap;align-items:center;min-block-size:50px;box-sizing:border-box;margin:0;padding:8px 12px;cursor:pointer}
+.uix-leaf > header{position:relative;flex-wrap:nowrap;align-items:center;min-block-size:46px;box-sizing:border-box;margin:0;padding:8px 12px;border-block-end:2px solid transparent;cursor:pointer}
 .uix-leaf > header > h2{flex:1 1 0;min-inline-size:0}
 .uix-leaf > header:has(> .uix-own-rows) > h2{flex:1 0 auto}
-.uix-leaf:not([data-open]) > .uix-under{margin-block-end:14px;cursor:pointer}
-.uix-leaf:not([data-open]):has(> .uix-under) > header{min-block-size:0;padding-block-end:0}
+.uix-leaf:not([data-open]) > .uix-under{cursor:pointer}
 .uix-leaf > header > .uix-ic{color:var(--wb-muted)}
 .uix-leaf > header:hover{background:color-mix(in srgb,var(--wb-link) 8%,var(--wb-bg))}
 .uix-under{max-inline-size:95ch;margin:0 0 12px;color:var(--wb-muted);font-size:15px}
-.uix-leaf > .uix-under{margin-block:2px 0;padding-inline:12px}
-.uix-leaf[data-open] > .uix-under{margin-block-start:12px}
+/* The name and its line stand together above the border, open or closed, and neither moves when the section opens (BD57).
+   The border is the one of the line; the name gets its own only while it is held under the header (data-stuck, from read.js). */
+.uix-leaf > .uix-under{max-inline-size:none;margin-block:-4px 0;padding-block-end:13px;padding-inline:12px max(12px,calc(100% - 95ch))}
 .uix-leaf > header:hover > .uix-ic{color:var(--wb-link)}
-.uix-leaf[data-open] > header,[data-stack] .uix-sec:not(.uix-leaf) > header{border-block-end:2px solid var(--wb-fg)}
+[data-stack] .uix-sec:not(.uix-leaf) > header{border-block-end:2px solid var(--wb-fg)}
+.uix-leaf[data-open] > header{border-block-end-color:var(--wb-fg)}
+.uix-sec.uix-sec:is(.uix-leaf,[data-wide]):has(> .uix-under):not([data-stuck]) > header{border-block-end-color:transparent}
+:is(.uix-leaf[data-open],[data-stack] .uix-sec[data-wide]:not(.uix-leaf)) > .uix-under{border-block-end:2px solid var(--wb-fg)}
 .uix-ui .uix-leaf h2 button{display:inline;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
 .uix-ui .uix-leaf h2 button::after{content:"";position:absolute;inset:0}
 .uix-ui .uix-leaf h2 button:focus-visible{outline:none}
-.uix-ui .uix-leaf h2 button:focus-visible::after{outline:2px solid var(--wb-focus);outline-offset:-3px}
+.uix-ui .uix-leaf h2 button:focus-visible::after{border-radius:10px;outline:2px solid var(--wb-focus);outline-offset:-4px}
 .uix-leaf-b{padding:20px 0 44px}
 .uix-leaf-b > :first-child{margin-block-start:0}
 /* Closed means out of sight, not out of the page. */
@@ -131,13 +136,24 @@
 [data-stack] .uix-sec{scroll-margin-block-start:calc(var(--_s1,0px) - 1px)}
 :is([data-stack] .uix-sec:not(.uix-leaf),[data-stack] .uix-leaf[data-open]) > header{position:sticky;z-index:6;inset-block-start:var(--_s1,0px);background:var(--wb-bg)}
 [data-stack] .uix-sec:not(.uix-leaf) > header{padding-block:10px}
+[data-stack] .uix-sec[data-wide]:not(.uix-leaf):has(> .uix-under) > header{margin-block-end:0;padding-block-end:8px}
+[data-stack] .uix-sec[data-wide]:not(.uix-leaf) > .uix-under{max-inline-size:none;margin-block:-4px 16px;padding-block-end:12px;padding-inline-end:max(0px,calc(100% - 95ch))}
 [data-stack] :is(.uix-card,.uix-table tr){scroll-margin-block-start:calc(var(--_s2,0px) + 14px)}
+/* The line of a section that is going out leaves as a whole, never its border without its name. */
+[data-stack] .uix-sec[data-gone] > header{opacity:0}
+/* No count: a quiet dash, so that the eye reads only the numbers. It is still a 0 to read aloud, find and copy (DT61). */
+.uix-nil::before{content:"\2013" / "";color:var(--wb-muted);opacity:.7}
 /* The filters of one section. In its line on a wide page, below it on a narrow one. */
 .uix-own-rows{display:flex;gap:10px 14px;max-inline-size:100%;min-inline-size:0;margin:0}
 .uix-own-rows .uix-chips{flex:0 1 auto;min-inline-size:0;margin:0}
 .uix-sec > .uix-own-rows{flex-wrap:wrap;padding-block-start:22px}
 .uix-sec > header > .uix-own-rows{position:relative;z-index:1;flex:0 1 auto;padding-block-start:5px;cursor:default}
 .uix-sec > header > .uix-own-rows .uix-chips{padding-block:7px 3px}
+/* A head with a row in it is as high while it is closed, so the name stays where it was. The name stands low, beside its own line. */
+.uix-leaf > header:has(> .uix-own-rows){min-block-size:64px}
+.uix-leaf > header:has(> .uix-own-rows) > :is(h2,.uix-ic){align-self:end}
+.uix-leaf > header:has(> .uix-own-rows) > .uix-ic{margin-block-end:4px}
+.uix-leaf > header > .uix-own-rows{margin-block:-7px -6px}
 .uix-sec > header > .uix-own-rows > :first-child:not(:last-child){flex:none}
 .uix-leaf:not([data-open]) .uix-own-rows{display:none}
 @media (min-width:1000px) and (min-height:700px){
@@ -319,15 +335,16 @@ main h1:focus{outline:none}
 .uix-none{margin:0 0 16px;padding:16px 20px;border:1px dashed var(--wb-edge);border-radius:16px;color:var(--wb-muted)}
 
 @media (max-width:1280px){
-  .uix-head-n li{inline-size:110px;padding-inline:14px 8px}
+  .uix-head-n{grid-auto-columns:110px}
+  .uix-head-n li{padding-inline:14px 8px}
   .uix-ui .uix-head-l{inline-size:236px;padding-inline:18px 14px}
 }
 @media (max-width:1080px){
   .uix-head{display:grid;grid-template-columns:minmax(0,1fr) auto}
-  .uix-ui .uix-head-t.uix-head-t{grid-column:1/-1;clip-path:polygon(0 0,50% var(--_z),100% 0,100% 100%,0 100%);padding-block:26px 20px}
-  .uix-head-n{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+  .uix-ui .uix-head-t.uix-head-t{grid-column:1/-1;clip-path:polygon(0 0,50% var(--_z),100% 0,100% 100%,0 100%);padding-block:24px}
+  .uix-head-n{grid-auto-columns:minmax(0,1fr)}
   .uix-ui .uix-head-n li[data-fold],.uix-ui .uix-head > .uix-head-l{clip-path:none}
-  .uix-head-n li{inline-size:auto;padding-block:14px}
+  .uix-head-n li{padding-block:14px}
   .uix-head-n b{line-height:1.2}
 }
 @media (max-width:640px){

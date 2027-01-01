@@ -201,6 +201,8 @@ class Start:
             for one in items if name == "ask" else ():            # the id of the question is for the scripts, not a word of the sentence
                 one["code"] = ASKED_RE.findall(one["text"]) + one.get("code", [])
                 one["text"] = ASKED_RE.sub("", one["text"]).strip(" `,:،؛-") or one["text"]
+            for one in items if name == "screens" else ():        # the same for the id of the screen: its name stands after it
+                one["text"] = re.sub(r"^`[^`]+`[\s:،-]*", "", one["text"]) or one["text"]
             unknown += sum(one.get("tag") == "unknown" for one in items)
             screens += len(items) if name == "screens" else 0
             sections.append({"id": name, "title": heads[0] if heads else self.say.get("s_" + name, name), "items": items})
@@ -308,6 +310,11 @@ class Start:
         there = board and os.path.isfile(self.project.path("dist", uixlib.board_file(board)))
         return dict({"text": self._name(id)}, **({"href": uixlib.board_file(board) + "#rules"} if there else {}))
 
+    def _used(self, one):
+        """How many rules a board uses. A board nobody began uses none yet: what the base boards hand down is applied to nothing."""
+        board = self.boards.get(one.get("board") or one.get("id") or "") or {}
+        return 0 if board.get("status") == "todo" else sum(one.get(k) or 0 for k in ("applied", "inherited", "kept"))
+
     def ruled(self, totals):
         """totals: what `rules.py totals` says, or None when no rule was looked at yet."""
         given = totals or {}
@@ -321,7 +328,7 @@ class Start:
                   "text": one.get("text") or "", "facts": [[self.say["why"], one.get("why") or ""]]} for one in own]
         rows = [[", ".join(one.get("rules") or []) or one.get("check") or self.say["advice"], one.get("reason") or "", one.get("advice") or one.get("target") or "",
                  self._name(one["where"]) if one.get("where") in self.boards else self.side(one["where"]) if one.get("where") else self.say["product"]] for one in live]
-        boards = [[self._to_rules(one.get("board") or one.get("id") or ""), str(sum(one.get(k) or 0 for k in ("applied", "inherited", "kept"))), str(one.get("skipped", "")), str(one.get("na", "")), str(one.get("project", ""))]
+        boards = [[self._to_rules(one.get("board") or one.get("id") or ""), str(self._used(one)), str(one.get("skipped", "")), str(one.get("na", "")), str(one.get("project", ""))]
                   for one in _list(given.get("boards"))]
         language = "ar" if self.lang == "ar" else "en"
         library = [[{"text": one.get(language) or "", "code": one["id"]}, {"links": [self._to_rules(id) for id in one.get("boards") or []]}]
