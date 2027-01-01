@@ -8,7 +8,9 @@ The project keeps the engine that built it in `<design>/_engine`, with its versi
 2. Tell the owner in plain words, in one message: the version of their project and the new one; what they gain, in three or four lines; **what changes in their own work**, with the names of their boards (the part "What touches the owner's own work"); how many approved boards stay approved, which do not and why; and that their project is copied first and can go back. The file itself is theirs to read: give its path when they want all of it.
 3. **Stop** and ask one question: upgrade, or stay. One yes to the upgrade covers its three steps.
 
-**They stay:** `upgrade.py stay --words "<what they said>"`. Then work as usual with the scripts of the plugin: building, checking and matching rules are handed over to the engine in the project, and a yes is written in the form it reads. Do not use what came later (text codes, the table of texts, sketches, the large view), and do not say that something is missing. They are not asked again until the plugin has a later version. When they ask for it, start here.
+**They stay:** `upgrade.py stay --words "<their whole reply>"`. Then work as usual with the scripts of the plugin: building, checking and matching rules are handed over to the engine in the project, and a yes is written in the form it reads. Do not use what came later (text codes, the table of texts, sketches, the large view), and do not say that something is missing. They are not asked again until the plugin has a later version. When they ask for it, start here.
+
+**The engine is gone or cannot be read** (`_engine/` is missing, its lock is broken): the project still counts as older, and nothing is built. Take `_engine/` back from git, or upgrade.
 
 **The project is newer than the plugin:** say that the plugin needs an update. Never take a project back to an older engine.
 
@@ -18,10 +20,10 @@ The project keeps the engine that built it in `<design>/_engine`, with its versi
 
 ## Step 1: the engine and the pages
 
-`upgrade.py run`. It keeps a copy of the design folder in `.uixmap-backup/` beside `.uixmap.json` first. If anything breaks on the way, it puts the copy back by itself. `upgrade.py undo` does the same later.
+`upgrade.py run`. It keeps a copy of the design folder in `.uixmap-backup/` beside `.uixmap.json` first. If anything breaks on the way, it puts the copy back by itself, and says where the failed work is. If the machine stops in the middle, the next session says so: `upgrade.py undo` goes back, `upgrade.py run` starts again from the copy. `undo` works later too, and brings back a choice to stay.
 
 - New: the engine, the code of each text (`texts.md`), the version of each board, the pages of the start, one row of numbers over all pages. The number that the owner sees is not in the id: `build.py status` shows both.
-- **A yes stays a yes.** The design did not change, so the approval, its words and its date stay. A board that waited for a new yes before still waits.
+- **A yes stays a yes.** The design did not change, so the approval, its words and its date stay. A board that waited for a new yes before still waits. Files of the engine that somebody changed by hand are replaced: `try` and `run` name them, so tell the owner.
 - What only the new version asks for is kept in `upgrade.json` and shown as a warning. The same mistake made again is an error. Never edit this file.
 
 ## Step 2: the content
@@ -42,14 +44,14 @@ The project keeps the engine that built it in `<design>/_engine`, with its versi
 
 - Most of this does not change the design, but a board whose files changed goes to review once. Say it before you start, and show all of them together at the end for one yes.
 - Ask the owner only what the project cannot answer, all in one message.
-- The owner may put a thing off: `upgrade.py later <name> --words "<what they said>"`. You may not. If the work is long, say what is done and what is left, and go on.
+- The owner may put a thing off: `upgrade.py later <name> --words "<their whole reply>"`. You may not. If the work is long, say what is done and what is left, and go on.
 
 ### Old pages
 
 Older versions made a private page in Claude (an artifact) for each thing: the questions, the understanding, single boards. Now a project has one, with all of them inside. Look for the old ones with the tool that lists the owner's pages, if this session has one, by the name of the project. Then ask once: "I found these separate pages: ... Shall everything live on one page from now on?"
 
 - **Yes:** take one of them as the page of the project, or create it, and follow [share.md](share.md). What the owner wrote there (answers, choices, comments) is in the project first. If something is only on the old page, carry it over and show it. The old pages stay until the owner says, for each, that it can go.
-- **No, or there are none:** `upgrade.py later old-pages --words "<what they said>"`.
+- **No, or there are none:** `upgrade.py later old-pages --words "<their whole reply>"`.
 
 ## Step 3: look at every page
 

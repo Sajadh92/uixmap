@@ -390,7 +390,8 @@
   /* The head of the page: one useful line, what the rules gave this board, what waits for the reader, and one related board.
      What the bar above already shows (devices, screens, states, roles) is not counted again (BD52). */
   function figures() {
-    var out = [], add = function (noun, n, to) { out.push([n, amount('f_' + noun, n), n ? '#' + to : null]); };
+    /* No rule here and no new rule here help nobody, so those folds stay away. "0 points wait for you" is an answer, and stays (DT59). */
+    var out = [], add = function (noun, n, to) { if (n || noun === 'wait') out.push([n, amount('f_' + noun, n), n ? '#' + to : null]); };
     var given = (data.spec || {}).rules, sum = (given || {}).coverage, fresh = window.UIXSPEC.fresh(data).length;
     if (sum) add('rule', (sum.applied || 0) + (sum.inherited || 0) + (sum.kept || 0), 'rules');
     if (given || fresh) add('new', fresh, 'new');

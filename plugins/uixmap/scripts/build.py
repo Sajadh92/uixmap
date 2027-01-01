@@ -1761,7 +1761,7 @@ def undo(project):
         dated += [(str(r["approved"].get("at") or ""), r["approved"]) for r in rule_rows]
         if not dated:
             raise BuildError("There is no approval to take back")
-        newest = max(dated, key=lambda pair: pair[0])[1]
+        newest = max(enumerate(dated), key=lambda row: (row[1][0], row[0]))[1][1]       # two of one day: the last one written
         said = newest.get("said")
         listed = OWN.one_yes(newest) if OWN else None        # the form of an older engine keeps the reply in the words
         same = (lambda r: r.get("said") == said) if said else (lambda r: OWN.one_yes(r) == listed) if listed else (lambda r: r is newest)

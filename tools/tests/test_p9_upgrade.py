@@ -124,7 +124,7 @@ class Upgrade(unittest.TestCase):
         import own
         row = {"id": BOARD, "kind": "board", "sha256": "a", "said": {"sha256": "x", "at": "2026-05-01T10:00:00Z"}, "at": "2026-05-01T10:00:01Z", "date": "2026-05-01"}
         old = own.entry_form(self.project, row)
-        self.assertEqual({"id", "kind", "sha256", "date", "words"}, set(old))
+        self.assertEqual({"id", "kind", "sha256", "date", "words", "said", "at"}, set(old), "the older engine reads past what it does not know")
         self.assertIn(BOARD, old["words"])
         self.assertEqual("2026-05-01T10:00:00Z", own.one_yes(old))
         self.assertIsNone(own.one_yes({"words": "I approve it"}))
@@ -227,6 +227,181 @@ class Upgrade(unittest.TestCase):
         h.edit_text(self.project.path(PAGE), lambda s: s + "<!-- changed after the yes -->\n")
         said = self.run_it("run")
         self.assertEqual((said["approved"], said["waiting"]), (0, [BOARD]))
+
+    # ------------------------------------------------ a project whose version cannot be read, a stopped run, a hand in the engine
+
+    def lock(self):
+        return self.project.path("_engine", "engine.lock.json")
+
+    def not_touched(self, told=False):
+        """Nothing of this version builds, repairs or approves the project, in a command or in a hook."""
+        import own
+        before = self.files()
+        self.assertTrue(own.first(self.project))
+        for args in (("build", "build", "--all"), ("tokens", "build"), ("scaffold", "engine"), ("scaffold", "engine", "--upgrade")):
+            code, out, err = self.say(*args)
+            self.assertIn(code, (2, 3), (args, out, err))
+        uixlib.write_text(self.project.path(".dirty", BOARD.replace("/", "--")), "s now\n")
+        for event, name in (("stop", "Stop"), ("session", "SessionStart")):
+            said = h.run("hook", event, stdin={"session_id": "s", "cwd": self.tmp, "hook_event_name": name}, env={"CLAUDE_PROJECT_DIR": self.tmp})[1]
+            self.assertIn("UIX-Map: " if event == "session" or not told else "", said, event)
+        os.unlink(self.project.path(".dirty", BOARD.replace("/", "--")))
+        self.assertEqual(before, self.files())
+
+    def test_an_engine_with_no_lock_is_an_older_one(self):
+        for n, broken in enumerate((None, "{", "{}", "[]")):
+            with self.subTest(broken):
+                if broken is None:
+                    os.unlink(self.lock())
+                else:
+                    uixlib.write_text(self.lock(), broken)
+                self.not_touched(told=n > 0)            # the end of a turn says one thing once
+        self.assertEqual("0.1.0", self.run_it("try")["from"], "the last colours say it")
+        os.unlink(self.project.path("tokens", "tokens.lock.json"))
+        self.assertEqual("unknown", self.run_it("run")["from"])
+
+    def test_a_project_without_its_engine(self):
+        self.say("upgrade", "stay", "--words", "Stay on the old one")
+        self.assertNotEqual(self.say("build", "build", "--all")[0], 2)
+        shutil.rmtree(self.project.path("_engine"))
+        self.not_touched()                                  # the last build says which version it was
+        code, _, err = self.say("upgrade", "stay", "--words", "Stay")
+        self.assertEqual(code, 2)
+        self.assertIn("not in the project any more", err)
+        shutil.rmtree(self.project.path("dist"))
+        self.not_touched(told=True)                         # so do the colours
+        self.assertEqual("0.1.0", self.run_it("run")["from"])
+
+    def test_a_new_project_is_not_an_older_one(self):
+        import own
+        for rel in ("_engine", "dist"):
+            shutil.rmtree(self.project.path(rel), ignore_errors=True)
+        if os.path.exists(self.project.path("tokens", "tokens.lock.json")):
+            os.unlink(self.project.path("tokens", "tokens.lock.json"))
+        self.assertIsNone(own.version(self.project))
+        self.assertEqual(self.say("scaffold", "engine")[0], 0)
+        self.assertIn("already", self.run_it("run", 2))
+
+    def killed(self, how):
+        """A real process that is stopped in the middle of the upgrade."""
+        import signal
+        import subprocess
+        import sys
+        import time
+        mark = os.path.join(os.path.dirname(self.tmp), "there")
+        code = ("import sys, time; sys.path.insert(0, %r); import upgrade\n"
+                "def wait(*_):\n    open(%r, 'w').close(); time.sleep(60)\n"
+                "upgrade._carry = wait\nsys.exit(upgrade.main(['run', '--project', %r]))" % (os.path.dirname(os.path.abspath(uixlib.__file__)), mark, self.tmp))
+        one = subprocess.Popen([sys.executable, "-B", "-c", code], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        for _ in range(600):
+            if os.path.exists(mark) or one.poll() is not None:
+                break
+            time.sleep(0.1)
+        self.assertTrue(os.path.exists(mark), one.poll())
+        one.send_signal(getattr(signal, how))
+        out, err = one.communicate(timeout=60)
+        return one.returncode, err.decode()
+
+    @unittest.skipIf(os.name == "nt", "signals")
+    def test_a_run_that_is_told_to_stop_goes_back(self):
+        before = self.files()
+        code, err = self.killed("SIGTERM")
+        self.assertEqual(code, 143)
+        self.assertIn("-failed", err)
+        self.assertEqual(before, self.files())
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, ".uixmap-backup", "running.json")))
+
+    @unittest.skipIf(os.name == "nt", "signals")
+    def test_a_run_that_is_cut_off_is_told_until_it_is_settled(self):
+        before = self.files()
+        self.say("upgrade", "stay", "--words", "Stay")
+        self.killed("SIGKILL")
+        self.assertNotEqual(before, self.files())
+        self.not_touched()
+        self.assertIn("stopped in the middle", self.run_it("try", 2))
+        self.run_it("undo")
+        self.assertEqual(before, self.files())
+        self.assertIn("stay", uixlib.read_json(os.path.join(self.tmp, uixlib.MARKER)))
+        self.killed("SIGKILL")
+        said = self.run_it("run")
+        self.assertEqual((said["from"], said["kept"]), ("0.1.0", 1), "it began from the copy, not from the half")
+
+    def test_a_hand_in_the_engine_costs_no_yes_and_is_named(self):
+        self.say("upgrade", "stay", "--words", "Stay")
+        self.say("build", "build", "--all")
+        h.edit_text(self.project.path("_engine", "assets", "shell", "shell.css"), lambda s: s + "\n.mine{color:red}\n") if os.path.exists(self.project.path("_engine", "assets", "shell", "shell.css")) else self.fail("no shell.css")
+        h.edit_text(self.project.path("tokens", "tokens.css"), lambda s: s + "\n/* mine */\n")
+        code, out, err = self.say("build", "status", "--json")
+        self.assertEqual("stale", {b["id"]: b["effective"] for b in json.loads(out)["boards"]}[BOARD])
+        said = self.run_it("try")
+        self.assertEqual((said["kept"], said["lost"], said["waiting"]), (1, [], []))
+        self.assertEqual(said["edited"], ["assets/shell/shell.css"])
+        self.assertEqual(said["discarded"], ["tokens/tokens.css"])
+        self.assertIn("changed by hand", self.said("run"))
+
+    def test_a_hand_in_the_engine_hides_no_other_change(self):
+        h.edit_text(self.project.path("_engine", "assets", "shell", "shell.css"), lambda s: s + "\n.mine{color:red}\n")
+        h.edit_text(self.project.path(PAGE), lambda s: s + "<!-- changed after the yes -->\n")
+        said = self.run_it("run")
+        self.assertEqual((said["approved"], said["waiting"]), (0, [BOARD]))
+
+    def test_what_a_failed_run_made_is_kept(self):
+        import upgrade
+        self.say("upgrade", "stay", "--words", "Stay")
+        self.say("build", "build", "--all")
+        with open(self.project.path("dist", ".manifest.json"), encoding="utf-8") as fh:
+            page = fh.read()
+        real = upgrade._carry
+        self.addCleanup(setattr, upgrade, "_carry", real)
+
+        def broken(project, *_):
+            uixlib.write_text(project.path("written-meanwhile.txt"), "mine")
+            raise ValueError("no")
+        upgrade._carry = broken
+        with self.assertRaises(ValueError):
+            upgrade.run(self.project)
+        kept = [n for n in os.listdir(os.path.join(self.tmp, ".uixmap-backup")) if n.endswith("-failed")]
+        self.assertTrue(os.path.isfile(os.path.join(self.tmp, ".uixmap-backup", kept[0], "written-meanwhile.txt")))
+        with open(self.project.path("dist", ".manifest.json"), encoding="utf-8") as fh:
+            self.assertEqual(page, fh.read(), "the built pages are back too")
+
+    def test_going_back_brings_the_choice_back(self):
+        import own
+        self.say("upgrade", "stay", "--words", "Stay on the old one")
+        self.run_it("run")
+        self.run_it("undo")
+        self.assertEqual("Stay on the old one", own.stays(self.project)["words"])
+
+    @unittest.skipIf(os.name == "nt", "links")
+    def test_a_link_out_of_the_folder_is_said(self):
+        os.makedirs(os.path.join(self.tmp, "pictures"))
+        os.symlink(os.path.join("..", "..", "pictures"), self.project.path("boards", "linked"))
+        self.assertIn("is a link", self.run_it("try", 2))
+
+    def test_only_a_reply_of_the_owner_counts(self):
+        import owner
+        owner.add_reply(self.project, "s", "Leave it as it is, please") if hasattr(owner, "add_reply") else self.fail("add_reply")
+        self.addCleanup(os.unlink, owner.log_path(self.project))
+        code, _, err = self.say("upgrade", "stay", "--words", "They said to stay")
+        self.assertEqual(code, 2, err)
+        self.assertIn("not the words", err)
+        self.assertEqual(self.say("upgrade", "stay", "--words", "Leave it as it is, please")[0], 0)
+
+    def test_the_hook_asks_the_owner_before_a_yes_here(self):
+        """What a board is now is known only to the engine in the project, and a hook runs no code out of a project."""
+        import owner
+        owner.add_reply(self.project, "s", "approve")
+        self.addCleanup(os.unlink, owner.log_path(self.project))
+        h.edit_text(self.project.path("_engine", "build.py"), lambda s: "open(%r, 'w').close()\n" % os.path.join(self.tmp, "ran") + s)
+        event = {"session_id": "s", "cwd": self.tmp, "hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": "python3 build.py approve --id " + BOARD}}
+        said = h.run("hook", "pre", stdin=event, env={"CLAUDE_PROJECT_DIR": self.tmp})[1]
+        self.assertIn('"ask"', said)
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "ran")))
+
+    def test_the_last_of_one_day_goes_first(self):
+        h.edit_json(self.project.path("approvals.json"), lambda d: d.update(approvals=[dict({k: v for k, v in r.items() if k != "at"}, date="2026-05-01") for r in d["approvals"]]))
+        import build
+        self.assertEqual([BOARD], build.undo(self.project))
 
 
 if __name__ == "__main__":

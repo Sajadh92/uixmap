@@ -31,7 +31,7 @@ Only when this session has a tool that creates a private page from files. If not
 2. **Take the files that `share.py list` names**, with the same names, so that their links work. It lists every page of `<design>/dist`: the index, the boards and the pages of the start. Leave out a board only for step 3.
 3. **Say what is in it** before the first time: product name, screens, texts, the backend board with its missing parts. If something must stay on the computer, leave that board out. Never put secrets or real customer data on it. Sample data is invented, so it may.
 4. Create one page for the whole project, titled with the product name. Not one page for each board: links between boards work only inside one page.
-5. `share.py saved --url <url> --id <id> --version <version>` remembers the page and what is on it, in `<design>/share.json`. It refuses a second page.
+5. `share.py saved --url <url> --id <id> --version <version>` remembers the page and what is on it, in `<design>/share.json`. It refuses a second page. When the old one is gone and the owner agreed to a new one: `--other-page --said "<their reply>"`.
 6. **Update:** the same page, with the id and version from `share.json`. `share.py list` says what to send and what to remove. Then `share.py saved` again with the new version. If the page changed elsewhere, read its state again before you send.
 
 ## What to say

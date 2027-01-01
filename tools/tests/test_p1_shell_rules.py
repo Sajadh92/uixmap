@@ -206,6 +206,7 @@ class ShellObeysTheRules(unittest.TestCase):
     def test_bd52_the_head_says_what_the_bar_does_not(self):
         figures = SCRIPTS["host.js"].split("function figures()")[1].split("function related()")[0]
         self.assertEqual(re.findall(r"add\('(\w+)'", figures), ["rule", "new", "wait"])
+        self.assertIn("if (n || noun === 'wait')", figures)
         for noun in ("scr", "st", "dev", "role", "part", "lang"):
             self.assertNotIn("f_%s_" % noun, SCRIPTS["host.js"])
         for part in ("made", "edited", "approvedAt"):

@@ -202,10 +202,22 @@ def on_pre(data, project):
                        "whether the last reply approves the list, and owner.py clear deletes it when the owner asks for that.")
     if data.get("tool_name") == "Bash":
         command = _table(data.get("tool_input")).get("command")
-        return _before_command(project, command, data.get("cwd"), data.get("session_id")) if isinstance(command, str) else None
+        if not isinstance(command, str):
+            return None
+        answer = _before_command(project, command, data.get("cwd"), data.get("session_id"))
+        if answer:
+            return answer
+        try:
+            row = _source_in(project, command, data.get("cwd") or project.root)
+        except Exception:               # a command that cannot be read is no reason to stop the work
+            row = None
+        return _source_note(row) if row else None
     rel = _design_path(project, data)
     if rel is None:
-        return None
+        given = _table(data.get("tool_input"))
+        path = given.get("file_path") or given.get("notebook_path")
+        row = _of_source(_sources(project), os.path.join(data.get("cwd") or project.root, path)) if isinstance(path, str) and path else None
+        return _source_note(row) if row else None
     if rel.startswith(GENERATED[:2]) or rel in GENERATED[2:]:
         return _decide("ask", "This file is generated. Edit the source in %s/ and build again."
                        % os.path.basename(project.design))
@@ -578,6 +590,16 @@ def _replaces_with_approved(words):
 
 def _written(command, words, places):
     """The project files of _Places that this command writes, moves or removes."""
+    targets = _targets(command, words, places)
+    if words and INTERPRETER.match(_base(words[0]).lower()):
+        code = " ".join(words[1:]) + "\n" + command.body
+        if CODE_WRITES.search(code):
+            targets += re.findall(r"[^\s'\"`(),;=]*\b(?:approvals|waivers|boards|issues)\.json\b", code, re.I)
+    return {name for name in map(places.name, targets) if name}
+
+
+def _targets(command, words, places):
+    """The words of a command that name what it writes, moves or removes."""
     program = _base(words[0]).lower() if words else ""
     args = [w for w in words[1:] if not w.startswith("-")]
     targets = list(command.out)
@@ -592,11 +614,72 @@ def _written(command, words, places):
         targets += args[1:]
     if program == "dd":
         targets += [w[3:] for w in args if w.startswith("of=")]
-    if program and INTERPRETER.match(program):
-        code = " ".join(words[1:]) + "\n" + command.body
-        if CODE_WRITES.search(code):
-            targets += re.findall(r"[^\s'\"`(),;=]*\b(?:approvals|waivers|boards|issues)\.json\b", code, re.I)
-    return {name for name in map(places.name, targets) if name}
+    return targets
+
+
+# ---------------------------------------------------------------- what a migration only reads
+
+def _sources(project):
+    """[(title, kind, real path)] of the work that migrate.py reads."""
+    out, top = [], project.path("migration")
+    for name in sorted(os.listdir(top)) if os.path.isdir(top) else []:
+        data = _json(project, "migration/%s/source.json" % name)
+        if isinstance(data.get("place"), str) and data["place"]:
+            out.append((str(data.get("title") or name), data.get("kind"), os.path.realpath(os.path.join(project.root, data["place"]))))
+    return out
+
+
+def _of_source(sources, path):
+    """The source that holds this file, or whose folder the path holds."""
+    full = os.path.normcase(os.path.realpath(path))
+    for row in sources:
+        place = os.path.normcase(row[2])
+        if full == place or full.startswith(place.rstrip(os.sep) + os.sep) or place.startswith(full.rstrip(os.sep) + os.sep):
+            return row
+    return None
+
+
+def _source_note(row):
+    """The original is never changed. The code of a living product is, by its own work, so that is a note and no question."""
+    if row[1] in ("boards", "pictures"):
+        return _decide("ask", "This changes \"%s\", the original that a migration only reads. The new boards are made from it and compared with it. "
+                       "Allow it only if you want the original itself changed." % row[0])
+    return _context("PreToolUse", "Note: this belongs to \"%s\", which the migration only reads. Change it only when the owner asked for a change of the product itself, "
+                    "never to make the new boards fit." % row[0])
+
+
+def _source_in(project, command, cwd):
+    """The first source that a shell command writes to, or None."""
+    sources = _sources(project)
+    if not sources:
+        return None
+    places = _Places(project, cwd)
+
+    def look(text, depth):
+        for one in _shell(text)[0]:
+            words = _program(one.words)
+            program = _base(words[0]).lower() if words else ""
+            if program == "cd":
+                places.move(next((w for w in words[1:] if not w.startswith("-")), None))
+                continue
+            flag = next((n for n, w in enumerate(words) if n and re.match(r"-\w*c$", w)), None) if program in SHELLS else None
+            if flag and flag + 1 < len(words) and depth < MAX_DEPTH:
+                hit = look(words[flag + 1], depth + 1)
+                if hit:
+                    return hit
+            for word in _targets(one, words, places):
+                if places.cwd is None and not os.path.isabs(word) or not word or re.match(r"s([^\w\s]).*\1", word):
+                    continue
+                hit = _of_source(sources, os.path.join(places.cwd or "", os.path.expanduser(word.split("*")[0]) or "."))
+                if hit:
+                    return hit
+            code = " ".join(words[1:]) + "\n" + one.body
+            if program and INTERPRETER.match(program) and CODE_WRITES.search(code):
+                for row in sources:
+                    if row[2] in code or os.path.relpath(row[2], os.path.realpath(project.root)).replace(os.sep, "/") in code:
+                        return row
+        return None
+    return look(command, 0)
 
 
 def _first_words(args):
@@ -680,6 +763,9 @@ def _on_record(project, kind, args, words, session):
     id = _option(args, "--id")
     if not id:
         return False, None
+    import own
+    if own.version(project) or own.half(project):
+        return False, None              # what it is now, only the engine in the project can say, and a hook runs no code out of a project
     try:
         sha = owner.item_of(project, id)["sha"]
     except Exception:
@@ -1036,9 +1122,9 @@ def on_stop(data, project):
     def tell_once(text):
         return None if _times_told(project, text) else _context(event, text)
 
-    pinned = _json(project, "_engine/engine.lock.json").get("engine")
-    if pinned and pinned != uixlib.ENGINE_VERSION:
-        import own
+    import own
+    pinned = own.version(project)
+    if pinned or own.half(project):
         asked = own.first(project)
         # The hook runs no code out of a project. Claude does it with a command the owner can see.
         return tell_once(asked or "%s changed. This project stays on UIX-Map %s by the owner's choice: run build.py build, which hands "

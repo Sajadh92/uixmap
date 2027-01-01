@@ -1,7 +1,7 @@
 {
  "version": "2026-12-28",
  "source_date": "2026-12-28",
- "hash": "f9835496e36b8f9ba1e0dfa84653e8a27a52141d473cb0f22436e837c197a574",
+ "hash": "b557fabc7c47e81e4922af0157937303964873c765e214842db3fdca81cbf47c",
  "counts": {
   "rules": 702,
   "groups": 21,
@@ -761,7 +761,7 @@
   {"id":"DT56","g":"DT","level":"recommended","guard":false,"about":{"part":["card"]},"when":{},"suits":{"job":["browse","read"],"people":["roles"],"host":["web"]},"h":"cb4ed71eb522"},
   {"id":"DT57","g":"DT","level":"recommended","guard":false,"about":{"part":["list","table"],"job":["bulk"]},"when":{"volume":["many","huge"]},"suits":{"stakes":["costly"],"pull":["duty"]},"h":"5b36e2688cea"},
   {"id":"DT58","g":"DT","level":"recommended","guard":false,"about":{"part":["card","list"]},"when":{},"suits":{"job":["track","compare"],"pull":["duty"]},"h":"a9724a06ce27"},
-  {"id":"DT59","g":"DT","level":"recommended","guard":false,"about":{"part":["card","layout"],"job":["track"]},"when":{},"suits":{"job":["approve"],"pull":["duty"],"habit":["heavy"]},"h":"cf5f0c683fa8"},
+  {"id":"DT59","g":"DT","level":"recommended","guard":false,"about":{"part":["card","layout"],"job":["track"]},"when":{},"suits":{"job":["approve"],"pull":["duty"],"habit":["heavy"]},"h":"8641a94a7046"},
   {"id":"DT60","g":"DT","level":"recommended","guard":false,"about":{"part":["card","status"],"job":["track"]},"when":{},"suits":{"job":["track","approve"],"volume":["many"]},"h":"9101c0768c16"},
   {"id":"SR1","g":"SR","level":"recommended","guard":false,"about":{"part":["search"]},"when":{},"suits":{"job":["find"],"volume":["huge"],"net":["weak"],"shape":["records"]},"h":"0c9db6eaae07"},
   {"id":"SR2","g":"SR","level":"recommended","guard":false,"about":{"part":["filter"]},"when":{},"suits":{"job":["browse","compare"],"volume":["many","huge"],"stakes":["undoable"]},"h":"fdc1071d49d8"},

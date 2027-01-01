@@ -6,6 +6,8 @@ plugin calls hand_over() first. What the older engine cannot do (open a page, wr
 
 The owner's choice is `stay` in .uixmap.json: {"on": version of the project, "offered": version they said no to, "words", "at"}.
 It holds until the plugin has another version than the one they said no to.
+This file alone decides what an older project is. A project whose engine is gone or cannot be read counts as older, never as
+up to date, as long as anything in it says that another version built it.
 Only the plugin has this file, never the copy in a project.
 """
 import json
@@ -36,11 +38,46 @@ def order(version):
     return tuple(int(n) for n in re.findall(r"\d+", version or "")[:3])
 
 
+UNKNOWN = "unknown"         # something built the project, and nothing says which version
+KEPT = ".uixmap-backup"     # the copies of upgrade.py, beside .uixmap.json, never inside the design folder
+RUNNING = "running.json"    # in there as long as an upgrade is at work: {"copy": name of the folder, "at"}
+
+
+def _read(path):
+    try:
+        data = uixlib.read_json(path)
+    except (OSError, ValueError, uixlib.BadJson):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
 def version(project):
-    """The version that built the project, or None when it is the version of the plugin, or unknown."""
+    """The version that built the project, when it is not the version of the plugin. None for the same one and for a new project.
+
+    The lock of the engine says it. Without a lock that can be read, the last build and the last colours say it.
+    """
     import scaffold
     have = scaffold.installed_version(project)
+    if not have:
+        said = [str(_read(project.path(*rel.split("/"))).get("engine") or "") for rel in ("dist/.manifest.json", "tokens/tokens.lock.json")]
+        have = next((v for v in said if v), UNKNOWN if have == "" else "")
     return have if have and have != uixlib.ENGINE_VERSION else None
+
+
+def called(have):
+    return "an older version whose engine cannot be read" if have == UNKNOWN else "version %s" % have
+
+
+def half(project):
+    """The copy (a path) that an upgrade made before it stopped in the middle, or None. The design folder is then half old, half new."""
+    path = os.path.join(project.root, KEPT, RUNNING)
+    if not os.path.isfile(path):
+        return None
+    return os.path.join(project.root, KEPT, os.path.basename(str(_read(path).get("copy") or "")))
+
+
+HALF = ("UIX-Map: an upgrade of this project stopped in the middle, so its files are half old and half new. Nothing is lost: the project as it was is in %s. "
+        "If no upgrade is running right now, run upgrade.py undo to go back, or upgrade.py run to start it again from that copy. Build and approve nothing before that.")
 
 
 def newer(project):
@@ -57,7 +94,7 @@ def _marker(project):
 def stays(project):
     """The owner's choice to stay, as long as it answers the version that the plugin has now. Else None."""
     choice, have = _marker(project).get("stay"), version(project)
-    return choice if have and isinstance(choice, dict) and choice.get("on") == have and choice.get("offered") == uixlib.ENGINE_VERSION else None
+    return choice if have and isinstance(choice, dict) and choice.get("on") == have and choice.get("offered") == uixlib.ENGINE_VERSION and can_stay(project) else None
 
 
 def stay(project, words):
@@ -67,11 +104,12 @@ def stay(project, words):
     return data["stay"]
 
 
-def forget(project):
-    """The project came to this version, so the choice is over."""
+def choose(project, choice):
+    """Write down the choice as it was, or take it away with None: the project came to this version, or went back."""
     data = _marker(project)
-    if data.pop("stay", None) is not None:
-        uixlib.write_json(os.path.join(project.root, uixlib.MARKER), data)
+    if data.get("stay") != choice:
+        data.pop("stay", None)
+        uixlib.write_json(os.path.join(project.root, uixlib.MARKER), dict(data, stay=choice) if choice else data)
 
 
 def way(have, to=None):
@@ -83,15 +121,26 @@ def way(have, to=None):
 
 def first(project):
     """The line before any work on the project, or None when nothing has to be asked."""
+    if half(project):
+        return HALF % half(project)
     have = version(project)
     if not have or stays(project):
         return None
     if newer(project):
         return ("UIX-Map: this project was built with version %s and the plugin here is %s. Tell the owner to update the plugin. "
                 "Until then the project's own engine builds the boards." % (have, uixlib.ENGINE_VERSION))
-    return ("UIX-Map: this project was built with version %s and the plugin is %s. Before any work on the boards run upgrade.py try, tell the "
+    if not can_stay(project):
+        return ("UIX-Map: this project was built with %s, and the plugin is %s. The engine that built it is not in the project any more (_engine/). Tell the owner. "
+                "Either take _engine/ back from git or a copy, or upgrade: run upgrade.py try first and say what changes. Nothing was changed. "
+                "Guide: references/upgrade.md" % (called(have), uixlib.ENGINE_VERSION))
+    return ("UIX-Map: this project was built with %s and the plugin is %s. Before any work on the boards run upgrade.py try, tell the "
             "owner in plain words what they gain and what changes in their own boards, and ask: upgrade, or stay on %s. Both are fine. "
-            "Nothing was changed. Guide: references/upgrade.md" % (have, uixlib.ENGINE_VERSION, have))
+            "Nothing was changed. Guide: references/upgrade.md" % (called(have), uixlib.ENGINE_VERSION, have if have != UNKNOWN else "it"))
+
+
+def can_stay(project):
+    """Without its own engine nothing can build the project as it was."""
+    return os.path.isfile(project.path("_engine", "build.py"))
 
 
 def _run(project, command, **more):
@@ -104,6 +153,9 @@ def hand_over(project, script, argv, changes=True):
     changes: the command writes pages. It waits until the owner decided.
     """
     have = version(project)
+    if changes and half(project):
+        print(first(project), file=sys.stderr)
+        return 2
     if not have:
         return None
     if changes and not stays(project) and not newer(project):
@@ -136,7 +188,7 @@ def entry_form(project, row):
         return row
     at = (row.get("said") or {}).get("at") or row.get("at") or uixlib.now_iso()
     words = row.get("words") or YES % (at, row["id"].replace("understanding/", ""))
-    return dict({k: row[k] for k in ("id", "kind", "sha256", "groups", "needs", "date") if k in row}, words=words)
+    return dict({k: row[k] for k in ("id", "kind", "sha256", "groups", "needs", "date", "said", "at") if k in row}, words=words)
 
 
 def one_yes(row):

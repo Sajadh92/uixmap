@@ -14,7 +14,9 @@ list    what is left of steps 2 and 3, for the project and for each board.
 seen    these pages were opened and looked at (id, or "index"). A page that is built again after that has to be looked at again.
 later   the owner does not want one part of step 2 now. Needs their words.
 finish  closes the upgrade. Refuses while something is left.
-undo    puts back the copy that `run` kept.
+undo    puts back the copy that `run` kept, and the owner's choice to stay, if there was one.
+
+`run` writes down that it is at work. If it is killed on the way, every session and every build says so until `undo` or `run`.
 
 A board that the owner approved stays approved: its design did not change. What only this version asks for is kept in
 <design>/upgrade.json and counts as "for later" until the board is opened again. A new mistake is an error as always.
@@ -24,9 +26,11 @@ import argparse
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import threading
 
 sys.dont_write_bytecode = True
 
@@ -34,7 +38,7 @@ import own
 import share
 import uixlib
 
-KEPT = ".uixmap-backup"             # beside .uixmap.json, never inside the design folder
+KEPT = own.KEPT
 LEFT_OUT = ("dist", ".dirty")       # built again from the sources
 
 
@@ -56,13 +60,55 @@ def _ask(project, script, *args):
     return data if isinstance(data, dict) else None
 
 
-def before(project):
-    """What the version in the project says of it: version, approved boards, its errors."""
+def edited(project):
+    """The files of the engine in the project that are not as it was installed. None when no lock can say it."""
     import scaffold
+    try:
+        lock = uixlib.read_json(project.path("_engine", "engine.lock.json"))["files"]
+        return sorted(rel for rel in set(lock) | {r for r in scaffold._files(project.path("_engine")) if r != "engine.lock.json" and "__pycache__" not in r}
+                      if lock.get(rel) != _sha(project.path("_engine", *rel.split("/"))))
+    except (OSError, KeyError, TypeError, AttributeError, ValueError, uixlib.BadJson):
+        return None
+
+
+def _sha(path):
+    return uixlib.sha256_file(path) if os.path.isfile(path) else None
+
+
+def by_hand(project):
+    """The generated files outside the engine that somebody changed, as the checks of the project's own engine know them. Asked in the project itself: a copy has no build record."""
+    found = (_ask(project, "check") or {}).get("findings") or []
+    return sorted({f["path"] for f in found if f.get("check") == "C16" and f.get("level") == "error" and not f["path"].startswith("_engine/")})
+
+
+def _only_engine(project, stale):
+    """The boards that wait for a new yes for no other reason than a hand in the engine files. The upgrade replaces those files, so the yes holds."""
+    import build
+    newest, same = build.approvals_of(project), {}
+    for id in stale:
+        try:
+            now, then = own.entry(project, id), newest[id]
+        except (KeyError, ValueError, OSError, subprocess.SubprocessError):
+            continue
+        if all((then.get("groups") or {}).get(g) == (now.get("groups") or {}).get(g) for g in ("own", "shared", "tokens")):
+            same[id] = then.get("needs") or {}
+    while True:             # what it stands on has to be the same too, as the owner saw it
+        bad = [id for id, needs in same.items() if any(n not in same or (newest.get(n) or {}).get("sha256") != sha for n, sha in needs.items())]
+        if not bad:
+            return list(same)
+        for id in bad:
+            del same[id]
+
+
+def before(project, have):
+    """What the version in the project says of it: version, approved boards, its errors."""
     status, checked = _ask(project, "build", "status"), _ask(project, "check")
-    return {"version": scaffold.installed_version(project), "asked": status is not None,
-            "approved": [b["id"] for b in (status or {}).get("boards") or [] if b.get("effective") == "approved"],
-            "stale": [b["id"] for b in (status or {}).get("boards") or [] if b.get("effective") == "stale"],
+    boards = [b for b in (status or {}).get("boards") or [] if isinstance(b, dict)]
+    stale, hands = [b["id"] for b in boards if b.get("effective") == "stale"], edited(project)
+    back = _only_engine(project, [b["id"] for b in boards if b.get("effective") in ("stale", "approved")]) if hands and stale else []
+    return {"version": have, "asked": status is not None, "edited": hands,
+            "approved": [b["id"] for b in boards if b.get("effective") == "approved" or b["id"] in back],
+            "stale": [id for id in stale if id not in back],
             "errors": {(f["check"], f["path"]) for f in (checked or {}).get("findings") or [] if f.get("level") == "error"}, "checked": checked is not None}
 
 
@@ -91,14 +137,12 @@ def _carry(project, ids, version):
     return kept
 
 
-def bring(project):
-    """The upgrade itself, on this folder. The report as a dict."""
+def bring(project, have, hands):
+    """The upgrade itself, on this folder. have: the version that built it. hands: from by_hand(). The report as a dict."""
     import build
     import check
     import scaffold
-    old = before(project)
-    if old["version"] is None:
-        raise UpgradeError("There is no _engine/ in %s, so there is nothing to upgrade. scaffold.py engine installs it." % project.rel(project.design) or project.design)
+    old = before(project, have)
     scaffold.install_engine(project, True)
     first = build.run_build(project, all=True, discard_edits=True)
     found = [f for f in first.findings if f.level == "error"]
@@ -116,7 +160,7 @@ def bring(project):
     now = {b["id"]: b for b in build.status(project)["boards"]}
     lost = [dict(id=id, why=(now.get(id, {}).get("stale") or {}).get("reason") or now.get(id, {}).get("effective") or "gone") for id in old["approved"] if now.get(id, {}).get("effective") != "approved"]
     return {"way": own.way(old["version"]), "from": old["version"] or "unknown", "to": uixlib.ENGINE_VERSION, "boards": len(now), "approved": len(old["approved"]), "kept": len(old["approved"]) - len(lost), "carried": carried,
-            "lost": lost, "waiting": old["stale"], "asked": old["asked"], "later": len(fresh), "errors": [uixlib.format_finding(f) for f in known],
+            "lost": lost, "waiting": old["stale"], "edited": old["edited"], "discarded": hands, "asked": old["asked"], "later": len(fresh), "errors": [uixlib.format_finding(f) for f in known],
             "refused": [r["id"] for r in first.refused], "left": left(project)}
 
 
@@ -193,7 +237,9 @@ def _words(project, tree):
         except (OSError, uixlib.BadJson):
             own = {}
         said = [line for line in own.get("summary") or [] if isinstance(line, str)]
-        if any(_arabic(text) != arabic for text in [str(board.get("purpose") or "")] + said if any(c.isalpha() for c in text)):
+        lang = "ar" if arabic else "en"
+        purpose = (board.get("purposes") if isinstance(board.get("purposes"), dict) else {}).get(lang) or board.get("purpose") or ""
+        if any(_arabic(text) != arabic for text in [str(purpose)] + said if any(c.isalpha() for c in text)):
             other.append(board["id"])
         try:
             brand = uixlib.read_json(os.path.join(folder, "brand.json"))
@@ -256,8 +302,7 @@ def later(project, what, words):
     asked = [one["what"] for one in left(project)["project"]]
     if what not in asked:
         raise UpgradeError('"%s" is not left to do. Left: %s' % (what, ", ".join(asked) or "nothing"))
-    if not (words or "").strip():
-        raise UpgradeError("--words needs what the owner said. Without their word nothing is put off.")
+    _word(project, words)
     _save(project, postponed=dict(uixlib.upgrade_of(project).get("postponed") or {}, **{what: words.strip()}))
     return {"later": what}
 
@@ -314,93 +359,154 @@ def told(rest):
 
 # ---------------------------------------------------------------- the owner's choice
 
+def _word(project, words):
+    """Stops when this is not what the owner said. Without the hooks no reply is on record, and then the sentence alone counts."""
+    import owner
+    if not (words or "").strip():
+        raise UpgradeError("--words needs what the owner said. Without their word nothing is decided.")
+    if owner.spoke(project, words)[0] == owner.NO:
+        raise UpgradeError("These are not the words of a reply of the owner. Ask them, and give their whole reply in --words.")
+
+
 def stay(project, words):
     """The owner works on with the version that built the project. Nothing of it is changed, and they are not asked again for this version."""
     needed(project)
-    if not (words or "").strip():
-        raise UpgradeError("--words needs what the owner said. Without their word nothing is decided.")
+    if own.half(project) or not own.can_stay(project):
+        raise UpgradeError(own.first(project))
+    _word(project, words)
     return dict(own.stay(project, words), stays=True)
 
 
 # ---------------------------------------------------------------- the copy that is kept
 
-def _copy(source, target):
-    shutil.copytree(source, target, symlinks=True, ignore=lambda folder, names: [n for n in names if os.path.abspath(folder) == os.path.abspath(source) and n in LEFT_OUT])
+def _copy(source, target, without=LEFT_OUT):
+    shutil.copytree(source, target, symlinks=True, ignore=lambda folder, names: [n for n in names if os.path.abspath(folder) == os.path.abspath(source) and n in without])
 
 
-def keep(project, name=None):
-    """A copy of the design folder beside the project's marker. git does not see it."""
+def _room(project, name):
+    """A new name among the copies, beside the project's marker. git does not see the folder."""
     folder = os.path.join(project.root, KEPT)
-    stamp = "%s-%s" % (uixlib.now_iso().replace(":", "").replace("-", "")[:15], name or "before")
+    stamp = "%s-%s" % (uixlib.now_iso().replace(":", "").replace("-", "")[:15], name)
     place, n = os.path.join(folder, stamp), 1
     while os.path.exists(place):
         n += 1
         place = os.path.join(folder, "%s-%d" % (stamp, n))
     os.makedirs(folder, exist_ok=True)
     uixlib.write_text(os.path.join(folder, ".gitignore"), "*\n")
-    _copy(project.design, place)
+    return place
+
+
+def keep(project, name="before"):
+    """A copy of the whole design folder, the built pages too, and beside it what the marker said: the owner's choice to stay."""
+    place = _room(project, name)
+    _copy(project.design, place + ".part", (".dirty",))
+    os.rename(place + ".part", place)       # a copy that was cut off never looks like a whole one
+    uixlib.write_json(place + ".json", {"v": 1, "stay": own._marker(project).get("stay")})
     return place
 
 
 def attempt(project):
     """The report of an upgrade in a copy that nobody keeps."""
-    needed(project)
-    stage = tempfile.mkdtemp(prefix="uixmap-try-")
+    have = needed(project)
+    if own.half(project):
+        raise UpgradeError(own.first(project))
+    hands, stage = by_hand(project), tempfile.mkdtemp(prefix="uixmap-try-")
     try:
         name = os.path.basename(project.design)
         _copy(project.design, os.path.join(stage, name))
         marker = uixlib.read_json(os.path.join(project.root, uixlib.MARKER))
         marker["sources"] = [s if os.path.isabs(s) else os.path.abspath(os.path.join(project.root, s)) for s in marker.get("sources") or []]
         uixlib.write_json(os.path.join(stage, uixlib.MARKER), dict(marker, root=name))
-        return bring(uixlib.find_project(stage))
+        return bring(uixlib.find_project(stage), have, hands)
     finally:
         shutil.rmtree(stage, ignore_errors=True)
 
 
 def needed(project):
-    """An upgrade of a project that is up to date would only hide new mistakes."""
+    """The version that the project comes from. An upgrade of a project that is up to date would only hide new mistakes."""
     import scaffold
-    if scaffold.installed_version(project) == uixlib.ENGINE_VERSION:
+    have = own.version(project)
+    if not have and not own.half(project):
+        if scaffold.installed_version(project) is None:
+            raise UpgradeError("Nothing was built in %s yet, so there is nothing to upgrade. scaffold.py engine installs the engine." % project.design)
         raise UpgradeError("The project has %s already. upgrade.py list says what is left to do." % uixlib.ENGINE_VERSION)
     if own.newer(project):
         raise UpgradeError(own.first(project))
+    for folder, names, files in os.walk(project.design):
+        for name in names + files:
+            path = os.path.join(folder, name)
+            if os.path.islink(path) and not uixlib._inside(os.path.realpath(path), os.path.realpath(project.design)):
+                raise UpgradeError("%s is a link to a place outside the design folder, so a copy of the folder would not hold it. Put the files themselves there, then run this again." % project.rel(path))
+    return have
+
+
+def _running(project):
+    return os.path.join(project.root, KEPT, own.RUNNING)
+
+
+def _killed(*_):
+    raise SystemExit(143)
 
 
 def run(project):
-    needed(project)
-    place = keep(project)
+    have = needed(project)
+    left_over = own.half(project)
+    if left_over:                       # begin again from the project as it was, and keep what the stopped one made
+        if not os.path.isdir(left_over):
+            raise UpgradeError("The copy %s is gone, so this script cannot go back. Take the design folder from git or another copy, and delete %s." % (left_over, _running(project)))
+        undo(project, left_over, "stopped")
+        have = needed(project)
+    place, here = keep(project), threading.current_thread() is threading.main_thread()
+    uixlib.write_json(_running(project), {"v": 1, "copy": os.path.basename(place), "at": uixlib.now_iso()})
+    signals = [getattr(signal, n) for n in ("SIGTERM", "SIGHUP") if hasattr(signal, n)] if here else []
+    then = {s: signal.signal(s, _killed) for s in signals}          # a kill goes the same way back as an error
     try:
-        done = dict(bring(project), backup=place)
-        own.forget(project)
+        done = dict(bring(project, have, by_hand(project)), backup=place)
+        own.choose(project, None)
+        os.unlink(_running(project))
         return done
     except BaseException:
-        _put_back(project, place)       # a half upgrade is worse than none
+        for s in signals:
+            signal.signal(s, signal.SIG_IGN)
+        made = _put_back(project, place, "failed")      # a half upgrade is worse than none
+        os.unlink(_running(project))
+        print("UIX-Map upgrade: it did not work, and the project is as it was before. What the upgrade made is in %s." % made, file=sys.stderr)
         raise
+    finally:
+        for s, old in then.items():
+            signal.signal(s, old if old is not None else signal.SIG_DFL)
 
 
-def _put_back(project, place):
-    """The design folder as the copy has it. The copy stays."""
+def _put_back(project, place, name=None):
+    """The design folder as the copy has it. The copy stays. name: keep what was there until now under this name, and return where."""
+    made = _room(project, name) if name else None
     stage = tempfile.mkdtemp(prefix=".uixmap-back-", dir=project.root)
     try:
-        _copy(place, os.path.join(stage, "new"))
+        _copy(place, os.path.join(stage, "new"), ())
         os.rename(project.design, os.path.join(stage, "old"))
         try:
             os.rename(os.path.join(stage, "new"), project.design)
         except OSError:
             os.rename(os.path.join(stage, "old"), project.design)
             raise
+        if made:
+            os.rename(os.path.join(stage, "old"), made)
     finally:
         shutil.rmtree(stage, ignore_errors=True)
+    return made
 
 
-def undo(project):
+def undo(project, place=None, name="after"):
     folder = os.path.join(project.root, KEPT)
-    copies = sorted(n for n in os.listdir(folder) if "-before" in n) if os.path.isdir(folder) else []
-    if not copies:
+    copies = sorted(n for n in os.listdir(folder) if "-before" in n and not n.endswith(".part") and os.path.isdir(os.path.join(folder, n))) if os.path.isdir(folder) else []
+    place = place or own.half(project) or copies and os.path.join(folder, copies[-1])
+    if not place or not os.path.isdir(place):
         raise UpgradeError("There is no copy to put back in %s." % KEPT)
-    after = keep(project, "after")          # what was done since is not lost
-    _put_back(project, os.path.join(folder, copies[-1]))
-    return {"restored": os.path.join(folder, copies[-1]), "kept": after}
+    after = _put_back(project, place, name)     # what was done since is not lost
+    own.choose(project, own._read(place + ".json").get("stay"))
+    if os.path.isfile(_running(project)):
+        os.unlink(_running(project))
+    return {"restored": place, "kept": after}
 
 
 # ---------------------------------------------------------------- command line
@@ -422,6 +528,12 @@ def lines_of(data, tried):
         out.append("  waited for a new yes before the upgrade too: %s" % ", ".join(data["waiting"]))
     if data["refused"]:
         out.append("not built, because the understanding is not approved: %s" % ", ".join(data["refused"]))
+    if data["edited"]:
+        out.append("the engine in the project was changed by hand. It is replaced, so these changes go (the copy keeps them). Tell the owner: %s" % ", ".join("_engine/" + n for n in data["edited"]))
+    elif data["edited"] is None:
+        out.append("the engine in the project has no list of its files, so nobody can say whether it was changed by hand")
+    if data["discarded"]:
+        out.append("generated files that were changed by hand are written anew, so these changes go (the copy keeps them). Put them in the sources if the owner wants them: %s" % ", ".join(data["discarded"]))
     out.append("for later, asked only by this version: %d" % data["later"])
     out.append("errors that were there before: %d" % len(data["errors"]))
     out += ["  " + line for line in data["errors"][:20]]

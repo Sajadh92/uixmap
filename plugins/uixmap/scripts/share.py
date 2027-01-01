@@ -60,6 +60,14 @@ def question(project):
             % (now["page"]["date"], len(now["send"] + now["remove"]), now["total"], now["page"]["url"]))
 
 
+def _agreed(project, words):
+    try:
+        import owner
+    except ImportError:             # the copy in a project has no record of replies
+        return bool((words or "").strip())
+    return bool((words or "").strip()) and owner.spoke(project, words)[0] != owner.NO
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="share.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -67,7 +75,8 @@ def main(argv=None):
     saved = commands.add_parser("saved")
     for name in ("url", "id", "version"):
         saved.add_argument("--" + name, required=True)
-    saved.add_argument("--other-page", action="store_true", help="the old page is gone, and the owner agreed to a new one")
+    saved.add_argument("--other-page", action="store_true", help="the old page is gone, and the owner agreed to a new one. Needs --said")
+    saved.add_argument("--said", help="what the owner said about the new page")
     commands.add_parser("quiet").add_argument("--said", required=True)
     commands.add_parser("ask")
     for one in commands.choices.values():
@@ -80,6 +89,9 @@ def main(argv=None):
         print(err, file=sys.stderr)
         return 2
     data = read(project)
+    if not data and os.path.exists(project.path(FILE)):     # written over, it would lose which page is theirs
+        print("%s cannot be read. It says which private page belongs to this project. Repair it or take it back from git first." % FILE, file=sys.stderr)
+        return 2
     if args.command == "list":
         now = state(project)
         if args.json:
@@ -95,6 +107,9 @@ def main(argv=None):
             print("This project already has its private page: %s. Everything goes on that one. Update it, and remove the page you just made if the owner agrees."
                   % data.get("url"), file=sys.stderr)
             return 1
+        if args.other_page and not _agreed(project, args.said):
+            print("--other-page needs --said with the owner's own reply about a new page.", file=sys.stderr)
+            return 2
         data.update(v=1, url=args.url, id=args.id, version=args.version, date=uixlib.now_iso(), files=pages(project))
         data.pop("quiet", None)
     elif args.command == "quiet":

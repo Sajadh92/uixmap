@@ -136,6 +136,54 @@ class Migrate(unittest.TestCase):
         self.assertTrue(migrate._same("size", "1rem", 16) and migrate._same("font", "Amiri", ["Amiri", "serif"]))
         self.assertFalse(migrate._same("corner", "12px", 8))
 
+    def test_a_node_and_a_page_of_code_cannot_be_forgotten(self):
+        self.ok("add", "--id", "fig", "--kind", "figma", "--link", "https://www.figma.com/design/abc/x")
+        folder = self.project.path("migration", "fig", "figma")
+        for name in ("12-7.design.html", "12-7.meta.json", "13-1.design.html"):
+            uixlib.write_text(os.path.join(folder, name), PAGE if name.endswith("html") else "{}")
+        self.ok("read", "--id", "fig")
+        said = self.no("found", "--id", "fig", "--from", self.given(self.listed(where=["12:7"])))
+        self.assertIn("In no item: figma/13-1.", said)
+        self.ok("found", "--id", "fig", "--from", self.given(self.listed(where=["12:7", "13:1"])))
+        self.write("late.html", PAGE)
+        self.write("shell.html", "<!doctype html><html><body></body></html>")
+        self.ok("add", "--id", "code", "--kind", "code", "--place", self.old)
+        self.ok("read", "--id", "code")
+        said = self.no("found", "--id", "code", "--from", self.given(self.listed()))
+        self.assertIn("In no item: late.html.", said, "the empty page of a program is none")
+
+    def test_a_board_that_changed_after_the_comparison_is_not_done(self):
+        self.confirmed(says=[])
+        self.ok("compare", "--id", "old", "--board", self.board, "--from", self.given({"rows": []}))
+        approved = {self.board: "approved"}
+        self.assertTrue(migrate.moved(self.project, "old", self.board, approved), migrate.check(self.project, "old", self.board))
+        path = migrate.path_of(self.project, "old", "compare", migrate.stem(self.board) + ".json")
+        h.edit_json(path, lambda d: d.update(sha="0" * 64))
+        self.assertFalse(migrate.moved(self.project, "old", self.board, approved), "the picture that was compared is an old one")
+        self.ok("found", "--id", "old", "--from", self.given(self.listed(says=["Words that no board holds"])))
+        self.ok("compare", "--id", "old", "--board", self.board, "--from", self.given({"rows": []}))
+        self.assertFalse(migrate.moved(self.project, "old", self.board, approved), "a text of the original is missing")
+
+    def hook(self, tool, **given):
+        event = {"session_id": "s", "cwd": self.top, "hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": given}
+        return h.run("hook", "pre", stdin=event, env={"CLAUDE_PROJECT_DIR": self.top})[1]
+
+    def test_the_original_is_not_written_without_a_question(self):
+        page = os.path.join(self.old, "orders.html")
+        self.assertEqual("", self.hook("Write", file_path=page, content="x"), "nothing is guarded before it is a source")
+        self.ok("add", "--id", "old", "--kind", "boards", "--place", self.old)
+        for command in ("sed -i s/a/b/ " + page, "cd ../old && sed -i 's/a/b/' orders.html", "echo x > ../old/new.html", "rm -rf ../old", "mv ../old ../else", "cp a.html ../old/", "bash -c 'rm ../old/orders.html'",
+                        "python3 -c \"open('%s','w').write('x')\"" % page):
+            self.assertIn('"ask"', self.hook("Bash", command=command), command)
+        for tool in ("Write", "Edit"):
+            self.assertIn('"ask"', self.hook(tool, file_path=page))
+        for command in ("cat " + page, "cp ../old/orders.html /tmp/x.html", "grep -r a ../old", "sed -n 1p ../old/orders.html", "ls ../old > /tmp/list", "sed -i s/a/b/ other.html", "git status"):
+            self.assertEqual("", self.hook("Bash", command=command), command)
+        h.edit_json(self.project.path("migration", "old", "source.json"), lambda d: d.update(kind="code"))
+        said = self.hook("Write", file_path=page)
+        self.assertNotIn('"ask"', said, "a living product is changed by its own work")
+        self.assertIn("only reads", said)
+
     def test_the_page_and_the_report(self):
         self.confirmed()
         picture = os.path.join(self.tmp, "p.png")

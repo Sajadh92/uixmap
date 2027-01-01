@@ -337,10 +337,14 @@ def problems(project, data, given):
         if row.get("item") not in ids or not filled(row.get("what")) or not filled(row.get("why")):
             out.append("better: each proposal has the \"item\" it is about, \"what\" and \"why\".")
     if known:
-        lost = [p["file"] for p in rows(known.get("pages")) if p["file"] not in cited] + [p for p in known.get("pictures") or [] if data["kind"] == "pictures" and p not in cited]
+        # the empty page that a program fills says nothing by itself: there the screens that were seen count
+        lost = [p["file"] for p in rows(known.get("pages")) if p["file"] not in cited and (data["kind"] != "code" or p.get("texts"))] + [p for p in known.get("pictures") or [] if data["kind"] == "pictures" and p not in cited]
         cited_seen = {str(w)[5:] for i in items for w in (i.get("where") if isinstance(i.get("where"), list) else []) if str(w).startswith("seen:")}
         lost += ["seen:" + n for n in known.get("seen") or [] if n not in cited_seen]
-        if data["kind"] in ("boards", "pictures") and lost:
+        if data["kind"] == "figma":         # one node is a frame with its files: each one is a screen or a part
+            nodes = {os.path.splitext(os.path.basename(n))[0].split(".")[0] for n in names}
+            lost = ["figma/" + n for n in sorted(nodes - {str(w).replace(":", "-") for i in items for w in (i.get("where") if isinstance(i.get("where"), list) else [])})]
+        if data["kind"] in ("boards", "pictures", "figma", "code") and lost:
             out.append("In no item: %s. A page that does not move stands on the list with \"leave\" and its reason." % ", ".join(lost[:12]) + (" And %d more." % (len(lost) - 12) if len(lost) > 12 else ""))
         told = {hex_of(str(r["was"])) or plain(r["was"]) for r in rows(given.get("look")) if filled(r.get("was"))}
         total = sum(table(known.get("colour")).values())
@@ -394,7 +398,9 @@ def stands(project):
 def moved(project, id, board, now):
     """Approved, compared, and nothing left to repair. A board that was approved before anything moved to it is not done."""
     seen = compared(project, id, board)
-    return now.get(board) == "approved" and bool(seen) and not any(r.get("is") == "fault" for r in rows(seen.get("rows")))
+    if now.get(board) != "approved" or not seen or any(r.get("is") == "fault" for r in rows(seen.get("rows"))) or seen.get("sha") != seal(project, board):
+        return False                # the comparison is about the board as it is now, not as it was then
+    return not any(level == "error" for level, _, _ in check(project, id, board, now))
 
 
 def turn(project, data):
@@ -506,7 +512,7 @@ def _same(kind, was, now):
     return True
 
 
-def check(project, id, board=None):
+def check(project, id, board=None, now=None):
     """[(level, board or "", message)]: what the new boards do not hold of the original."""
     import texts
     data, out = load(project, id), []
@@ -521,7 +527,7 @@ def check(project, id, board=None):
             out.append(("error", "", "There is no token %s, which should hold %s." % (row["to"], row["was"])))
         elif not _same(row["kind"], row["was"], now) and not filled(row.get("why")):
             out.append(("error", "", "The token %s holds %s. The original has %s. Set it, or write \"why\" it changed." % (row["to"], now, row["was"])))
-    known, now = texts.Texts(project), stands(project)
+    known, now = texts.Texts(project), now or stands(project)
     for name in [board] if board else [b for b in boards_of(data) if now.get(b, "todo") != "todo"]:
         if name not in now:
             raise MigrateError("There is no board \"%s\"." % name)
@@ -585,7 +591,8 @@ def report(project, id):
     data = load(project, id)
     items, now = rows(table(data.get("found")).get("items")), stands(project)
     then, today = table(data.get("files")), prints(project, data)
-    state = lambda i: "done" if moved(project, id, i.get("to"), now) else "made" if now.get(i.get("to"), "todo") not in ("todo", "missing") else "waiting"
+    done = {b for b in boards_of(data) if moved(project, id, b, now)}
+    state = lambda i: "done" if i.get("to") in done else "made" if now.get(i.get("to"), "todo") not in ("todo", "missing") else "waiting"
     count = collections.Counter(state(i) if i["move"] in ("move", "merge") else i["move"] for i in items)
     return {"id": id, "title": data["title"], "kind": data["kind"], "state": "added" if not then else "read" if not items else "found" if not data.get("confirmed") else "moving" if count["waiting"] + count["made"] else "done",
             "items": len(items), "count": dict(count), "boards": len(boards_of(data)), "trial": data.get("trial"), "unknown": len(rows(table(data.get("found")).get("unknown"))),

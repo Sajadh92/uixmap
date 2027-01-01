@@ -49,7 +49,17 @@ class Share(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("already has its private page", err)
         self.assertEqual(share.read(self.project)["id"], "a1")
-        self.assertEqual(self.saved("b2", "--other-page")[0], 0)
+        self.assertEqual(self.saved("b2", "--other-page")[0], 2, "not without the owner's word")
+        self.assertEqual(self.saved("b2", "--other-page", "--said", "Test words: yes, a new page")[0], 0)
+
+    def test_a_record_that_cannot_be_read_is_not_written_over(self):
+        self.saved()
+        uixlib.write_text(self.project.path("share.json"), "{ broken")
+        for code, _, err in (self.saved("b2"), h.run("share", "ask", "--project", self.tmp)):
+            self.assertEqual(code, 2)
+            self.assertIn("cannot be read", err)
+        with open(self.project.path("share.json"), encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), "{ broken")
 
     def test_the_owner_can_stop_the_question(self):
         h.run("share", "quiet", "--said", "Test words: stop asking", "--project", self.tmp)

@@ -301,6 +301,7 @@ class Stop(Case):
     def test_another_engine_is_not_built(self):
         self.mark()
         uixlib.write_json(self.project.path("_engine/engine.lock.json"), {"v": 1, "engine": "0.0.9", "files": {}})
+        uixlib.write_text(self.project.path("_engine/build.py"), "raise SystemExit('the hook runs no code out of a project')\n")
         text = self.hook("stop")["hookSpecificOutput"]["additionalContext"]
         self.assertIn("built with version 0.0.9 and the plugin is %s" % uixlib.ENGINE_VERSION, text)
         self.assertIn("upgrade, or stay on 0.0.9", text)

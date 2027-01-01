@@ -237,8 +237,8 @@ class EngineTest(ScaffoldCase):
         self.assertIn("0.0.9", err)
         self.assertIn(uixlib.ENGINE_VERSION, err)
         self.assertEqual(self.lock(project)["engine"], "0.0.9")
-        self.assertEqual(h.run("scaffold", "engine", "--upgrade", "--project", self.tmp)[0], 0)
-        self.assertEqual(self.lock(project), good)
+        self.assertIn("upgrade.py try", err)
+        self.assertEqual(h.run("scaffold", "engine", "--upgrade", "--project", self.tmp)[0], 3, "no way around the copy and the approvals")
         self.assertEqual(tree(project.design), before)
 
     def test_only_scripts_that_exist_are_copied(self):

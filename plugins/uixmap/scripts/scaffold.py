@@ -305,12 +305,15 @@ def installed_version(project):
 def install_engine(project, upgrade=False):
     """Copy the engine into _engine/. Returns the written paths, relative to the design folder.
 
-    The same version is written again, which repairs edited files. Another version needs upgrade.
+    The same version is written again, which repairs edited files. Another version is refused, because pages and approvals
+    hang on it: only upgrade.py, which keeps a copy first, passes upgrade.
     """
     old = installed_version(project)
-    if old is not None and old != uixlib.ENGINE_VERSION and not upgrade:
-        raise Refused("The project has engine %s, the plugin has engine %s. Use --upgrade to replace it."
-                      % (old or "(unknown version)", uixlib.ENGINE_VERSION))
+    if not upgrade:
+        import own
+        if own.version(project) or own.half(project):
+            raise Refused("The project was built with %s, the plugin has engine %s. Nothing was replaced. An upgrade keeps a copy and the approvals: "
+                          "upgrade.py try, then ask the owner" % (own.called(own.version(project) or own.UNKNOWN), uixlib.ENGINE_VERSION))
     stage = tempfile.mkdtemp(prefix=".engine-", dir=project.design)
     try:
         new = os.path.join(stage, "new")
@@ -813,7 +816,7 @@ def _pairs(given):
 
 def _change(project, args, given):
     if args.command == "engine":
-        written = install_engine(project, args.upgrade)
+        written = install_engine(project)
         return {"wrote": written, "engine": uixlib.ENGINE_VERSION}, \
             ["engine %s: %d files in _engine/" % (uixlib.ENGINE_VERSION, len(written))]
     if args.command == "source":
@@ -858,7 +861,7 @@ def main(argv=None):
     make.add_argument("--brand", help="brand colour as #rrggbb")
     make.add_argument("--demo", action="store_true", help="add the sample boards")
     engine = commands.add_parser("engine", help="install or repair the engine copy in _engine/")
-    engine.add_argument("--upgrade", action="store_true", help="replace another engine version")
+    engine.add_argument("--upgrade", action="store_true", help="not any more: upgrade.py brings a project to another version")
     board = commands.add_parser("board", help="start a new board")
     board.add_argument("--id", required=True, help="<interface>/<NN-slug>")
     board.add_argument("--title", required=True)
