@@ -38,6 +38,40 @@ const places = () => [...document.querySelectorAll('.uix-nav,.uix-gear,#uix-own 
         if (found.side > 1) tell('the page scrolls sideways', where());
         found.issues.forEach(text => tell(text, where()));
         if (found.box) boxes.add(found.box);
+        /* The folded head of a page with any number of figures, and the map with any parts in any order (BD51). */
+        if (file === some[0] || file === 'index.html') (await page.evaluate(() => {
+          const look = window.UIXLOOK, out = [], seams = name => UIXCHECK.measure({ device: { touch: false, touchMin: 24 } }, true).issues.filter(one => one.kind === 'seam').forEach(one => out.push(name + ': ' + one.msg));
+          const stage = document.getElementById('uix-head') || document.body, kept = Array.from(stage.childNodes), map = stage.querySelector('.uix-map');
+          for (let n = 0; n < 7; n += 1) for (const next of [null, { file: '#', title: 'Next', over: 'Next' }]) {
+            stage.replaceChildren(look.head({ part: 'pages', title: 'T', line: 'L', figures: Array.from({ length: n }, (_, at) => [at, 'n']), link: next }));
+            if (stage.querySelectorAll('.uix-head-n li').length !== n) out.push('the test did not draw ' + n + ' figures');
+            seams('a head of ' + n + ' figures' + (next ? ' and a link' : ''));
+          }
+          if (map) {
+            const parts = Array.from(map.children);
+            stage.replaceChildren(map);
+            for (let bits = 1; bits < 1 << parts.length; bits += 1) for (let wide = -1; wide < parts.length; wide += 1) {
+              const some = parts.filter((one, at) => bits >> at & 1);
+              some.forEach(one => one.toggleAttribute('data-wide', one === parts[wide]));
+              map.replaceChildren(...some);
+              look.fold(some);
+              seams('a map of ' + some.length + ' parts');
+            }
+          }
+          stage.replaceChildren(...kept);
+          return out;
+        })).forEach(text => tell(text, where()));
+        /* A choice of one moves with one press, and the other way round (BD40). */
+        (await page.evaluate(() => {
+          const out = [];
+          document.querySelectorAll('.uix-chips[role="radiogroup"]').forEach(row => {
+            if (!row.offsetParent) return;
+            const all = row.querySelectorAll('[role="radio"]'), on = () => Array.from(all).map(one => one.getAttribute('aria-checked') === 'true' ? 1 : 0).join('');
+            [1, all.length - 1, 1, 0].forEach(at => { all[at].click(); const want = Array.from(all).map((_, n) => n === at ? 1 : 0).join(''); if (on() !== want) out.push('a press on choice ' + at + ' of ' + all.length + ' leaves ' + on()); });
+            if (row.querySelector('[data-clear]')) out.push('a choice of one has a clear button');
+          });
+          return out;
+        })).forEach(text => tell(text, where()));
         /* Pressing any choice moves no group before it, and no group at all on a wide window. */
         if (/^app--/.test(file) && file === some[Math.min(1, some.length - 1)] || name === 'steps-differ') {
           const before = await page.evaluate(places), count = await page.locator('#wb .seg button:visible').count();

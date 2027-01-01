@@ -50,7 +50,7 @@
   function hit(board, text) {
     var names = [board.step, board.title, board.id, board.interfaceName, board.line, board.purpose].concat(Object.keys(board.titles || {}).map(function (lang) { return board.titles[lang]; }));
     var hay = flat(names.filter(Boolean).join(' '));
-    return flat(text).split(/\s+/).every(function (one) { return hay.indexOf(one) !== -1; });
+    return flat(text).split(/\s+/).every(function (one) { return hay.indexOf(one) !== -1 || /^0\d+$/.test(one) && String(Number(one)) === String(board.step); });
   }
   /* Search and statuses in one row, over the given boards or all of them. draw(groups) gets what is left; it is called again on every change. */
   function finder(state, draw, given) {

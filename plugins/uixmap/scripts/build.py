@@ -43,6 +43,7 @@ for _folder in reversed(_script_dirs()):
         sys.path.remove(_folder)
     sys.path.insert(0, _folder)
 
+import share
 import start
 import texts as wording
 import uixlib
@@ -68,7 +69,7 @@ PLATFORMS = (("react-native", ("react native", "react-native", "expo")), ("flutt
              ("web", ("web", "vue", "nuxt", "react", "next", "angular", "svelte", "astro", "html", "blazor", "razor")))
 TOKEN_SOURCES = tuple("tokens/%s.json" % n for n in ("primitives", "semantic", "type", "space", "motion"))
 TOKEN_FILES = ("tokens/tokens.css", "tokens/tokens.lock.json")
-ENGINE_SCRIPTS = ("uixlib", "colour", "tokens", "build", "check", "glyphs", "rules", "start", "texts", "understanding")
+ENGINE_SCRIPTS = ("uixlib", "colour", "tokens", "build", "check", "glyphs", "rules", "share", "start", "texts", "understanding")
 SIZE_WARNING, SIZE_ERROR = 2 * 1024 * 1024, 5 * 1024 * 1024
 FONT_TYPES = {".ttf": ("font/ttf", "truetype"), ".otf": ("font/otf", "opentype"),
               ".woff": ("font/woff", "woff"), ".woff2": ("font/woff2", "woff2")}
@@ -587,7 +588,9 @@ class Content:
                                              "The rules and exceptions of this board cannot be shown: %s"
                                              % (error or "rules.py gave no answer"), self.id))
         shown = {k: (spec or {}).get(k) for k in ("owner_rules", "method_rules", "exceptions")}
-        shown["owner_rules"] = [r for r in shown["owner_rules"] or [] if r.get("id") not in inline]
+        # Where a rule came up first is a fact about the rule, not a change of the design.
+        shown["owner_rules"] = [{k: v for k, v in r.items() if k != "new"}
+                                for r in shown["owner_rules"] or [] if r.get("id") not in inline]
         # The words of the library and the rules that UIX-Map keeps for itself are not the design: a decision is.
         shown["method_rules"] = [{k: v for k, v in r.items() if k not in ("ar", "en", "official", "source_label")}
                                  for r in shown["method_rules"] or [] if r.get("as") != "kept"]
@@ -1331,7 +1334,7 @@ def board_state(source, content, entries, errors, dirty, report, totals=None, fi
     index = next((b for b in source.boards if b["kind"] == "index"), None)
     twin = source.by_id.get(board.get("twin"))
     state = {
-        "board": {"status": board.get("status"), "effective": entry["effective"], "stale": entry["stale"], "at": entry.get("at"), "version": entry.get("version") or board.get("version", 1)},
+        "board": {"status": board.get("status"), "effective": entry["effective"], "stale": entry["stale"], "at": entry.get("at"), "made": entry.get("made"), "edited": entry.get("since"), "approvedAt": entry.get("agreed"), "version": entry.get("version") or board.get("version", 1)},
         "errors": errors, "report": None, "frame": {},
         "nav": {"index": uixlib.board_file(index) if index else None,
                 "twin": {"title": twin.get("title") or twin["id"], **translated(twin, "titles"), "file": uixlib.board_file(twin)} if twin else None,
@@ -2003,9 +2006,13 @@ def _run(project, only, every, dirty_only, discard_edits):
     rows += [{"id": name, "action": "removed", "why": [], "frames": [], "errors": 0} for name in removed]
 
     versions = wording.read_versions(project)
+    known = set(versions)
     versions.update(wording.next_versions(versions, {name: (wording.design_of(entry.get("groups")), source.by_id[name].get("version", 1))
                                                      for name, entry in entries.items() if source.by_id[name]["kind"] != "index"}))
     versions = {name: row for name, row in versions.items() if name in source.by_id}
+    for name, row in versions.items():      # the birth of a board, only where it is seen: an older board has no time, and none is made up
+        if name in entries and name not in known and not manifest["boards"].get(name) and name not in approvals and row["version"] == 1:
+            row["made"] = entries[name].get("since")
     old_rules = stale_by_rule(project) if any(b.get("status") == "approved" for b in source.boards) else set()
     for name, entry in entries.items():
         board = source.by_id[name]
@@ -2014,6 +2021,8 @@ def _run(project, only, every, dirty_only, discard_edits):
         entry["status"] = board.get("status")
         entry["effective"], entry["stale"] = with_rules(board, entry, approvals, old_rules)
         said = approvals.get(name) or {}            # the time of the yes, else of the last change
+        entry["made"] = (versions.get(name) or {}).get("made")
+        entry["agreed"] = (said.get("at") or said.get("date")) if entry["effective"] == "approved" else None
         entry["at"] = (said.get("at") or said.get("date")) if entry["effective"] == "approved" else entry.get("since")
         if name in scope and board.get("status") == "approved" and name not in approvals:
             row = Finding("C17", "error", "boards.json", 0,
@@ -2283,16 +2292,18 @@ def open_page(project, name, run=subprocess.Popen):
     answers = uixlib.read_json(project.path("board.config.json")).get("answers") or {}
     where = ((answers.get("project") or {}).get("publish") or {}).get("value")
     if where == "artifact":
-        return ["The owner sees the boards in Claude. Update their private page, then give its link: references/share.md"], 0
+        return ["The owner sees the boards in Claude. Update their one private page (share.py list), then give its link: references/share.md"], 0
+    wish = share.question(project)
+    after = [wish] if wish else []
     asked = [] if where else ["note: nobody asked the owner yet where the boards should open. Ask in chat, then: boardconfig.py set --key publish"]
     command = open_command(path)
     if not command:
-        return asked + ["no browser can be opened here. Give the path: %s" % path], 0
+        return asked + ["no browser can be opened here. Give the path: %s" % path] + after, 0
     try:
         run(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
     except OSError as err:
-        return asked + ["the browser did not open (%s). Give the path: %s" % (err.strerror, path)], 0
-    return asked + ["opened %s" % path], 0
+        return asked + ["the browser did not open (%s). Give the path: %s" % (err.strerror, path)] + after, 0
+    return asked + ["opened %s" % path] + after, 0
 
 
 def local_time(text):

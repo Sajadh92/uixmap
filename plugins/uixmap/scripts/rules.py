@@ -1923,6 +1923,8 @@ def cmd_spec(args):
             row["unknown"] = state["unknown"]
         if rule.get("id") in entries:
             row["decision"] = {k: entries[rule["id"]].get(k) for k in ("status", "reason", "as")}
+        if board == (rule.get("where") if rule.get("scope") == "board" else rule.get("first_board")):
+            row["new"] = True           # it came up on this board: the head of the page counts it
         owner.append(row)
     shown, own, method = {r["id"] for r in owner}, project.rule_map(), []
     for rule_id in sorted((r for r in entries if r not in shown),

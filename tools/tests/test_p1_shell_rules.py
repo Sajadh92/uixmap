@@ -27,7 +27,7 @@ class ShellObeysTheRules(unittest.TestCase):
     def test_every_rule_named_here_exists(self):
         with open(os.path.join(ROOT, "data", "rules", "index.json"), encoding="utf-8") as fh:
             known = {one["id"] for one in json.load(fh)["rules"]}
-        self.assertEqual(set(), {"ST10", "ST49", "LY45", "AC52", "CL27", "CL10", "DT1", "DT42", "LK13", "BD39", "BD41", "BD45", "BD46", "BD47", "BD48", "BD49", "BD50", "NV36"} - known)
+        self.assertEqual(set(), {"ST10", "ST49", "LY45", "AC52", "CL27", "CL10", "DT1", "DT42", "LK13", "BD39", "BD41", "BD45", "BD46", "BD47", "BD48", "BD49", "BD50", "BD51", "BD52", "NV36"} - known)
 
     def test_st10_a_message_stands_at_the_top_centre(self):
         news = block(".uix-news")
@@ -151,6 +151,35 @@ class ShellObeysTheRules(unittest.TestCase):
     def test_bd50_a_wall_and_words_that_stick_together_are_reported(self):
         for word in ("'wall'", "'stuck'", "'number'"):
             self.assertIn(word, SCRIPTS["selfcheck.js"])
+
+    def test_bd51_the_sides_of_a_folded_sheet_are_counted_together(self):
+        self.assertIn("function seams(", SCRIPTS["selfcheck.js"])
+        self.assertRegex(SCRIPTS["look.js"], r"fold\(Array\.prototype\.slice\.call\(box\.querySelectorAll\('\.uix-head-t,\.uix-head-n li,\.uix-head-l'")
+        self.assertIn("look.fold(sides)", SCRIPTS["map.js"])
+        for name, text in (("look.css", LOOK), ("shell.css", SHELL_CSS)):
+            for rule in re.findall(r"([^{}]+)\{[^{}]*clip-path:polygon", text):
+                self.assertNotIn("nth-child", rule, name + ": a fold that is counted by its place among its own kind breaks with another number of sides")
+
+    def test_bd52_the_head_says_what_the_bar_does_not(self):
+        figures = SCRIPTS["host.js"].split("function figures()")[1].split("function related()")[0]
+        self.assertEqual(re.findall(r"add\('(\w+)'", figures), ["rule", "new", "wait"])
+        for noun in ("scr", "st", "dev", "role", "part", "lang"):
+            self.assertNotIn("f_%s_" % noun, SCRIPTS["host.js"])
+        for part in ("made", "edited", "approvedAt"):
+            self.assertIn("board." + part, SCRIPTS["host.js"])
+        self.assertIn("function heading(", SCRIPTS["selfcheck.js"])
+        self.assertIn("heading(out);", SCRIPTS["selfcheck.js"])
+
+    def test_bd45_the_words_beside_the_boxes_start_at_the_top(self):
+        self.assertIn("align-items:flex-start", block(".uix-about"))
+        self.assertNotRegex(SHELL_CSS, r"\.uix-ctl\{[^}]*align-self:center")
+        self.assertIn("the words start", SCRIPTS["selfcheck.js"])
+
+    def test_bd40_all_and_two_others_is_a_choice_of_one(self):
+        self.assertIn("function single(others) { return others <= 2; }", SCRIPTS["look.js"])
+        self.assertIn("function choices(", SCRIPTS["selfcheck.js"])
+        for name in ("pages.js", "look.js"):
+            self.assertIn("radiogroup", SCRIPTS[name], name)
 
 
 class OneOfAKind(unittest.TestCase):

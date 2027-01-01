@@ -4,7 +4,8 @@
   'use strict';
 
   var WORDS = {
-    en: { spec: 'The full text', lead: 'Every point says what happens, why, and where to see it.', parts: 'Choose the parts to show', all: 'All', clear: 'Clear choice', count: '{n} of {m} parts shown', every: 'Everything is showing',
+    en: { waits: 'Waits for you', waitsLead: 'Each of these needs a word from you, or somebody has to fix it.', waitRule: 'A new rule, approved with this board.', waitAsk: 'A question about a rule.', waitException: 'An exception that is not approved.', waitGap: 'Missing in the backend.',
+      spec: 'The full text', lead: 'Every point says what happens, why, and where to see it.', parts: 'Choose the parts to show', all: 'All', clear: 'Clear choice', count: '{n} of {m} shown', every: 'Everything is showing',
       points_one: '1 point', points_other: '{n} points', see: 'See it on the screen', figures: 'Figures', never: 'Never', everyone: 'For everyone', server: 'Server', empty: 'Nothing is written for: {n}',
       s_owner: 'Your words', s_project: 'From the project', s_rule: 'UIX-Map rule {n}', s_proposed: 'Proposed, waiting for you', s_agreed: 'Proposed, you approved', s_missing: 'Missing in the backend',
       contents: 'What is on this board', owner: 'Rules of the owner', ownerLead: 'This list wins over every other rule.', method: 'Design rules used',
@@ -30,7 +31,8 @@
       gaps: 'What the backend lacks', gapsLead: 'Each gap has a number that never changes. The developers use the same number.', noGaps: 'Nothing is missing for this board.',
       gap: 'Gap', asks: 'What it needs', priority: 'Priority', issue: 'Issue', noIssue: 'none', closed: 'closed',
       high: 'high', medium: 'medium', low: 'low' },
-    ar: { spec: 'الشرح الكامل', lead: 'كل نقطة تقول ماذا يحدث، ولماذا، وأين تراها.', parts: 'اختر الأقسام التي تظهر', all: 'الكل', clear: 'امسح الاختيار', count: 'المعروض {n} من {m} أقسام', every: 'كل الأقسام معروضة',
+    ar: { waits: 'ينتظرك', waitsLead: 'كل نقطة هنا تحتاج كلمة منك، أو يجب أن يصلحها أحد.', waitRule: 'قاعدة جديدة، تُعتمد مع هذه اللوحة.', waitAsk: 'سؤال عن قاعدة.', waitException: 'استثناء لم يُعتمد.', waitGap: 'ناقص في الخادم.',
+      spec: 'الشرح الكامل', lead: 'كل نقطة تقول ماذا يحدث، ولماذا، وأين تراها.', parts: 'اختر الأقسام التي تظهر', all: 'الكل', clear: 'امسح الاختيار', count: 'المعروض {n} من {m}', every: 'كل الأقسام معروضة',
       points_one: 'نقطة واحدة', points_two: 'نقطتان', points_few: '{n} نقاط', points_other: '{n} نقطة', see: 'شاهدها على الشاشة', figures: 'الأرقام', never: 'لا يحدث', everyone: 'للجميع', server: 'الخادم', empty: 'لم يُكتب شيء عن: {n}',
       s_owner: 'كلامك', s_project: 'من المشروع', s_rule: 'قاعدة UIX-Map رقم {n}', s_proposed: 'اقتراح ينتظر موافقتك', s_agreed: 'اقتراح وافقت عليه', s_missing: 'ناقص في الخادم',
       contents: 'ما الموجود في هذه اللوحة', owner: 'قواعد صاحب المشروع', ownerLead: 'هذه القائمة تغلب كل قاعدة أخرى.', method: 'قواعد التصميم المستخدمة',
@@ -211,6 +213,30 @@
         foot: el('span', {}, [origin(rule.source), rule.status ? ' · ' + w(rule.status) : '']), go: see(rule.show, name) || (demo ? function () { window.UIXHOST.set('rule', rule.id); document.getElementById('stage').scrollIntoView({ block: 'start' }); } : null) });
     }))];
   }
+  /* The rules that came up on this board first. */
+  function fresh(given) {
+    var inline = given.rules || [], known = inline.map(function (rule) { return rule.id; });
+    return inline.concat((((given.spec || {}).rules || {}).owner_rules || []).filter(function (rule) { return rule.new && known.indexOf(rule.id) === -1; }));
+  }
+  /* What nobody has answered yet. Every row names the thing, says why it waits, and leads to it: [code, title, kind, reason, part]. */
+  function waits(given) {
+    var spec = given.spec || {}, rules = spec.rules || {}, rows = [], asked = {};
+    fresh(given).filter(function (rule) { return rule.status === 'proposed'; }).forEach(function (rule) { asked[rule.id] = 1; rows.push([rule.id, rule.name || rule.text, 'waitRule', rule.why, 'owner']); });
+    (rules.owner_rules || []).forEach(function (rule) { if (!asked[rule.id] && (rule.decision || {}).status === 'ask') rows.push([rule.id, rule.name || rule.text, 'waitAsk', rule.decision.reason, 'owner']); });
+    (rules.method_rules || []).forEach(function (rule) { if (rule.status === 'ask') rows.push([rule.id, inBarLang(given, rule), 'waitAsk', rule.reason, 'method']); });
+    (rules.exceptions || []).forEach(function (one) { if (one.id && one.kind !== 'pull-in' && !one.approved) rows.push([one.id, one.reason, 'waitException', one.advice, 'exceptions']); });
+    (spec.gaps || []).forEach(function (gap) { if (gap.status !== 'closed') rows.push(['#' + gap.n, gap.what, 'waitGap', gap.why, 'gaps']); });
+    return rows;
+  }
+  function waiting(given) {
+    var rows = waits(given);
+    if (!rows.length) return [];
+    return [cards(rows.map(function (row) {
+      var to = el('a', { href: '#uix-part-' + row[4], text: w(row[4]) });
+      to.addEventListener('click', function () { only([]); });
+      return card({ code: row[0], title: row[1], body: row[3] ? [plain(row[3])] : [], foot: el('span', {}, [w(row[2]) + ' ', to]) });
+    }))];
+  }
   function origin(value) {
     if (!value) return '';
     var type = String(typeof value === 'object' ? value.type || '' : value).toLowerCase(), known = { user: 's_owner', owner: 's_owner', project: 's_project', code: 's_project', library: 's_rule' }[type];
@@ -314,7 +340,7 @@
     return (words['points_' + form] || words.points_other || WORDS.en.points_other).replace('{n}', n);
   }
   /* First what people need most: the summary and the written points. What the build adds by itself comes after them. */
-  var PARTS = [['owner', 'ownerLead', ownerRules], ['behaviour', 'behaviourLead', behaviour], ['contents', '', contents], ['motion', 'motionLead', motion], ['access', 'accessLead', access],
+  var PARTS = [['waits', 'waitsLead', waiting], ['owner', 'ownerLead', ownerRules], ['behaviour', 'behaviourLead', behaviour], ['contents', '', contents], ['motion', 'motionLead', motion], ['access', 'accessLead', access],
     ['texts', 'textsLead', texts], ['sizes', 'sizesLead', sizes], ['components', 'componentsLead', components], ['api', 'apiLead', api], ['gaps', 'gapsLead', gaps],
     ['method', 'methodLead', methodRules], ['exceptions', 'exceptionsLead', exceptions], ['log', 'logLead', log]];
 
@@ -343,9 +369,10 @@
     });
     chosen = chosen.filter(function (id) { return rows.some(function (row) { return row.id === id; }); });
     var bars = look.chips(rows, { all: w('all'), clear: w('clear'), name: w('parts'), count: function (n, m) { return n === m ? w('every') : w('count').replace('{n}', n).replace('{m}', m); } }, chosen, function (on) {
-      var left = 0;
-      rows.forEach(function (row) { row.node.hidden = on.length > 0 && on.indexOf(row.id) === -1; if (!row.node.hidden) left += 1; });
-      return [left, rows.length];
+      /* Points are counted as on the buttons. A part without a number turns the count into one of parts. */
+      var left = 0, every = 0, points = rows.every(function (row) { return row.n !== undefined; }), worth = function (row) { return points ? Number(row.n) : 1; };
+      rows.forEach(function (row) { row.node.hidden = on.length > 0 && on.indexOf(row.id) === -1; every += worth(row); if (!row.node.hidden) left += worth(row); });
+      return [left, every];
     });
     filters = bars;
     box.setAttribute('aria-labelledby', 'uix-spec-h');
@@ -358,5 +385,5 @@
   /* Show these parts only. An empty list shows all of them. */
   function only(ids) { if (filters) { chosen.splice.apply(chosen, [0, chosen.length].concat(ids)); filters.redraw(); } }
 
-  window.UIXSPEC = { show: show, intro: intro, only: only, points: function () { return points; } };
+  window.UIXSPEC = { show: show, intro: intro, only: only, fresh: fresh, waits: waits, points: function () { return points; } };
 })();

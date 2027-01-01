@@ -339,6 +339,9 @@
     var nav = lead.querySelector('.uix-nav').getBoundingClientRect(), gear = lead.querySelector('.uix-gear').getBoundingClientRect();
     if (gear.top >= nav.bottom && Math.abs(nav.width - gear.width) > SPARE) out.add('bar', lead, 'the two boxes are ' + Math.round(nav.width) + ' and ' + Math.round(gear.width) + ' px wide');
     var parts = Array.prototype.map.call(document.querySelectorAll('#uix-own > .grp:not([hidden]),#uix-ctl > .grp:not([hidden])'), function (node) { return { node: node, id: node.dataset.grp, box: node.getBoundingClientRect() }; }).filter(function (one) { return one.box.width; });
+    /* What stands beside the two boxes starts at the top, on the line of the name (BD45). */
+    var about = document.querySelector('#uix-about p'), first = about && gear.top >= nav.bottom && rows(about)[0], side = first && (rtl ? first.right <= nav.left : first.left >= nav.right);
+    if (side && Math.abs((first.top + first.bottom) / 2 - (nav.top + nav.bottom) / 2) > 6) out.add('bar', about, 'the words start ' + Math.round((first.top + first.bottom) / 2 - (nav.top + nav.bottom) / 2) + ' px away from the line of the name');
     if (!parts.length) return;
     var from = function (box) { return rtl ? -box.right : box.left; }, to = function (box) { return rtl ? -box.left : box.right; };
     var lines = [];
@@ -376,8 +379,10 @@
     var all = (nav.first || []).concat(nav.boards || []).filter(function (one, at, list) { return list.map(function (row) { return row.id; }).indexOf(one.id) === at && one.kind !== 'index' && one.effective !== 'retired'; });
     var steps = all.map(function (one) { return Number(one.step); }).sort(function (a, b) { return a - b; });
     steps.some(function (step, at) { if (step !== at + 1) out.add('number', document.querySelector('.uix-lead') || document.body, 'the numbers of the pages jump: ' + (at + 1) + ' is missing'); return step !== at + 1; });
+    /* One way to write a number: 6, never 06 beside 6 or 103. */
+    document.querySelectorAll('.uix-ring,.uix-pin span,.uix-head h1 i,.uix-head-l b').forEach(function (one) { if (/^0\d/.test(one.textContent.trim())) out.add('number', one, 'this number is written with a zero before it'); });
     var menu = document.getElementById('uix-menu');
-    if (menu && !menu.hidden && !menu.querySelector('input[type="search"]:not(:placeholder-shown),[data-id][aria-pressed="true"]:not([data-id=""])') && menu.querySelectorAll('.uix-row').length < all.length) out.add('number', menu, 'the menu shows ' + menu.querySelectorAll('.uix-row').length + ' of ' + all.length + ' pages');
+    if (menu && !menu.hidden && !menu.querySelector('input[type="search"]:not(:placeholder-shown),[data-id]:is([aria-pressed="true"],[aria-checked="true"]):not([data-id=""])') && menu.querySelectorAll('.uix-row').length < all.length) out.add('number', menu, 'the menu shows ' + menu.querySelectorAll('.uix-row').length + ' of ' + all.length + ' pages');
   }
   /* Two facts beside each other need a gap (LK13). One piece of text longer than WALL is a wall: it needs parts with titles (BD50). A long number does not fit a small circle. */
   var WALL = 700, GAP = 3;
@@ -397,6 +402,55 @@
       if (node.children.length || node.textContent.trim() || !node.matches('div,section,article,li,ul,p') || within(node, '[aria-hidden="true"],[data-picture],[role]')) return;
       var box = node.getBoundingClientRect(), style = styleOf(node);
       if (box.width > 160 && box.height > 28 && (style.borderTopWidth !== '0px' || !/^rgba\(0, 0, 0, 0\)$/.test(style.backgroundColor))) out.add('empty', node, 'a box with nothing in it');
+    });
+  }
+  /* Sides of one folded sheet that meet have the same height where they meet (BD51). Read from what is drawn, not from how it was made. */
+  function seams(out) {
+    var long = function (text, size) {
+      var sum = 0, sign = 1;
+      text.replace(/^calc\(|\)$/g, '').split(/\s+/).forEach(function (one) { if (one === '-' || one === '+') sign = one === '-' ? -1 : 1; else sum += sign * parseFloat(one) * (/%$/.test(one) ? size / 100 : 1); });
+      return sum;
+    };
+    var ends = function (node) {
+      var box = node.getBoundingClientRect(), shape = /^polygon\((.+)\)$/.exec(getComputedStyle(node).clipPath);
+      var points = shape ? shape[1].split(/,\s*/).map(function (pair) { var two = pair.match(/calc\([^)]*\)|\S+/g); return [long(two[0], box.width), long(two[1], box.height)]; }) : [[0, 0], [box.width, 0], [box.width, box.height], [0, box.height]];
+      var at = function (x) { var all = points.filter(function (one) { return Math.abs(one[0] - x) < 1; }).map(function (one) { return box.top + one[1]; }); return [Math.min.apply(null, all), Math.max.apply(null, all)]; };
+      return { node: node, box: box, left: at(0), right: at(box.width) };
+    };
+    document.querySelectorAll('.uix-head,.uix-map').forEach(function (sheet) {
+      var all = Array.prototype.map.call(sheet.querySelectorAll('.uix-head-t,.uix-head-n li,.uix-head-l,.uix-part'), ends);
+      all.forEach(function (a) { all.forEach(function (b) {
+        if (a === b || Math.abs(a.box.right - b.box.left) > 2 || Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top) < 20) return;
+        var step = Math.max(Math.abs(a.right[0] - b.left[0]), Math.abs(a.right[1] - b.left[1]));
+        if (step > 1) out.add('seam', b.node, 'the folded sheet breaks here: a step of ' + Math.round(step) + ' px beside ' + path(a.node));
+      }); });
+    });
+  }
+  /* The head of a page says which board this is and what the bar does not show, and every figure that opens something has its list (BD52). */
+  function heading(out) {
+    var box = document.querySelector('.uix-head'), name = box && box.querySelector('h1');
+    if (!box) return;
+    if (!box.querySelector('h1 i') || !box.querySelector('.uix-said')) out.add('head', name, 'the number or the status of this board is missing');
+    box.querySelectorAll('.uix-head-n a[href^="#"]').forEach(function (one) {
+      var id = { '#rules': 'method', '#new': 'owner', '#waits': 'waits' }[one.getAttribute('href')];
+      if (!id || !document.getElementById('uix-part-' + id)) out.add('head', one, 'this figure opens a list that is not on the page');
+    });
+    /* All figures stand on one line, and no word of one is beside or above its figure. */
+    var first = null;
+    box.querySelectorAll('.uix-head-n li').forEach(function (one) {
+      var figure = one.querySelector('b').getBoundingClientRect(), words = one.querySelector('span').getBoundingClientRect();
+      if (first === null) first = figure.top;
+      if (Math.abs(figure.top - first) > 1) out.add('head', one, 'this figure is ' + Math.round(Math.abs(figure.top - first)) + ' px off the line of the others');
+      if (words.top < figure.bottom - 1) out.add('head', one, 'the words of this figure do not start below it');
+    });
+  }
+  /* "All" with one or two others is a choice of one: a press moves it (BD40). */
+  function choices(out) {
+    document.querySelectorAll('.uix-chips').forEach(function (row) {
+      var all = row.querySelectorAll('.uix-run > button'), on = row.querySelectorAll('[aria-checked="true"]');
+      if (!all.length || row.closest('[hidden]')) return;
+      if (all.length <= 3 && row.getAttribute('role') !== 'radiogroup') out.add('choice', row, all.length + ' choices work as check boxes, they need to work as a radio');
+      if (row.getAttribute('role') === 'radiogroup' && on.length !== 1) out.add('choice', row, on.length + ' of the choices of one are chosen');
     });
   }
   /* What a button opens stands on the side of that button (NV36). A part as wide as most of the window has no side. */
@@ -444,6 +498,9 @@
     oneRow(out);
     stuck(texts, styleOf, out);
     blank(nodes, styleOf, out);
+    seams(out);
+    choices(out);
+    heading(out);
     var heads = document.querySelectorAll('h1');
     if (heads.length !== 1) out.add('order', heads[1] || document.body, 'the page has ' + heads.length + ' main headings, it needs one');
   }

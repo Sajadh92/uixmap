@@ -18,24 +18,22 @@
 
   /* Words of the board page that are not in bar.<lang>.json. */
   var WORDS = {
-    en: { controls: 'Choices for the design', skip: 'Skip to the design', note: 'Project note', running: 'Self-check is running', stop: 'Stop ({n} of {m})', why: 'Why:', tryIt: 'Try:',
+    en: { made: 'Made', edited: 'Last change', agreed: 'Approved', controls: 'Choices for the design', skip: 'Skip to the design', note: 'Project note', running: 'Self-check is running', stop: 'Stop ({n} of {m})', why: 'Why:', tryIt: 'Try:',
       page: 'Page', gone: '{n} more are in the build report.', combos: 'Combinations checked: {n}', changed: 'Last change',
       skipped: 'Combinations skipped by the limit: {n}', silent: 'Frames that gave no answer in time: {n}',
       issues_one: '1 issue', frames_one: '1 frame', size: 'Size', fit: 'Fit', real: '100%', grow: 'Expand', shut: 'This role does not open this screen', light: 'Light', dark: 'Dark', model: 'Device model', turn: 'Turn the device', keys: 'Show the keyboard', room: 'page {n}', roomT: 'What the system and the browser leave free for the page', shownAt: '{n}% of its real size',
-      f_scr_one: 'screen', f_scr_other: 'screens', f_st_one: 'state', f_st_other: 'states', f_dev_one: 'device', f_dev_other: 'devices', f_role_one: 'role', f_role_other: 'roles',
-      f_part_one: 'component', f_part_other: 'components', f_rule_one: 'rule applied', f_rule_other: 'rules applied', f_lang_one: 'language', f_lang_other: 'languages',
+      f_rule_one: 'UIX-Map rule applied', f_rule_other: 'UIX-Map rules applied', f_new_one: 'new rule from this board', f_new_other: 'new rules from this board', f_wait_one: 'point waits for you', f_wait_other: 'points wait for you',
       twin: 'The same page on the other side', sketch: 'From your sketch', moved: 'Beside the original',
       back: 'Back to the board', drawing: 'Drawing {n} of {m} frames', left: 'Frames left out by the limit: {n}', status: 'Status', build: 'Build', project: 'Project', board: 'Board',
       sign: 'Sign-off', signature: 'Signature', shown: 'Shown here', toText: 'Back to the text', unmark: 'Remove the border', nowhere: 'This part is not on the screen now' },
-    ar: { controls: 'خيارات التصميم', skip: 'انتقل إلى التصميم', note: 'ملاحظة المشروع', running: 'الفحص الذاتي يعمل', stop: 'إيقاف ({n} من {m})', why: 'السبب:', tryIt: 'جرّب:',
+    ar: { made: 'أُنشئت', edited: 'آخر تعديل', agreed: 'اعتُمدت', controls: 'خيارات التصميم', skip: 'انتقل إلى التصميم', note: 'ملاحظة المشروع', running: 'الفحص الذاتي يعمل', stop: 'إيقاف ({n} من {m})', why: 'السبب:', tryIt: 'جرّب:',
       page: 'الصفحة', gone: 'الباقي ({n}) موجود في تقرير البناء.', combos: 'التركيبات المفحوصة: {n}', changed: 'آخر تغيير',
       skipped: 'تركيبات تركها الحد الأعلى: {n}', silent: 'إطارات لم ترد في الوقت: {n}',
       issues_one: 'مشكلة واحدة', issues_two: 'مشكلتان', issues_few: '{n} مشاكل', issues_many: '{n} مشكلة',
       frames_one: 'إطار واحد', frames_two: 'إطاران', frames_few: '{n} إطارات', frames_many: '{n} إطارا',
       size: 'الحجم', fit: 'ملائم', real: '100%', grow: 'وسّع العرض', shut: 'هذا الدور لا يفتح هذه الشاشة', light: 'فاتح', dark: 'داكن', model: 'نوع الجهاز', turn: 'أدر الجهاز', keys: 'أظهر لوحة المفاتيح', room: 'الصفحة {n}', roomT: 'ما يتركه النظام والمتصفح للصفحة', shownAt: '{n}% من حجمه الحقيقي',
-      f_scr_one: 'شاشة', f_scr_few: 'شاشات', f_scr_other: 'شاشة', f_st_one: 'حالة', f_st_few: 'حالات', f_st_other: 'حالة', f_dev_one: 'جهاز', f_dev_few: 'أجهزة', f_dev_other: 'جهازا',
-      f_role_one: 'دور', f_role_few: 'أدوار', f_role_other: 'دورا', f_part_one: 'مكون', f_part_few: 'مكونات', f_part_other: 'مكونا',
-      f_rule_one: 'قاعدة مطبقة', f_rule_few: 'قواعد مطبقة', f_rule_other: 'قاعدة مطبقة', f_lang_one: 'لغة', f_lang_few: 'لغات', f_lang_other: 'لغة',
+      f_rule_one: 'قاعدة UIX-Map مطبقة', f_rule_few: 'قواعد UIX-Map مطبقة', f_rule_other: 'قاعدة UIX-Map مطبقة', f_new_one: 'قاعدة جديدة من هذه اللوحة', f_new_few: 'قواعد جديدة من هذه اللوحة', f_new_other: 'قاعدة جديدة من هذه اللوحة',
+      f_wait_one: 'نقطة تنتظرك', f_wait_few: 'نقاط تنتظرك', f_wait_other: 'نقطة تنتظرك',
       twin: 'الصفحة نفسها في الجهة الأخرى', sketch: 'من رسمتك', moved: 'بجانب الأصل',
       back: 'ارجع إلى اللوحة', drawing: 'يُرسم الإطار {n} من {m}', left: 'إطارات تركها الحد الأعلى: {n}', status: 'الحالة', build: 'البناء', project: 'المشروع', board: 'اللوحة',
       sign: 'الاعتماد', signature: 'التوقيع', shown: 'المعروض هنا', toText: 'ارجع إلى الشرح', unmark: 'أزل الإطار', nowhere: 'هذا الجزء ليس على الشاشة الآن' }
@@ -180,9 +178,9 @@
     normalise();
   }
   /* A journey links to one screen and state: board.html#s=list&st=empty. */
-  /* The number of rules on a page, and the list of all rules, lead here: board.html#rules. */
+  /* A figure of the head, and the list of all rules, lead to a part of the explanation: board.html#rules. */
   function toRules() {
-    var part = location.hash === '#rules' && document.querySelector('#uix-part-method');
+    var id = { '#rules': 'method', '#new': 'owner', '#waits': 'waits' }[location.hash], part = id && document.getElementById('uix-part-' + id);
     if (part) { window.UIXSPEC.only([]); part.scrollIntoView(); }
   }
   function fromAddress() {
@@ -435,22 +433,14 @@
     INDEX ? el('div', { class: 'uix-about', id: 'uix-about' }) : own);
     $('uix-ctl').setAttribute('aria-label', word('controls'));
   }
-  /* The head of the page: what this board is, in one line, its figures, and one related board. */
+  /* The head of the page: one useful line, what the rules gave this board, what waits for the reader, and one related board.
+     What the bar above already shows (devices, screens, states, roles) is not counted again (BD52). */
   function figures() {
-    var out = [], add = function (noun, n, to) { if (n) out.push([n, amount('f_' + noun, n), to]); };
-    if (!FLUID) {
-      var states = {}, role = (data.axes || []).filter(function (axis) { return axis.id === 'role'; })[0];
-      screens.forEach(function (screen) { (screen.states || []).forEach(function (state) { states[state.id] = 1; }); });
-      add('scr', screens.length);
-      add('st', Object.keys(states).length);
-      add('dev', devices.length);
-      if (role && role.values.length > 1) add('role', role.values.length);
-    } else {
-      if (KIND === 'system' && (/-components$/.test(board.id) || !((data.nav || {}).boards || []).some(function (row) { return /-components$/.test(row.id); }))) add('part', ((data.spec || {}).components || []).length);
-      add('lang', data.langs.length);
-    }
-    var sum = ((data.spec || {}).rules || {}).coverage || {};
-    add('rule', (sum.applied || 0) + (sum.inherited || 0) + (sum.kept || 0), '#rules');
+    var out = [], add = function (noun, n, to) { out.push([n, amount('f_' + noun, n), n ? '#' + to : null]); };
+    var given = (data.spec || {}).rules, sum = (given || {}).coverage, fresh = window.UIXSPEC.fresh(data).length;
+    if (sum) add('rule', (sum.applied || 0) + (sum.inherited || 0) + (sum.kept || 0), 'rules');
+    if (given || fresh) add('new', fresh, 'new');
+    add('wait', window.UIXSPEC.waits(data).length, 'waits');
     return out;
   }
   function related() {
@@ -459,15 +449,19 @@
     var next = at === -1 ? null : list.slice(at + 1).filter(function (row) { return statusOf(row).effective !== 'todo' && statusOf(row).effective !== 'retired'; })[0];
     return next ? { file: next.file, over: word('next'), title: next.step + ' ' + next.title } : null;
   }
-  /* The status in words and its time. The header shows the status as a colour only. */
-  function stamp() {
-    var now = statusOf(board), at = board.at || board.changed;
-    return [el('span', { text: statusLabel(now) }), el('span', { class: 'uix-num', text: word('version') + ' ' + board.version }), at ? el('time', { class: 'uix-num', datetime: at, title: board.at ? null : word('changed'), text: nice(at) }) : null,
+  /* What the board is now and since when: made, last changed, approved. A time nobody recorded is not shown. */
+  function times() {
+    return [['made', board.made], ['edited', board.edited || board.changed], ['agreed', board.approvedAt]].filter(function (row) { return row[1]; }).map(function (row) { return [word(row[0]), row[1], nice(row[1])]; });
+  }
+  function extras() {
+    return [el('span', { class: 'uix-num', text: word('version') + ' ' + board.version }),
       (data.nav || {}).sketch ? el('a', { href: data.nav.sketch.file, title: data.nav.sketch.title, text: word(data.nav.sketch.kind === 'moved' ? 'moved' : 'sketch') }) : null, data.project.demo ? el('span', { text: bar('meta.demo') }) : null, REVIEW && !wasSeen() ? el('span', { text: bar('check.unseen') }) : null];
   }
   function pageHead() {
     if (INDEX) return;
-    $('uix-head').replaceChildren(look.head({ part: look.partOf(board), title: board.title, line: window.UIXSPEC.intro(data) || (board.purposes || {})[data.project.barLang] || (data.summary || [])[0], figures: figures(), link: related(), facts: stamp() }));
+    var now = statusOf(board);
+    $('uix-head').replaceChildren(look.head({ part: look.partOf(board), no: board.step, title: board.title, line: window.UIXSPEC.intro(data) || (board.purposes || {})[data.project.barLang] || (data.summary || [])[0],
+      status: [now.effective, statusLabel(now)], times: times(), facts: extras(), figures: figures(), link: related() }));
   }
   function footer() { look.foot($('uix-foot'), data.project.barLang, data.project.style); }
   /* The header stays in sight only where it leaves enough room for the design. */

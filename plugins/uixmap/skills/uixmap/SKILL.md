@@ -24,7 +24,7 @@ Always answer the user in the user's own language, in simple words. Files for ag
 9. **Design everything.** Nothing stays at the browser default: scroll bar, cursor, focus, selection, menus, date and file fields, motion. Every board explains itself in full.
 10. **Use the whole of DynamicWhere.ex** when it fits, read from its official sources. Never limit it to what one project already uses.
 11. **It must look good, not only be correct.** The plugin has no look of its own: each product gets one from its own facts, drawn and chosen before the design system. Two projects never look alike by accident. The library on uixmap.com can be a start, never the answer.
-12. **Everything opens in the place the user chose**, Chrome or one private page in Claude, and at every stop the index opens first: `build.py build`, then `build.py open` ([share.md](references/share.md)).
+12. **Everything opens in the place the user chose**, Chrome or one private page in Claude, and at every stop the index opens first: `build.py build`, then `build.py open`. Pass on the question it prints about the project's one private page ([share.md](references/share.md)).
 13. Read one reference per stage, only when that stage starts.
 
 ## Scripts
@@ -101,7 +101,7 @@ Skip stage 1. Write `interfaces.json` from the user's own words, because most qu
 
 The plugin works alone. Without abofles, Better Design or a browser tool, use the plugin's own eleven agents and say what was not checked. Advise each helper once, on the questions page, or in chat for the browser tool. Never install or connect anything unless the user chose it.
 
-Agents are started by their plugin name, for example `uixmap:uixmap-reader`. On a surface with no agents, build one board as an artifact and say which steps were skipped.
+Agents are started by their plugin name, for example `uixmap:uixmap-reader`. On a surface with no agents, build one board at a time, put each on the project's one private page, and say which steps were skipped.
 
 ## Where things are saved
 
@@ -117,7 +117,7 @@ Agents are started by their plugin name, for example `uixmap:uixmap-reader`. On 
 | `look/` | The drawn directions and the one the user chose |
 | `sketches/` | Ideas the user drew by hand, what was read in them, and the drawings that came out: [sketches.md](references/sketches.md), at any stage |
 | `migration/` | A design that came from elsewhere: the list of what is in it, pictures and comparisons |
-| `share.json` | The private page of the boards, when the user chose Claude |
+| `share.json` | The one private page of the project and what is on it |
 | `components/`, `brand/`, `data/`, `tokens/` | The shared parts, logo and icons, texts and sample data, design tokens. Codes of the texts, the table that travels as CSV and the dialect of each language: [texts.md](references/texts.md) |
 | `rules/` | Chosen rules, project rules, notes, exceptions |
 | `backend/` | API map, gaps, opportunities |

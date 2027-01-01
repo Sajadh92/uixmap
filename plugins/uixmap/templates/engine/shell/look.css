@@ -32,6 +32,7 @@
 .uix-code{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;unicode-bidi:plaintext;overflow-wrap:anywhere}
 .uix-text code{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;unicode-bidi:plaintext;padding:1px 6px;border-radius:5px;background:var(--wb-soft);overflow-wrap:anywhere}
 .uix-num{font-variant-numeric:tabular-nums}
+.uix-vh{position:absolute;inline-size:1px;block-size:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 /* A text in another language reads in its own direction, and still stands at the start side of the page. */
 .uix-ui [dir="auto"]{text-align:-webkit-match-parent;text-align:match-parent}
 
@@ -39,18 +40,26 @@
 .uix-head{--_z:9px;display:flex;margin:0 0 18px;color:#ffffff;filter:drop-shadow(0 5px 12px var(--wb-shadow))}
 .uix-head h1,.uix-head p,.uix-head ul{margin:0;padding:0}
 .uix-ui{overflow-wrap:break-word}
-.uix-head h1{overflow-wrap:anywhere;font-size:30px;font-weight:700;line-height:1.25;text-wrap:balance}
+.uix-head h1{display:flex;align-items:flex-start;gap:12px;overflow-wrap:anywhere;font-size:30px;font-weight:700;line-height:1.25;text-wrap:balance}
 .uix-head p{max-inline-size:92ch;margin-block-start:4px;font-size:16px;line-height:1.6;text-wrap:pretty}
+.uix-facts a{display:inline-flex;align-items:center;min-block-size:24px}
+.uix-head h1 i{flex:none;min-inline-size:38px;padding:0 7px;border-radius:19px;background:#ffffff;color:#14142b;font-size:18px;font-style:normal;line-height:38px;text-align:center;font-variant-numeric:tabular-nums}
+.uix-head h1 span{min-inline-size:0}
+.uix-head .uix-facts{align-items:center;gap:6px 20px;margin-block-start:12px}
+.uix-head .uix-facts small{font-size:13.5px;font-weight:400}
+.uix-ui .uix-said{display:inline-flex;align-items:center;gap:7px;padding-block:2px;padding-inline:8px 12px;border-radius:15px;background:var(--wb-card);color:var(--wb-fg)}
+.uix-ui .uix-said .uix-ring{inline-size:18px;block-size:18px;min-inline-size:0}
 .uix-facts{display:flex;flex-wrap:wrap;gap:2px 16px;margin-block-start:7px;font-size:14px;font-weight:600;line-height:1.5}
-.uix-head-t{position:relative;flex:1 1 0;display:flex;flex-direction:column;justify-content:center;min-inline-size:0;padding-block:24px;padding-inline:24px 28px;background:linear-gradient(90deg,var(--_a),var(--_b))}
+.uix-head-t{position:relative;flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-start;min-inline-size:0;padding-block:24px;padding-inline:24px 28px;background:linear-gradient(90deg,var(--_a),var(--_b))}
 .uix-head-t:dir(rtl){background:linear-gradient(270deg,var(--_a),var(--_b))}
 .uix-head-t > :not(svg){position:relative}
 .uix-wave{position:absolute;inset:0;inline-size:100%;block-size:100%;fill:none;stroke:#ffffff;stroke-width:7;opacity:.12}
 [dir="rtl"] .uix-wave{transform:scaleX(-1)}
 .uix-head-n{display:flex;list-style:none}
-.uix-head-n li{display:flex;flex-direction:column;justify-content:center;inline-size:128px;padding-block:22px;padding-inline:18px 10px;background:var(--_b)}
+/* The figures stand on the line of the title, and their words start below them and wrap down. So no long word moves a figure. */
+.uix-head-n li{display:flex;flex-direction:column;justify-content:flex-start;inline-size:142px;padding-block:24px 20px;padding-inline:18px 10px;background:var(--_b)}
 .uix-head-n li:nth-child(odd){background:color-mix(in srgb,var(--_b),#000000 16%)}
-.uix-head-n b{font-size:27px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.uix-head-n b{font-size:27px;font-weight:700;line-height:38px;font-variant-numeric:tabular-nums}
 .uix-head-n span{font-size:14.5px;line-height:1.35}
 .uix-ui .uix-head-n a{display:contents;color:inherit}
 .uix-head-n a span{text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor,transparent 45%);text-underline-offset:.25em}
@@ -63,13 +72,11 @@
 .uix-head-l b{font-weight:600;line-height:1.35}
 .uix-head-l:hover b{text-decoration:underline;text-underline-offset:4px}
 .uix-ui .uix-head-l:focus-visible{outline-offset:-8px}
-.uix-head > :nth-child(odd),.uix-head-n li:nth-child(even){clip-path:polygon(0 0,100% var(--_z),100% calc(100% - var(--_z)),0 100%)}
-.uix-head-n li:nth-child(odd),.uix-head-t:dir(rtl){clip-path:polygon(0 var(--_z),100% 0,100% 100%,0 calc(100% - var(--_z)))}
-.uix-head > .uix-head-n{clip-path:none}
-.uix-head > .uix-head-l{clip-path:polygon(0 var(--_z),100% 0,100% 100%,0 calc(100% - var(--_z)))}
-.uix-head-n:dir(rtl) li:nth-child(odd){clip-path:polygon(0 0,100% var(--_z),100% calc(100% - var(--_z)),0 100%)}
-.uix-head-n:dir(rtl) li:nth-child(even){clip-path:polygon(0 var(--_z),100% 0,100% 100%,0 calc(100% - var(--_z)))}
-.uix-head:dir(rtl) > .uix-head-l{clip-path:polygon(0 0,100% var(--_z),100% calc(100% - var(--_z)),0 100%)}
+/* One sheet that folds (BD51). look.fold counts its sides from the first to the last: "in" goes away from the reader, "out" comes back. A wide side has a fold in its middle. */
+[data-fold="in"],[data-fold="out"]:dir(rtl){clip-path:polygon(0 0,100% var(--_z),100% calc(100% - var(--_z)),0 100%)}
+[data-fold="out"],[data-fold="in"]:dir(rtl){clip-path:polygon(0 var(--_z),100% 0,100% 100%,0 calc(100% - var(--_z)))}
+[data-fold="in out"]{clip-path:polygon(0 0,50% var(--_z),100% 0,100% 100%,50% calc(100% - var(--_z)),0 100%)}
+[data-fold="out in"]{clip-path:polygon(0 var(--_z),50% 0,100% var(--_z),100% calc(100% - var(--_z)),50% 100%,0 calc(100% - var(--_z)))}
 
 /* A head without colour: the start of the text under the frames, and of each section */
 .uix-title{margin:52px 0 14px}
@@ -83,8 +90,17 @@
 .uix-sec > header small{color:var(--wb-muted);font-size:14px;white-space:nowrap}
 .uix-sec h3{margin:20px 0 8px;font-size:16.5px;font-weight:650;line-height:1.4}
 
-/* Filter chips: one or more, and "clear" stands at the far side */
-.uix-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 22px;padding:8px;border-radius:14px;background:var(--wb-soft)}
+/* Filter chips: one or more, always in one line. The run moves behind its two edges, and an edge fades only when something is behind it.
+   The run is a little higher than its buttons, so the check on a chosen one and the ring of the keyboard are not cut. */
+.uix-rail{position:relative;flex:1 1 auto;min-inline-size:0}
+.uix-run{--_s:0px;--_e:0px;--_to:90deg;display:flex;gap:6px;margin:-7px;padding:7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-padding-inline:42px}
+.uix-run::-webkit-scrollbar{display:none}
+.uix-run:dir(rtl){--_to:270deg}
+.uix-run[data-before]{--_s:38px}
+.uix-run[data-after]{--_e:38px}
+.uix-run:is([data-before],[data-after]){-webkit-mask:linear-gradient(var(--_to),transparent var(--_s),#000000 calc(var(--_s)*1.9),#000000 calc(100% - var(--_e)*1.9),transparent calc(100% - var(--_e)));mask:linear-gradient(var(--_to),transparent var(--_s),#000000 calc(var(--_s)*1.9),#000000 calc(100% - var(--_e)*1.9),transparent calc(100% - var(--_e)))}
+.uix-run > button{flex:none;white-space:nowrap}
+.uix-chips{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;margin:0 0 22px;padding:8px;border-radius:14px;background:var(--wb-soft)}
 .uix-ui .uix-chips button{display:inline-flex;align-items:center;gap:7px;min-block-size:36px;margin:0;padding:0 13px;border:1px solid transparent;border-radius:9px;background:var(--wb-card);color:var(--wb-fg);font:inherit;font-size:14.5px;line-height:1.3;cursor:pointer}
 .uix-ui .uix-chips button:hover{border-color:var(--wb-edge)}
 .uix-ui .uix-chips button:active{background:var(--wb-soft)}
@@ -95,13 +111,21 @@
 .uix-ui .uix-chips [data-st="stale"]{--_k:var(--_no)}
 .uix-ui .uix-chips [data-st="wip"]{--_k:var(--_do)}
 .uix-ui .uix-chips :is([data-st="todo"],[data-st="retired"],[data-st="info"]){--_k:var(--wb-muted)}
-.uix-ui .uix-chips button[aria-pressed="true"]{border-color:var(--_k);background:color-mix(in srgb,var(--_k) 13%,var(--wb-card));box-shadow:inset 0 0 0 .75px var(--_k)}
+.uix-ui .uix-chips button:is([aria-pressed="true"],[aria-checked="true"]){border-color:var(--_k);background:color-mix(in srgb,var(--_k) 13%,var(--wb-card));box-shadow:inset 0 0 0 .75px var(--_k)}
 .uix-chips button[aria-pressed="true"]::after{content:"";position:absolute;inset-block-start:-5px;inset-inline-end:-4px;box-sizing:border-box;inline-size:15px;block-size:15px;border:2px solid var(--wb-soft);border-radius:50%;background:var(--_k)}
 .uix-chips button[aria-pressed="true"]::before{content:"";position:absolute;z-index:1;inset-block-start:-1.5px;inset-inline-end:1.5px;box-sizing:border-box;inline-size:4px;block-size:7px;border:solid var(--wb-card);border-width:0 1.7px 1.7px 0;rotate:42deg}
+/* A choice of one looks like one: a circle before every word, and a dot in the chosen circle. */
+.uix-chips [role="radio"]::before{content:"";flex:none;box-sizing:border-box;inline-size:15px;block-size:15px;border:1.5px solid var(--wb-muted);border-radius:50%}
+.uix-chips [role="radio"][aria-checked="true"]::before{border:4.5px solid var(--_k)}
 .uix-chips .uix-ring{inline-size:16px;block-size:16px}
 .uix-chips small{font-size:13px;opacity:.78;font-variant-numeric:tabular-nums}
-.uix-chips p{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;min-block-size:36px;margin:0;margin-inline-start:auto;padding-inline:10px 4px;color:var(--wb-muted);font-size:14px}
-.uix-ui .uix-chips [data-clear]{padding:0 8px;background:none;color:var(--wb-link);font-weight:600}
+.uix-chips p{display:flex;flex:none;gap:4px;align-items:center;margin:0;padding-inline-start:8px;color:var(--wb-muted);font-size:14px;white-space:nowrap}
+.uix-chips p > span{position:relative;direction:ltr}
+.uix-ui .uix-chips [data-clear]{justify-content:center;inline-size:36px;padding:0;background:none;color:var(--wb-link)}
+.uix-ui .uix-chips .uix-past{position:absolute;inset-block-start:50%;justify-content:center;inline-size:32px;min-inline-size:0;block-size:32px;min-block-size:0;padding:0;border-color:var(--wb-edge);border-radius:50%;color:var(--wb-link);font-size:13px;font-weight:650;translate:0 -50%}
+.uix-ui .uix-chips .uix-past:hover{border-color:var(--wb-link)}
+.uix-past[data-past="before"]{inset-inline-start:0}
+.uix-past[data-past="after"]{inset-inline-end:0}
 /* What clears or puts back is quiet, and turns red under the pointer, the finger and the keyboard. An X that only closes stays neutral. */
 .uix-ui :is([data-clear],[data-restore]):is(:hover,:focus-visible,:active){border-color:var(--wb-bad);background:var(--wb-bad-bg);color:var(--wb-bad);box-shadow:inset 0 0 0 1px var(--wb-bad)}
 .uix-ui input[type="search"]::-webkit-search-cancel-button{appearance:none;inline-size:28px;block-size:28px;border-radius:7px;--_x:var(--wb-muted);background:linear-gradient(45deg,transparent 45%,var(--_x) 45% 55%,transparent 55%) center/13px 13px no-repeat,linear-gradient(-45deg,transparent 45%,var(--_x) 45% 55%,transparent 55%) center/13px 13px no-repeat;cursor:pointer}
@@ -229,8 +253,9 @@
   .uix-head{display:grid;grid-template-columns:minmax(0,1fr) auto}
   .uix-ui .uix-head-t.uix-head-t{grid-column:1/-1;clip-path:polygon(0 0,50% var(--_z),100% 0,100% 100%,0 100%);padding-block:26px 20px}
   .uix-head-n{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-  .uix-ui .uix-head-n li.uix-fold,.uix-ui .uix-head > .uix-head-l{clip-path:none}
-  .uix-head-n li{inline-size:auto;justify-content:flex-start;padding-block:14px}
+  .uix-ui .uix-head-n li[data-fold],.uix-ui .uix-head > .uix-head-l{clip-path:none}
+  .uix-head-n li{inline-size:auto;padding-block:14px}
+  .uix-head-n b{line-height:1.2}
 }
 @media (max-width:640px){
   .uix-head{grid-template-columns:minmax(0,1fr)}
@@ -243,8 +268,6 @@
   .uix-head-n:has(li:nth-child(5)) li{padding-inline:8px 4px}
   .uix-head-n:has(li:nth-child(5)) span{font-size:12.5px}
   .uix-card{padding-inline:16px}
-  .uix-chips p{flex:1 0 100%;justify-content:space-between;margin:0}
-  .uix-chips p:has([data-clear][hidden]){min-block-size:0;margin-block-end:-6px}
   .uix-card dl > div{grid-template-columns:minmax(0,1fr)}
 }
 @media (pointer:coarse){

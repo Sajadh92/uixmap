@@ -107,7 +107,7 @@ def next_versions(known, boards):
         if not row:
             row = {"version": written, "design": sha, "shown": False}
         elif row.get("design") != sha:
-            row = {"version": row["version"] + 1 if row.get("shown") else row["version"], "design": sha, "shown": False}
+            row = dict(row, version=row["version"] + 1 if row.get("shown") else row["version"], design=sha, shown=False)
         out[name] = dict(row, version=max(row["version"], written))
     return out
 

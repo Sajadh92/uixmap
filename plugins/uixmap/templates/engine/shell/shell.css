@@ -12,7 +12,6 @@
 .uix-host :is(p,li,td,dd,dt,h1,h2,h3,.wb-badge,textarea){cursor:text}
 .uix-host select{appearance:none;margin:0;border:1px solid var(--wb-edge);border-radius:9px;background:var(--wb-card);color:var(--wb-fg);font:inherit;cursor:pointer}
 .uix-host select:hover{border-color:var(--wb-link)}
-.uix-vh{position:absolute;inline-size:1px;block-size:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .uix-filters{position:absolute}
 .uix-skip{position:fixed;z-index:200;inset-block-start:8px;inset-inline-start:8px;padding:8px 14px;border-radius:8px;background:var(--wb-on);text-decoration:none}
 .uix-host .uix-skip{color:var(--wb-on-fg)}
@@ -43,8 +42,9 @@
 .uix-nav h1.uix-name{margin:0;padding-inline:10px;font-size:14.5px;line-height:1.25}
 .uix-nav h1 .uix-name-w::after{padding-inline-start:94px}
 .uix-nav h1.uix-name b{font-size:17px;font-weight:700}
-.uix-about{display:flex;flex:1 1 100%;flex-wrap:wrap;gap:12px 40px;align-items:center;justify-content:space-between;min-inline-size:0}
+.uix-about{display:flex;flex:1 1 100%;flex-wrap:wrap;gap:12px 40px;align-items:flex-start;justify-content:space-between;min-inline-size:0}
 .uix-about > div{flex:1 1 220px;min-inline-size:0}
+.uix-about > div > p:first-child{color:var(--wb-fg);font-size:17px}
 .uix-about p{max-inline-size:90ch;margin:0;color:var(--wb-muted);line-height:1.55;overflow-wrap:anywhere}
 .uix-nav > :only-child{border-radius:9px!important}
 .uix-host :is(.uix-home,.uix-more):hover,.uix-host .uix-more[aria-expanded="true"]{background:var(--wb-on);color:var(--wb-on-fg)}
@@ -71,10 +71,12 @@
   .wb:has(.uix-lead) .uix-lead{grid-area:1/1/3/2;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start;inline-size:max-content;min-inline-size:200px;max-inline-size:290px;margin-block:14px 10px;margin-inline:16px 14px}
   .wb:has(.uix-lead) .uix-own{grid-area:1/2;align-self:start;padding-block-start:13px;padding-inline-end:16px}
   .wb:has(.uix-lead) .uix-about{grid-area:1/2/3/3;margin-block:14px 10px;margin-inline-end:16px}
+  /* The words start at the top, on the line of the name in the first box, however many lines they take (BD45). */
+  .uix-about > div{padding-block-start:6px}
   .uix-about .uix-sums{align-self:stretch}
   .uix-about .uix-sums li{display:flex;flex-direction:column;justify-content:center}
   .wb:has(.uix-lead) .uix-ctl{grid-area:2/2;align-content:start;padding:0 16px;padding-inline-start:0}
-  .wb:has(.uix-lead):not(:has(.uix-own,.uix-about)) .uix-ctl{grid-area:1/2/3/3;align-self:center}
+  .wb:has(.uix-lead):not(:has(.uix-own,.uix-about)) .uix-ctl{grid-area:1/2/3/3;align-self:start;padding-block-start:13px}
 }
 @media (max-width:1000px){
   .uix-lead{flex:0 0 auto}
@@ -279,22 +281,21 @@ div.uix-row > b{color:var(--wb-muted);font-weight:450}
 .uix-sums a span{text-decoration:underline;text-decoration-color:var(--wb-edge);text-underline-offset:.25em}
 .uix-sums a:hover span{color:var(--wb-fg);text-decoration-color:currentColor}
 .uix-sums span{display:block;color:var(--wb-muted);font-size:14px;line-height:1.35}
-.uix-map{display:flex;margin-block-end:22px;filter:drop-shadow(0 12px 22px var(--wb-shadow))}
-.uix-part{position:relative;flex:1 1 0;display:flex;flex-direction:column;gap:3px;min-inline-size:0;padding:36px 20px 34px;background:linear-gradient(90deg,var(--_a),var(--_b));color:#ffffff;clip-path:polygon(0 0,100% 20px,100% calc(100% - 20px),0 100%)}
-.uix-part:nth-child(even),[dir="rtl"] .uix-part:nth-child(odd){clip-path:polygon(0 20px,100% 0,100% 100%,0 calc(100% - 20px))}
-[dir="rtl"] .uix-part:nth-child(even){clip-path:polygon(0 0,100% 20px,100% calc(100% - 20px),0 100%)}
+.uix-map{--_z:20px;display:flex;margin-block-end:22px;filter:drop-shadow(0 12px 22px var(--wb-shadow))}
+.uix-part{position:relative;flex:1 1 0;display:flex;flex-direction:column;gap:3px;min-inline-size:0;padding:36px 20px 34px;background:linear-gradient(90deg,var(--_a),var(--_b));color:#ffffff}
 [dir="rtl"] .uix-part{background:linear-gradient(270deg,var(--_a),var(--_b))}
-.uix-host .uix-part[data-wide]{flex-grow:2;clip-path:polygon(0 20px,50% 0,100% 20px,100% calc(100% - 20px),50% 100%,0 calc(100% - 20px))}
+.uix-host .uix-part[data-wide]{flex-grow:2}
 .uix-part > :not(.uix-wave){position:relative}
 /* One light on the folded sheet: a side is lit or in shade, and a lit side catches the light at its fold. */
 .uix-part::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#00000011,#00000055)}
-.uix-part:nth-child(even)::before{background:linear-gradient(90deg,#ffffff33,#ffffff00 7%)}
-.uix-host .uix-part[data-wide]::before{background:linear-gradient(90deg,#ffffff33,#ffffff00 3.5%,#00000000 50%,#00000022 50%,#00000055)}
+.uix-part[data-fold="out"]::before{background:linear-gradient(90deg,#ffffff33,#ffffff00 7%)}
+.uix-part[data-fold="in out"]::before{background:linear-gradient(90deg,#00000011,#00000055 50%,#ffffff33 50%,#ffffff00 53.5%)}
+.uix-part[data-fold="out in"]::before{background:linear-gradient(90deg,#ffffff33,#ffffff00 3.5%,#00000000 50%,#00000022 50%,#00000055)}
 [dir="rtl"] .uix-part::before{transform:scaleX(-1)}
-.uix-part:nth-child(even) .uix-wave{opacity:.22}
+.uix-part[data-fold="out"] .uix-wave{opacity:.22}
 .uix-part h2{margin:0;font-size:23px;font-weight:700;line-height:1.35}
 .uix-part p{margin:0;font-size:14.5px;line-height:1.5}
-@media (min-width:1001px){.uix-part > h2 + p{min-block-size:3em}}
+@media (min-width:641px){.uix-part > h2 + p{min-block-size:3em}}
 .uix-pills{display:flex;gap:4px;margin-block:9px 3px}
 .uix-pills i{flex:1 1 0;max-inline-size:120px;block-size:9px;border:1.5px solid currentcolor;border-radius:6px;opacity:.6}
 .uix-pills [data-on]{background:currentcolor;opacity:1}

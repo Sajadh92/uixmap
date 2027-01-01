@@ -50,14 +50,17 @@
     var box = page.querySelector('[data-sections]');
     if (!box) return;
     box.querySelectorAll('[data-id]').forEach(function (button) {
-      button.setAttribute('aria-pressed', String(button.dataset.id ? chosen.indexOf(button.dataset.id) !== -1 : !chosen.length));
+      window.UIXLOOK.press(button, button.dataset.id ? chosen.indexOf(button.dataset.id) !== -1 : !chosen.length);
     });
+    if (box.getAttribute('role') === 'radiogroup') return;
     box.querySelector('[data-clear]').hidden = !chosen.length;
-    box.querySelector('[role="status"]').textContent = chosen.length ? fill(box.dataset.count, shown, all) : '';
+    box.querySelector('[role="status"]').parentNode.hidden = !chosen.length;
+    window.UIXLOOK.tally(box.querySelector('[role="status"]'), [shown, all], fill(box.dataset.count, shown, all));
   }
   UIX.action('uix-pick', function (button) {
     var id = button.dataset.id, at = chosen.indexOf(id), box = button.closest('.uix-chips');
     if (!id) chosen = [];
+    else if (box.getAttribute('role') === 'radiogroup') chosen = [id];
     else if (at === -1) chosen.push(id);
     else chosen.splice(at, 1);
     pick();
@@ -73,13 +76,14 @@
 
   /* given: {kind, say: speak(), lead, tools, blocks: [{id, code, title, lead, n, body, short}], none}. "short" is a section with little in it. */
   function page(given) {
-    var html = UIX.html, say = given.say, own = WORDS[say.lang], blocks = given.blocks;
+    var html = UIX.html, say = given.say, own = WORDS[say.lang], blocks = given.blocks, only = window.UIXLOOK.single(blocks.length);
+    var state = function (on) { return UIX.raw(only ? ' role="radio" aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '"' : ' aria-pressed="' + on + '"'); };
     return html`<main class="uix-ui uix-fluid t-${given.kind}-page" lang="${say.lang}" dir="${say.dir}">
       ${given.lead ? html`<p class="uix-page-lead">${given.lead}</p>` : ''}${given.tools || ''}
-      ${blocks.length > 1 ? html`<div class="uix-chips" data-sections role="group" aria-label="${own.name}" data-count="${own.count}">
-        <button type="button" data-act="uix-pick" data-id="" aria-pressed="true">${own.all}</button>${blocks.map(function (one) {
-          return html`<button type="button" data-act="uix-pick" data-id="${one.id}" aria-pressed="false"><span>${one.chip || one.title}</span>${one.n === undefined ? '' : html`<small>${one.n}</small>`}</button>`;
-        })}<p><span role="status"></span><button type="button" data-act="uix-pick" data-clear hidden>${UIX.raw(CLOSE)}${own.clear}</button></p></div>` : ''}
+      ${blocks.length > 1 ? html`<div class="uix-chips" data-sections role="${only ? 'radiogroup' : 'group'}" aria-label="${own.name}" data-count="${own.count}"><div class="uix-rail"><div class="uix-run">
+        <button type="button" data-act="uix-pick" data-id=""${state(true)}>${own.all}</button>${blocks.map(function (one) {
+          return html`<button type="button" data-act="uix-pick" data-id="${one.id}"${state(false)}><span>${one.chip || one.title}</span>${one.n === undefined ? '' : html`<small>${one.n}</small>`}</button>`;
+        })}</div></div>${only ? '' : html`<p hidden><span role="status"></span><button type="button" data-act="uix-pick" data-clear hidden aria-label="${own.clear}" title="${own.clear}">${UIX.raw(CLOSE)}</button></p>`}</div>` : ''}
       ${blocks.length ? '' : html`<p class="uix-none">${given.none || ''}</p>`}
       ${blocks.map(function (one) {
         var id = 't-' + given.kind + '-' + one.id;

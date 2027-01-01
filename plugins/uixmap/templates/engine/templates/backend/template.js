@@ -37,7 +37,7 @@
   function filter() {
     var page = document.querySelector('.t-backend-page'), left = 0;
     if (!page) return;
-    page.querySelectorAll('.t-backend-pick').forEach(function (button) { button.setAttribute('aria-pressed', String(button.dataset.word === chosen)); });
+    page.querySelectorAll('.t-backend-pick').forEach(function (button) { window.UIXLOOK.press(button, button.dataset.word === chosen); });
     page.querySelectorAll('.t-backend-group').forEach(function (group) {
       var shown = 0;
       group.querySelectorAll('.t-backend-row').forEach(function (row) {
@@ -75,9 +75,9 @@
 
     var picks = function () {
       var one = function (word, label, n) {
-        return html`<button type="button" class="t-backend-pick" data-act="t-backend-pick" data-word="${word}" aria-pressed="${String(word === chosen)}">${label} <small>${n}</small></button>`;
+        return html`<button type="button" class="t-backend-pick" data-act="t-backend-pick" data-word="${word}" role="radio" aria-checked="${String(word === chosen)}" tabindex="${word === chosen ? 0 : -1}">${label} <small>${n}</small></button>`;
       }, held = ORDER.filter(count);
-      return html`<div class="uix-chips" role="group" aria-label="${w('filter')}">${one('all', w('all'), every.length)}${held.map(function (word) { return one(word, w(word), count(word)); })}</div>
+      return html`<div class="uix-chips" role="radiogroup" aria-label="${w('filter')}"><div class="uix-rail"><div class="uix-run">${one('all', w('all'), every.length)}${held.map(function (word) { return one(word, w(word), count(word)); })}</div></div></div>
         <p class="t-backend-legend">${held.map(function (word) { return html`<span>${state(word)} ${w('m_' + word)}</span>`; })}</p>`;
     };
     var line = function (row) {

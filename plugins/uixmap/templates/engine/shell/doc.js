@@ -130,7 +130,7 @@
   function draw() {
     header();
     var boxes = page.sections.map(section);
-    $('main').replaceChildren(look.head({ part: 'start', title: row.title, line: row.line, link: next(), facts: [el('span', { text: bar('status.' + row.effective) }), row.at ? el('time', { class: 'uix-num', datetime: row.at, text: nice(row.at) }) : null], figures: page.figures }), el('div', { id: 'uix-pick' }), el('div', { class: 'uix-doc-row' }, boxes));
+    $('main').replaceChildren(look.head({ part: 'start', no: row.step, title: row.title, line: row.line, link: next(), status: [row.effective, bar('status.' + row.effective)], facts: [row.at ? el('time', { class: 'uix-num', datetime: row.at, text: nice(row.at) }) : null], figures: page.figures }), el('div', { id: 'uix-pick' }), el('div', { class: 'uix-doc-row' }, boxes));
     /* Two short lists beside each other. One that is left alone takes the whole line, so no side stays empty. */
     var pair = function (shown) {
       var side = 0;

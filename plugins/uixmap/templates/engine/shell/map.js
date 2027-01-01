@@ -186,8 +186,10 @@
     document.getElementById('uix-skip').setAttribute('href', '#spec');
     /* The name of the project is in the first box, so it is not said again: what it is and how far it is stand beside it. */
     document.getElementById('uix-about').replaceChildren(el('div', {}, [el('p', { dir: 'auto', text: (data.board.purposes || {})[data.project.barLang] || (data.summary || [])[0] || w('lead') }), data.project.demo ? el('p', { class: 'uix-quiet', text: w('demoNote') }) : null]), figures(boards));
+    var sides = PARTS.map(function (part) { var one = fold(part, groups, at); if (one) at += 300; return one; }).filter(Boolean);
+    look.fold(sides);
     document.getElementById('uix-head').replaceChildren(
-      el('div', { class: 'uix-map' }, PARTS.map(function (part) { var one = fold(part, groups, at); if (one) at += 300; return one; })));
+      el('div', { class: 'uix-map' }, sides));
     var spec = document.getElementById('spec'), find = panel.finder(state, function (left) { drawGroups(list, left); }, boards);
     find.append(shapes());
     spec.replaceChildren(find, list,

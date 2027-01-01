@@ -126,42 +126,162 @@
   /* The eight longest names, one below the other: the widest of them gives the box its width on every page. */
   function longest(names) { return names.map(String).sort(function (a, b) { return b.length - a.length; }).slice(0, 8).join('\n'); }
 
-  /* head: {part, title, line, figures: [[number, word]], link: {file, over, title}} */
+  /* One sheet folds at every side, and two sides that meet have one height there. So the sides are counted together, whatever they are and however many.
+     A side marked data-wide holds two folds. */
+  function fold(sides) {
+    var near = true;
+    sides.forEach(function (one) {
+      var way = near ? ['in', 'out'] : ['out', 'in'];
+      if (one.hasAttribute('data-wide')) one.dataset.fold = way.join(' ');
+      else { one.dataset.fold = way[0]; near = !near; }
+    });
+  }
+
+  /* head: {part, no, title, line, status: [id, words], times: [[word, time]], facts, figures: [[number, word, address of its list]], link: {file, over, title}}
+     A time that is not known is left out, never guessed (BD52). */
+  function told(given) {
+    var rows = [given.status ? el('span', { class: 'uix-said' }, [mark(given.status[0]), given.status[1]]) : null].concat((given.times || []).filter(function (row) { return row[1]; }).map(function (row) {
+      return el('span', {}, [el('small', { text: row[0] }), ' ', el('time', { class: 'uix-num', datetime: row[1], text: row[2] })]);
+    }), given.facts || []).filter(Boolean);
+    return rows.length ? el('div', { class: 'uix-facts' }, rows) : null;
+  }
   function head(given) {
-    return el('header', { class: 'uix-head', 'data-part': given.part }, [
-      el('div', { class: 'uix-head-t' }, [wave(), el('h1', { dir: 'auto', text: given.title }), given.line ? el('p', { dir: 'auto', text: given.line }) : null, given.facts ? el('div', { class: 'uix-facts' }, given.facts) : null]),
+    var box = el('header', { class: 'uix-head', 'data-part': given.part }, [
+      el('div', { class: 'uix-head-t' }, [wave(), el('h1', {}, [given.no ? el('i', { text: given.no }) : null, el('span', { dir: 'auto', text: given.title })]), given.line ? el('p', { dir: 'auto', text: given.line }) : null, told(given)]),
       given.figures.length ? el('ul', { class: 'uix-head-n' }, given.figures.map(function (one) {
         var both = [el('b', { text: one[0] }), el('span', { text: one[1] })];
-        return el('li', { class: 'uix-fold' }, one[2] ? [el('a', { href: one[2] }, both)] : both);
+        return el('li', {}, one[2] ? [el('a', { href: one[2] }, both)] : both);
       })) : null,
       given.link ? el('a', { class: 'uix-head-l', href: given.link.file }, [el('span', {}, [el('small', { text: given.link.over }), el('b', { dir: 'auto', text: given.link.title })]), icon('next')]) : null
     ]);
+    fold(Array.prototype.slice.call(box.querySelectorAll('.uix-head-t,.uix-head-n li,.uix-head-l')));
+    return box;
+  }
+
+  /* A row with "All" and two others is a choice of one (BD40): a press moves the choice, as a radio does, and there is nothing to clear. */
+  function single(others) { return others <= 2; }
+  function press(button, on) {
+    if (button.getAttribute('role') !== 'radio') { button.setAttribute('aria-pressed', String(on)); return; }
+    button.setAttribute('aria-checked', String(on));
+    button.tabIndex = on ? 0 : -1;
+  }
+  document.addEventListener('keydown', function (event) {
+    var one = event.target.closest && event.target.closest('.uix-chips [role="radio"]'), step = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (!one || !step) return;
+    if (/Left|Right/.test(event.key) && getComputedStyle(one).direction === 'rtl') step = -step;
+    var all = Array.prototype.slice.call(one.closest('.uix-chips').querySelectorAll('[role="radio"]')), next = (all.indexOf(one) + step + all.length) % all.length, row = one.closest('.uix-chips');
+    event.preventDefault();
+    all[next].click();
+    /* The press can draw the row again, so the button is looked up after it. */
+    var now = (row.isConnected ? row : document).querySelectorAll('.uix-chips [role="radio"][aria-checked="true"]');
+    (row.isConnected ? row.querySelector('[role="radio"][aria-checked="true"]') : now[0] || one).focus();
+  });
+
+  /* A row of choices is always one line (BD53). What does not fit goes behind a fading edge, where a circle counts it: "+3", and "+9" is the most.
+     The circle, a finger, a wheel that moves sideways or a pull with the mouse brings the rest. The count and the clear button stay outside and never move.
+     ROOM: what an edge with a circle covers. */
+  var ROOM = 40, pull = null;
+  function fit(run) {
+    var rail = run.parentElement, most = run.scrollWidth - run.clientWidth, at = Math.abs(run.scrollLeft), view = run.getBoundingClientRect(), rtl = getComputedStyle(run).direction === 'rtl';
+    var hidden = { before: [], after: [] }, more = { before: most > 2 && at > 1, after: most > 2 && at < most - 1 };
+    Array.prototype.forEach.call(run.children, function (one) {
+      var box = one.getBoundingClientRect(), start = rtl ? view.right - box.right : box.left - view.left, end = rtl ? box.left - view.left : view.right - box.right;
+      if (!box.width) return;
+      if (more.before && start < ROOM - 2) hidden.before.push(start);
+      else if (more.after && end < ROOM - 2) hidden.after.push(start);
+    });
+    ['before', 'after'].forEach(function (side) {
+      var circle = rail.querySelector('[data-past="' + side + '"]'), n = hidden[side].length, text = '\u200e+' + Math.min(n, 9);
+      if (!circle) {
+        if (!n) return;
+        circle = document.createElement('button');
+        circle.type = 'button';
+        circle.className = 'uix-past';
+        circle.dataset.past = side;
+        circle.tabIndex = -1;                                 /* the keyboard walks through the choices themselves, and each comes into view */
+        circle.setAttribute('aria-hidden', 'true');
+        rail.append(circle);
+      }
+      if (circle.hidden !== !n) circle.hidden = !n;
+      if (circle.textContent !== text) circle.textContent = text;
+      run.toggleAttribute('data-' + side, more[side]);
+    });
+    return hidden;
+  }
+  function calm() { return matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'; }
+  function rails() { document.querySelectorAll('.uix-run').forEach(fit); }
+  /* The first hidden choice moves to the start; on the way back a page of them. */
+  function onward(circle) {
+    var run = circle.parentElement.querySelector('.uix-run'), page = run.clientWidth - 2 * ROOM, after = circle.dataset.past === 'after', next = fit(run).after[0];
+    var by = after ? Math.max(next === undefined ? page : next - ROOM, 60) : -page;
+    run.scrollBy({ left: getComputedStyle(run).direction === 'rtl' ? -by : by, behavior: calm() });
+  }
+  if (window.ResizeObserver && window.MutationObserver) {
+    var sizes = new ResizeObserver(function (all) { new Set(all.map(function (one) { return one.target.closest('.uix-run'); })).forEach(function (run) { if (run && run.isConnected) fit(run); }); }), known = new WeakSet(), soon = 0;
+    var watch = function () {
+      soon = 0;
+      document.querySelectorAll('.uix-run').forEach(function (run) { if (!known.has(run)) { known.add(run); sizes.observe(run); Array.prototype.forEach.call(run.children, function (one) { sizes.observe(one); }); } });
+    };
+    new MutationObserver(function () { if (!soon) soon = requestAnimationFrame(watch); }).observe(document.documentElement, { childList: true, subtree: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(rails);
+    document.addEventListener('scroll', function (event) { if (event.target.classList && event.target.classList.contains('uix-run')) fit(event.target); }, true);
+    document.addEventListener('click', function (event) {
+      var circle = event.target.closest && event.target.closest('.uix-past');
+      if (!circle) return;
+      event.stopPropagation();
+      onward(circle);
+    }, true);
+    document.addEventListener('pointerdown', function (event) {
+      var run = event.pointerType === 'mouse' && !event.button && event.target.closest && event.target.closest('.uix-run');
+      pull = run && run.scrollWidth > run.clientWidth + 2 ? { run: run, x: event.clientX, from: run.scrollLeft, moved: false } : null;
+    }, true);
+    document.addEventListener('pointermove', function (event) {
+      if (!pull || !pull.moved && Math.abs(event.clientX - pull.x) < 6) return;
+      if (!event.buttons) { pull = null; return; }
+      pull.moved = true;
+      pull.run.scrollLeft = pull.from - (event.clientX - pull.x);
+    });
+    document.addEventListener('pointerup', function () {
+      var was = pull;
+      pull = null;
+      if (!was || !was.moved) return;
+      /* The end of a pull is not a press. */
+      var stop = function (event) { event.stopPropagation(); event.preventDefault(); };
+      document.addEventListener('click', stop, { capture: true, once: true });
+      setTimeout(function () { document.removeEventListener('click', stop, true); }, 0);
+    }, true);
   }
 
   /* A row of filters. rows: [{id, label, n, st}]. Nothing chosen means that everything is shown.
-     words: {all, clear, name, count(shown, total)}. changed(chosen) returns [shown, total]. */
+     words: {all, clear, name, count(shown, total), total: how many there are when one thing stands under several filters}.
+     changed(chosen) returns [shown, total]. The eye reads "12/40", and a screen reader hears the sentence of count(). */
+  function tally(said, now, words) { said.replaceChildren(el('span', { 'aria-hidden': 'true', class: 'uix-num', text: now[0] + '/' + now[1] }), el('span', { class: 'uix-vh', text: words })); }
   function chips(rows, words, chosen, changed) {
-    var said = el('span', { role: 'status' }), clear = el('button', { type: 'button', 'data-clear': true }, [icon('close'), words.clear]);
+    var only = single(rows.length), kind = only ? 'radio' : null;
+    if (only && chosen.length > 1) chosen.length = 0;
+    var said = el('span', { role: 'status' }), clear = el('button', { type: 'button', 'data-clear': true, 'aria-label': words.clear, title: words.clear }, [icon('close')]), end = el('p', {}, [said, clear]);
     var sum = rows.reduce(function (all, row) { return all === null || row.n === undefined ? null : all + Number(row.n); }, 0);
-    var buttons = [el('button', { type: 'button', 'data-id': '' }, [words.all, sum === null ? null : el('small', { text: sum })])].concat(rows.map(function (row) {
-      return el('button', { type: 'button', 'data-id': row.id, 'data-st': row.st }, [row.st ? mark(row.st, undefined, words.pin) : null, el('span', { dir: 'auto', text: row.label }), row.n === undefined ? null : el('small', { text: row.n })]);
+    var buttons = [el('button', { type: 'button', role: kind, 'data-id': '' }, [words.all, sum === null ? null : el('small', { text: words.total === undefined ? sum : words.total })])].concat(rows.map(function (row) {
+      return el('button', { type: 'button', role: kind, 'data-id': row.id, 'data-st': row.st }, [row.st ? mark(row.st, undefined, words.pin) : null, el('span', { dir: 'auto', text: row.label }), row.n === undefined ? null : el('small', { text: row.n })]);
     }));
-    var box = el('div', { class: 'uix-chips', role: 'group', 'aria-label': words.name }, buttons.concat(el('p', {}, [said, clear])));
+    var box = el('div', { class: 'uix-chips', role: only ? 'radiogroup' : 'group', 'aria-label': words.name }, [el('div', { class: 'uix-rail' }, [el('div', { class: 'uix-run' }, buttons)]), only ? null : end]);
     var draw = function () {
       var now = changed(chosen);
-      buttons.forEach(function (one) { one.setAttribute('aria-pressed', String(one.dataset.id ? chosen.indexOf(one.dataset.id) !== -1 : !chosen.length)); });
+      buttons.forEach(function (one) { press(one, one.dataset.id ? chosen.indexOf(one.dataset.id) !== -1 : !chosen.length); });
       clear.hidden = !chosen.length;
-      said.textContent = chosen.length ? words.count(now[0], now[1]) : '';
+      end.hidden = !chosen.length && now[0] === now[1];
+      tally(said, now, words.count(now[0], now[1]));
     };
     box.addEventListener('click', function (event) {
       var one = event.target.closest('button');
       if (!one) return;
       var id = one.dataset.id, at = chosen.indexOf(id);
       if (!id) chosen.length = 0;
+      else if (only) chosen.splice(0, chosen.length, id);
       else if (at === -1) chosen.push(id);
       else chosen.splice(at, 1);
       /* All of them one by one is the same as "All". */
-      if (chosen.length === rows.length) chosen.length = 0;
+      if (!only && chosen.length === rows.length) chosen.length = 0;
       draw();
       if (!chosen.length && one === clear) buttons[0].focus();
     });
@@ -261,5 +381,5 @@
     panel.style.transition = '';
   }
 
-  window.UIXLOOK = { el: el, from: from, lead: lead, longest: longest, same: same, gear: gear, foot: foot, nice: nice, rename: rename, gather: gather, notice: notice, mark: mark, icon: icon, wave: wave, head: head, chips: chips, partOf: partOf, lay: lay, layAll: layAll };
+  window.UIXLOOK = { el: el, from: from, lead: lead, longest: longest, same: same, gear: gear, foot: foot, nice: nice, rename: rename, gather: gather, notice: notice, mark: mark, icon: icon, wave: wave, fold: fold, head: head, chips: chips, tally: tally, single: single, press: press, partOf: partOf, lay: lay, layAll: layAll };
 })();

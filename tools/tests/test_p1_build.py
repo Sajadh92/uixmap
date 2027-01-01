@@ -60,7 +60,7 @@ class BuildCase(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.engine = os.path.join(self.tmp, "engine")
         os.makedirs(os.path.join(self.engine, "data"))
-        for name in ("build", "uixlib", "understanding", "consent", "owner", "start", "texts"):
+        for name in ("build", "uixlib", "understanding", "consent", "owner", "share", "start", "texts"):
             shutil.copy(h.script(name), self.engine)
         h.stand_in_assets(self.engine)
         os.makedirs(os.path.join(self.tmp, "data"))       # understanding.py looks for the tags beside its folder

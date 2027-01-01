@@ -7,7 +7,7 @@ Used on boards of kind `screens`, `system` and `brand`. One file for each langua
 ## The form
 
 ```
-One sentence for the head of the page: what this board is for.
+One sentence for the head of the page, where it leads: who uses this board and what they finish with it. No count of devices or states, because the bar shows them (BD52).
 
 ## L | The list | What a row says, and what it never hides
 ### The price stands at the end of its row

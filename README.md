@@ -41,7 +41,7 @@ Ask a tool for a screen, and you get everybody's screen. Then each page is made 
 
 | Folder | What it holds |
 | --- | --- |
-| [plugins/uixmap](plugins/uixmap) | The plugin: 3 skills, 11 agents, 683 design rules and 167 recipes, in English and Arabic |
+| [plugins/uixmap](plugins/uixmap) | The plugin: 3 skills, 11 agents, 685 design rules and 167 recipes, in English and Arabic |
 | [site/library](site/library) | The library: about 500 components and a set of finished screens, each one in every style, in Arabic and English, light and dark |
 | [site](site) | The website that shows the library. `python3 site/build.py` makes it |
 | [tools/tests](tools/tests) | The tests |

@@ -130,7 +130,7 @@ gates.py check --board <board>
 
 1. Only when the check of step 7 exits 0: set the board to `proposed` in `boards.json`, repeat step 6 with its exit codes, and ask for the result again. If it does not pass now, set it back to `wip` and fix it first.
 2. Tell the user, in short lines: the path of the board, what it holds, new project rules with their exact words, exceptions, gaps of the backend, what you proposed that they did not ask for, how many matched rules are still `undecided` (`coverage` in `rules.py spec --board <board>`), and every line `not checked` of the result.
-3. Follow `../uixmap/references/share.md`: propose the private page once, or update it when the user said yes before.
+3. Follow `../uixmap/references/share.md`: ask in this message whether to put the change on the project's one private page, or update it when their boards open in Claude.
 4. `owner.py show --ids <board>` pins what they are about to approve, with the new rules of the board. Show that list. Any plain yes covers it: ask for no name and no set sentence. **Stop.**
 
 After their message:
@@ -146,4 +146,4 @@ A change sends it back to review, and every approved board that needs it. Say wh
 
 ## No agents on this surface
 
-Build one board as a single artifact, by the same rules, and say what was skipped: separate reading, review, script checks. The understanding still comes first and the user still approves it.
+Build the board by the same rules, put it on the project's one private page (an artifact) and never on a page of its own, and say what was skipped: separate reading, review, script checks. The understanding still comes first and the user still approves it.

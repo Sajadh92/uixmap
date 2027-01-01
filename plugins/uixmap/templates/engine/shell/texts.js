@@ -8,12 +8,12 @@
       blocked: 'The browser did not allow the copy. Download the file instead.', how: 'Send the table to anyone you trust with the words, then paste it back in the chat or attach the file. You see what changed before anything is written.',
       code: 'Code', where: 'Where it is', notes: 'Notes', texts: 'Texts', see: 'See it on the screen', later: 'It comes up while the product is used, so no still picture shows it.', wait: 'The screen is still being drawn. Try again in a moment.',
       missing: 'Nothing is written in this language yet', vars: 'Filled in while the product runs:', limit: 'Room for {n} characters', over: '{l}: {n} characters, and there is room for {m}', ratio: 'The longest is {n} times the shortest', unused: 'No board uses it yet', users: 'Boards: {n}',
-      sum: 'Texts: {n}. Languages: {l}.', holes: 'Not written yet: {n}.', long: 'Too long: {n}.', left: 'Used by no board, so not in the file: {n}.', close: 'Close' },
+      sum: 'Texts: {n}. Languages: {l}.', holes: 'Not written yet: {n}.', long: 'Too long: {n}.', left: 'Used by no board, so not in the file: {n}.', once: 'A text on two boards counts once in "All".', close: 'Close' },
     ar: { languages: 'اللغات في الجدول', boards: 'اللوحات في الجدول', all: 'الكل', clear: 'امسح الاختيار', some: 'المختار {n} من {m}', copy: 'انسخ بصيغة CSV', file: 'نزّل الملف', copied: 'نُسخ الجدول: عدد السطور {n}، {l}. الصقه لمن سيراجع النصوص، شخصا كان أو نموذجا.',
       blocked: 'المتصفح لم يسمح بالنسخ. نزّل الملف بدلا منه.', how: 'أرسل الجدول لمن تثق به في الكلام، ثم الصقه في المحادثة أو أرفق الملف. سترى ما تغير قبل أن يُكتب أي شيء.',
       code: 'الرمز', where: 'مكانه', notes: 'ملاحظات', texts: 'النصوص', see: 'شاهده على الشاشة', later: 'يظهر أثناء استخدام المنتج، فلا تعرضه صورة ثابتة.', wait: 'الشاشة ما زالت تُرسم. حاول بعد لحظة.',
       missing: 'لم يُكتب شيء بهذه اللغة بعد', vars: 'يُملأ أثناء عمل المنتج:', limit: 'المكان يتسع لـ {n} حرفا', over: '{l}: عدد الحروف {n}، والمكان يتسع لـ {m}', ratio: 'الأطول يساوي {n} مرة من الأقصر', unused: 'لا تستخدمه أي لوحة بعد', users: 'عدد اللوحات: {n}',
-      sum: 'عدد النصوص: {n}. عدد اللغات: {l}.', holes: 'لم يُكتب بعد: {n}.', long: 'أطول من مكانه: {n}.', left: 'لا تستخدمه أي لوحة، فليس في الملف: {n}.', close: 'إغلاق' }
+      sum: 'عدد النصوص: {n}. عدد اللغات: {l}.', holes: 'لم يُكتب بعد: {n}.', long: 'أطول من مكانه: {n}.', left: 'لا تستخدمه أي لوحة، فليس في الملف: {n}.', once: 'النص الموجود في لوحتين يُعدّ مرة واحدة في "الكل".', close: 'إغلاق' }
   };
   var look = window.UIXLOOK, el = look.el, FORMULA = /^[=+\-@\t\r]/;
   var langsOn = [], boardsOn = [];       /* what the reader chose. Empty means all. */
@@ -126,11 +126,18 @@
       sum.textContent = [w('sum', { n: list.length, l: some.length }), holes ? w('holes', { n: holes }) : '', long ? w('long', { n: long }) : '', left ? w('left', { n: left }) : ''].filter(Boolean).join(' ');
     };
 
+    /* One text can stand on several boards, so "All" counts the texts and not the places. */
+    var used = {}, places = 0;
+    every.forEach(function (one) { one.rows.forEach(function (row) { used[row.key] = true; places += 1; }); });
+    var total = Object.keys(used).length;
     /* The look of a filter row is the one of every board: the name of the group stands in its border. */
-    var group = function (name, list, on) {
-      return el('div', { class: 'grp' }, [el('span', { 'aria-hidden': 'true', text: w(name) }), look.chips(list, { all: w('all'), clear: w('clear'), name: w(name), count: function (n, m) { return w('some', { n: n, m: m }); } }, on, function (now) {
+    var group = function (name, list, on, total) {
+      return el('div', { class: 'grp' }, [el('span', { 'aria-hidden': 'true', text: w(name) }), look.chips(list, { all: w('all'), total: total, clear: w('clear'), name: w(name), count: function (n, m) { return w('some', { n: n, m: m }); } }, on, function (now) {
         if (place.childElementCount) draw();
-        return [now.length, list.length];
+        if (total === undefined) return [now.length || list.length, list.length];
+        var held = {};
+        every.forEach(function (one) { if (!now.length || now.indexOf(one.id) !== -1) one.rows.forEach(function (row) { held[row.key] = true; }); });
+        return [Object.keys(held).length, total];
       })]);
     };
     var make = function () {
@@ -144,7 +151,7 @@
       return one;
     };
     var tellCopy = function (made) { return function (ok) { look.notice(ok ? w('copied', { n: made.n, l: made.langs.map(function (one) { return one.label; }).join(' + ') }) : w('blocked'), w('close'), 'texts'); }; };
-    var bar = el('div', { class: 'uix-out' }, [el('div', {}, [sum, el('p', { class: 'uix-quiet', text: w('how') })]), el('div', { class: 'uix-gos' }, [
+    var bar = el('div', { class: 'uix-out' }, [el('div', {}, [sum, el('p', { class: 'uix-quiet', text: (whole && places > total ? w('once') + ' ' : '') + w('how') })]), el('div', { class: 'uix-gos' }, [
       button('copy', 'copy', function () { var made = make(); host.copyText(made.text, tellCopy(made)); }),
       button('get', 'file', function () {
         /* The mark at the start tells a table program that this is UTF-8. */
@@ -156,7 +163,7 @@
       })])]);
     var rowsOf = [];
     if (langs.length > 1) rowsOf.push(group('languages', langs.map(function (one) { return { id: one.id, label: one.label }; }), langsOn));
-    if (whole && every.length > 1) rowsOf.push(group('boards', every.map(function (one) { return { id: one.id, label: (one.step === undefined ? '' : one.step + ' ') + one.title, n: one.rows.length }; }), boardsOn));
+    if (whole && every.length > 1) rowsOf.push(group('boards', every.map(function (one) { return { id: one.id, label: (one.step === undefined ? '' : one.step + ' ') + one.title, n: one.rows.length }; }), boardsOn, total));
     draw();
     return [el('div', { class: 'uix-export' }, rowsOf.concat(bar)), place];
   }
