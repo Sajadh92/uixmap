@@ -705,12 +705,14 @@ class Content:
             drawn = self._logo(str(row.get("file")), "uixlogo%d-" % at, rel)
             if drawn:
                 logos[str(row.get("id"))] = drawn
-        surfaces = {}               # the page colour of the first light and the first dark theme
-        for theme in self.source.config["themes"]:
-            colour = ((self.lock.get("colors") or {}).get(theme["id"]) or {}).get("bg.page")
-            if colour:
-                surfaces.setdefault("light" if (theme.get("kind") or "light") == "light" else "dark", uixlib.hex_from_rgba(colour))
-        return {"brand": dict(brand, logos=logos, surfaces=surfaces)}
+        surfaces, ink = {}, None        # the page colour of the first light and the first dark theme, and the brand colour
+        for theme in sorted(self.source.config["themes"], key=lambda t: (t.get("kind") or "light") != "light"):
+            colours = (self.lock.get("colors") or {}).get(theme["id"]) or {}
+            if colours.get("bg.page"):
+                surfaces.setdefault("light" if (theme.get("kind") or "light") == "light" else "dark", uixlib.hex_from_rgba(colours["bg.page"]))
+            if "brand" not in surfaces and colours.get("action.bg") and colours.get("action.text"):     # one theme for both, or the logo cannot be read
+                surfaces["brand"], ink = uixlib.hex_from_rgba(colours["action.bg"]), uixlib.hex_from_rgba(colours["action.text"])
+        return {"brand": dict(brand, logos=logos, surfaces=surfaces, ink=ink)}
 
     def _logo(self, rel, prefix, owner):
         kind = os.path.splitext(rel)[1].lower()

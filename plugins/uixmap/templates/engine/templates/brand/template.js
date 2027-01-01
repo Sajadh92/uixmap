@@ -52,7 +52,7 @@
     var nameOf = function (id) { var one = fileOf(id); return one ? id + ', ' + String(one.file).split('/').pop() : id; };
     var surface = function (id, on, inside) {
       var name = on || (fileOf(id) || {}).on || 'light';
-      return html`<div class="t-brand-surface" data-picture data-on="${name}" style="${surfaces[name] ? 'background:' + surfaces[name] : ''}">${inside || logo(id, nameOf(id))}</div>`;
+      return html`<div class="t-brand-surface" data-picture data-on="${name}" style="${surfaces[name] ? 'background:' + surfaces[name] : ''}${name === 'brand' && brand.ink ? ';color:' + brand.ink : ''}">${inside || logo(id, nameOf(id))}</div>`;
     };
     var basis = function () {
       if (story.basis === 'file') return w('file', story.ref || '');

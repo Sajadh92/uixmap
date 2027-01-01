@@ -123,6 +123,15 @@ class BuildTest(Kinds):
                 self.assertIn("dist/%s.html" % uixlib.board_stem(name), files)
                 self.assertIn("UIX.template('%s'" % self.data(name)["board"]["kind"], self.data(name)["frameDoc"])
 
+    def test_the_brand_surface_is_the_same_in_every_theme(self):
+        """In the dark theme the button turns light, and a white mark on it could not be read."""
+        self.build()
+        brand = self.frame(LOGO)["brand"]
+        colours = uixlib.read_json(self.path("tokens/tokens.lock.json"))["colors"]["light"]
+        self.assertEqual((brand["surfaces"]["brand"], brand["ink"]), tuple(uixlib.hex_from_rgba(colours[k]) for k in ("action.bg", "action.text")))
+        with open(os.path.join(h.PLUGIN, "templates", "engine", "templates", "brand", "template.js"), encoding="utf-8") as fh:
+            self.assertIn("name === 'brand' && brand.ink", fh.read())
+
     def test_a_fault_in_the_parts_does_not_stop_the_logo_board(self):
         """Note 28: two errors of the design system refused an approval of a logo that was ready."""
         import check
