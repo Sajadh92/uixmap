@@ -126,11 +126,11 @@
     var at = frame.iframe.getBoundingClientRect(), taken = [], rtl = document.documentElement.dir === 'rtl', page = document.documentElement.clientWidth;
     var all = window.UIXSPEC.points(), made = [];
     rects.forEach(function (rect, n) {
-      if (!rect || !all[n]) return;
+      if (!rect || !all[n] || n === chosen) return;          /* the chosen one has its border, with the number in the name on it */
       var x = at.left + rect.x * frame.scale - 8, y = at.top + rect.y * frame.scale - 10;
       while (taken.some(function (one) { return Math.abs(one[0] - x) < 28 && Math.abs(one[1] - y) < 24; })) x += 28;
       taken.push([x, y]);
-      made.push(el('button', { type: 'button', 'data-point': n, 'aria-pressed': String(n === chosen), title: all[n].title, 'aria-label': n + 1 + ' ' + all[n].title, style: 'inset-block-start:' + y + 'px;inset-inline-start:' + (rtl ? page - x - 26 : x) + 'px', text: n + 1 }));
+      made.push(el('button', { type: 'button', 'data-point': n, title: all[n].title, 'aria-label': n + 1 + ' ' + all[n].title, style: 'inset-block-start:' + y + 'px;inset-inline-start:' + (rtl ? page - x - 26 : x) + 'px', text: n + 1 }));
     });
     box.replaceChildren.apply(box, made);
   }
@@ -214,7 +214,8 @@
     window.scrollTo({ top: y, behavior: 'instant' });
     var button = document.querySelector('[data-grow="' + CSS.escape(last) + '"]') || document.querySelector('[data-grow]');
     if (button) button.focus({ preventScroll: true });
-    if (after) after();
+    /* The browser puts its own scroll back right after this step of the history. */
+    if (after) setTimeout(after, 60);
     after = null;
   }
   /* Leaving by a button also takes the step out of the history. */

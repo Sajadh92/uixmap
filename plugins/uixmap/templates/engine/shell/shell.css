@@ -527,7 +527,7 @@ html[data-big] .uix-spot{z-index:41}
 .uix-pins{position:fixed;z-index:41;inset:0;overflow:clip;pointer-events:none}
 .uix-pins[hidden]{display:none}
 .uix-host .uix-pins button{position:absolute;min-inline-size:25px;block-size:24px;padding:0 5px;border:2px solid #ffffff;border-radius:13px;background:#b0004f;color:#ffffff;font-size:12px;font-weight:700;line-height:1;pointer-events:auto}
-.uix-host .uix-pins button:is(:hover,:focus-visible,[aria-pressed="true"]){background:#1c1600}
+.uix-host .uix-pins button:is(:hover,:focus-visible){background:#1c1600}
 html[data-ways] .dev[data-big]{inset-inline-end:380px}
 @media (max-width:760px){
   .uix-ways{inset-block:auto 0;inset-inline:0;inline-size:auto;block-size:45dvh;border-inline:0;border-block-start:1px solid var(--wb-line)}
@@ -539,13 +539,13 @@ html[data-ways] .dev[data-big]{inset-inline-end:380px}
 .dev[data-hand] .shell{border-radius:0}
 .dev[data-hand] :is(.uix-glass,.uix-base){display:none}
 .dev[data-big] .dev-h{display:none}
-.dev[data-big][data-grab]:not([data-hand]){padding:70vh 70vw}
+.dev[data-big][data-grab]:not([data-hand]) .uix-body-of{margin:70vh 70vw}
 .dev[data-grab] .frame{pointer-events:none}
 .uix-host .dev[data-grab]{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .uix-host .dev[data-held]{cursor:grabbing}
 @media (max-width:640px){
   .uix-big{gap:10px 6px;padding:12px 8px 6px}
-  html[data-bare] .uix-big > .grp:not([data-part="board"]),html[data-bare] #uix-points{display:none}
+  html[data-bare] .uix-big > .grp:not([data-part="board"]){display:none}
   html[data-big] .wb{max-block-size:42dvh}
   .uix-big [data-zoom]:not([data-zoom="fit"]),.uix-big .uix-side span{display:none}
   .uix-host .uix-big .uix-side{min-inline-size:44px;padding:0}

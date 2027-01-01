@@ -44,10 +44,17 @@ const is = (name, ok, more) => { if (!ok) { bad += 1; console.log('FAIL', name, 
         is(at + ' ' + id + ' the hand moves it', from[1] - now.f[1] > 60, [from, now.f]);
         await page.locator('[data-big="hand"]').click();
         await page.locator('[data-big="out"]').click();
-        is(at + ' one step out', (await state()).z === 1.5);
+        is(at + ' one step out is 25', (await state()).z === 1.75);
+        for (const [text, wanted] of [['73', 0.73], ['٩٠', 0.9], ['900', 4], ['2', 0.1], ['x', 0.1]]) { await page.locator('.uix-now').fill(text); await page.keyboard.press('Enter'); is(at + ' typed ' + text, Math.abs((await state()).z - wanted) < 0.001, await state()); }
+        await page.locator('.uix-now').fill('73'); await page.keyboard.press('Enter'); await page.locator('[data-big="in"]').click(); is(at + ' the next step lands on a multiple of 25', (await state()).z === 0.75);
         await page.locator('[data-zoom="100"]').click();
         is(at + ' 100% is the real size', (await state()).z === 1);
         await page.locator('[data-zoom="fit"]').click();
+        const rest = await state();
+        await page.locator('[data-big="hand"]').click();
+        is(at + ' the hand does not move it by itself', Math.abs((await state()).f[0] - rest.f[0]) < 3 && Math.abs((await state()).f[1] - rest.f[1]) < 3, [rest.f, (await state()).f]);
+        for (const [x, y] of [[90, 60], [-170, -110], [80, 50]]) { const was = await state(), mid = [(was.b[0] + was.b[2]) / 2, (was.b[1] + was.b[3]) / 2]; await page.mouse.move(...mid); await page.mouse.down(); await page.mouse.move(mid[0] + x, mid[1] + y, { steps: 4 }); await page.mouse.up(); const is_ = await state(); is(at + ' ' + id + ' the hand moves it both ways at once, at any size', Math.abs(is_.f[0] - was.f[0] - x) < 3 && Math.abs(is_.f[1] - was.f[1] - y) < 3, [was.f, is_.f, x, y]); }
+        await page.locator('[data-big="hand"]').click();
       }
       await page.locator('[data-big="bare"]').click();
       await page.waitForTimeout(150);
@@ -69,10 +76,11 @@ const is = (name, ok, more) => { if (!ok) { bad += 1; console.log('FAIL', name, 
           if (await points.count()) {
             await points.click();
             if (pictures && width === 1440) await page.screenshot({ path: path.join(pictures, 'points-' + lang + '-' + theme + '.png') });
-            await page.locator('[data-point="0"]').click();
+            await page.locator('#uix-ways [data-point="0"]').click();
             await page.waitForTimeout(1200);
             const spot = await page.evaluate(() => { const one = document.getElementById('uix-spot'), a = one.getBoundingClientRect(), b = document.querySelector('.dev[data-big]').getBoundingClientRect(); return one.hidden ? null : [a.left >= b.left - 6 && a.right <= b.right + 6 && a.bottom > b.top && a.top < b.bottom, document.elementFromPoint(a.left + 1, Math.max(b.top + 3, a.top + 1)) !== null]; });
             is(at + ' a point is marked on the screen', spot && spot[0], spot);
+            is(at + ' its text is read beside the design', await page.evaluate(() => { const text = document.querySelector('.uix-way-t'), box = document.querySelector('.dev[data-big]').getBoundingClientRect(), side = document.getElementById('uix-ways').getBoundingClientRect(); return text && text.textContent.length > 20 && Math.min(box.right, side.right) - Math.max(box.left, side.left) < 2; }));
             if (pictures && width === 1440) await page.screenshot({ path: path.join(pictures, 'spot-' + lang + '-' + theme + '.png') });
             await page.keyboard.press('Escape');
             is(at + ' the first Esc only takes the mark away', await state());
