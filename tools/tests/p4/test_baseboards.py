@@ -295,6 +295,18 @@ class CheckTest(Case):
         self.assertEqual(self.run_it("check")[0], 0)        # B04 warnings only
         self.assertEqual(self.run_it("check", "--strict")[0], 1)
 
+    def test_a_board_that_nobody_began_is_not_asked_for_its_files(self):
+        self.add_board("app/03-header", status="todo")
+        self.assertEqual([f for f in self.findings("B01") + self.findings("B16") if "app/03-header" in str(f)], [])
+
+    def test_b19_a_component_has_a_name_for_a_person(self):
+        self.write("components/split-bill/component.js", "UIX.component('split-bill', function () { return ''; });\n")
+        self.write("components/split-bill/component.css", ".c-split-bill{margin:0}\n")
+        self.write("components/split-bill/meta.json", {"v": 1, "name": "split-bill", "states": ["default"]})
+        self.one("B19", "components/split-bill/meta.json", "no name for a person", level="warning")
+        self.write("components/split-bill/meta.json", {"v": 1, "name": "split-bill", "states": ["default"], "titles": {"en": "Split the bill"}})
+        self.assertEqual(self.findings("B19"), [])
+
     def test_b01_missing_file_or_item_is_not_silent(self):
         self.add_board("app/03-header", status="proposed")
         self.one("B01", "boards/app/03-header/cover.json", "no cover file")

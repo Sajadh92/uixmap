@@ -909,9 +909,9 @@ class Content:
             "summary": own.get("summary") or [],
             "spec": {
                 "contents": contents,
-                "components": [{"name": c["name"], "path": "components/" + c["name"],
+                "components": [{"name": c["name"], "path": "components/" + c["name"], **part_words(c["meta"], c["name"]),
                                 "states": c["meta"].get("states") or [], "variants": c["meta"].get("variants") or [],
-                                "rules": c["meta"].get("rules") or [], "a11y": c["meta"].get("a11y"),
+                                "rules": c["meta"].get("rules") or [], "a11y": said_in(c["meta"].get("a11y")),
                                 "native": self._native(c["meta"]), "starter": starter_of(c)} for c in self.components],
                 "behaviour": own.get("behaviour") or [],
                 "access": own.get("access") or [],
@@ -962,7 +962,7 @@ class Content:
                                    roles=sorted(set(re.findall(r"\{color\.([^.{}]+)\.", json.dumps(self._json("tokens/semantic.json"))))),
                                    used=sorted(set(re.findall(r"\{(color\.[^{}]+)\}", json.dumps(self._json("tokens/semantic.json"))))))
             frame["icons"] = sprite_icons(self.sprite)
-            frame["components"] = [dict(row, dir=c["meta"].get("dir"), sample=c["meta"].get("sample"))
+            frame["components"] = [dict(row, dir=sides(c["meta"].get("dir")), sample=c["meta"].get("sample"))
                                    for row, c in zip(self.data["spec"]["components"], self.components)]
             frame["sections"] = self.own.get("sections") or []
             frame["fonts"] = self.font_rows
@@ -1011,6 +1011,42 @@ class Content:
             start = "pages/%s/" % screen["page"]
             screens[screen["id"]] = uixlib.group_hash({r: s for r, s in mapping.items() if r.startswith(start)})
         return uixlib.sha256_bytes("\n".join(groups[n] for n in sorted(groups)).encode("ascii")), groups, screens
+
+
+def _part_list():
+    """What the plugin says about its own starters. An engine without the file shows the ids."""
+    path = os.path.join(uixlib.data_dir(), "component-words.json")
+    return uixlib.read_json(path) if os.path.exists(path) else {"names": {}, "words": {}, "sentences": {}}
+
+
+def part_words(meta, name):
+    """The name of a component and the words of its variants and states for a person. The project writes them in "titles" and
+    "words"; the plugin knows those of its own starters. A word that nobody wrote keeps its id."""
+    known, own = _part_list(), meta.get("words") if isinstance(meta.get("words"), dict) else {}
+    ids = [one for key in ("variants", "states") for one in meta.get(key) or [] if isinstance(one, str)]
+    words = {one: own.get(one) or known["words"].get(one) for one in ids if own.get(one) or known["words"].get(one)}
+    titles = translated(meta, "titles").get("titles") or known["names"].get(str((meta.get("starter") or {}).get("from") or name))
+    return dict({"titles": titles} if titles else {}, words=words)
+
+
+def sides(turn):
+    """What turns around and what never does. The notes in words come in every language that somebody wrote."""
+    if not isinstance(turn, dict):
+        return turn
+    return {key: [_said(one) for one in value] if isinstance(value, list) else value for key, value in turn.items()}
+
+
+def _said(text):
+    more = {lang: rows[text] for lang, rows in _part_list()["sentences"].items() if isinstance(text, str) and text in rows}
+    return dict(more, en=text) if more else text
+
+
+def said_in(a11y):
+    """The promises of a component, in every language that somebody wrote. A sentence of a starter that was not changed is known."""
+    if not isinstance(a11y, dict):
+        return a11y
+    return dict({key: _said(value) for key, value in a11y.items() if key != "keys"},
+                keys=[dict(row, does=_said(row.get("does"))) for row in a11y.get("keys") or [] if isinstance(row, dict)])
 
 
 def starter_of(component):

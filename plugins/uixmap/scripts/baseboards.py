@@ -479,7 +479,7 @@ def parts_report(project):
 # ---------------------------------------------------------------- check
 
 class Check:
-    """The findings B01 to B18."""
+    """The findings B01 to B19."""
 
     def __init__(self, project, only=None):
         self.facts, self.contracts, self.only = Facts(project), Contracts(), only
@@ -525,7 +525,7 @@ class Check:
         rel, level = "boards/%s/cover.json" % name, self.level([name])
         if not facts.exists(rel):
             row = self.contracts.of_board(name)
-            if row and row["cover"]:
+            if row and row["cover"] and self.status.get(name) != "todo":      # nobody has begun with it
                 self.add("B01", level, rel, 0, "The board has no cover file. Run baseboards.py init --board %s --base %s."
                          % (name, row["base"]), name)
             return
@@ -603,8 +603,13 @@ class Check:
                 continue
             for interface in ["shared"] if row["scope"] == "shared" else [str(i.get("id")) for i in facts.interfaces]:
                 board_id = self.contracts.board_id(row, interface)
-                same = [b["id"] for b in facts.boards if b["id"].split("/")[0] == interface
-                        and facts.cover(b["id"]).get("base") == row["base"]]
+                # One board of the whole product serves every interface. A screen on a wall has no header, no messages to
+                # answer and no journeys.
+                same = [b["id"] for b in facts.boards if b["id"].split("/")[0] in (interface, "shared")
+                        and (facts.cover(b["id"]).get("base") == row["base"] or re.search(r"/\d+-%s$" % re.escape(row["base"]), b["id"]))]
+                devices = next((words(i.get("devices")) for i in facts.interfaces if str(i.get("id")) == interface), [])
+                if devices and set(devices) <= {"tv"} and row["base"] != "components":
+                    continue
                 if board_id not in self.status and not same:
                     self.add("B04", "warning", "boards.json", 0, "The base board \"%s\" is not in the tree. %s"
                              % (board_id, row["purpose"]))
@@ -613,6 +618,7 @@ class Check:
 
     def parts(self):
         facts = self.facts
+        known = uixlib.read_json(os.path.join(uixlib.data_dir(), "component-words.json"))["names"]
         for name in facts.components:
             boards = [b["id"] for b in facts.boards_with("components", name)]
             if self.only and self.only not in boards:
@@ -630,6 +636,9 @@ class Check:
                 if not any(":focus-visible" in s for s in selectors):
                     self.add("B06", "error", folder + "component.css", 0,
                              "Component \"%s\" has no :focus-visible rule. Keyboard users cannot see where they are." % name)
+            if not table(meta.get("titles")) and (name_of(table(meta.get("starter")).get("from")) or name) not in known:
+                self.add("B19", "warning", folder + "meta.json", 0, "Component \"%s\" has no name for a person. Write \"titles\" "
+                         "in each language of the project; the board shows it beside the id." % name)
             self.states(name, folder, words(meta.get("states")), selectors, script)
             self.mirrors(name, folder, table(meta.get("dir")).get("mirrors"), selectors)
             self.native(name, folder, table(meta.get("native")))
@@ -717,6 +726,8 @@ class Check:
         level = "warning" if self.status.get(name) == "approved" else self.level([name])
         tell = lambda rel, message, line=0: self.add("B16", level, rel, line, message, name)
         if not facts.text(file(first)).strip():
+            if self.status.get(name) == "todo":
+                return
             tell(file(first), "The board has no full text. Write it in the form of references/full-text.md.")
             return
         read = {lang: uixlib.read_board_text(facts.text(file(lang)))[0] for lang in dict.fromkeys([first, "en", "ar"] + facts.langs)
@@ -986,7 +997,7 @@ def make_parser():
     pick = one.add_mutually_exclusive_group(required=True)
     pick.add_argument("--component", metavar="NAME")
     pick.add_argument("--template", metavar="NAME")
-    one = commands.add_parser("check", parents=[common], help="findings B01 to B18")
+    one = commands.add_parser("check", parents=[common], help="findings B01 to B19")
     one.add_argument("--board", metavar="ID", help="this board, its components and the shared texts only")
     one.add_argument("--strict", action="store_true", help="count warnings as errors")
     commands.add_parser("parts", parents=[common], help="the parts this product needs, in numbers, and the faults of parts.json")

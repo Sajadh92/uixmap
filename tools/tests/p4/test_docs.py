@@ -77,7 +77,7 @@ class DocsTest(unittest.TestCase):
     def test_every_finding_is_explained(self):
         source = read(h.script("baseboards"))
         codes = sorted(set(re.findall(r'"(B\d\d)"', source)))
-        self.assertEqual(codes, ["B%02d" % n for n in range(1, 19)])
+        self.assertEqual(codes, ["B%02d" % n for n in range(1, 20)])
         self.assertEqual(re.findall(r"^\| (B\d\d) \|", docs()["gates"], re.M), codes)
 
     def test_words_of_cover_files_match_the_script(self):
@@ -101,7 +101,7 @@ class DocsTest(unittest.TestCase):
         self.assertGreater(text["board"].index("`check --board"), text["board"].index("## 6. Build and check"))
         self.assertIn("cover.json", text["designer"])
         self.assertRegex(text["stylist"], r"(?i)starter[^.]*\.[^.]*\. Redesign it")
-        self.assertIn("B01 to B18", text["reviewer"])
+        self.assertIn("B01 to B19", text["reviewer"])
 
 
 class PageSourceTest(unittest.TestCase):

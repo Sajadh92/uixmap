@@ -141,7 +141,7 @@ FLOWS_FILE = {
 BOARD_SIDE_FILES = {"board.json": BOARD_FILE, "cover.json": COVER_FILE, "brand.json": BRAND_FILE, "flows.json": FLOWS_FILE}
 PAGE_FILE = dict.fromkeys(("v", "id", "level", "template", "props", "parts", "css", "js", "html"))
 _NATIVE = {"name": ANY, "checked": ANY, "ref": ANY}
-META_FILE = dict(dict.fromkeys(("v", "name", "states", "variants", "strings", "rules", "sample")),
+META_FILE = dict(dict.fromkeys(("v", "name", "titles", "words", "states", "variants", "strings", "rules", "sample")),
                  a11y=dict(dict.fromkeys(("role", "name", "focus", "announces", "touch", "reduced", "source")),
                            keys=[{"key": ANY, "does": ANY}]),
                  dir={"mirrors": ANY, "fixed": ANY}, starter={"from": ANY, "sha": ANY},

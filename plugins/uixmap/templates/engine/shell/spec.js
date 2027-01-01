@@ -77,6 +77,10 @@
     if (typeof value === 'object') return plain(value.label || value.title || value.name || value.text || value.id || '');
     return String(value);
   }
+  /* A name or a promise of a component: one text, or one for each language. */
+  function mine(value, lang) { return value && typeof value === 'object' ? value[lang] || value.en || value[Object.keys(value)[0]] || '' : value || ''; }
+  function partName(one, lang) { var name = mine(one.titles, lang); return name ? [name, ' ', code(one.name)] : [code(one.name)]; }
+  function partWords(one, ids, lang) { return (ids || []).map(function (id) { return mine((one.words || {})[id], lang) || id; }); }
   function auto(text) { return el('span', { dir: 'auto', text: plain(text) }); }
   function code(text) { text = plain(text); return text ? el('span', { class: 'uix-code', dir: 'ltr', text: text }) : ''; }
   function tag(text, kind) { return el('span', { class: 'uix-tag', 'data-t': kind, text: text }); }
@@ -276,11 +280,11 @@
     return out;
   }
   function components(data) {
-    var rows = (data.spec || {}).components || [];
+    var rows = (data.spec || {}).components || [], lang = data.project.barLang;
     if (!rows.length) return [];
     return [table(w('components'), [w('name'), w('variants'), w('states'), w('native'), w('rulesOf'), w('file')], rows.map(function (one) {
       var fresh = one.starter && one.starter.unchanged;
-      return [el('span', {}, [code(one.name), fresh ? ' ' : null, fresh ? tag(say('starter.unchanged')) : null]), one.variants, one.states,
+      return [el('span', {}, partName(one, lang).concat([fresh ? ' ' : null, fresh ? tag(say('starter.unchanged')) : null])), partWords(one, one.variants, lang), partWords(one, one.states, lang),
         natives(one.native || []), code(one.rules), code(one.path)];
     }))];
   }
@@ -300,13 +304,13 @@
     }))];
   }
   function access(data) {
-    var rows = (data.spec || {}).access || [], out = [];
+    var rows = (data.spec || {}).access || [], out = [], lang = data.project.barLang;
     var parts = ((data.spec || {}).components || []).filter(function (one) { return one.a11y; });
     if (rows.length) out.push(cards(rows.map(function (one, at) { return card({ code: 'A' + (at + 1), title: one.what, body: [plain(one.how)] }); })));
     if (parts.length) {
       out.push(el('h3', { text: w('a11yParts') }), cards(parts.map(function (one) {
-        var a = one.a11y, keys = (a.keys || []).length ? el('span', {}, a.keys.map(function (row) { return el('span', { class: 'uix-line' }, [code(row.key), ' ', auto(row.does)]); })) : '';
-        return card({ title: one.name, facts: [['role', w('role'), [a.role, a.name]], ['keys', w('keys'), keys], ['focus', w('focus'), a.focus], ['announces', w('announces'), a.announces], ['touch', w('touch'), a.touch], ['reduced', w('reduced'), a.reduced]], foot: a.source ? code(a.source) : '' });
+        var a = one.a11y, keys = (a.keys || []).length ? el('span', {}, a.keys.map(function (row) { return el('span', { class: 'uix-line' }, [code(row.key), ' ', auto(mine(row.does, lang))]); })) : '';
+        return card({ title: mine(one.titles, lang) || one.name, facts: [['role', w('role'), [mine(a.role, lang), mine(a.name, lang)]], ['keys', w('keys'), keys], ['focus', w('focus'), mine(a.focus, lang)], ['announces', w('announces'), mine(a.announces, lang)], ['touch', w('touch'), mine(a.touch, lang)], ['reduced', w('reduced'), mine(a.reduced, lang)]], foot: a.source ? code(a.source) : '' });
       })));
     }
     return out;

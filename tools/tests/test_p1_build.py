@@ -263,6 +263,14 @@ class ChangeTest(BuildCase):
         self.assertEqual(self.build()["built"], [OTHER])
         self.assertEqual((self.report()[OTHER]["why"], self.report()[OTHER]["frames"]), (["shared"], "all"))
 
+    def test_a_part_that_another_part_draws_comes_along(self):
+        self.put("components/dot/component.js", "UIX.component('dot', function () { return '<i class=\"c-dot\"></i>'; });\n")
+        self.put("components/dot/component.css", ".c-dot{margin:0}\n")
+        self.put("components/dot/meta.json", '{"v": 1, "name": "dot", "states": ["default"], "variants": []}')
+        self.put("components/chip/component.js", "UIX.component('chip', function (props, ctx) { return ctx.c('dot', {}); });\n")
+        self.build("--all")
+        self.assertIn("UIX.component('dot'", self.read("dist/app--20-other.html").decode("utf-8").replace("\\u0027", "'"))
+
     def test_new_optional_file_is_seen(self):
         self.put("brand/icons/sprite.svg", "<svg></svg>")
         self.assertEqual(len(self.build()["built"]), 3)

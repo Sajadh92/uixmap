@@ -39,6 +39,7 @@ A warning is not a failure, but each one is read. Either fix it or tell the user
 | B16 | The full text is missing, or a screen, a part or a reason is missing in it | `full-text.md` |
 | B17 | The list of the parts that this product needs is missing or wrong, or a part of it is not on the components board | `parts.md` |
 | B18 | A page uses a part that the components board does not show | Draw it on the components board with every state, then use it |
+| B19 | A component has no name for a person, only its id | `titles` in its `meta.json`, in each language |
 
 The findings K01 to K09 of `backend.py` are explained in `backend.md`.
 

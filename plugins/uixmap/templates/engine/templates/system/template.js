@@ -345,14 +345,14 @@
     var about = function (one) {
       var a = one.a11y || {}, turn = one.dir || {}, usage = (data.usage || {})[one.name] || [], titles = {};
       ((host.nav || {}).boards || []).forEach(function (row) { titles[row.id] = row; });
-      var list = function (value) { return [].concat(value || []).join(', '); };
-      var rows = [['role', a.role], ['called', a.name], ['keys', (a.keys || []).length ? html`<ul>${a.keys.map(function (row) { return html`<li>${code(row.key)} <bdi>${row.does}</bdi></li>`; })}</ul>` : ''],
-        ['focusOf', a.focus], ['announces', a.announces], ['touch', a.touch], ['still', a.reduced], ['mirrors', list(turn.mirrors)], ['fixed', list(turn.fixed)],
+      var list = function (value) { return [].concat(value || []).map(pick).join(w('comma')); };
+      var rows = [['role', pick(a.role)], ['called', pick(a.name)], ['keys', (a.keys || []).length ? html`<ul>${a.keys.map(function (row) { return html`<li>${code(row.key)} <bdi>${pick(row.does)}</bdi></li>`; })}</ul>` : ''],
+        ['focusOf', pick(a.focus)], ['announces', pick(a.announces)], ['touch', pick(a.touch)], ['still', pick(a.reduced)], ['mirrors', list(turn.mirrors)], ['fixed', list(turn.fixed)],
         ['native', (one.native || []).length ? html`<ul>${one.native.map(function (row) {
           return html`<li>${code(row.platform + (row.name ? ': ' + row.name : ''))} ${!row.name ? quiet(w('noNative')) : row.checked && row.checked.date ? quiet(row.checked.date) : html`<span class="t-system-tag">${w('unchecked')}</span>`}</li>`;
         })}</ul>` : '']].filter(function (row) { return row[1]; });
       return html`${rows.length ? html`<dl class="t-system-facts" aria-label="${w('access')}">${rows.map(function (row) {
-        return html`<div><dt>${w(row[0])}</dt><dd dir="auto">${row[1]}</dd></div>`;
+        return html`<div><dt>${w(row[0])}</dt><dd dir="${typeof row[1] === 'string' && !(/[\u0590-\u08ff]/.test(row[1])) ? 'auto' : say.dir || 'auto'}">${row[1]}</dd></div>`;
       })}</dl>` : ''}${data.usage ? html`<p class="t-system-quiet">${usage.length ? w('used', '') : w('unused')}${usage.map(function (id, at) {
         var row = titles[id];
         return html`${at ? w('comma') : ''}${row && row.file ? html`<a href="${row.file}" target="_top">${ctx.name(row, say.lang)}</a>` : code(id)}`;
@@ -377,20 +377,28 @@
       var opens = (one.states || []).indexOf('open') !== -1, drawn;
       var given = Object.assign({ align: 'start' }, item, { label: sampleWord, title: sampleWord }, UIX.props(one.sample), { id: 't-system-' + one.name + '-' + (made += 1), variant: variant || undefined, state: state || 'default', disabled: state === 'disabled' });
       try { drawn = apart(ctx.c(one.name, given)); } catch (error) { console.error(error); drawn = quiet(w('cannot')); }
-      return html`<div class="uix-box t-system-cell">${quiet([variant, state].filter(Boolean).join(' · ') || w('plain'))}<div ${paper('t-system-sample')} data-tall="${opens ? 'yes' : 'no'}">${drawn}</div></div>`;
+      return html`<div class="uix-box t-system-cell">${caption(one, [variant, state].filter(Boolean))}<div ${paper('t-system-sample')} data-tall="${opens && !(one.sample || {}).inline ? 'yes' : 'no'}">${drawn}</div></div>`;
     };
+    /* The word for a person, and the id that the code uses beside it. */
+    var wordOf = function (one, id) { return pick((one.words || {})[id]) || id; };
+    var caption = function (one, ids) {
+      return html`<p class="t-system-quiet t-system-row">${ids.length ? ids.map(function (id) { var word = wordOf(one, id); return html`<span>${word}${word.toLowerCase() === id ? '' : html` ${code(id)}`}</span>`; }) : w('plain')}</p>`;
+    };
+    var nameOf = function (one) { return pick(one.titles) || one.name; };
+    var words = function (one, ids) { return ids.map(function (id) { return wordOf(one, id); }).join(w('comma')); };
+    var headOf = function (one) { var name = nameOf(one); return html`<bdi>${name}</bdi>${name === one.name ? '' : html` ${code(one.name)}`}${fresh(one)}`; };
     var part = function (one) {
         var variants = one.variants && one.variants.length ? one.variants : [''], states = one.states || [], opens = states.indexOf('open') !== -1;
         /* Hover and focus are live. Every other state is drawn. A closed dialog shows nothing, so what can open is drawn open. */
         var still = states.filter(function (state) { return ['default', 'hover', 'focus', 'active', 'pressed', 'open'].indexOf(state) === -1; });
         var sample = function (variant, state) { return sampleOf(one, variant, state); };
-        return html`<div class="t-system-field t-system-one">${one.variants && one.variants.length ? quiet(w('variants', one.variants.join(', '))) : ''}${states.length ? quiet(w('states', states.join(', '))) : ''}
+        return html`<div class="t-system-field t-system-one">${one.variants && one.variants.length ? quiet(w('variants', words(one, one.variants))) : ''}${states.length ? quiet(w('states', words(one, states))) : ''}
           <div data-even="400">${variants.map(function (variant) { return sample(variant, opens ? 'open' : ''); })}${still.map(function (state) { return sample(variants[0], state); })}</div>${about(one)}</div>`;
     };
     var parts = function () {
       var list = data.components || [];
       if (!list.length) return html`<p class="uix-none">${w('noComponents')}</p>`;
-      return list.map(function (one) { return html`<h3><bdi dir="ltr">${one.name}</bdi>${fresh(one)}</h3>${part(one)}`; });
+      return list.map(function (one) { return html`<h3>${headOf(one)}</h3>${part(one)}`; });
     };
 
     /* Every icon in both directions, with the answer that its symbol gives. */
@@ -434,7 +442,7 @@
     var list = data.components || [];
     /* A board that holds only the components has one filter for each of them. */
     var blocks = order.length === 1 && order[0] === 'DS-10' && list.length ? list.map(function (one, at) {
-      return { id: 'ds-10-' + one.name, title: html`<bdi dir="ltr">${one.name}</bdi>${fresh(one)}`, chip: one.name, body: html`${part(one)}${at === list.length - 1 ? rules(10) : ''}` };
+      return { id: 'ds-10-' + one.name, title: headOf(one), chip: nameOf(one), body: html`${part(one)}${at === list.length - 1 ? rules(10) : ''}` };
     }) : order.map(function (id) {
       var n = Number(id.slice(3));
       return { id: id.toLowerCase(), code: id, short: brief.indexOf(id) !== -1, title: n === 0 && !data.look ? w('glance') : n === 0 && pick(data.look.name) ? html`${w('s0')}: <bdi>${pick(data.look.name)}</bdi>` : w('s' + n), chip: n === 0 ? w(data.look ? 's0' : 'glance') : undefined, lead: n === 0 && !data.look ? w('glanceT') : w('p' + n), n: sizeOf[id], body: html`${draw[id]()}${n === 0 && !data.look ? '' : rules(n)}` };

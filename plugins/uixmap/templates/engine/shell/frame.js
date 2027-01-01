@@ -146,6 +146,8 @@
   }
   /* "@key" is a text, "$path" is data, "\@" and "\$" are the sign itself. */
   function prop(value, item) {
+    if (Array.isArray(value)) return value.map(function (one) { return prop(one, item); });
+    if (value && typeof value === 'object') return props(value, item);
     if (typeof value !== 'string') return value;
     if (value.charAt(0) === '\\' && (value.charAt(1) === '@' || value.charAt(1) === '$')) return value.slice(1);
     if (value.charAt(0) === '@') return ctx.t(value.slice(1));

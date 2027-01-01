@@ -53,9 +53,11 @@ What the checks want from the CSS and the script: `board-source.md`, section 8.
 | Key | Holds |
 |---|---|
 | `states`, `variants` | What the part can be. Each one is drawn, and shown on the Components board |
+| `titles` | The name for a person in each language: `{"en": "Dose range", "ar": "..."}`. The board shows it, with the id beside it |
+| `words` | The same for a state or variant of your own: `{"late": {"en": "Late", "ar": "..."}}`. Common ones and all starters are known already |
 | `strings` | The text keys it needs |
 | `rules` | The ids of the rules it follows |
-| `a11y` | `role`, `name`, `keys`, `focus`, `announces`, `touch`, `reduced`, `source` |
+| `a11y` | `role`, `name`, `keys`, `focus`, `announces`, `touch`, `reduced`, `source`. `role` is one word; every other text may be `{"en", "ar"}`, and is when the boards are not in English |
 | `dir` | `mirrors`: parts that turn around. `fixed`: parts that never do |
 | `native` | The name of the part on each platform |
 | `starter` | Where it came from, and the hash of the shipped files. Do not edit it |
