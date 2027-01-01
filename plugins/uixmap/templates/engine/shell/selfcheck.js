@@ -338,6 +338,14 @@
     if (!lead) return;
     var nav = lead.querySelector('.uix-nav').getBoundingClientRect(), gear = lead.querySelector('.uix-gear').getBoundingClientRect();
     if (gear.top >= nav.bottom && Math.abs(nav.width - gear.width) > SPARE) out.add('bar', lead, 'the two boxes are ' + Math.round(nav.width) + ' and ' + Math.round(gear.width) + ' px wide');
+    /* The name of the board: one line, in the middle between what stands before and after it. */
+    var name = lead.querySelector('.uix-name-w > span'), words = name && name.lastElementChild, arrow = lead.querySelector('.uix-more > svg');
+    if (words && rows(words).length > 1) out.add('bar', words, 'the name of the board breaks into lines');
+    if (words && arrow) {
+      var row = name.parentNode.parentNode.getBoundingClientRect(), stop = arrow.getBoundingClientRect(), group = [name.firstElementChild.getBoundingClientRect(), words.getBoundingClientRect()];
+      var middle = (Math.min(group[0].left, group[1].left) + Math.max(group[0].right, group[1].right)) / 2, off = middle - (rtl ? stop.right + row.right : row.left + stop.left) / 2;
+      if (Math.abs(off) > 8) out.add('bar', words, 'the name stands ' + Math.round(Math.abs(off)) + ' px beside the middle');
+    }
     var parts = Array.prototype.map.call(document.querySelectorAll('#uix-own > .grp:not([hidden]),#uix-ctl > .grp:not([hidden])'), function (node) { return { node: node, id: node.dataset.grp, box: node.getBoundingClientRect() }; }).filter(function (one) { return one.box.width; });
     /* What stands beside the two boxes starts at the top, on the line of the name (BD45). */
     var about = document.querySelector('#uix-about p'), first = about && gear.top >= nav.bottom && rows(about)[0], side = first && (rtl ? first.right <= nav.left : first.left >= nav.right);
@@ -405,6 +413,11 @@
     });
   }
   /* A bar of progress fills from the start, and what is empty stands at the end (DT60). */
+  /* The links of the footer lead to different places, and a style is named by an id of the library. */
+  function places(out) {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.uix-foot nav a')), seen = {};
+    links.forEach(function (one) { if (seen[one.href]) out.add('cut', one, 'leads to the same place as the link beside it'); seen[one.href] = 1; });
+  }
   function holes(out) {
     document.querySelectorAll('.uix-pills').forEach(function (bar) { if (bar.querySelector('i:not([data-on]) + i[data-on]')) out.add('number', bar, 'a hole in the bar of progress: the full parts come first'); });
   }
@@ -532,6 +545,7 @@
     blank(nodes, styleOf, out);
     seams(out);
     holes(out);
+    places(out);
     choices(out);
     devices(out);
     heading(out);

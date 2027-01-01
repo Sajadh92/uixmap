@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bring a project of an older UIX-Map to this version: upgrade.py try | run | list | seen | later | finish | undo.
+"""Bring a project of an older UIX-Map to this version: upgrade.py try | run | stay | list | seen | later | finish | undo.
 
 An upgrade has three steps, and this script does only the first one by itself:
   1. the engine and the pages around the design (run)
@@ -8,6 +8,7 @@ An upgrade has three steps, and this script does only the first one by itself:
 Until all three are done the upgrade is open. Every answer of this script and of `build.py status` says so.
 
 try     does the whole upgrade in a copy that is thrown away, and says what would happen. The project is not touched.
+stay    the owner works on with the version that built the project. They are not asked again for this version. Needs their words.
 run     keeps a copy of the project first, then does it. Nothing that was designed or written is changed.
 list    what is left of steps 2 and 3, for the project and for each board.
 seen    these pages were opened and looked at (id, or "index"). A page that is built again after that has to be looked at again.
@@ -29,6 +30,8 @@ import tempfile
 
 sys.dont_write_bytecode = True
 
+import own
+import share
 import uixlib
 
 KEPT = ".uixmap-backup"             # beside .uixmap.json, never inside the design folder
@@ -100,7 +103,7 @@ def bring(project):
     first = build.run_build(project, all=True, discard_edits=True)
     found = [f for f in first.findings if f.level == "error"]
     fresh = [f for f in found if old["checked"] and (f.check, f.path) not in old["errors"] and f.check not in ("C16", "R:run")]
-    own = [f for f in found if f not in fresh]
+    known = [f for f in found if f not in fresh]
     changed = {}
     for row in (build.call_rules(project, "check")[0] or {}).get("stale") or []:
         changed[row["id"]] = {"h": row["new_h"], "boards": row["boards"]}
@@ -112,8 +115,8 @@ def bring(project):
     build.run_build(project, all=True, discard_edits=True)
     now = {b["id"]: b for b in build.status(project)["boards"]}
     lost = [dict(id=id, why=(now.get(id, {}).get("stale") or {}).get("reason") or now.get(id, {}).get("effective") or "gone") for id in old["approved"] if now.get(id, {}).get("effective") != "approved"]
-    return {"from": old["version"] or "unknown", "to": uixlib.ENGINE_VERSION, "boards": len(now), "approved": len(old["approved"]), "kept": len(old["approved"]) - len(lost), "carried": carried,
-            "lost": lost, "waiting": old["stale"], "asked": old["asked"], "later": len(fresh), "errors": [uixlib.format_finding(f) for f in own],
+    return {"way": own.way(old["version"]), "from": old["version"] or "unknown", "to": uixlib.ENGINE_VERSION, "boards": len(now), "approved": len(old["approved"]), "kept": len(old["approved"]) - len(lost), "carried": carried,
+            "lost": lost, "waiting": old["stale"], "asked": old["asked"], "later": len(fresh), "errors": [uixlib.format_finding(f) for f in known],
             "refused": [r["id"] for r in first.refused], "left": left(project)}
 
 
@@ -145,6 +148,8 @@ def left(project):
     if not os.path.isfile(project.path("components", "parts.json")) and not os.path.isfile(project.path("parts.json")):
         whole.append({"what": "parts", "say": "No list of the parts that this product needs%s. Guide: parts.md" % (", only the %d that are drawn" % drawn if drawn else "")})
     whole += _words(project, tree)
+    if uixlib.upgrade_of(project) and own.order(uixlib.upgrade_of(project).get("from")) < (0, 2, 0) and not share.read(project).get("id"):
+        whole.append({"what": "old-pages", "say": "The older version made a private page in Claude for each thing (questions, understanding, approval, boards). Ask the owner once whether there are such pages and whether everything should now live on one page of the project. Guide: upgrade.md, old pages"})
     interfaces = uixlib.read_json(project.path("interfaces.json")).get("interfaces") or []
     if any(not i.get("runs") for i in interfaces):
         whole.append({"what": "runs", "say": "Not said for each interface: is it opened in a browser, installed on the home screen, or an app of a store (`runs`). It decides the bars around a phone. Propose what the understanding says, for a web product \"browser\", and ask for a yes. Guide: understanding.md"})
@@ -307,6 +312,16 @@ def told(rest):
     return lines
 
 
+# ---------------------------------------------------------------- the owner's choice
+
+def stay(project, words):
+    """The owner works on with the version that built the project. Nothing of it is changed, and they are not asked again for this version."""
+    needed(project)
+    if not (words or "").strip():
+        raise UpgradeError("--words needs what the owner said. Without their word nothing is decided.")
+    return dict(own.stay(project, words), stays=True)
+
+
 # ---------------------------------------------------------------- the copy that is kept
 
 def _copy(source, target):
@@ -347,13 +362,17 @@ def needed(project):
     import scaffold
     if scaffold.installed_version(project) == uixlib.ENGINE_VERSION:
         raise UpgradeError("The project has %s already. upgrade.py list says what is left to do." % uixlib.ENGINE_VERSION)
+    if own.newer(project):
+        raise UpgradeError(own.first(project))
 
 
 def run(project):
     needed(project)
     place = keep(project)
     try:
-        return dict(bring(project), backup=place)
+        done = dict(bring(project), backup=place)
+        own.forget(project)
+        return done
     except BaseException:
         _put_back(project, place)       # a half upgrade is worse than none
         raise
@@ -386,6 +405,15 @@ def undo(project):
 
 # ---------------------------------------------------------------- command line
 
+def choice(data):
+    """What to read and what to ask, after the try."""
+    out = ["what changes on the way from %s to %s, for the owner and for you. Read each one, in this order:" % (data["from"], data["to"])]
+    out += ["  %s" % path for path in data["way"]] or ["  no migration file, so say that you do not know what changes"]
+    return out + ["Now ask the owner one question with two answers. Both are fine, and the choice can change later:",
+                  "  upgrade: upgrade.py run. A copy is kept, and upgrade.py undo goes back",
+                  "  stay on %s: upgrade.py stay --words \"<what they said>\". The boards go on with the engine in the project" % data["from"]]
+
+
 def lines_of(data, tried):
     out = ["%s: %s to %s, %d boards" % ("Tried in a copy, nothing was changed" if tried else "Step 1 of 3 is done", data["from"], data["to"], data["boards"])]
     out.append("approvals: %d of %d stay" % (data["kept"], data["approved"]) if data["asked"] else "approvals: the engine in the project gave no answer, so each approved board has to be looked at")
@@ -399,7 +427,7 @@ def lines_of(data, tried):
     out += ["  " + line for line in data["errors"][:20]]
     if data.get("backup"):
         out.append("the project as it was: %s" % data["backup"])
-    return out + (told(data["left"])[len(where(data["left"])):] if tried else told(data["left"]))
+    return out + (told(data["left"])[len(where(data["left"])):] + choice(data) if tried else told(data["left"]))
 
 
 def main(argv=None):
@@ -408,11 +436,13 @@ def main(argv=None):
     common.add_argument("--json", action="store_true")
     parser = argparse.ArgumentParser(prog="upgrade.py", description="Bring a project of an older UIX-Map to this version.")
     commands = parser.add_subparsers(dest="command", required=True)
-    for name, said in (("try", "do it in a copy and say what would happen"), ("run", "keep a copy, then do it"), ("list", "what is left of steps 2 and 3"),
+    for name, said in (("try", "do it in a copy and say what would happen"), ("stay", "the owner stays on the version of the project"), ("run", "keep a copy, then do it"), ("list", "what is left of steps 2 and 3"),
                        ("seen", "these pages were looked at in a browser"), ("later", "the owner puts off one part of step 2"), ("finish", "close the upgrade when nothing is left"), ("undo", "put back the copy that was kept")):
         one = commands.add_parser(name, parents=[common], help=said)
         if name == "seen":
             one.add_argument("ids", nargs="+", metavar="ID")
+        elif name == "stay":
+            one.add_argument("--words", required=True, help="what the owner said")
         elif name == "later":
             one.add_argument("what")
             one.add_argument("--words", required=True, help="what the owner said")
@@ -434,6 +464,10 @@ def main(argv=None):
         elif args.command == "later":
             data = later(project, args.what, args.words)
             lines = ["put off: %s" % args.what]
+        elif args.command == "stay":
+            data = stay(project, args.words)
+            lines = ["The project stays on %s. Nothing was changed. The owner is asked again only when a version after %s comes, or when they ask." % (data["on"], data["offered"]),
+                     "Work as usual: the scripts of the plugin hand over to the engine in the project."]
         elif args.command == "finish":
             data = finish(project)
             lines = ["The upgrade is finished." + (" Put off by the owner: %s" % ", ".join(data["later"]) if data["later"] else "")]

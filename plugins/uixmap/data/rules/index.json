@@ -1,9 +1,9 @@
 {
  "version": "2026-12-28",
  "source_date": "2026-12-28",
- "hash": "1dbc499c8841e55ad84842a5430d5dec9310cc788f7bcb0212363ac170f6fd47",
+ "hash": "a84bbb0b7268d9945b319b333db81845c4d3141339500a28617d7f91643c9447",
  "counts": {
-  "rules": 700,
+  "rules": 702,
   "groups": 21,
   "core": 32,
   "guard": 18,
@@ -44,7 +44,7 @@
    "ar": "بنية اللوحة والمراجعة",
    "file": "BD.json",
    "rules": 61,
-   "bytes": 61729
+   "bytes": 60922
   },
   {
    "id": "LY",
@@ -59,8 +59,8 @@
    "en": "Navigation, header and menu",
    "ar": "التنقل والشريط العلوي والقائمة",
    "file": "NV.json",
-   "rules": 36,
-   "bytes": 30579
+   "rules": 37,
+   "bytes": 31602
   },
   {
    "id": "GD",
@@ -91,8 +91,8 @@
    "en": "Colours",
    "ar": "الألوان",
    "file": "CL.json",
-   "rules": 27,
-   "bytes": 21232
+   "rules": 28,
+   "bytes": 22295
   },
   {
    "id": "TY",
@@ -252,7 +252,7 @@
   {"id":"BD42","g":"BD","level":"core","guard":false,"x":"core","about":{"part":["board"]},"when":{},"suits":{},"h":"a8f1cdbd5f2b"},
   {"id":"BD43","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"96ede81b8d89"},
   {"id":"BD44","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"dc3c1d69831b"},
-  {"id":"BD45","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"e9fa63a60e77"},
+  {"id":"BD45","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"c9c30c213c8d"},
   {"id":"BD46","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"cfbf3c84be71"},
   {"id":"BD47","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"2726e28f8507"},
   {"id":"BD48","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"56918b3a6fb7"},
@@ -362,6 +362,7 @@
   {"id":"NV34","g":"NV","level":"recommended","guard":false,"about":{"part":["nav","picker"]},"when":{},"suits":{"job":["plan","track"],"shape":["grid","periods"],"pull":["duty"]},"h":"52752267120b"},
   {"id":"NV35","g":"NV","level":"recommended","guard":false,"about":{"part":["nav","copy"],"job":["consider"]},"when":{},"suits":{"pull":["errand","choice"],"habit":["rare"]},"h":"0d3418073c4d"},
   {"id":"NV36","g":"NV","level":"recommended","guard":false,"about":{"part":["nav","overlay"]},"when":{},"suits":{},"h":"eda52a8430b7"},
+  {"id":"NV37","g":"NV","level":"recommended","guard":false,"about":{"part":["nav"]},"when":{},"suits":{},"h":"05ff567b88ea"},
   {"id":"GD1","g":"GD","level":"recommended","guard":false,"about":{"part":["guide","status"],"job":["setup"]},"when":{},"suits":{"habit":["rare"],"job":["track","run"],"people":["shared"]},"h":"33038ee30e24"},
   {"id":"GD2","g":"GD","level":"recommended","guard":false,"about":{"part":["guide"],"job":["setup"]},"when":{},"suits":{"habit":["rare"],"pull":["duty"],"people":["roles"]},"h":"d6b5649ad8f2"},
   {"id":"GD3","g":"GD","level":"recommended","guard":false,"about":{"part":["guide"],"job":["setup"]},"when":{},"suits":{"habit":["rare"],"pull":["duty"],"job":["learn","enter"]},"h":"2c4bc3e8389a"},
@@ -462,6 +463,7 @@
   {"id":"CL25","g":"CL","level":"recommended","guard":false,"about":{"part":["colour"]},"when":{"people":["tenants"]},"suits":{"people":["roles"],"job":["setup"]},"h":"98140ff61e91"},
   {"id":"CL26","g":"CL","level":"recommended","guard":false,"about":{"part":["colour","type","space"]},"when":{},"suits":{"people":["shared"]},"h":"72285c86f529"},
   {"id":"CL27","g":"CL","level":"recommended","guard":false,"about":{"part":["colour","status"]},"when":{},"suits":{},"h":"7110c4b69282"},
+  {"id":"CL28","g":"CL","level":"recommended","guard":false,"about":{"part":["colour"]},"when":{},"suits":{},"h":"98df7f33eef1"},
   {"id":"TY1","g":"TY","level":"recommended","guard":false,"about":{"part":["type"]},"when":{},"suits":{"lang":["multilang","rtl","bidi"],"shape":["prose"]},"h":"73ce63e187db"},
   {"id":"TY2","g":"TY","level":"recommended","guard":false,"about":{"part":["type"]},"when":{},"suits":{"screen":["phone","far"],"shape":["prose"]},"h":"0cf7d493d2db"},
   {"id":"TY4","g":"TY","level":"recommended","guard":false,"about":{"part":["type"]},"when":{"lang":["rtl"]},"suits":{"lang":["multilang"],"shape":["prose"],"job":["read"]},"h":"d3af8ecd3f55"},

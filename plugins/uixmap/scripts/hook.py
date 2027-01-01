@@ -1038,8 +1038,11 @@ def on_stop(data, project):
 
     pinned = _json(project, "_engine/engine.lock.json").get("engine")
     if pinned and pinned != uixlib.ENGINE_VERSION:
-        return tell_once("Engine in the project is %s, plugin is %s. Not built. Say what upgrade.py try finds, and ask the user "
-                         "before upgrade.py run." % (pinned, uixlib.ENGINE_VERSION))
+        import own
+        asked = own.first(project)
+        # The hook runs no code out of a project. Claude does it with a command the owner can see.
+        return tell_once(asked or "%s changed. This project stays on UIX-Map %s by the owner's choice: run build.py build, which hands "
+                         "over to the engine in the project, before you say that the boards are ready." % (_names(mine), pinned))
     try:
         import build
         result = build.run_build(project, boards=mine)
@@ -1128,9 +1131,16 @@ def _understanding_lines(project):
     return ["UIX-Map: the understanding of %s waits for approval." % _names(waiting)] if waiting else []
 
 
+def _version_lines(project):
+    import own
+    asked, choice = own.first(project), own.stays(project)
+    return [asked] if asked else ["UIX-Map: this project stays on version %s by the owner's choice. The scripts of the plugin hand over to the engine in the "
+                                  "project. Do not offer the upgrade again unless the owner asks. Guide: references/upgrade.md" % choice["on"]] if choice else []
+
+
 def on_session(data, project):
     lines = []
-    for part in (_board_lines, _understanding_lines):
+    for part in (_version_lines, _board_lines, _understanding_lines):
         with contextlib.suppress(Exception):    # one part that fails must not hide the other
             lines += part(project)
     return "\n".join(lines[:MAX_SESSION_LINES]) or None

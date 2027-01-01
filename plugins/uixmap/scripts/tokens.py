@@ -19,6 +19,11 @@ import tempfile
 import colour
 import uixlib
 
+try:
+    import own as OWN
+except ImportError:         # the engine copy in a project is the project's own engine
+    OWN = None
+
 SOURCES = tuple("tokens/%s.json" % n for n in ("primitives", "semantic", "type", "space", "motion"))
 CSS_FILE, LOCK_FILE, OUT = "tokens/tokens.css", "tokens/tokens.lock.json", "dist/tokens/"
 RAMPS = ("brand", "neutral") + colour.ROLES
@@ -883,6 +888,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         project = uixlib.find_project(args.project)
+        code = OWN.hand_over(project, "tokens", sys.argv[1:] if argv is None else argv) if OWN else None
+        if code is not None:
+            return code
         if args.command == "derive":
             result = derive(project, args.brand, args.force, args.button)
             failed = result.pop("failed")

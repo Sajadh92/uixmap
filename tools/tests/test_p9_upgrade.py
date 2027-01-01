@@ -67,6 +67,91 @@ class Upgrade(unittest.TestCase):
                     out[os.path.relpath(path, self.project.design)] = uixlib.sha256_file(path)
         return out
 
+    def say(self, name, *args):
+        return h.run(name, *args, "--project", self.tmp)
+
+    def test_nothing_is_built_before_the_owner_decided(self):
+        """The plugin once built an older project with the new engine: 28 errors and a lost approval."""
+        before = self.files()
+        code, _, err = self.say("build", "build", "--all")
+        self.assertEqual(code, 2)
+        self.assertIn("upgrade, or stay on 0.1.0", err)
+        self.assertEqual(before, self.files())
+        code, out, err = self.say("build", "status", "--json")
+        self.assertEqual(code, 0, err)
+        self.assertEqual("approved", {b["id"]: b["effective"] for b in json.loads(out)["boards"]}[BOARD], "looking is allowed, with the engine of the project")
+
+    def test_staying_is_a_real_choice(self):
+        import own
+        self.assertEqual(self.say("upgrade", "stay", "--words", " ")[0], 2, "only with the owner's words")
+        code, out, err = self.say("upgrade", "stay", "--words", "Stay on the old one")
+        self.assertEqual(code, 0, err)
+        h.edit_text(self.project.path(PAGE), lambda s: s.replace("Written here", "Written again"))
+        code, out, err = self.say("build", "build", "--all")
+        self.assertNotIn("upgrade.py try", out + err)
+        self.assertEqual("0.1.0", uixlib.read_json(self.project.path("_engine", "engine.lock.json"))["engine"])
+        self.assertEqual("0.1.0", uixlib.read_json(self.project.path("dist", ".manifest.json"))["engine"], "built by the engine of the project")
+        self.assertIsNone(own.first(self.project), "no second question for this version")
+        now = uixlib.ENGINE_VERSION
+        try:
+            uixlib.ENGINE_VERSION = "9.9.9"
+            self.assertIn("plugin is 9.9.9", own.first(self.project), "a later version is a new question")
+        finally:
+            uixlib.ENGINE_VERSION = now
+
+    def test_the_choice_can_change(self):
+        import own
+        self.say("upgrade", "stay", "--words", "Stay")
+        self.run_it("run")
+        self.assertNotIn("stay", uixlib.read_json(os.path.join(self.tmp, uixlib.MARKER)))
+        self.assertIsNone(own.version(self.project))
+
+    def test_a_session_starts_with_the_offer(self):
+        event = {"session_id": "s", "cwd": self.tmp, "hook_event_name": "SessionStart"}
+        said = lambda: h.run("hook", "session", stdin=event, env={"CLAUDE_PROJECT_DIR": self.tmp})[1]
+        self.assertIn("upgrade, or stay on 0.1.0", said())
+        self.say("upgrade", "stay", "--words", "Stay")
+        self.assertIn("stays on version 0.1.0", said())
+        self.assertNotIn("upgrade, or stay", said())
+
+    def test_a_project_of_a_newer_version_is_not_taken_back(self):
+        h.edit_json(self.project.path("_engine", "engine.lock.json"), lambda lock: lock.update(engine="9.0.0"))
+        code, _, err = self.say("upgrade", "run")
+        self.assertEqual(code, 2)
+        self.assertIn("update the plugin", err)
+
+    def test_an_approval_has_the_form_that_the_engine_of_the_project_reads(self):
+        import own
+        row = {"id": BOARD, "kind": "board", "sha256": "a", "said": {"sha256": "x", "at": "2026-05-01T10:00:00Z"}, "at": "2026-05-01T10:00:01Z", "date": "2026-05-01"}
+        old = own.entry_form(self.project, row)
+        self.assertEqual({"id", "kind", "sha256", "date", "words"}, set(old))
+        self.assertIn(BOARD, old["words"])
+        self.assertEqual("2026-05-01T10:00:00Z", own.one_yes(old))
+        self.assertIsNone(own.one_yes({"words": "I approve it"}))
+
+    def test_the_way_to_this_version_is_written(self):
+        """A version without its migration file is not released."""
+        import own
+        have = [os.path.basename(p)[:-3] for p in own.way("0.0.1")]
+        self.assertEqual(uixlib.ENGINE_VERSION, have[-1], "write migrations/%s.md" % uixlib.ENGINE_VERSION)
+        self.assertEqual([], own.way(uixlib.ENGINE_VERSION))
+        self.assertEqual(have[-1:], [os.path.basename(p)[:-3] for p in own.way("0.1.0", uixlib.ENGINE_VERSION)][-1:])
+        for path in own.way("0.0.1"):
+            with open(path, encoding="utf-8") as fh:
+                text = fh.read()
+            self.assertIn("version: %s" % os.path.basename(path)[:-3], text)
+            for part in ("What the owner gains", "What changes by itself", "What touches the owner's own work", "What the owner is asked", "What stays as it is", "If they stay on"):
+                self.assertRegex(text, r"(?m)^## %s" % part, path)
+        with open(os.path.join(h.PLUGIN, ".claude-plugin", "plugin.json"), encoding="utf-8") as fh:
+            plugin = json.load(fh)["version"]
+        self.assertEqual(plugin.split(".")[:2], uixlib.ENGINE_VERSION.split(".")[:2], "a plugin version with another structure needs another engine version")
+
+    def test_trying_names_the_way_and_the_two_answers(self):
+        code, out, err = self.say("upgrade", "try")
+        self.assertEqual(code, 0, err)
+        for words in ("migrations", "upgrade.py run", "upgrade.py stay", "old-pages"):
+            self.assertIn(words, out)
+
     def test_trying_changes_nothing(self):
         before = self.files()
         said = self.run_it("try")

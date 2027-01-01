@@ -45,7 +45,7 @@ Or call a skill by name: `/uixmap:uixmap`, `/uixmap:uixmap-board`, `/uixmap:uixm
 
 - **A sketch.** Upload a photo of a drawing on paper. Claude says what it read in it, then draws it twice: close to yours, and improved.
 - **A finished design.** Boards made elsewhere, a product that runs or only its front-end code, a Figma file, or pictures. You see a list of everything that was found and where it goes. One board moves first, and you see it beside the original. The original is only read, and an improvement is a proposal until you say yes. Figma needs a Figma connector in Claude, or an export as pictures.
-- **A project of an older UIX-Map.** The upgrade is tried on a copy first, your approvals stay, and one command takes it back.
+- **A project of an older UIX-Map.** You read what you gain and what changes in your own boards, then you choose: upgrade, or stay on the version that built it and work on. The upgrade is tried on a copy first, your approvals stay, and one command takes it back.
 
 ## What a board shows
 
@@ -61,7 +61,7 @@ Or call a skill by name: `/uixmap:uixmap`, `/uixmap:uixmap-board`, `/uixmap:uixm
 | Part | What it does |
 | --- | --- |
 | 3 skills, 11 agents | Plan, read, move a finished design in, draw the look, design, write the words in the dialect you chose, review, change a setting |
-| 700 design rules, 169 page and component recipes | Matched to your product by its users, tasks and risks. In English and Arabic |
+| 702 design rules, 169 page and component recipes | Matched to your product by its users, tasks and risks. In English and Arabic |
 | 20 starter components, 3 starter pages | Working keyboard use, right to left and dark theme. They must be redesigned for your product |
 | Exports | Tokens for CSS, Tailwind, Dart, Swift, Kotlin and JSON. Texts for developers. PDF of a board |
 

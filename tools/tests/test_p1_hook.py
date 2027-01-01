@@ -302,7 +302,8 @@ class Stop(Case):
         self.mark()
         uixlib.write_json(self.project.path("_engine/engine.lock.json"), {"v": 1, "engine": "0.0.9", "files": {}})
         text = self.hook("stop")["hookSpecificOutput"]["additionalContext"]
-        self.assertTrue(text.startswith("Engine in the project is 0.0.9, plugin is %s. Not built." % uixlib.ENGINE_VERSION))
+        self.assertIn("built with version 0.0.9 and the plugin is %s" % uixlib.ENGINE_VERSION, text)
+        self.assertIn("upgrade, or stay on 0.0.9", text)
         self.assertEqual(self.calls(), [])
 
     def test_a_held_lock_lets_the_agent_stop(self):

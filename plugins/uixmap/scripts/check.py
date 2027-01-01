@@ -20,6 +20,11 @@ import glyphs
 import uixlib
 from uixlib import Finding
 
+try:
+    import own as OWN
+except ImportError:         # the engine copy in a project is the project's own engine
+    OWN = None
+
 NATIVE_TAGS = ("select", "details", "dialog", "progress", "meter", "textarea")
 NATIVE_INPUTS = ("date", "time", "datetime-local", "month", "week", "file", "checkbox", "radio", "range", "color")
 VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
@@ -1793,7 +1798,11 @@ def main(argv=None):
         print("Unknown check \"%s\". Use C01 to C19, or R." % (bad[0] if bad else ""), file=sys.stderr)
         return 2
     try:
-        found, not_checked = run_all(uixlib.find_project(args.project), args.board, only, args.strict)
+        project = uixlib.find_project(args.project)
+        code = OWN.hand_over(project, "check", sys.argv[1:] if argv is None else argv, changes=False) if OWN else None
+        if code is not None:
+            return code
+        found, not_checked = run_all(project, args.board, only, args.strict)
     except (uixlib.NoProject, uixlib.BadJson, OSError, ValueError) as err:
         print("UIX-Map check: %s" % err, file=sys.stderr)
         return 2

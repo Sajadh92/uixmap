@@ -53,6 +53,7 @@ Take the first line that is true:
 
 | What you find | Go to |
 |---|---|
+| The session started with "this project was built with version ..." or a script says it | [upgrade.md](references/upgrade.md): offer it first, upgrade or stay |
 | `migration/` with a source that `migrate.py list` does not call done | [migration.md](references/migration.md) |
 | No source code in the project and no understanding file | "No code" below |
 | No `reading/coverage.md`, or its verdict is `gaps` | Stage 1 |

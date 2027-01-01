@@ -27,7 +27,7 @@ class ShellObeysTheRules(unittest.TestCase):
     def test_every_rule_named_here_exists(self):
         with open(os.path.join(ROOT, "data", "rules", "index.json"), encoding="utf-8") as fh:
             known = {one["id"] for one in json.load(fh)["rules"]}
-        self.assertEqual(set(), {"ST10", "ST49", "LY45", "AC52", "CL27", "CL10", "DT1", "DT42", "DT60", "LK13", "BD39", "BD41", "BD45", "BD46", "BD47", "BD48", "BD49", "BD50", "BD51", "BD52", "BD53", "BD54", "BD55", "BD56", "BD57", "BD58", "BD59", "BD60", "BD61", "SR45", "LY46", "NV36"} - known)
+        self.assertEqual(set(), {"ST10", "ST49", "LY45", "AC52", "CL27", "CL10", "DT1", "DT42", "DT60", "NV37", "CL28", "LK13", "BD39", "BD41", "BD45", "BD46", "BD47", "BD48", "BD49", "BD50", "BD51", "BD52", "BD53", "BD54", "BD55", "BD56", "BD57", "BD58", "BD59", "BD60", "BD61", "SR45", "LY46", "NV36"} - known)
 
     def test_st10_a_message_stands_at_the_top_centre(self):
         news = block(".uix-news")
@@ -115,6 +115,39 @@ class ShellObeysTheRules(unittest.TestCase):
     def test_dt60_a_bar_of_progress_has_no_holes(self):
         self.assertIn("list.filter(ok).concat(", SCRIPTS["map.js"])
         self.assertIn("holes(out)", SCRIPTS["selfcheck.js"])
+
+    def test_nv37_the_links_of_the_foot_lead_to_three_places(self):
+        foot = SCRIPTS["look.js"][SCRIPTS["look.js"].index("function foot("):]
+        foot = foot[:foot.index("\n  }")]
+        for place in ("out(w.site, '')", "out(w.library, '#/library')", "'#/style/' + one.near"):
+            self.assertIn(place, foot)
+        self.assertIn("places(out)", SCRIPTS["selfcheck.js"])
+        with open(os.path.join(ROOT, "..", "..", "site", "app", "app.js"), encoding="utf-8") as fh:
+            site = fh.read()
+        for page in ("library: () =>", "style: id =>"):
+            self.assertIn(page, site, "the site has this page")
+        with open(os.path.join(ROOT, "data", "library.json"), encoding="utf-8") as fh:
+            named = {one["id"] for one in json.load(fh)["styles"]}
+        built = {name[:-4] for name in os.listdir(os.path.join(ROOT, "..", "..", "site", "library", "styles"))}
+        self.assertEqual(built, named, "every style that a foot can name has its page")
+
+    def test_cl28_a_chosen_choice_keeps_the_colour_of_its_text(self):
+        for rule in re.findall(r"([^{}]*\[aria-current\][^{}]*)\{([^}]*)\}", LOOK):
+            if "uix-chips" in rule[0]:
+                self.assertNotRegex(rule[1], r"(?:^|;)color:", rule[0])
+
+    def test_bd45_the_name_of_a_board_is_one_line_in_the_middle(self):
+        self.assertIn("white-space:nowrap;text-overflow:ellipsis", block(".uix-nav :is(strong,h1 b)"))
+        self.assertIn("px beside the middle", SCRIPTS["selfcheck.js"])
+
+    def test_no_rule_says_a_sentence_twice(self):
+        folder = os.path.join(ROOT, "data", "rules")
+        for name in sorted(os.listdir(folder)):
+            with open(os.path.join(folder, name), encoding="utf-8") as fh:
+                for rule in json.load(fh)["rules"]:
+                    for text in (rule.get("en", ""), rule.get("ar", "")):
+                        parts = re.split(r"(?<=[.؟])\s+", text)
+                        self.assertEqual(len(parts), len(set(parts)), rule["id"])
 
     def test_lk13_a_card_uses_both_sides(self):
         self.assertIn("grid-template-columns:38px minmax(0,1fr) auto 18px", block(".uix-board > span"))

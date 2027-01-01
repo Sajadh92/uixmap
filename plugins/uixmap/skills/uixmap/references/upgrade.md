@@ -1,12 +1,20 @@
 # A project of an older UIX-Map
 
-The project keeps its own copy of the engine in `<design>/_engine`. When the plugin is newer, nothing is built until the project is brought up. Do it before any other work on the boards.
+The project keeps the engine that built it in `<design>/_engine`, with its version. When the plugin is another version, a session starts with a line that says so, and nothing is built until the owner decided: **upgrade, or stay**. Both are good answers. Ask before any other work on the boards.
 
-**The script is one third of the work.** It changes the engine and the pages around the design. The content stays as the older version wrote it: long texts in one piece, one language, answers with no reason. If you stop there, the owner opens new pages full of old disorder. So one upgrade has three steps, and you do all of them in the same work. Never say "the upgrade is done" before `upgrade.py finish` says it.
+## The offer
 
-## Before
+1. `upgrade.py try` does step 1 in a copy that is thrown away. It names the files in `migrations/` of the plugin, one for each version on the way. Read them in that order. A project that is three versions behind has three.
+2. Tell the owner in plain words, in one message: the version of their project and the new one; what they gain, in three or four lines; **what changes in their own work**, with the names of their boards (the part "What touches the owner's own work"); how many approved boards stay approved, which do not and why; and that their project is copied first and can go back. The file itself is theirs to read: give its path when they want all of it.
+3. **Stop** and ask one question: upgrade, or stay. One yes to the upgrade covers its three steps.
 
-`upgrade.py try` does step 1 in a copy that is thrown away. Tell the owner in plain words: from which version to which, how many approved boards stay approved, which do not and why, and that you will then put the content in order and look at every page. **Stop** and ask. One yes covers the three steps.
+**They stay:** `upgrade.py stay --words "<what they said>"`. Then work as usual with the scripts of the plugin: building, checking and matching rules are handed over to the engine in the project, and a yes is written in the form it reads. Do not use what came later (text codes, the table of texts, sketches, the large view), and do not say that something is missing. They are not asked again until the plugin has a later version. When they ask for it, start here.
+
+**The project is newer than the plugin:** say that the plugin needs an update. Never take a project back to an older engine.
+
+## The upgrade has three steps
+
+**The script is one third of the work.** It changes the engine and the pages around the design. The content stays as the older version wrote it: long texts in one piece, one language, answers with no reason. If you stop there, the owner opens new pages full of old disorder. So do all three in the same work. Never say "the upgrade is done" before `upgrade.py finish` says it.
 
 ## Step 1: the engine and the pages
 
@@ -25,6 +33,7 @@ The project keeps its own copy of the engine in `<design>/_engine`. When the plu
 | `voice` | The dialect of each language. If the owner said it before, in an answer or a project rule, carry it over. Else ask L1 to L5: `texts.md` |
 | `words` | The short lines that the pages show (`purpose`, `purposes`, `summary`) in the language that the boards speak. The writer does it, the meaning stays |
 | `long` | A text in one piece is cut into parts with a title each: the story, the parts of the logo, its colour, why it is so. Every sentence stays |
+| `old-pages` | See "Old pages" below |
 | `parts` | The list of the parts that the product needs: `parts.md` |
 | `runs` | Browser, home screen or app of a store, for each interface. Propose what the understanding says |
 | `look` | The boards show a look already. Write its laws from what is there (`look.md`, "The card of a direction") and show them. Do not draw three new looks unless the owner wants it |
@@ -34,6 +43,13 @@ The project keeps its own copy of the engine in `<design>/_engine`. When the plu
 - Most of this does not change the design, but a board whose files changed goes to review once. Say it before you start, and show all of them together at the end for one yes.
 - Ask the owner only what the project cannot answer, all in one message.
 - The owner may put a thing off: `upgrade.py later <name> --words "<what they said>"`. You may not. If the work is long, say what is done and what is left, and go on.
+
+### Old pages
+
+Older versions made a private page in Claude (an artifact) for each thing: the questions, the understanding, single boards. Now a project has one, with all of them inside. Look for the old ones with the tool that lists the owner's pages, if this session has one, by the name of the project. Then ask once: "I found these separate pages: ... Shall everything live on one page from now on?"
+
+- **Yes:** take one of them as the page of the project, or create it, and follow [share.md](share.md). What the owner wrote there (answers, choices, comments) is in the project first. If something is only on the old page, carry it over and show it. The old pages stay until the owner says, for each, that it can go.
+- **No, or there are none:** `upgrade.py later old-pages --words "<what they said>"`.
 
 ## Step 3: look at every page
 

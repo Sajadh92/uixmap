@@ -66,6 +66,11 @@ async function rows() {
   const out = [], wait = () => new Promise(go => setTimeout(go, 20)), all = document.querySelector('.uix-all');
   if (all && !all.hasAttribute('data-open')) { all.click(); await wait(); }
   const list = [...document.querySelectorAll('main .uix-chips')].filter(one => one.getClientRects().length);
+  /* What is chosen is read on its own ground, also while its section is the one in sight (CL28). */
+  const paint = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), rgba = text => { paint.clearRect(0, 0, 1, 1); paint.fillStyle = text; paint.fillRect(0, 0, 1, 1); const [r, g, b, a] = paint.getImageData(0, 0, 1, 1).data; return [r, g, b, a / 255]; };
+  const light = c => { const [r, g, b] = c.map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }, over = (a, b) => [0, 1, 2].map(k => a[k] * a[3] + b[k] * (1 - a[3]));
+  const contrast = node => { const up = []; for (let one = node; one; one = one.parentElement) up.unshift(one); const ground = up.reduce((was, one) => over(rgba(getComputedStyle(one).backgroundColor), was), [255, 255, 255]), a = light(over(rgba(getComputedStyle(node).color), ground)), b = light(ground); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+  const readable = button => [button, ...button.querySelectorAll('*')].filter(one => [...one.childNodes].some(text => text.nodeType === 3 && text.nodeValue.trim())).map(one => Math.round(contrast(one) * 100) / 100).filter(one => one < 4.5);
   let tried = 0;
   for (const row of list) {
     const name = row.getAttribute('aria-label'), on = () => [...row.querySelectorAll('.uix-run > button')].filter(one => one.matches('[aria-pressed="true"],[aria-checked="true"]')).map(one => one.dataset.id);
@@ -81,6 +86,7 @@ async function rows() {
       for (const id of ids.slice(0, 4)) {
         pick(id); await wait();
         check('is chosen', on().includes(id) && !on().includes(''), [id, on()]);
+        { const button = row.querySelector('.uix-run > button[data-id="' + CSS.escape(id) + '"]'), was = button.getAttribute('aria-current'); button.setAttribute('aria-current', 'location'); button.focus(); await new Promise(go => setTimeout(go, 250)); check('is readable while it is chosen, focused and in sight', !readable(button).length, [id, readable(button)]); if (was === null) button.removeAttribute('aria-current'); }
         check('keeps its width', innerWidth < 641 || Math.abs(Math.round(row.getBoundingClientRect().width) - wide) <= 2, [wide, Math.round(row.getBoundingClientRect().width)]);
         if (cross) { check('has its cross', !cross.disabled && !row.querySelector('p').hasAttribute('data-off')); cross.click(); await wait(); check('the cross returns to All', on().join() === '' && on().length === 1, on()); check('hides the cross', cross.disabled && row.querySelector('p').hasAttribute('data-off')); pick(id); await wait(); }
         pick(ids.length > 2 && ways.length && !row.matches('[role="radiogroup"]') ? id : ''); await wait();

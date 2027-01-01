@@ -78,16 +78,21 @@
   }
   /* What stands at the same place on every page of UIX-Map, with its words. */
   var SAME = {
-    en: { settings: 'Board settings', menu: 'Open the list of boards', nav: 'All boards', powered: 'Powered by', site: 'Website', library: 'Component library', style: 'Style of this project: {n}', foot: 'About UIX-Map', version: 'Version', next: 'Next board', way: 'How this row chooses', one: 'One choice', many: 'Several choices' },
-    ar: { settings: 'إعدادات اللوحات', menu: 'افتح قائمة اللوحات', nav: 'كل اللوحات', powered: 'صُنع بواسطة', site: 'الموقع', library: 'مكتبة المكونات', style: 'ستايل هذا المشروع: {n}', foot: 'عن UIX-Map', version: 'النسخة', next: 'اللوحة التالية', way: 'طريقة الاختيار في هذا السطر', one: 'اختيار واحد', many: 'أكثر من اختيار' }
+    en: { settings: 'Board settings', menu: 'Open the list of boards', nav: 'All boards', powered: 'Powered by', site: 'Website', library: 'Component library', style: 'Style of this project: {n}', styleFrom: 'Style of this project: {n}, from {from}', foot: 'About UIX-Map', version: 'Version', next: 'Next board', way: 'How this row chooses', one: 'One choice', many: 'Several choices' },
+    ar: { settings: 'إعدادات اللوحات', menu: 'افتح قائمة اللوحات', nav: 'كل اللوحات', powered: 'صُنع بواسطة', site: 'الموقع', library: 'مكتبة المكونات', style: 'ستايل هذا المشروع: {n}', styleFrom: 'ستايل هذا المشروع: {n}، من {from}', foot: 'عن UIX-Map', version: 'النسخة', next: 'اللوحة التالية', way: 'طريقة الاختيار في هذا السطر', one: 'اختيار واحد', many: 'أكثر من اختيار' }
   };
   function same(lang) { return SAME[lang] || SAME.en; }
   function gear(lang) { return el('button', { type: 'button', class: 'uix-gear', id: 'uix-gear', 'aria-expanded': 'false', 'aria-controls': 'uix-set' }, [icon('set'), el('span', { text: same(lang).settings })]); }
   function foot(box, lang, style) {
-    var w = same(lang), out = function (text, to) { return el('a', { href: 'https://uixmap.com/' + to, target: '_blank', rel: 'noopener', text: text }); };
+    var w = same(lang), one = typeof style === 'string' ? { name: style } : style, out = function (text, to) { return el('a', { href: 'https://uixmap.com/' + to, target: '_blank', rel: 'noopener', text: text }); };
     box.setAttribute('aria-label', w.foot);
+    box.toggleAttribute('data-framed', window.top !== window.self);      // a private page in Claude lays a round button over the corner at the right
+    /* Three links, three places: the site, the library, and the style this look came from. A look with no library style behind it opens the board that shows it. */
+    var named = one && one.name && (typeof one.name === 'string' ? one.name : one.name[lang] || one.name.en || one.name.ar), from = one && one.near && (one.from[lang] || one.from.en);
+    var said = !named && !from ? '' : (named && from && named !== from ? w.styleFrom : w.style).replace(/\{(n|from)\}/g, function (all, key) { return key === 'from' ? from : named || from; });
+    var mine = !said ? null : from ? out(said, '#/style/' + one.near) : one.page ? el('a', { href: one.page, text: said }) : el('span', { class: 'uix-quiet', text: said });
     box.replaceChildren(el('p', {}, [el('i', { class: 'uix-mapmark', 'aria-hidden': 'true' }), w.powered + ' ', el('a', { href: 'https://uixmap.com/', target: '_blank', rel: 'noopener', dir: 'ltr', text: 'UIX-Map' })]),
-      el('nav', {}, [out(w.site, ''), out(w.library, 'components/'), style ? el('span', { class: 'uix-quiet' }, [w.style.replace('{n}', function () { return style; })]) : null]));
+      el('nav', {}, [out(w.site, ''), out(w.library, '#/library'), mine]));
   }
   /* The time as people write it: day and month, then the hour. The year only when it is another one. */
   function nice(text, lang) {

@@ -2481,6 +2481,22 @@ def emit(stream, value, pretty=False):
     stream.buffer.flush()
 
 
+def _older(args, argv):
+    """A project of another version keeps the library and the form of its own engine. What the owner approves is written here."""
+    try:
+        import own
+        import uixlib
+    except ImportError:
+        return None
+    if getattr(args, "library", None) or "waiver" in argv or "set-status" in argv:
+        return None
+    try:
+        project = uixlib.find_project(getattr(args, "design", None))
+    except (uixlib.NoProject, uixlib.BadJson):
+        return None
+    return own.hand_over(project, "rules", argv, changes=False)
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     status = 2
@@ -2488,6 +2504,9 @@ def main(argv=None):
         for text in argv:
             text.encode("utf-8")
         args = build_parser().parse_args(argv)
+        code = _older(args, argv)
+        if code is not None:
+            return code
         result, status = execute(args), 0
         if isinstance(result, tuple):
             result, status = result
