@@ -77,7 +77,7 @@ class DocsTest(unittest.TestCase):
     def test_every_finding_is_explained(self):
         source = read(h.script("baseboards"))
         codes = sorted(set(re.findall(r'"(B\d\d)"', source)))
-        self.assertEqual(codes, ["B%02d" % n for n in range(1, 20)])
+        self.assertEqual(codes, ["B%02d" % n for n in range(1, 21)])
         self.assertEqual(re.findall(r"^\| (B\d\d) \|", docs()["gates"], re.M), codes)
 
     def test_words_of_cover_files_match_the_script(self):

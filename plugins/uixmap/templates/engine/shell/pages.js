@@ -110,10 +110,9 @@
 
   /* The words of a title, without the marks of its language: a name for a chip of the board around this page. */
   function bare(title) {
-    var box = document.createElement('template');
+    var marks = { lt: '<', gt: '>', quot: '"', '#39': "'", amp: '&' };
     if (!/^<(?:span|bdi)\b/.test(String(title))) return title;
-    box.innerHTML = String(title);
-    return box.content.textContent;
+    return String(title).replace(/<[^>]*>/g, '').replace(/&(lt|gt|quot|#39|amp);/g, function (all, name) { return marks[name]; });
   }
   /* given: {kind, say: speak(), lead, tools, blocks: [{id, code, title, lead, n, body, short}], none}. "short" is a section with little in it. */
   function page(given) {
