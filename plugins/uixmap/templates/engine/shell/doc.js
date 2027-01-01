@@ -22,7 +22,7 @@
     return from.length ? out.concat(el('details', { class: 'uix-from' }, [el('summary', { text: (w[form] || w.source_other).replace('{n}', from.length) })].concat(marks(from)))) : out;
   }
   /* What the owner said is a sentence, not a piece of code. */
-  function marks(list) { return list.map(function (one) { var said = /^user:\s*(.+)$/.exec(one); return said ? el('span', { class: 'uix-said' }, [el('small', { text: w.said }), ' ', el('q', { dir: 'auto', text: said[1] })]) : el('span', { class: 'uix-code', dir: 'ltr' }, [/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(one) ? el('i', { class: 'uix-dot', 'aria-hidden': 'true', style: 'background:' + one }) : null, one]); }); }
+  function marks(list) { return list.map(function (one) { var said = /^user:\s*(.+)$/.exec(one); return said ? el('span', { class: 'uix-quote' }, [el('small', { text: w.said }), ' ', el('q', { dir: 'auto', text: said[1] })]) : el('span', { class: 'uix-code', dir: 'ltr' }, [/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(one) ? el('i', { class: 'uix-dot', 'aria-hidden': 'true', style: 'background:' + one }) : null, one]); }); }
   function tag(name) { return name ? el('span', { class: 'uix-st', 'data-st': name === 'chosen' ? 'approved' : 'proposed', text: w[name] || name }) : null; }
   function cell(one) {
     if (typeof one === 'string') return [look.nil(one) || words(one)];

@@ -16,10 +16,7 @@
   UIX.template('flows', function (page, ctx) {
     var data = UIX.data, given = data.flows || {}, flows = given.flows || [], outside = given.outside || [], targets = given.targets || {};
     var html = UIX.html, speak = window.UIXPAGE.speak(WORDS, ctx), w = speak.w;
-    var say = function (value) {
-      var text = String(value === undefined || value === null ? '' : value);
-      return text.charAt(0) === '@' ? html`<span lang="${ctx.lang}" dir="${ctx.dir}">${ctx.t(text.slice(1))}</span>` : html`<bdi>${text}</bdi>`;
-    };
+    var say = speak.say;
     var find = function (list, id) { return (list || []).filter(function (one) { return one.id === id; })[0]; };
     /* {file, board, screen, state, wrong} of a place in the product */
     var target = function (place) {

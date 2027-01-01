@@ -242,7 +242,8 @@
 
   /* The order is one rule for every board: first what all boards share, then what stays the same on this board, then what follows from another choice. */
   function controls() {
-    if (!INDEX) {
+    /* These boards have no picture of the product that follows its language or its look, so the choice would do nothing there. */
+    if (!INDEX && !/^(?:brand|texts|flows|backend)$/.test(data.board.kind)) {
       var short = data.langs.every(function (lang) { return lang.id.length <= 3; });
       group('uix-own', 'lang', 'lang', bar('grp.lang'), data.langs.map(function (lang) {
         return { id: lang.id, label: lang.label, short: short && data.langs.length > 1 ? lang.id.toUpperCase() : lang.label, lang: lang.id, dir: lang.dir };

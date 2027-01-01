@@ -81,7 +81,7 @@ The designer reads no engine file and no script. What it could not find stands u
 
 Handle the designer's `REQUESTS` yourself, one by one:
 
-- `strings`: the designer gives the keys and the meaning in `texts.json`. Send it to `uixmap:uixmap-writer` with `MODE: texts` (`../uixmap/references/texts.md`, section 5; no `data/voice.json` yet: `MODE: card` first). Then add its file in every chosen language, all in one go: `scaffold.py texts --from <file>`, `{"<key>":{"<lang>":"<text>"}}`. A text that is there already changes only with `--replace`.
+- `strings`: the designer gives the keys and the meaning in `texts.json`. Send it to `uixmap:uixmap-writer` with `MODE: texts` (`../uixmap/references/texts.md`, section 6; no `data/voice.json` yet: `MODE: card` first). Then add its file in every chosen language, all in one go: `scaffold.py texts --from <file>`, `{"<key>":{"<lang>":"<text>"}}`. A text that is there already changes only with `--replace`. `words` (what the board itself says, in the other board languages): `spoken.py add --from <file>`, section 5.
 - `component`: the page waits. Add the part to `parts.json`, let `uixmap-stylist` draw it with every state (`MODE: parts`), build and look at the components board, then send the designer on (`../uixmap/references/parts.md`). An icon goes in the sprite. Never leave a private copy in a page.
 - `project-rule`: follow `project-rules.md`. No reason or no source means no rule.
 - `status`: change `boards.json`.

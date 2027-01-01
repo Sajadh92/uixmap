@@ -110,13 +110,13 @@
     return parts.length === 2 && mine.length === 1 ? mine[0] : name;
   }
   /* The words of the project in the language of the reader: data.words[language][text], written by the build (spoken.py has the same list). */
-  var SILENT = /^(?:langs|values|strings|data|pages|bar|bars|frameDoc|uri|svg|logos?|fonts|report|words|wrong|right|word|use|file|path|url|id|key|endpoint|token|props|html|media|frame|en|ar)$/;
+  var SILENT = /^(?:langs|values|strings|data|pages|bar|bars|frameDoc|uri|svg|logos?|fonts|report|wrong|right|word|file|path|url|id|key|endpoint|token|props|html|media|frame|en|ar)$/;
   function spoken(value, words) {
     if (!words || !value || typeof value !== 'object') return;
     Object.keys(value).forEach(function (key) {
       var one = value[key];
-      if (SILENT.test(key) && !(/^(?:en|ar)$/.test(key) && one && typeof one === 'object' && !Array.isArray(one))) return;
-      if (typeof one === 'string') { if (Object.prototype.hasOwnProperty.call(words, one)) value[key] = words[one]; } else if (key !== 'text') spoken(one, words);
+      if (SILENT.test(key) && !(/^(?:en|ar)$/.test(key) && one && typeof one === 'object' && !Array.isArray(one)) || (key === 'use' && 'word' in value)) return;
+      if (typeof one === 'string') { if (Object.prototype.hasOwnProperty.call(words, one)) value[key] = words[one]; } else if ((key !== 'text' && key !== 'words') || Array.isArray(one)) spoken(one, words);
     });
   }
   /* Every name in the language of the reader: the one written for it, else the part of the name that is in it. */

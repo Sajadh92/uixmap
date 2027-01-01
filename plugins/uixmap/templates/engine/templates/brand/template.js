@@ -33,11 +33,7 @@
     var rows = function (key) { return Array.isArray(brand[key]) ? brand[key] : []; };
     var story = brand.story || {}, clear = brand.clear || {}, files = rows('files');
 
-    /* "@key" is a text of the project in the language of the frame. Anything else is written as it is. */
-    var say = function (value) {
-      var text = String(value === undefined || value === null ? '' : value);
-      return text.charAt(0) === '@' ? html`<span lang="${ctx.lang}" dir="${ctx.dir}">${ctx.t(text.slice(1))}</span>` : html`<bdi>${text}</bdi>`;
-    };
+    var say = speak.say;
     var code = function (text) { return html`<span class="t-brand-code" dir="ltr">${text}</span>`; };
     var quiet = function (text) { return html`<span class="t-brand-quiet">${text}</span>`; };
     var fileOf = function (id) { return files.filter(function (one) { return one.id === id; })[0]; };

@@ -7,6 +7,7 @@
 .t-flows-n{display:grid;place-items:center;min-inline-size:28px;block-size:28px;padding-inline:4px;border-radius:999px;background:var(--wb-on);color:var(--wb-on-fg);font-size:.875rem;font-variant-numeric:tabular-nums}
 .t-flows-tag{justify-self:start;padding:0 8px;border:1px solid var(--wb-edge);border-radius:999px;font-size:.875rem}
 .t-flows-open{justify-self:start}
+.t-flows-step > h3{margin-block:0}
 .t-flows-hide{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .t-flows-next{display:grid;gap:8px;margin-block-start:4px;padding-block-start:8px;border-block-start:1px solid var(--wb-line)}
 .t-flows-next li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:baseline}

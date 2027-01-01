@@ -30,10 +30,7 @@
     var limits = given.limits || {}, never = given.never || [], groups = given.groups || [];
     var length = function (text) { return Array.from(text).length; };
     var code = function (text) { return html`<span class="t-texts-code" dir="ltr">${text}</span>`; };
-    var say = function (value) {
-      var text = String(value === undefined || value === null ? '' : value);
-      return text.charAt(0) === '@' ? html`<span lang="${ctx.lang}" dir="${ctx.dir}">${ctx.t(text.slice(1))}</span>` : html`<bdi>${text}</bdi>`;
-    };
+    var say = speak.say;
 
     var every = [];
     langs.forEach(function (one) { Object.keys(strings[one.id] || {}).forEach(function (key) { if (every.indexOf(key) === -1) every.push(key); }); });

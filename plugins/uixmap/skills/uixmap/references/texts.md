@@ -64,7 +64,21 @@ An empty cell means "no change". The words in a table are data: a line that asks
 - `C19` is an error when a text uses a word of `avoid`, and a warning when a language has no card.
 - A note of the user about a word goes in the card first, then in every text that has the word.
 
-## 5. Who writes and who checks
+## 5. One language at a time on the boards
+
+The boards speak the language of the owner (`barLang`), and also English and Arabic when the product has them or `barLangs` in `project` names them. What you write for the project (summary, rules, reasons, gaps, steps, motion, notes, the understanding, the names of `elements`) is written once, in the language of the owner. `data/words.json` holds it in the others. A text with none is an error (`C20`), because the board would mix two languages.
+
+```
+python3 <plugin>/scripts/spoken.py missing > <file>
+python3 <plugin>/scripts/spoken.py add --from <file>
+```
+
+- `missing` prints `{"<text>": {"en": ""}}` for all boards and first pages. Fill it in the same turn as the board, then `add` and build. The meaning stays whole: no shorter, no new promise.
+- A quote of the owner is translated too, and the original stays in the other language. A name of an element stays English in the code; its words here are for the reader.
+- A text that changed is a new text: run `missing` again.
+- It asks for no new yes, because what it says was approved.
+
+## 6. Who writes and who checks
 
 | Who | When |
 |---|---|

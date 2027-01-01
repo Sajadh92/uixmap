@@ -1,7 +1,7 @@
 {
  "version": "2026-12-28",
  "source_date": "2026-12-28",
- "hash": "f7cf21cdb25b9f53c781d02ebb835f9d6bd172291e8b0372c0b976560196faee",
+ "hash": "abb073ea1bf9043a3db41c4533e3febc31870e412880a5163eed12aab1025969",
  "counts": {
   "rules": 704,
   "groups": 21,
@@ -209,7 +209,7 @@
  ],
  "rules": [
   {"id":"BD1","g":"BD","level":"core","guard":false,"x":"core","about":{"part":["board"]},"when":{},"suits":{},"h":"23a0bc23499e"},
-  {"id":"BD2","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"3014c37b2ea1"},
+  {"id":"BD2","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"e4e5a0e024bc"},
   {"id":"BD3","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"47ef67f0c302"},
   {"id":"BD5","g":"BD","level":"core","guard":false,"x":"core","about":{"part":["board"]},"when":{},"suits":{},"h":"628fec327766"},
   {"id":"BD6","g":"BD","level":"core","guard":false,"x":"core","about":{"part":["board"]},"when":{},"suits":{},"h":"cf47ca99a59b"},

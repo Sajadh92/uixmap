@@ -75,7 +75,7 @@
   var look = window.UIXLOOK, el = look.el, read = window.UIXREAD;
   function plain(value) {
     if (value === null || value === undefined) return '';
-    if (Array.isArray(value)) return value.map(plain).filter(Boolean).join(', ');
+    if (Array.isArray(value)) return value.map(plain).filter(Boolean).join(words === WORDS.ar ? '، ' : ', ');
     if (typeof value === 'object') return plain(value.label || value.title || value.name || value.text || value.id || '');
     return String(value);
   }
@@ -176,7 +176,7 @@
 
   function contents(data) {
     var given = (data.spec || {}).contents || {}, screens = given.screens || data.screens || [], out = [], rows = [], extra = [];
-    var line = function (key, list) { if (list && list.length) rows.push([key, list.map(plain).join(', ')]); };
+    var line = function (key, list) { if (list && list.length) rows.push([key, list.map(plain).join(words === WORDS.ar ? '، ' : ', ')]); };
     line(w('langs'), data.langs);
     line(w('themes'), data.themes);
     if (screens.length) line(w('devices'), data.devices);

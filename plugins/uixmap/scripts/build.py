@@ -197,7 +197,8 @@ class Source:
         self.config = self._object("board.config.json")
         self.interfaces = self._rows("interfaces.json", "interfaces")
         self.boards = self._rows("boards.json", "boards")
-        self.devices = self._rows("data/viewports.json", "devices")
+        known = {row["label"]: row.get("labels") for row in uixlib.read_json(os.path.join(uixlib.data_dir(), "viewports.json"))["devices"]}
+        self.devices = [dict(row, labels=known[row["label"]]) if "labels" not in row and known.get(row.get("label")) else row for row in self._rows("data/viewports.json", "devices")]
         self.by_id = {}
         files = set()
         for board in self.boards:
@@ -784,6 +785,12 @@ class Content:
                 for s in screens if isinstance(s, dict)]}
         roles = [{"id": r.get("id"), "label": r.get("label") or r.get("id"), **translated(r, "labels")}
                  for i in self.projected["interfaces.json"] for r in i.get("roles") or []]
+        own = {r["id"] for r in roles}      # a journey can belong to somebody who uses another interface
+        guests = {f.get("role") for f in flows.get("flows") or [] if isinstance(f, dict)} - own
+        if guests:
+            self.around.add("interfaces.json")
+            roles += [{"id": r.get("id"), "label": r.get("label") or r.get("id"), **translated(r, "labels")}
+                      for i in self.source.interfaces for r in i.get("roles") or [] if r.get("id") in guests]
         return {"flows": {"flows": flows.get("flows") or [], "outside": flows.get("outside") or [], "targets": targets, "roles": roles}}
 
     def _backend_file(self, name):

@@ -16,14 +16,28 @@
   }
   /* {lang, dir, w}: the words of a page in the language of the board, or in the language of the frame when nobody gave one. */
   var written = '';               /* the data of the page as the build wrote it, and nothing of it is changed for good */
+  /* The same objects get the new words, so a template that already holds a part of the data shows them too. */
+  function into(old, now) {
+    Object.keys(now).forEach(function (key) {
+      if (now[key] && old[key] && typeof now[key] === 'object' && typeof old[key] === 'object') into(old[key], now[key]);
+      else old[key] = now[key];
+    });
+  }
   function speak(words, ctx) {
     var ui = (UIX.host || {}).ui || {}, wanted = ui.lang || ctx.lang, lang = words[wanted] ? wanted : 'en';
     written = written || JSON.stringify(UIX.data || {});
     var now = JSON.parse(written);
     window.UIXLOOK.spoken(now, (now.words || {})[lang]);
-    Object.keys(now).forEach(function (key) { if (UIX.data[key] && typeof now[key] === 'object') UIX.data[key] = now[key]; });
+    into(UIX.data || {}, now);
     if (ui.theme) document.documentElement.setAttribute('data-ui', ui.theme);
     return { lang: lang, dir: lang === 'ar' ? 'rtl' : 'ltr', words: words[lang],
+      /* "@key" is a text of the product. It is shown in the language of the board, so a line never holds two languages. Anything else is written as it is. */
+      say: function (value) {
+        var text = String(value === undefined || value === null ? '' : value), key = text.slice(1), own = (((UIX.data || {}).strings || {})[lang] || {})[key];
+        if (text.charAt(0) !== '@') return UIX.html`<bdi>${text}</bdi>`;
+        if (typeof own === 'string') return UIX.html`<bdi lang="${lang}">${own}</bdi>`;
+        return UIX.html`<span lang="${ctx.lang}" dir="${ctx.dir}">${ctx.t(key)}</span>`;
+      },
       w: function (key, n, m) { var text = words[lang][key]; return typeof text === 'string' ? fill(text, n, m) : text; } };
   }
 

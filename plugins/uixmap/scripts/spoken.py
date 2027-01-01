@@ -7,7 +7,7 @@ languages of the boards, by the text itself:
 
     {"v": 1, "words": {"<the text as it stands in the project>": {"en": "..."}}}
 
-The build puts the right one on the board, and says an error (B03) for a text that has no words in a language the boards offer.
+The build puts the right one on the board, and says an error (C20) for a text that has no words in a language the boards offer.
 Standard library only.
 """
 import argparse
@@ -23,7 +23,7 @@ FILE = "data/words.json"
 ARABIC = re.compile("[\u0621-\u064a\u0671-\u06d3]{2}")
 # What is not said by the board: the texts of the product in all languages, its sample data, names of the code, other tables of words.
 # look.js has the same list (SILENT).
-SILENT = {"langs", "values", "strings", "data", "pages", "bar", "bars", "frameDoc", "uri", "svg", "logos", "logo", "fonts", "report", "words", "wrong", "right", "word", "use", "file",
+SILENT = {"langs", "values", "strings", "data", "pages", "bar", "bars", "frameDoc", "uri", "svg", "logos", "logo", "fonts", "report", "wrong", "right", "word", "file",
           "path", "url", "id", "key", "endpoint", "token", "props", "html", "media", "frame"}
 CODES = {"en", "ar", "ku", "ckb", "fa", "tr", "ur", "he", "fr", "de", "es"}
 NAMES = {"title", "label", "name", "interfaceName", "line", "purpose"}      # "titles" beside "title" already holds the others
@@ -59,15 +59,15 @@ def strange(text, lang, first):
     return len(re.findall(r"(?<![\w-])[a-z]{2,}(?![\w-])", plain)) >= 2
 
 
-def _quiet(key, one):
-    """The long text of a board is written once for each language: {"text": {"ar": ..., "en": ...}}."""
-    return key in SILENT or key in CODES and isinstance(one, (str, list)) or key == "text" and isinstance(one, dict)
+def _quiet(key, one, beside):
+    """The long text of a board is written once for each language: {"text": {"ar": ..., "en": ...}}. Beside a sample word, "use" is another one."""
+    return key in SILENT or key == "use" and "word" in beside or key in CODES and isinstance(one, (str, list)) or key in ("text", "words") and isinstance(one, dict)
 
 
 def _leaves(value, lang):
     if isinstance(value, dict):
         for key, one in value.items():
-            if _quiet(key, one):
+            if _quiet(key, one, value):
                 continue
             own = value.get(key + "s") if key in NAMES else None
             if isinstance(own, dict) and isinstance(own.get(lang), str) and own[lang].strip():
@@ -78,13 +78,28 @@ def _leaves(value, lang):
     elif isinstance(value, (list, tuple)):
         for one in value:
             yield from _leaves(one, lang)
-    elif isinstance(value, str) and value.strip():
+    elif isinstance(value, str) and value.strip() and not value.startswith("<"):      # the note is a page of its own, with both languages in it
         yield value
+
+
+def _elements(value):
+    """The names of the parts of a screen. They are names in the code, so they stand in English there, also when the owner speaks Arabic."""
+    if isinstance(value, dict):
+        for key, one in value.items():
+            if key == "element" and isinstance(one, str) and one.strip():
+                yield one
+            elif key not in SILENT:
+                yield from _elements(one)
+    elif isinstance(value, (list, tuple)):
+        for one in value:
+            yield from _elements(one)
 
 
 def texts(value, lang, first):
     """Every text in this data that needs words in this language."""
-    return list(dict.fromkeys(text for text in _leaves(value, lang) if strange(text, lang, first) and not text.startswith("user:")))
+    every = (re.sub(r"^user:\s*", "", text) for text in _leaves(value, lang))
+    names = (name for name in _elements(value) if lang == "ar" and not ARABIC.search(name))
+    return list(dict.fromkeys([text for text in every if strange(text, lang, first)] + list(names)))
 
 
 def found(words, text, lang):
@@ -97,10 +112,8 @@ def used(value, words, langs, first):
     """{language: {text: words}}: the part of the table that this data needs."""
     out = {}
     for lang in langs:
-        if lang == first:
-            continue
         rows = {}
-        for text in dict.fromkeys(_leaves(value, lang)):
+        for text in dict.fromkeys(_elements(value) if lang == first else _leaves(value, lang)):
             plain = re.sub(r"^user:\s*", "", text)
             if found(words, plain, lang):
                 rows[plain] = found(words, plain, lang)
@@ -112,7 +125,7 @@ def used(value, words, langs, first):
 def say(value, words, lang):
     """The same data with every known text in this language."""
     if isinstance(value, dict):
-        return {key: one if _quiet(key, one) else say(one, words, lang) for key, one in value.items()}
+        return {key: one if _quiet(key, one, value) else say(one, words, lang) for key, one in value.items()}
     if isinstance(value, (list, tuple)):
         return [say(one, words, lang) for one in value]
     if isinstance(value, str):
@@ -129,7 +142,7 @@ def lost(value, words, langs, first):
 
 
 def finding(text, lang, board):
-    return uixlib.Finding("B03", "error", FILE, 0, 'No words in "%s" for: %s' % (lang, text if len(text) <= 90 else text[:87] + "..."), board)
+    return uixlib.Finding("C20", "error", FILE, 0, 'No words in "%s" for: %s' % (lang, text if len(text) <= 90 else text[:87] + "..."), board)
 
 
 # ---------------------------------------------------------------- the command

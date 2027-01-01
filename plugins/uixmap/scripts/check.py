@@ -104,7 +104,7 @@ SCHEMAS = {
                                                         "version", "twin"))]},
     "approvals.json": {"v": ANY, "approvals": [dict(dict.fromkeys(("id", "kind", "v", "sha256", "groups", "needs", "words", "carried",
                                                                    "at", "date")), said=_SAID)]},
-    "data/viewports.json": {"v": ANY, "devices": [dict.fromkeys(("id", "label", "w", "h", "touch", "touchMin",
+    "data/viewports.json": {"v": ANY, "devices": [dict.fromkeys(("id", "label", "labels", "w", "h", "touch", "touchMin",
                                                                  "group"))]},
     "data/voice.json": {"v": ANY, "langs": ANY}, "data/text-codes.json": {"v": ANY, "codes": ANY}, "versions.json": {"v": ANY, "boards": ANY},
     "upgrade.json": dict.fromkeys(("v", "from", "to", "at", "rules", "later", "open", "seen", "postponed", "finished")),

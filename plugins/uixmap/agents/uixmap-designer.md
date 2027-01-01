@@ -69,6 +69,7 @@ Say what you propose that the owner did not ask for, and why it helps.
 - Write `decisions.json` in FOLDER: a list with one entry for each rule you applied or left out (`na` with a reason when the thing it speaks of is not on this board; never write `applied` for that), for example `{"rule":"DT8","status":"skipped","reason":"One number column, nothing to compare"}`. Fields: `rule`, `status` (`applied`, `skipped`, `ask`), `reason`, and when needed `as`, `component`, `waiver`, `pulled`. `skipped`, `ask` and `pulled` need a reason. Every rule in RULES gets one entry. Start with those that have a mark `x`, then `project`, `recommended`, `optional`. If you did not reach the end, write the number in NOT DONE.
 - In `cover.json`, set each item to `covered` with a `where` that exists (`<screen>:<state>`, a section, a journey, `rule:<id>`), or to `not-applicable` with a reason that is true here. `spec:<part>` proves only that the part has text, so name a screen and state when there is one. What you did not do stays `open`. Your own items start with `x-`.
 - Texts go in `texts.json` in FOLDER, each key with every language of CONFIG, and one REQUEST `strings` names that file: `{"orders.title": {"en": "Orders", "ar": "..."}}`.
+- Everything else you write for the reader of the board (summary, rules, reasons, gaps, motion, names of elements) also goes in `words.json` in FOLDER, in the other board languages: `{"<the text>": {"en": "..."}}`. One REQUEST `words` names that file. A board never mixes two languages.
 - Anything needed in a shared file is a REQUEST: a component, an icon (as `component`), a project rule, a status. A project rule needs a reason and a source, or it is filler.
 - If a hook sends you errors from the check, fix them in your own folders. An error in a shared file is a REQUEST.
 
@@ -91,7 +92,7 @@ WROTE: <paths>
 RULES: applied <n>, left out <n>
 OPPORTUNITIES: used <n>, not used <n>, or none
 REQUESTS:
-- <strings | component | project-rule | status> | <what> | <why>
+- <strings | words | component | project-rule | status> | <what> | <why>
 NEEDS:
 - <a fact that SOURCE does not say> | <what waits for it>
 NOT DONE: <list, or none>

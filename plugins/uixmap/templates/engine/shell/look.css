@@ -153,6 +153,9 @@ h2 .uix-at:not(:empty)::before{margin-inline-start:8px}
 @media (max-width:699px){
   .uix-here > .uix-named > p:has(> .uix-at) > .uix-of{display:none}
   :is(.uix-here,.uix-sec h2) .uix-at:not(:empty)::before{display:none}
+  .uix-ui .uix-sec h2:has(.uix-at:not(:empty)){display:flex;align-items:center;min-inline-size:0}
+  .uix-sec h2 .uix-at:not(:empty){flex:1 1 0;min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .uix-ui .uix-sec h2:has(.uix-at:not(:empty)) button{flex:none;inline-size:auto}
   .uix-ui .uix-sec h2:has(.uix-at:not(:empty)) button{font-size:0}      /* still the button, and still read aloud */
 }
 [data-stack] .uix-sec{scroll-margin-block-start:calc(var(--_s1,0px) - 1px)}

@@ -514,7 +514,7 @@ def _pages(project, totals=None):
 
 def lost(project):
     """[(text, language)]: what would stand on these pages in the wrong language."""
-    first = table(_json(project, "board.config.json").get("project")).get("barLang") or "en"
+    first = (_json(project, "board.config.json").get("project") or {}).get("barLang") or "en"
     return list(dict.fromkeys(pair for lang, pages in _pages(project).items() for _, page in pages.values() if page for pair in spoken.lost(page, {}, [lang], first)))
 
 

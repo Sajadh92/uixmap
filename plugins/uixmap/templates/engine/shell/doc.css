@@ -8,13 +8,13 @@
 .uix-lines li{padding:11px 0;line-height:1.75;overflow-wrap:break-word}
 .uix-lines li + li{border-block-start:1px solid var(--wb-line)}
 /* What is true stands at one side and where it comes from at the other, so a wide row is used whole. */
-@media (min-width:1200px){.uix-lines li:has(> .uix-where){display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:4px 24px;align-items:baseline}.uix-where{justify-self:end;text-align:end}}
-.uix-said{display:block;color:var(--wb-muted);font-size:13.5px;line-height:1.7}
-.uix-said small{font-size:12.5px;font-weight:600}
-.uix-said q{unicode-bidi:isolate;quotes:"«" "»"}
+@media (min-width:1200px){.uix-lines li:has(> .uix-where){display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:4px 24px;align-items:baseline}}
+.uix-quote{display:block;color:var(--wb-muted);font-size:13.5px;line-height:1.7}
+.uix-quote small{font-size:12.5px;font-weight:600;white-space:nowrap}
+.uix-quote q{unicode-bidi:isolate;quotes:"\201c" "\201d"}
+:root[dir=rtl] .uix-quote q{quotes:"«" "»"}
 .uix-lines .uix-code,.uix-doc :is(td,th) .uix-code{display:block;color:var(--wb-muted);font-size:12.5px;line-height:1.7}
 :root[dir=rtl] .uix-doc :is(.uix-lines,td,th) .uix-code{text-align:right}
-@media (min-width:1200px){:root[dir=rtl] .uix-doc .uix-where .uix-code{text-align:left}}
 .uix-doc .uix-in{font-size:.88em;unicode-bidi:isolate}
 .uix-doc :is(td,th) .uix-code:first-child{line-height:1.85}
 .uix-doc td .uix-line > a{white-space:nowrap}
