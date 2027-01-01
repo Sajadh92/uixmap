@@ -1,0 +1,369 @@
+{
+ "v": 1,
+ "id": "staff/20-medicine-order",
+ "step": 20,
+ "title": "أمر دواء",
+ "titles": {
+  "en": "Medicine order"
+ },
+ "profile": {
+  "part": [
+   "form",
+   "field"
+  ],
+  "job": [
+   "enter",
+   "commit"
+  ],
+  "stakes": [
+   "final"
+  ],
+  "shape": [
+   "records"
+  ],
+  "volume": [
+   "few"
+  ]
+ },
+ "screens": [
+  {
+   "id": "medicine",
+   "label": "الدواء",
+   "labels": {
+    "en": "Medicine"
+   },
+   "page": "staff/order",
+   "states": [
+    {
+     "id": "default",
+     "label": "عادية",
+     "labels": {
+      "en": "Default"
+     }
+    },
+    {
+     "id": "loading",
+     "label": "تحميل",
+     "labels": {
+      "en": "Loading"
+     }
+    },
+    {
+     "id": "error",
+     "label": "خطأ",
+     "labels": {
+      "en": "Error"
+     }
+    }
+   ],
+   "notApplicable": {
+    "empty": "الشاشة ما تنفتح إلا ويا مريض مختار، فما تكون فارغة."
+   },
+   "roles": [
+    "doctor"
+   ]
+  },
+  {
+   "id": "dose",
+   "label": "الجرعة",
+   "labels": {
+    "en": "Dose"
+   },
+   "page": "staff/order",
+   "states": [
+    {
+     "id": "default",
+     "label": "عادية",
+     "labels": {
+      "en": "Default"
+     }
+    },
+    {
+     "id": "loading",
+     "label": "تحميل",
+     "labels": {
+      "en": "Loading"
+     }
+    },
+    {
+     "id": "error",
+     "label": "خطأ",
+     "labels": {
+      "en": "Error"
+     }
+    },
+    {
+     "id": "high",
+     "label": "فوك الحد",
+     "labels": {
+      "en": "Over the limit"
+     }
+    }
+   ],
+   "notApplicable": {
+    "empty": "الشاشة ما تنفتح إلا ويا مريض مختار، فما تكون فارغة."
+   },
+   "roles": [
+    "doctor"
+   ]
+  },
+  {
+   "id": "check",
+   "label": "فحص السلامة",
+   "labels": {
+    "en": "Safety check"
+   },
+   "page": "staff/order",
+   "states": [
+    {
+     "id": "default",
+     "label": "عادية",
+     "labels": {
+      "en": "Default"
+     }
+    },
+    {
+     "id": "loading",
+     "label": "تحميل",
+     "labels": {
+      "en": "Loading"
+     }
+    },
+    {
+     "id": "error",
+     "label": "خطأ",
+     "labels": {
+      "en": "Error"
+     }
+    },
+    {
+     "id": "allergy",
+     "label": "حساسية",
+     "labels": {
+      "en": "Allergy"
+     }
+    }
+   ],
+   "notApplicable": {
+    "empty": "الشاشة ما تنفتح إلا ويا مريض مختار، فما تكون فارغة."
+   },
+   "roles": [
+    "doctor"
+   ]
+  },
+  {
+   "id": "sign",
+   "label": "التوقيع",
+   "labels": {
+    "en": "Signature"
+   },
+   "page": "staff/order",
+   "states": [
+    {
+     "id": "default",
+     "label": "عادية",
+     "labels": {
+      "en": "Default"
+     }
+    },
+    {
+     "id": "loading",
+     "label": "تحميل",
+     "labels": {
+      "en": "Loading"
+     }
+    },
+    {
+     "id": "error",
+     "label": "خطأ",
+     "labels": {
+      "en": "Error"
+     }
+    },
+    {
+     "id": "sent",
+     "label": "انرسل",
+     "labels": {
+      "en": "Sent"
+     }
+    }
+   ],
+   "notApplicable": {
+    "empty": "الشاشة ما تنفتح إلا ويا مريض مختار، فما تكون فارغة."
+   },
+   "roles": [
+    "doctor"
+   ]
+  }
+ ],
+ "components": [
+  "alert",
+  "app-shell",
+  "badge",
+  "button",
+  "dose-range",
+  "field",
+  "patient-head",
+  "search-field",
+  "select",
+  "state-box",
+  "steps"
+ ],
+ "rules": [
+  {
+   "id": "P-RXO-1",
+   "name": "ماكو توقيع قبل الفحص",
+   "text": "زر التوقيع ما ينفتح إذا فحص واحد من الستة أوقف الأمر.",
+   "why": "دواء غلط ما يرجع بعد ما ينأخذ.",
+   "source": {
+    "type": "user",
+    "ref": "RiverCare مستشفى مخترع للمثال"
+   },
+   "scope": "board",
+   "try": "روح لفحص السلامة واختار حساسية.",
+   "demo": "stop-before-sign"
+  },
+  {
+   "id": "P-RXO-2",
+   "name": "المريض يبقى مبين",
+   "text": "اسم المريض وحساسيته ظاهرين بكل خطوة وبكل جهاز.",
+   "why": "الطبيب يفتح أكثر من ملف بنفس الساعة.",
+   "source": {
+    "type": "user",
+    "ref": "RiverCare مستشفى مخترع للمثال"
+   },
+   "scope": "board",
+   "try": "تنقل بين الخطوات الأربعة بالهاتف.",
+   "demo": null
+  },
+  {
+   "id": "P-RXO-3",
+   "name": "اسم الدواء ما ينترجم",
+   "text": "اسم الدواء ينكتب بالإنكليزي بكل اللغات ومن اليسار لليمين.",
+   "why": "الصيدلي يقارنه ويا العلبة حرف حرف.",
+   "source": {
+    "type": "user",
+    "ref": "RiverCare مستشفى مخترع للمثال"
+   },
+   "scope": "board",
+   "try": "بدل اللغة وشوف قائمة الأدوية.",
+   "demo": null
+  }
+ ],
+ "motion": [
+  {
+   "what": "الخطوة الجاية",
+   "trigger": "ضغطة على زر التالي",
+   "duration": "{motion.duration.normal}",
+   "easing": "{motion.easing.out}",
+   "reduced": "المحتوى يتبدل مرة وحدة"
+  }
+ ],
+ "elements": [
+  {
+   "screen": "medicine",
+   "element": "steps",
+   "endpoint": "POST /api/orders/draft",
+   "field": "حالة المسودة",
+   "backend": "yes"
+  },
+  {
+   "screen": "medicine",
+   "element": "patient",
+   "endpoint": "GET /api/patients/{id}",
+   "field": "allergies, medicines",
+   "backend": "yes"
+  },
+  {
+   "screen": "dose",
+   "element": "steps",
+   "endpoint": "POST /api/orders/draft",
+   "field": "حالة المسودة",
+   "backend": "yes"
+  },
+  {
+   "screen": "dose",
+   "element": "patient",
+   "endpoint": "GET /api/patients/{id}",
+   "field": "allergies, medicines",
+   "backend": "yes"
+  },
+  {
+   "screen": "check",
+   "element": "steps",
+   "endpoint": "POST /api/orders/draft",
+   "field": "حالة المسودة",
+   "backend": "yes"
+  },
+  {
+   "screen": "check",
+   "element": "patient",
+   "endpoint": "GET /api/patients/{id}",
+   "field": "allergies, medicines",
+   "backend": "yes"
+  },
+  {
+   "screen": "sign",
+   "element": "steps",
+   "endpoint": "POST /api/orders/draft",
+   "field": "حالة المسودة",
+   "backend": "yes"
+  },
+  {
+   "screen": "sign",
+   "element": "patient",
+   "endpoint": "GET /api/patients/{id}",
+   "field": "allergies, medicines",
+   "backend": "yes"
+  },
+  {
+   "screen": "medicine",
+   "element": "medicines",
+   "endpoint": "GET /api/medicines?q=",
+   "field": "items[], stock",
+   "backend": "yes"
+  },
+  {
+   "screen": "dose",
+   "element": "dose",
+   "endpoint": "POST /api/orders/draft",
+   "field": "dose, every, days",
+   "backend": "yes"
+  },
+  {
+   "screen": "check",
+   "element": "checks",
+   "endpoint": "POST /api/orders/check",
+   "field": "checks[]",
+   "backend": "yes"
+  },
+  {
+   "screen": "sign",
+   "element": "signatures",
+   "endpoint": "POST /api/orders/{id}/sign",
+   "field": "doctor, pharmacist",
+   "backend": "yes"
+  }
+ ],
+ "summary": [
+  "أربع خطوات: الدواء، الجرعة، فحص السلامة، والتوقيع.",
+  "الأمر يوكف بحالتين: حساسية، أو جرعة فوك الحد.",
+  "المسودة تنحفظ وحدها، حتى إذا الفحص ما وصل."
+ ],
+ "log": [
+  {
+   "version": 1,
+   "date": "2027-01-01",
+   "text": "أول نسخة."
+  }
+ ],
+ "seen": null,
+ "data": [
+  "normal",
+  "long",
+  "big",
+  "empty",
+  "one",
+  "many"
+ ]
+}

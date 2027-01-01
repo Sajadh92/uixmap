@@ -101,7 +101,7 @@ class DocsTest(unittest.TestCase):
         self.assertGreater(text["board"].index("`check --board"), text["board"].index("## 6. Build and check"))
         self.assertIn("cover.json", text["designer"])
         self.assertRegex(text["stylist"], r"(?i)starter[^.]*\.[^.]*\. Redesign it")
-        self.assertIn("B01 to B19", text["reviewer"])
+        self.assertIn("B01 to B20", text["reviewer"])
 
 
 class PageSourceTest(unittest.TestCase):

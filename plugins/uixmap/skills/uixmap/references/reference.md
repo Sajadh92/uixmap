@@ -44,7 +44,7 @@ A no is a fault of your board: correct it before the owner sees it. A difference
 
 ## The source
 
-`${CLAUDE_PLUGIN_ROOT}/reference/rafid/design/` is the whole source, without the engine copy and the built pages. Open a file there when a form is not clear from `page-source.md`, `board-source.md` or `full-text.md`: one file, for its form.
+`${CLAUDE_PLUGIN_ROOT}/reference/rivercare/design/` is the whole source, without the engine copy and the built pages. Open a file there when a form is not clear from `page-source.md`, `board-source.md` or `full-text.md`: one file, for its form.
 
 | You need | Open |
 |---|---|

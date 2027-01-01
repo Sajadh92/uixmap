@@ -3,7 +3,7 @@ import importlib.util, json, os, re, subprocess, sys, tempfile, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PLUGIN = os.path.join(ROOT, "plugins", "uixmap")
-SOURCE = os.path.join(PLUGIN, "reference", "rafid", "design")
+SOURCE = os.path.join(PLUGIN, "reference", "rivercare", "design")
 
 
 def read(*path):
@@ -32,7 +32,7 @@ class Reference(unittest.TestCase):
         tool = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(tool)
         with tempfile.TemporaryDirectory() as folder:
-            project = os.path.join(folder, "rafid")
+            project = os.path.join(folder, "rivercare")
             dist = tool.build(project)
             self.assertTrue((dist / "index.html").exists())
             for script, args in (("check.py", []), ("baseboards.py", ["check"]), ("backend.py", ["check"])):

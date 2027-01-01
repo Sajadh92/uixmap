@@ -37,7 +37,7 @@ How the sources are written is in SOURCE: `page-source.md` for a board of screen
 9. **The board itself.** Go through BD37 to BD61, LY45, LK13, CL27, CL10 and NV36 one by one, on the pictures of the whole page and in the self-check. A line of the self-check of the kind `bar`, `side`, `uneven`, `empty`, `cut`, `scroll`, `number`, `stuck`, `wall`, `seam`, `choice` or `head` is a high finding: the owner never gets a board with one open. Name the rule, and say if the fault is in a shared part of the engine or in what this board gives to it (a name, a group of choices, a text), because each is corrected in another place.
 10. **Forgotten.** What does this screen still need that is not there?
 
-If GATES is a file, use its list too. The findings B01 to B19 of `baseboards.py` are part of the gates: an error there is a high finding. You cannot run the script, so read its output. If there is none, write "base board check: not checked" as a finding.
+If GATES is a file, use its list too. The findings B01 to B20 of `baseboards.py` are part of the gates: an error there is a high finding. You cannot run the script, so read its output. If there is none, write "base board check: not checked" as a finding.
 
 Read `cover.json` when the board has one. For each item marked `covered`, open the place it names and see if it really answers the item. A place `spec:<part>` was only checked for not being empty: read that part. A reason that is not true for this product is a finding.
 

@@ -1,0 +1,234 @@
+{
+ "v": 1,
+ "id": "staff/30-claims",
+ "step": 30,
+ "title": "مطالبات التأمين",
+ "titles": {
+  "en": "Insurance claims"
+ },
+ "profile": {
+  "part": [
+   "table",
+   "filter"
+  ],
+  "job": [
+   "bulk",
+   "compare"
+  ],
+  "stakes": [
+   "costly"
+  ],
+  "shape": [
+   "records",
+   "amount"
+  ],
+  "volume": [
+   "huge"
+  ]
+ },
+ "screens": [
+  {
+   "id": "list",
+   "label": "القائمة",
+   "labels": {
+    "en": "List"
+   },
+   "page": "staff/claims",
+   "states": [
+    {
+     "id": "default",
+     "label": "عادية",
+     "labels": {
+      "en": "Default"
+     }
+    },
+    {
+     "id": "picked",
+     "label": "مختارات",
+     "labels": {
+      "en": "Chosen"
+     }
+    },
+    {
+     "id": "partial",
+     "label": "قسم رجع",
+     "labels": {
+      "en": "Some came back"
+     }
+    },
+    {
+     "id": "none",
+     "label": "ماكو نتيجة",
+     "labels": {
+      "en": "No match"
+     }
+    },
+    {
+     "id": "loading",
+     "label": "تحميل",
+     "labels": {
+      "en": "Loading"
+     }
+    },
+    {
+     "id": "empty",
+     "label": "فارغة",
+     "labels": {
+      "en": "Empty"
+     }
+    },
+    {
+     "id": "error",
+     "label": "خطأ",
+     "labels": {
+      "en": "Error"
+     }
+    }
+   ],
+   "notApplicable": {},
+   "roles": [
+    "desk"
+   ]
+  }
+ ],
+ "components": [
+  "alert",
+  "app-shell",
+  "badge",
+  "button",
+  "checkbox",
+  "choice-chips",
+  "facts",
+  "pagination",
+  "state-box"
+ ],
+ "rules": [
+  {
+   "id": "P-CLM-1",
+   "name": "المجموع قبل الإرسال",
+   "text": "شريط الاختيار يبين العدد والمبلغ قبل زر الإرسال.",
+   "why": "الإرسال لشركة التأمين ما يرجع بضغطة.",
+   "source": {
+    "type": "user",
+    "ref": "RiverCare مستشفى مخترع للمثال"
+   },
+   "scope": "board",
+   "try": "افتح حالة المختارات وشيل وحدة.",
+   "demo": "sum-before-send"
+  },
+  {
+   "id": "P-CLM-2",
+   "name": "الفلوس تصطف",
+   "text": "المبالغ بنهاية العمود وبأرقام متساوية العرض.",
+   "why": "المحاسب ينزل بعينه على عمود واحد ويلگى الشاذ.",
+   "source": {
+    "type": "user",
+    "ref": "RiverCare مستشفى مخترع للمثال"
+   },
+   "scope": "board",
+   "try": "اختار البيانات الكبيرة.",
+   "demo": null
+  }
+ ],
+ "motion": [
+  {
+   "what": "شريط الاختيار",
+   "trigger": "أول مطالبة تنختار",
+   "duration": "{motion.duration.normal}",
+   "easing": "{motion.easing.out}",
+   "reduced": "يطلع مكانه بلا حركة"
+  }
+ ],
+ "elements": [
+  {
+   "screen": "list",
+   "element": "status filter",
+   "endpoint": "GET /api/claims?status=",
+   "field": "status",
+   "backend": "yes"
+  },
+  {
+   "screen": "list",
+   "element": "claims",
+   "endpoint": "GET /api/claims",
+   "field": "items[], sums",
+   "backend": "yes"
+  },
+  {
+   "screen": "list",
+   "element": "bulk bar",
+   "endpoint": "POST /api/claims/send",
+   "field": "gap:send-claims",
+   "backend": "missing"
+  }
+ ],
+ "summary": [
+  "جدول مجمع حسب شركة التأمين، ولكل مجموعة مجموعها.",
+  "الاختيار والإرسال بدفعة وحدة، ووياه حالة إذا قسم منها رجع.",
+  "بالهاتف يبقى المهم: الاسم، الحالة، اللي على الشركة، والعمر."
+ ],
+ "log": [
+  {
+   "version": 1,
+   "date": "2027-01-01",
+   "text": "أول نسخة."
+  }
+ ],
+ "seen": null,
+ "data": [
+  "normal",
+  "long",
+  "big",
+  "empty",
+  "one",
+  "many"
+ ],
+ "axes": [
+  {
+   "id": "density",
+   "label": "الكثافة",
+   "labels": {
+    "en": "Density"
+   },
+   "values": [
+    {
+     "id": "wide",
+     "label": "مرتاحة",
+     "labels": {
+      "en": "Roomy"
+     }
+    },
+    {
+     "id": "tight",
+     "label": "مضغوطة",
+     "labels": {
+      "en": "Tight"
+     }
+    }
+   ]
+  },
+  {
+   "id": "api",
+   "label": "الواجهة البرمجية",
+   "labels": {
+    "en": "API"
+   },
+   "values": [
+    {
+     "id": "ideal",
+     "label": "كاملة",
+     "labels": {
+      "en": "Ideal"
+     }
+    },
+    {
+     "id": "today",
+     "label": "اليوم",
+     "labels": {
+      "en": "API today"
+     }
+    }
+   ]
+  }
+ ]
+}

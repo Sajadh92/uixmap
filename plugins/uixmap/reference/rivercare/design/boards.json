@@ -1,0 +1,321 @@
+{
+ "v": 1,
+ "boards": [
+  {
+   "id": "shared/00-index",
+   "interface": "shared",
+   "kind": "index",
+   "title": "الفهرس",
+   "titles": {
+    "en": "Index"
+   },
+   "needs": [],
+   "status": "wip",
+   "version": 1,
+   "purpose": "كل بوردات RiverCare وحالة كل واحد.",
+   "purposes": {
+    "en": "Every board of RiverCare and where it stands."
+   }
+  },
+  {
+   "id": "shared/01-logo",
+   "interface": "shared",
+   "kind": "brand",
+   "title": "الشعار",
+   "titles": {
+    "en": "Logo"
+   },
+   "needs": [],
+   "status": "approved",
+   "version": 1,
+   "purpose": "علامة وحدة تنعرف من باب المستشفى ومن لسان المتصفح.",
+   "purposes": {
+    "en": "One mark that is known at the hospital door and in a browser tab."
+   }
+  },
+  {
+   "id": "shared/02-design-system",
+   "interface": "shared",
+   "kind": "system",
+   "title": "نظام التصميم",
+   "titles": {
+    "en": "Design system"
+   },
+   "needs": [
+    "shared/01-logo"
+   ],
+   "status": "approved",
+   "version": 1,
+   "purpose": "الألوان والخط والمسافات والحركة اللي تستعملها كل شاشة.",
+   "purposes": {
+    "en": "The colours, type, spacing and motion that every screen uses."
+   }
+  },
+  {
+   "id": "shared/06-components",
+   "interface": "shared",
+   "kind": "system",
+   "title": "المكونات",
+   "titles": {
+    "en": "Components"
+   },
+   "needs": [
+    "shared/02-design-system"
+   ],
+   "status": "approved",
+   "version": 1,
+   "purpose": "كل جزء مشترك بأشكاله وحالاته وشنو يوعد بيه.",
+   "purposes": {
+    "en": "Every shared part with its shapes, its states and what it promises."
+   }
+  },
+  {
+   "id": "shared/90-backend",
+   "interface": "shared",
+   "kind": "backend",
+   "title": "ربط السيرفر",
+   "titles": {
+    "en": "Backend"
+   },
+   "needs": [],
+   "status": "wip",
+   "version": 1,
+   "purpose": "شنو يخدم كل جزء بالشاشات، وشنو بعده ناقص.",
+   "purposes": {
+    "en": "What serves each part of the screens, and what is missing."
+   }
+  },
+  {
+   "id": "staff/03-header",
+   "interface": "staff",
+   "kind": "screens",
+   "title": "رأس الصفحة والتنقل",
+   "titles": {
+    "en": "Header and navigation"
+   },
+   "needs": [
+    "shared/06-components"
+   ],
+   "status": "todo",
+   "version": 1,
+   "purpose": "الشي اللي يبقى بمكانه من تتبدل الصفحات.",
+   "purposes": {
+    "en": "What stays in its place while the pages change."
+   }
+  },
+  {
+   "id": "staff/05-feedback",
+   "interface": "staff",
+   "kind": "screens",
+   "title": "الرسائل والتنبيهات",
+   "titles": {
+    "en": "Messages and alerts"
+   },
+   "needs": [
+    "shared/06-components"
+   ],
+   "status": "todo",
+   "version": 1,
+   "purpose": "كل رسالة يشوفها الكادر، ومنو بيها تقطع شغله.",
+   "purposes": {
+    "en": "Every message the staff can meet, and which of them may interrupt."
+   }
+  },
+  {
+   "id": "staff/07-texts",
+   "interface": "staff",
+   "kind": "texts",
+   "title": "النصوص",
+   "titles": {
+    "en": "Texts"
+   },
+   "needs": [
+    "shared/02-design-system"
+   ],
+   "status": "proposed",
+   "version": 1,
+   "purpose": "كل نصوص النظام باللغتين، وشلون تحجي كل لغة.",
+   "purposes": {
+    "en": "Every text of the system in both languages, and how each one speaks."
+   }
+  },
+  {
+   "id": "staff/08-flows",
+   "interface": "staff",
+   "kind": "flows",
+   "title": "الرحلات",
+   "titles": {
+    "en": "Journeys"
+   },
+   "needs": [],
+   "status": "wip",
+   "version": 1,
+   "purpose": "الشغل مثل ما يصير بالواقع، خطوة خطوة ومن شاشة لشاشة.",
+   "purposes": {
+    "en": "The work as it really happens, step by step and from screen to screen."
+   }
+  },
+  {
+   "id": "staff/10-emergency",
+   "interface": "staff",
+   "kind": "screens",
+   "title": "الطوارئ",
+   "titles": {
+    "en": "Emergency"
+   },
+   "needs": [
+    "shared/06-components"
+   ],
+   "status": "proposed",
+   "version": 1,
+   "purpose": "منو بالقسم هسه، منو بخطر، وشنو الخطوة الجاية لكل مريض.",
+   "purposes": {
+    "en": "Who is in the department, who is in danger, and what comes next for each patient."
+   }
+  },
+  {
+   "id": "staff/11-sign-in",
+   "interface": "staff",
+   "kind": "screens",
+   "title": "الدخول بالبطاقة",
+   "titles": {
+    "en": "Sign in with the badge"
+   },
+   "needs": [
+    "shared/06-components"
+   ],
+   "status": "todo",
+   "version": 1,
+   "purpose": "الممرض يدخل بلمسة بطاقة حتى ويا الكفوف.",
+   "purposes": {
+    "en": "A nurse signs in with one touch of a badge, gloves included."
+   }
+  },
+  {
+   "id": "staff/20-medicine-order",
+   "interface": "staff",
+   "kind": "screens",
+   "title": "أمر دواء",
+   "titles": {
+    "en": "Medicine order"
+   },
+   "needs": [
+    "shared/06-components"
+   ],
+   "status": "wip",
+   "version": 1,
+   "purpose": "الطبيب يكتب أمر دواء بأربع خطوات، والنظام يوقف الخطأ قبل التوقيع.",
+   "purposes": {
+    "en": "A doctor writes a medicine order in four steps, and a mistake is stopped before the signature."
+   }
+  },
+  {
+   "id": "staff/21-wards",
+   "interface": "staff",
+   "kind": "screens",
+   "title": "الأجنحة والأسرّة",
+   "titles": {
+    "en": "Wards and beds"
+   },
+   "needs": [
+    "staff/10-emergency"
+   ],
+   "status": "todo",
+   "version": 1,
+   "purpose": "وين أكو سرير فارغ، ومنو جاي عليه من الطوارئ.",
+   "purposes": {
+    "en": "Where a bed is free, and who is coming to it from emergency."
+   }
+  },
+  {
+   "id": "staff/22-lab-results",
+   "interface": "staff",
+   "kind": "screens",
+   "title": "نتائج المختبر",
+   "titles": {
+    "en": "Lab results"
+   },
+   "needs": [
+    "staff/10-emergency"
+   ],
+   "status": "todo",
+   "version": 1,
+   "purpose": "نتيجة اليوم بصف نتايج المريض القديمة.",
+   "purposes": {
+    "en": "The result of today beside the older ones of the same patient."
+   }
+  },
+  {
+   "id": "staff/30-claims",
+   "interface": "staff",
+   "kind": "screens",
+   "title": "مطالبات التأمين",
+   "titles": {
+    "en": "Insurance claims"
+   },
+   "needs": [
+    "shared/06-components"
+   ],
+   "status": "wip",
+   "version": 1,
+   "purpose": "محاسب يجهز مئات المطالبات ويرسلها بدفعة وحدة بلا غلط.",
+   "purposes": {
+    "en": "An accountant prepares hundreds of claims and sends them together with no mistake."
+   }
+  },
+  {
+   "id": "staff/31-reports",
+   "interface": "staff",
+   "kind": "screens",
+   "title": "التقارير",
+   "titles": {
+    "en": "Reports"
+   },
+   "needs": [
+    "staff/30-claims"
+   ],
+   "status": "todo",
+   "version": 1,
+   "purpose": "تقرير الشهر للإدارة على ورقة وحدة.",
+   "purposes": {
+    "en": "The month on one sheet of paper for the management."
+   }
+  },
+  {
+   "id": "hall/10-queue",
+   "interface": "hall",
+   "kind": "screens",
+   "title": "شاشة الممر",
+   "titles": {
+    "en": "Hall screen"
+   },
+   "needs": [
+    "shared/02-design-system"
+   ],
+   "status": "wip",
+   "version": 1,
+   "purpose": "أي واحد بالممر يعرف منو دوره، ومنو بعده ينتظر، بلا ما يسأل.",
+   "purposes": {
+    "en": "Anyone in the hall knows whose turn it is without asking."
+   }
+  },
+  {
+   "id": "hall/20-pharmacy",
+   "interface": "hall",
+   "kind": "screens",
+   "title": "شاشة الصيدلية",
+   "titles": {
+    "en": "Pharmacy screen"
+   },
+   "needs": [
+    "hall/10-queue"
+   ],
+   "status": "todo",
+   "version": 1,
+   "purpose": "يا دواء صار جاهز، ومن يا شباك ينأخذ.",
+   "purposes": {
+    "en": "Which medicine is ready, and at which window."
+   }
+  }
+ ]
+}

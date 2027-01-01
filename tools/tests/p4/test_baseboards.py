@@ -307,6 +307,14 @@ class CheckTest(Case):
         self.write("components/split-bill/meta.json", {"v": 1, "name": "split-bill", "states": ["default"], "titles": {"en": "Split the bill"}})
         self.assertEqual(self.findings("B19"), [])
 
+    def test_b20_a_board_that_shows_nothing_gets_no_rules(self):
+        self.add_board("shared/01-logo", kind="brand", status="wip")
+        self.write("boards/shared/01-logo/board.json", {"v": 1, "id": "shared/01-logo", "profile": {"part": []}})
+        h.edit_json(self.p.path("board.config.json"), lambda c: c.update(demo=False))
+        self.assertIn("shared/01-logo", str(self.findings("B20")))
+        self.write("boards/shared/01-logo/board.json", {"v": 1, "id": "shared/01-logo", "profile": {"part": ["icon"]}})
+        self.assertNotIn("shared/01-logo", str(self.findings("B20")))
+
     def test_b01_missing_file_or_item_is_not_silent(self):
         self.add_board("app/03-header", status="proposed")
         self.one("B01", "boards/app/03-header/cover.json", "no cover file")

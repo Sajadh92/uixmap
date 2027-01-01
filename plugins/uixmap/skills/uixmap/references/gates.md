@@ -40,10 +40,9 @@ A warning is not a failure, but each one is read. Either fix it or tell the user
 | B17 | The list of the parts that this product needs is missing or wrong, or a part of it is not on the components board | `parts.md` |
 | B18 | A page uses a part that the components board does not show | Draw it on the components board with every state, then use it |
 | B19 | A component has no name for a person, only its id | `titles` in its `meta.json`, in each language |
+| B20 | A board says that it shows nothing, so no rule was weighed for it | Name its parts in `profile` ("icon" for a logo), then decide the rules |
 
-The findings K01 to K09 of `backend.py` are explained in `backend.md`.
-
-B01 and B10 are warnings while the board is `todo` or `wip`. They are errors as soon as it is `proposed` or `approved`. A green check on a draft is therefore not enough: read these warnings before you change the status.
+The findings K01 to K09 of `backend.py` are explained in `backend.md`. B01 and B10 are warnings while the board is `todo` or `wip`. They are errors as soon as it is `proposed` or `approved`. A green check on a draft is therefore not enough: read these warnings before you change the status.
 
 The same holds for a matched rule with `x` and no decision (`W_UNDECIDED`, then `E_UNDECIDED`). `gates.py check` and `gates.py status` show the number as `undecided rules`. Tell it to the user. A board of the kind `index` is exempt: the engine makes it from the other boards.
 

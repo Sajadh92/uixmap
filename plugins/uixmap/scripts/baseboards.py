@@ -479,7 +479,7 @@ def parts_report(project):
 # ---------------------------------------------------------------- check
 
 class Check:
-    """The findings B01 to B19."""
+    """The findings B01 to B20."""
 
     def __init__(self, project, only=None):
         self.facts, self.contracts, self.only = Facts(project), Contracts(), only
@@ -499,6 +499,8 @@ class Check:
     def run(self):
         for board in self.looked:
             self.cover(board)
+            if board.get("kind") in ("brand", "screens"):
+                self.subject(board)
             if board.get("kind") == "brand":
                 self.brand(board["id"])
             if board.get("kind") == "flows":
@@ -755,6 +757,16 @@ class Check:
                 tell(file(lang), "The sections or the number of points are not those of text.%s.md: %s and %s." % (first, *(
                     " ".join("%s:%d" % one for one in shape(read[key])) or "none" for key in (lang, first))))
 
+    def subject(self, board):
+        """B20: a board that says it shows nothing is measured against no rule, and its head then counts zero rules."""
+        name = board["id"]
+        if self.status.get(name) == "todo" or self.facts.config.get("demo") is True:
+            return
+        if table(self.facts.own(name).get("profile")).get("part") == []:
+            rel = "boards/%s/board.json" % name
+            self.add("B20", "warning", rel, self.facts.line(rel, "part"), "The profile names no part, so no rule of the library speaks about this board. "
+                     "Name what it shows%s, then decide its rules." % (' ("icon" for a logo)' if board.get("kind") == "brand" else ""), name)
+
     # B17 - B18
 
     def inventory(self, board):
@@ -997,7 +1009,7 @@ def make_parser():
     pick = one.add_mutually_exclusive_group(required=True)
     pick.add_argument("--component", metavar="NAME")
     pick.add_argument("--template", metavar="NAME")
-    one = commands.add_parser("check", parents=[common], help="findings B01 to B19")
+    one = commands.add_parser("check", parents=[common], help="findings B01 to B20")
     one.add_argument("--board", metavar="ID", help="this board, its components and the shared texts only")
     one.add_argument("--strict", action="store_true", help="count warnings as errors")
     commands.add_parser("parts", parents=[common], help="the parts this product needs, in numbers, and the faults of parts.json")

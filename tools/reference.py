@@ -5,12 +5,13 @@
   python3 tools/reference.py keep [name,name]   after you LOOKED at each difference and want it: keep the new pictures
   python3 tools/reference.py build DIR          only build it, to open it or to put it on the site
 """
-import json, shutil, subprocess, sys, tempfile
+import json, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN = ROOT / "plugins/uixmap"
-SOURCE, PICTURES, OUT = PLUGIN / "reference/rafid", PLUGIN / "reference/pictures", ROOT / "tools/.reference"
+SOURCE, PICTURES, OUT = PLUGIN / "reference/rivercare", PLUGIN / "reference/pictures", ROOT / "tools/.reference"
+NOW = "2027-01-01T08:05:00Z"           # the boards show when they changed: a fixed time, so that a picture differs only when the design does
 
 
 def build(folder):
@@ -18,7 +19,8 @@ def build(folder):
     folder = Path(folder)
     shutil.copytree(SOURCE, folder, dirs_exist_ok=True)
     for args in (["scaffold.py", "engine", "--project", str(folder)], ["build.py", "build", "--project", str(folder), "--all"]):
-        done = subprocess.run([sys.executable, str(PLUGIN / "scripts" / args[0])] + args[1:], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
+        done = subprocess.run([sys.executable, str(PLUGIN / "scripts" / args[0])] + args[1:], env=dict(os.environ, UIXMAP_NOW=NOW),
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
         if done.returncode:
             sys.exit(done.stdout[-3000:])
     return folder / "design/dist"
@@ -33,7 +35,7 @@ def main(args):
     if args[0] == "compare" and OUT.exists():
         shutil.rmtree(OUT)
     with tempfile.TemporaryDirectory() as folder:
-        dist = build(Path(folder) / "rafid")
+        dist = build(Path(folder) / "rivercare")
         code = subprocess.run(["node", str(ROOT / "tools/reference.js"), str(dist), str(PICTURES), args[0], str(OUT)] + args[1:2]).returncode
     names = {one["name"] + ".webp" for one in json.loads((ROOT / "tools/reference.json").read_text(encoding="utf-8"))["pictures"]}
     old = sorted(one.name for one in PICTURES.glob("*.webp") if one.name not in names)
