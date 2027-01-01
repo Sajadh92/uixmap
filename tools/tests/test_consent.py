@@ -770,5 +770,68 @@ class ConsentTest(unittest.TestCase):
         self.assertLess(time.monotonic() - start, 8)
 
 
+class AfterAList(unittest.TestCase):
+    """What stands right behind a list. "ok, make the header blue" once approved the list, because it holds a yes word."""
+
+    def test_a_yes_and_nothing_else(self):
+        for words in """موافق
+تمام موافق على كلشي
+موافق على كل شي بالقائمة
+اي والله موافق
+زين كمل
+اي عيني موافق
+موافق، سوي الباقي
+موافق ابدي بالباقي
+اي كلهن زينات
+موافق على اللوحات كلها
+تمام، ما عندي مشكلة
+موافق لا تغير شي
+تمام يله بلش
+اي تمام كمل للخطوة الجاية
+زين، روح للي بعده
+yes please continue
+looks good to me, go on
+approved, build the next one
+ok go ahead with the rest
+that's right, approved
+👍
+بەڵێ، هەمووی باشە
+oui, parfait
+好的，批准
+yes, I approve these boards""".split("\n"):
+            with self.subTest(words):
+                self.assertEqual(consent.reply_problem(words), "")
+
+    def test_more_than_a_yes_goes_to_a_window(self):
+        for words in """approved with changes
+OK blue
+I approve the colours
+ok the left one
+موافق على الاولى
+yes to dark mode
+blorp""".split("\n"):
+            with self.subTest(words):
+                self.assertTrue(consent.reply_problem(words).startswith((consent.UNCLEAR, consent.MORE)))
+
+    def test_a_change_or_a_wait_is_none(self):
+        for words in """موافق وغير اللون
+موافق بس غير اللون
+ok make the header blue
+yes, and move the button up
+موافق على اللون وشيل الخط
+تمام وضيف زر
+ok but smaller
+not sure yet
+ما ادري
+later
+خل افكر بيها
+موافق بعدين
+let me think
+ok thanks, what about the price?""".split("\n"):
+            with self.subTest(words):
+                self.assertTrue(consent.reply_problem(words))
+                self.assertFalse(consent.reply_problem(words).startswith((consent.UNCLEAR, consent.MORE)), consent.reply_problem(words))
+
+
 if __name__ == "__main__":
     unittest.main()

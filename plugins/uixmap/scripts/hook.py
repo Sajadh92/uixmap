@@ -62,6 +62,10 @@ CODE_WRITES = re.compile(r"""\.write|write_|writeFile|appendFile|\bdump\(|unlink
 SETS_APPROVED = re.compile(r"""\bstatus\\?["']?\s*\]?\s*(?::|\|?=(?!=))\s*\\?["']?approved\b""")
 SETS_VARIABLE = re.compile(r"""\bstatus["']?\s*\]?\s*\|?=(?!=)\s*\$""")
 
+CLEARS = re.compile(r"\bowner\.py[\"']?\s+(?:-\S+\s+(?:[^-\s]\S*\s+)?)*[\"']?clear\b")
+LONGEST = 100000                    # letters of a command that is read word by word
+NAMES_FOLDER = re.compile(r"""(?:--project[=\s]+|(?:^|[;&|(\n])\s*cd\s+)("[^"\n]*"|'[^'\n]*'|[^\s;&|()]+)""")
+
 uixlib = None                       # imported in main(), after the fast exit
 
 
@@ -208,7 +212,7 @@ def on_pre(data, project):
         if answer:
             return answer
         try:
-            row = _source_in(project, command, data.get("cwd") or project.root)
+            row = _source_in(project, command, data.get("cwd") or project.root) if len(command) <= LONGEST else None
         except Exception:               # a command that cannot be read is no reason to stop the work
             row = None
         return _source_note(row) if row else None
@@ -249,7 +253,7 @@ def _touches_log(project, data):
         full = os.path.realpath(os.path.join(data.get("cwd") or project.root, os.path.expanduser(path)))
         return os.path.normcase(os.path.dirname(full)) == os.path.normcase(os.path.realpath(os.path.dirname(log)))
     command = given.get("command")
-    return isinstance(command, str) and bool(re.search(r"uixmap[/\\]+owner-|\bowner\s*\.\s*(?:add|add_reply|shown_now)\s*\(", command))
+    return isinstance(command, str) and bool(re.search(r"uixmap[/\\]+owner-|\bowner-[\w*?\[\]-]*\.jsonl|\.claude[/\\]+(?:uixmap)(?![\w-])|\bowner\s*\.\s*(?:add|add_reply|shown_now)\s*\(", command))
 
 
 def _ask(notes):
@@ -258,8 +262,12 @@ def _ask(notes):
 
 
 def _before_command(project, command, cwd, session=None):
+    if CLEARS.search(command):
+        return _ask(["This deletes the record of what the owner answered in this project, from this computer. Allow it only if they asked for that."])
     if not COMMAND_HINT.search(command):
         return None
+    if len(command) > LONGEST:              # reading it would take longer than a hook has, and then nobody would ask
+        return _ask([_unsure_note(command[:2000])])
     try:
         denied = []
         notes, opens = _approvals_in(project, command, cwd or project.root, session, denied)
@@ -775,9 +783,9 @@ def _on_record(project, kind, args, words, session):
 
 def _window(project, found, ids, session):
     import owner
-    if found.state == owner.YES:
+    if found.state == owner.YES and not found.asked:
         return True, None
-    if found.state == owner.DOUBT:
+    if found.state in (owner.YES, owner.DOUBT):     # every time: nobody tells the hook that the owner closed the last window with a no
         owner.add(project, "asked", session, ids=list(ids))
         return False, None
     return False, "Nothing is approved: %s." % found.why
@@ -968,7 +976,7 @@ def _answers(data):
 def on_prompt(data, project):
     """The owner wrote something. A list that was pinned and never shown is dropped: this reply is not about it."""
     import owner
-    owner.take_pin(project)
+    owner.take_pin(project, data.get("session_id"))
     text = owner.own_words(data)
     if text and not data.get("agent_id"):
         owner.add_reply(project, data.get("session_id"), text)
@@ -979,7 +987,8 @@ def on_post(data, project):
         import owner
         answers = _answers(data)
         if answers and not data.get("agent_id"):
-            owner.add_reply(project, data.get("session_id"), "\n".join(answers), by="card", **({"many": True} if len(answers) > 1 else {}))
+            asks = " ".join(str(q.get("question") or "") for q in _rows(_table(data.get("tool_input")).get("questions")))[:300]
+            owner.add_reply(project, data.get("session_id"), "\n".join(answers), by="card", asks=asks, **({"many": True} if len(answers) > 1 else {}))
         return None
     session, links = data.get("session_id"), []
     if data.get("tool_name") == "Bash":
@@ -1245,6 +1254,47 @@ def on_cost(data, project):
 EVENTS = {"pre": on_pre, "post": on_post, "stop": on_stop, "session": on_session, "prompt": on_prompt, "cost": on_cost}
 
 
+def _above(folder):
+    """The project that holds this folder, or None."""
+    here = os.path.abspath(folder)
+    for _ in range(40):
+        if os.path.isfile(os.path.join(here, ".uixmap.json")):
+            return here
+        here, last = os.path.dirname(here), here
+        if here == last:
+            return None
+    return None
+
+
+def _folder(data):
+    """The project that this event is about, or None: the one that the command or the file names, the one Claude was opened in, or the
+    only one right below. A guard that looked at the first of these alone said nothing when Claude was opened one folder above."""
+    top, cwd, given = os.environ.get("CLAUDE_PROJECT_DIR") or "", str(data.get("cwd") or ""), data.get("tool_input")
+    given = given if isinstance(given, dict) else {}
+    command, path = given.get("command"), given.get("file_path") or given.get("notebook_path")
+    named = [word.strip("\"'") for word in NAMES_FOLDER.findall(command[:LONGEST])] if isinstance(command, str) else []
+    named += [os.path.dirname(path)] if isinstance(path, str) and path else []
+    for one in named[:20]:
+        found = _above(os.path.join(cwd or top, os.path.expanduser(one)))
+        if found:
+            return found
+    for one in (top, cwd):
+        found = _above(one) if one else None
+        if found:
+            return found
+    top = top or cwd
+    if not top or os.path.realpath(top) in (os.path.realpath(os.path.expanduser("~")), os.path.realpath(os.sep)):
+        return None                     # a whole home folder is not looked through
+    below = []
+    with contextlib.suppress(OSError):
+        for n, one in enumerate(os.scandir(top)):
+            if n > 300 or len(below) > 1:
+                break
+            if not one.name.startswith(".") and one.is_dir(follow_symlinks=False) and os.path.isfile(os.path.join(one.path, ".uixmap.json")):
+                below.append(one.path)
+    return below[0] if len(below) == 1 else None
+
+
 def main(argv=None):
     """Always 0. The answer goes to stdout in one piece, and only when everything went well."""
     global uixlib
@@ -1260,8 +1310,8 @@ def main(argv=None):
         data = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
         if not isinstance(data, dict):
             return 0
-        folder = os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or ""
-        if not folder or not os.path.isfile(os.path.join(folder, ".uixmap.json")):
+        folder = _folder(data)
+        if not folder:
             return 0
         import uixlib as library
         uixlib = library

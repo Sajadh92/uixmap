@@ -76,6 +76,20 @@ class Directions(LookCase):
             self.save()
             self.assertEqual([c for c in self.codes() if c != "L07"], [code] if code else [], change)
 
+    def test_the_foot_of_a_board_names_the_chosen_look(self):
+        import build
+        style = lambda: build.Source(self.project).named_style()
+        self.assertIsNone(style(), "nothing was chosen")
+        text = page(["market", "garden", "label"])
+        self.data["choice"] = {"direction": "garden", "sha": h.uixlib.look_seal(self.data, "garden", None, text)}
+        self.save()
+        found = style()
+        self.assertEqual((found["name"], found["near"]), (self.data["directions"][1]["name"], "paper"))
+        self.assertTrue(found["from"]["en"])
+        self.data["directions"][1]["idea"] = "Another idea."
+        self.save()
+        self.assertIsNone(style(), "it changed after the owner chose it")
+
     def test_two_are_not_enough(self):
         self.data["directions"].pop()
         self.save()

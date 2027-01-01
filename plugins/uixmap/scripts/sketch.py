@@ -154,6 +154,7 @@ def add(project, picture, id, title, board, words):
         raw = fh.read()
     kind = kind_of(raw)
     raw, turn = clean(raw, kind)
+    uixlib.check_write(path_of(project, id, "picture." + kind))        # before the first folder: a link could lead out of the project
     os.makedirs(path_of(project, id))
     with open(path_of(project, id, "picture." + kind), "wb") as fh:
         fh.write(raw)
@@ -190,8 +191,16 @@ def read(project, id, given):
     return save(project, data)
 
 
-def _said(project, words, names, need_yes):
+def _said(project, words, names, need_yes, item=None):
+    """What is kept of the reply. item: the id on the list of owner.py show, so that a yes to something else confirms nothing here."""
     import owner
+    if item and owner.last(project)[1] is not None:
+        if words is not None and owner.spoke(project, words)[0] != owner.YES:
+            raise Refused("These are not the words of a reply of the owner. Leave --words out: the reply is on record.")
+        found = owner.verdict(project, {item: owner.item_of(project, item)["sha"]})
+        if found.state != owner.YES:
+            raise Refused("This is not confirmed: %s. Show it again: owner.py show --ids %s, and ask" % (found.why, item))
+        return {"said": found.proof()}
     now, row = owner.spoke(project, words)
     if now == owner.NO:
         raise Refused("These are not the words of a reply of the owner. Leave --words out: the reply is on record.")
@@ -209,7 +218,7 @@ def confirm(project, id, words):
     data = load(project, id)
     if not data.get("reading"):
         raise SketchError("Nothing was read yet: sketch.py read --id %s --from <file>." % id)
-    data["confirmed"] = dict(_said(project, words, [data.get("title"), id], True), at=uixlib.now_iso())
+    data["confirmed"] = dict(_said(project, words, [data.get("title"), id], True, "sketch:" + id), at=uixlib.now_iso())
     return save(project, data)
 
 

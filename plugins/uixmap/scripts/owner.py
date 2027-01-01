@@ -21,8 +21,10 @@ import consent
 import uixlib
 
 ROWS, LETTERS, BYTES = 200, 4000, 400000        # what the log keeps: rows, letters of one reply, size of the file
-PIN = ".dirty/shown.json"                       # the list, from "show" to the end of the turn
+PIN = ".dirty/shown%s.json"                     # the list, from "show" to the end of the turn, one for each session
+BETWEEN = 2                                     # replies that may stand between the list and the yes. Then a window asks
 ALONE = ("issues", "publish")                   # never on a list with other things
+ABOUT = re.compile(r"approv|accept|agree|confirm|\bok\b|\byes\b|list|board|understanding|right\b|وافق|عتم|[أا]قبل|تقبل|قائم[ةه]|لوح|بورد|الفهم|صح|مضبوط|پەسەند|ڕازی|لیست", re.I)      # what a card asked
 YES, DOUBT, NO, OFF, UNLISTED = "yes", "doubt", "no", "off", "unlisted"
 MACHINE = re.compile(r"\s*<(?!pasted_content|ide_)[a-z][\w-]*[\s>]", re.I)     # a turn that no person typed
 PASTED = re.compile(r"<pasted_content[^>]*>.*?</pasted_content[^>]*>|<(ide_\w+)>.*?</\1>", re.S)
@@ -68,7 +70,12 @@ def add(project, kind, session, **more):
         with open(os.open(path, flags, 0o600), "a", encoding="utf-8", newline="\n") as fh:
             fh.write(line + "\n")
         if os.path.getsize(path) > BYTES or len(read(project)) > ROWS:
-            kept = [json.dumps(r, ensure_ascii=False) for r in read(project)[-ROWS // 2:]]
+            kept, size = [json.dumps(r, ensure_ascii=False) for r in read(project)[-ROWS // 2:]], 0
+            for n in range(len(kept) - 1, -1, -1):          # letters of four bytes fill the file long before the rows do
+                size += len(kept[n].encode("utf-8", "replace")) + 1
+                if size > BYTES // 2 and n < len(kept) - 1:
+                    kept = kept[n + 1:]
+                    break
             uixlib.write_text(path, "\n".join(kept) + "\n")
             os.chmod(path, 0o600)
     except (OSError, uixlib.UnsafePath):
@@ -107,13 +114,35 @@ def _same(text):
 
 # ---------------------------------------------------------------- the list
 
+def _pin_path(project, session):
+    return project.path(*(PIN % ("-" + uixlib.sha256_bytes(str(session).encode("utf-8"))[:12] if session else "")).split("/"))
+
+
 def pin(project, items):
-    uixlib.write_json(project.path(*PIN.split("/")), {"v": 1, "at": uixlib.now_iso(), "items": items})
+    session = os.environ.get("CLAUDE_CODE_SESSION_ID")
+    uixlib.write_json(_pin_path(project, session), {"v": 1, "at": uixlib.now_iso(), "session": session, "items": items})
 
 
-def take_pin(project):
-    """The list of this turn, taken away so that it counts once."""
-    path = project.path(*PIN.split("/"))
+def take_pin(project, session=None):
+    """The list of this turn, taken away so that it counts once. Two sessions in one project never take each other's list."""
+    folder = project.path(".dirty")
+    for path in [_pin_path(project, session), _pin_path(project, None)] if session else [_pin_path(project, None)]:
+        if os.path.lexists(path):
+            return _take(path)
+    spoken = {r.get("s") for r in read(project)}            # a list of a session whose hooks go by another name
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        if re.fullmatch(r"shown-[0-9a-f]{12}\.json", name):
+            with_id = None
+            try:
+                with_id = uixlib.read_json(os.path.join(folder, name)).get("session")
+            except (OSError, ValueError, AttributeError, uixlib.BadJson):
+                pass
+            if with_id not in spoken:
+                return _take(os.path.join(folder, name))
+    return []
+
+
+def _take(path):
     try:
         data = uixlib.read_json(path)
     except (OSError, ValueError, uixlib.BadJson):
@@ -129,7 +158,7 @@ def take_pin(project):
 
 def shown_now(project, session):
     """The turn ends or a card comes up: what was pinned is now in front of the owner."""
-    items = take_pin(project)
+    items = take_pin(project, session)
     return bool(items) and add(project, "shown", session, items=items)
 
 
@@ -138,8 +167,9 @@ def shown_now(project, session):
 class Verdict:
     """state: YES, DOUBT (one window must ask), NO, OFF (no log), UNLISTED. why: in plain words. said: the row of the reply."""
 
-    def __init__(self, state, why="", said=None, items=()):
+    def __init__(self, state, why="", said=None, items=(), asked=False):
         self.state, self.why, self.said, self.items = state, why, said, list(items)
+        self.asked = asked          # YES only because a window asked. The hook then asks again: it cannot know what the window got
 
     def proof(self):
         """What an approval keeps of the reply: no word of it, only what it takes to find it again."""
@@ -180,7 +210,7 @@ def standing(project, session=None):
     rows, at = last(project, session)
     if at is None:
         return Verdict(OFF, "no reply of the owner is on record here, because the hooks of UIX-Map did not run"), []
-    listed = _listed(rows, at)
+    listed = _listed(rows, at)[0]
     if not listed:
         return Verdict(UNLISTED, "nothing was on a list before this reply. Run owner.py show, show it, and ask", rows[at]), []
     items = _covers(project, listed, rows[at].get("text") or "")
@@ -188,7 +218,15 @@ def standing(project, session=None):
 
 
 def _listed(rows, at):
-    return next((r for r in reversed(rows[:at]) if r.get("k") == "shown"), {}).get("items") or []
+    """(the list that this reply can be about, how many other replies came between)."""
+    between = 0
+    for row in reversed(rows[:at]):
+        if row.get("k") == "shown":
+            return row.get("items") or [], between
+        between += row.get("k") == "said"
+        if between > BETWEEN:
+            break
+    return [], between
 
 
 def verdict(project, wanted, session=None):
@@ -199,16 +237,20 @@ def verdict(project, wanted, session=None):
     said = rows[at]
     if any(r.get("k") == "undo" for r in rows[at:]):
         return Verdict(NO, "this reply was taken back; ask again", said)
-    listed = _listed(rows, at)
+    listed, between = _listed(rows, at)
+
+    def doubt(why):
+        """One window asks. After it the same command goes through."""
+        asked = any(r.get("k") == "asked" and set(wanted) <= set(r.get("ids") or []) for r in rows[at:])
+        return Verdict(YES if asked else DOUBT, "" if asked else why, said, asked=asked)
     text, by_id = said.get("text") or "", {i["id"]: i for i in listed}
     missing = [i for i in wanted if i not in by_id]
     if missing:         # nobody pinned it, so the reply itself must name it
         names = {i: uixlib.names_for(project, i) for i in wanted}
         plain = uixlib._plain(text)
         if all(names[i] and any(uixlib._names(plain, uixlib._plain(n)) for n in names[i]) for i in wanted):
-            why = consent.problem(text, names=[n for rows_ in names.values() for n in rows_])
-            if not why:
-                return Verdict(YES, "", said)
+            if not consent.problem(text, names=[n for rows_ in names.values() for n in rows_]):
+                return doubt("they named it, but no list says which version they saw")
         return Verdict(UNLISTED, "%s was not on the list the owner was shown. Run owner.py show, show it, and ask"
                        % ", ".join(missing), said)
     old = [i for i, sha in wanted.items() if by_id[i].get("sha") != sha]
@@ -218,14 +260,18 @@ def verdict(project, wanted, session=None):
     why = consent.reply_problem(text, names)
     if said.get("many"):
         why = why or consent.UNCLEAR
-    if why and not why.startswith((consent.UNCLEAR, consent.UNREADABLE)):
+    if why and not why.startswith((consent.UNCLEAR, consent.UNREADABLE, consent.MORE)):
         return Verdict(NO, why.split(";")[0] + ", so it is a wish or a question, not an approval", said)
     outside = [i for i in wanted if i not in [c["id"] for c in _covers(project, listed, text)]]
     if outside:
         return Verdict(NO, "the reply names other things of the list, not %s" % ", ".join(outside), said)
     if why:
-        asked = any(r.get("k") == "asked" and set(wanted) <= set(r.get("ids") or []) for r in rows[at:])
-        return Verdict(YES if asked else DOUBT, "" if asked else why.split(";")[0], said)
+        return doubt(why.split(";")[0])
+    if between:
+        return doubt("something else was said between the list and this reply")
+    asks = said.get("asks")
+    if asks and not ABOUT.search(asks) and not any(uixlib._names(uixlib._plain(asks), uixlib._plain(n)) for n in names):
+        return doubt("the card asked something else: \"%s\"" % asks[:80])
     return Verdict(YES, "", said)
 
 
@@ -261,6 +307,14 @@ def item_of(project, id):
         check, _, target = what.partition(":")
         what = what if target else ",".join(sorted(r.strip() for r in what.split("+")))
         return {"id": "exception:%s@%s" % (what, where), "sha": "exception", "name": "the exception to %s in %s" % (what, where)}
+    if head in ("sketch", "moved"):     # what was read in a drawing, or found in an older design
+        import migrate
+        import sketch
+        data = sketch.load(project, tail) if head == "sketch" else migrate.load(project, tail)
+        held = data.get("reading" if head == "sketch" else "found")
+        if not held:
+            raise OwnerError("Nothing was read yet in \"%s\"." % tail)
+        return {"id": id, "sha": digest(json.dumps(held, ensure_ascii=False, sort_keys=True)), "name": data.get("title") or tail}
     if head == "rule":
         import rules
         rule = rules.project_rule(project.design, tail)
@@ -297,7 +351,7 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command", required=True)
     one = commands.add_parser("show", help="pin the list you are about to show; the owner's next yes covers it")
     one.add_argument("--ids", required=True, help="with commas: board ids, understanding/<interface>, rule:<id>, "
-                     "exception:<rule>+<rule>@<board or project>; alone: issues, publish")
+                     "exception:<rule>+<rule>@<board or project>, sketch:<id>, moved:<id>; alone: issues, publish")
     two = commands.add_parser("said", help="whether the last reply approves the list")
     three = commands.add_parser("clear", help="delete the replies that are kept on this computer for this project")
     for command in (one, two, three):

@@ -55,7 +55,7 @@ def fonts(out, wanted):
 
 
 # The boards of the reference project draw themselves with their own scripts, each in one file. They load nothing from elsewhere.
-BOARDS = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; media-src data: blob:; frame-src 'self' data: blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+BOARDS = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
 
 def write(out, page, site, wanted, more=()):

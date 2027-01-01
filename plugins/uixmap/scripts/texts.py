@@ -270,6 +270,14 @@ def compare(texts, rows):
     by_code = {code: key for key, code in texts.codes.items()}
     every = set().union(*(set(t) for t in texts.tables.values())) if texts.tables else set()
     asked, problems, same, empty, old = {}, [], 0, 0, set()
+    shows = {board: {r["key"] for r in shown} for board, shown in texts.uses.items()}
+    bare = [r for r in rows if not r["name"] and not r["check"]]
+    if bare:            # a table with codes and texts alone: nothing in it says that a column slipped, but texts of other lines do
+        held = {lang: {t.strip(): key for key, t in table.items() if isinstance(t, str) and t.strip()} for lang, table in texts.tables.items()}
+        slipped = [r for r in bare if any(new and new != (texts.tables[lang].get(by_code.get(r["code"])) or "").strip() and new in held.get(lang, {}) for lang, new in r["values"].items())]
+        if len(slipped) > 1 and len(slipped) * 2 > len(bare):
+            problems += [{"code": r["code"], "kind": "moved", "why": "Its text belongs to another code. The lines seem to have slipped, and the table has no names to check it. Send the table with its columns \"name\" and \"check\"."} for r in bare]
+            rows = [r for r in rows if r not in bare]
     for row in rows:
         key = by_code.get(row["code"]) if row["code"] else row["name"]
         if key not in every:
@@ -277,6 +285,9 @@ def compare(texts, rows):
             continue
         if row["name"] and row["code"] and row["name"] != key:
             problems.append({"code": row["code"], "key": key, "kind": "moved", "why": "The table calls it \"%s\", but this code is \"%s\". The two columns may have slipped." % (row["name"], key)})
+            continue
+        if row["board"] in shows and key not in shows[row["board"]] and any(key in keys for keys in shows.values()):
+            problems.append({"code": row["code"] or row["name"], "key": key, "kind": "elsewhere", "why": "The table says it is a text of %s, but that board does not show it. It belongs to %s." % (row["board"], ", ".join(b for b in shows if key in shows[b]))})
             continue
         if row["board"] and row["version"].isdigit() and int(row["version"]) < texts.version(row["board"]):
             old.add((row["board"], int(row["version"]), texts.version(row["board"])))

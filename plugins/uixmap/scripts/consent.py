@@ -194,21 +194,66 @@ def problem(words, names=(), need_yes=True):
 
 # Praise and "go on" right after the thing was shown. On their own they name nothing, so only reply_problem takes them.
 PRAISE = re.compile("(?:\\W|(?<!\\w)(?:ممتاز[ةه]?|حلو[ةه]?|كلش|جد[اً]*|خوش|عاشت (?:[اأإ]يدك|الايادي)|رائع[ةه]?|روع[ةه]|مضبوط[ةه]?|كمل|[اأ]ستمر|يلا|يله|"
-                    r"امشي|اعتمدها?|اعتمده|وافقت|زين[ةه]?|كلش زين|عجبني|عجبتني|هيج|شكرا|"
+                    r"امشي|اعتمدها?|اعتمده|وافقت|زين[ةه]?|[اإ]يه?|زينات|كلهن|كلها|كلش زين|عجبني|عجبتني|هيج|شكرا|"
                     r"perfect|great|good|nice|love it|excellent|awesome|beautiful|done|continue|go on|next|ship it|proceed|very|thanks?|thank you|"
                     r"زۆر|باش[ە]?|جوان[ە]?|بەردەوام بە|دەستخۆش|سوپاس|parfait|génial|perfecto|genial|super|mükemmel|harika)(?!\\w))+", re.I)
 THUMB = re.compile("[\U0001f44d\u2705\U0001f44c\u2714\U0001f4af]")
 
 
 # A reply that only asks for something else: there is no doubt left to ask about.
-WISH = re.compile(r"(?<!\w)(?:غي[ّ]?ر\w*|بد[ّ]?ل\w*|صل[ّ]?ح\w*|عد[ّ]?ل\w*|شيل\w*|ضيف\w*|زيد\w*|كب[ّ]?ر\w*|صغ[ّ]?ر\w*|خل[ّ]?ي\w*|سو[ّ]?ي\w*|حط\w*|رج[ّ]?ع\w*|"
+WISH = re.compile(r"(?<!\w)[وف]?(?:غي[ّ]?ر\w*|بد[ّ]?ل\w*|صل[ّ]?ح\w*|عد[ّ]?ل\w*|شيل\w*|ضيف\w*|زيد\w*|كب[ّ]?ر\w*|صغ[ّ]?ر\w*|خل[ّ]?ي\w*|سو[ّ]?ي\w*|حط\w*|رج[ّ]?ع\w*|"
                   r"change|make|add|remove|fix|move|replace|use|try|بگۆڕ\w*|بیگۆڕ\w*)(?!\w)", re.I)
+# A reply that puts the answer off.
+WAIT = _words(r"not (?:so |very |really |quite )?sure|unsure|not yet|no idea|(?:i )?do(?: not|n't) know|later|(?:let me|i will|i'll|i need to) (?:think|see|look|check)|wait|hold on|"
+              r"ما\s?[اأ]در[يى]|مدري|م[وا] مت[اأ]كد\w*|لست مت[اأ]كد\w*|لا [اأ]عرف|ما [اأ]عرف|بعدين|لس[هةا]|بعدني|خل\w* [اأ](?:فكر|شوف)\w*|دعني [اأ]\w+|[اأ]?نتظر\w*|لحظ[ةه]|"
+              r"نازانم|دڵنیا نیم|دواتر|چاوەڕێ\w*")
+# Going on after the yes, and "leave the rest as it is": no change to what was shown.
+NO_CHANGE = _words(r"(?:do not|don't|no need to) (?:change|touch|add|remove) (?:anything|it|this|the rest|more)(?: else)?|[وف]?لا ت(?:غي[رّ]\w*|ضيف\w*|حذف\w*) (?:[أا]ي )?شي\w*")
+GOES_ON = _words(r"[وف]?(?:سو[يّ]*|كم[ّ]?ل|[اأ]بد[يىأ]?|بل[ّ]?ش|[اأ]شتغل|[اأ]بن[يى]|روح|[اأ]نتقل|[اأ]مش[يى])(?: (?:ب|على|عل[يى]|ل|لل|ال[يى]))?(?: ?[بل]?(?:ال)?(?:باقي|بقي[ةه]|لي بعد[هةا]|شغل|بناء|خطو[ةه]|تالي|بعد[هةا]|لوحات|بوردات))?(?: (?:التالي[ةه]?|الباقي[ةه]?|الجاي[ةه]?))?|"
+                 r"(?:start|begin|build|do|make|go to|move on to|on to|keep going|carry on)(?: (?:with|on|building|to))?(?: (?:it|(?:with |to )?the (?:next|rest)|next|now|others?))?(?: (?:one|step|boards?|work))?(?=\W*$|\W+(?:please|now)\W*$)|"
+                 r"دەست پێ بکە|بەردەوام بە")
+# Words that may stand around a yes and change nothing in it. Any word that is not here makes the reply more than a yes.
+AROUND = _words(r"that's right|all right|the rest|i|we|it|its|it's|this|that|that's|these|those|the|a|an|all|everything|every|each|both|of|them|to|for|on|with|in|my|is|are|am|i'm|looks?|seems?|as|shown|lists?|boards?|pages?|screens?|files?|"
+                r"understanding|rules?|now|just|so|then|please|you|can|may|have|has|and|also|absolutely|definitely|certainly|of course|totally|fully|really|fine|correct|exactly|alright|all right|hereby|number|"
+                r"whole|plan|here|at|too|as is|clear|super|thx|well|work|job|x|"
+                r"[وفبل]{0,2}(?:ال)?(?:كل|كلش[يى]?|كله?[اامن]?|كلهم|كلهن|كلها|شي|شيء|قائم[ةه]|لوح[ةه]|لوحات|بورد|بوردات|صفح[ةه]|صفحات|شاش[ةه]|ملف|فهم|قواعد|قاعد[ةه]|خط[ةه]|اقتراح|شكل|جميع|موجود|معروض|مذكور)|"
+                r"عل[يى]|علي[هة]|عليها|عليهن|عليهم|هذا|هذه|هذي|هاي|هذن[يى]|ذني|هذول|ما|في|من|[اأ]نا|[اأآ]ني|نحن|[اأ]حنا|يعني|عيني|حبيبي|بي[هة]|بيها|به|بها|تماما|كامل[ةه]?|بالكامل|[اأ]كيد|طبعا|والله|[اإ]ن شاء الله|"
+                r"يالله|هس[هةا]|ال[اآ]ن|خلاص|صار|توكل|لك|[اأ]قول لك|نفس|مالت\w*|همين|[اأ]يضا|و|الف|شكرا لك|هو|هي|هن|"
+                r"هەموو\w*|لیست\w*|ئەم\w*|ئەو\w*|لە|بە|بۆ|دەکەم|دەکەین|کرد|من|م|"
+                r"je|j|la|le|les|tout|tous|toutes|liste|todo|todos|todas|lista|el|los|las|ich|alles|die|der|das|mit|ez|hemû|lîste\w*|hepsi\w*|hepsini|tümünü|всё|все|список")
+WIDE_AROUND = re.compile("[我们們全部都好的了您请請이저는를을합니다です。ますしはいのを]+")
+_ANY_SHORT = _words(_SHORT)
+_ONE_PRAISE = _words(r"ممتاز[ةه]?|حلو[ةه]?|كلش|جد[اً]*|خوش|عاشت (?:[اأإ]يدك|الايادي)|رائع[ةه]?|روع[ةه]|مضبوط[ةه]?|كمل|[اأ]ستمر|يلا|يله|امشي|اعتمدها?|اعتمده|زين(?:[ةه]|ات|ين)?|عجبني|عجبتني|هيج|شكرا|"
+                     r"perfect|great|good|nice|love it|excellent|awesome|beautiful|done|continue|go on|next|ship it|proceed|very|thanks?|thank you|"
+                     r"زۆر|باش[ە]?|جوان[ە]?|دەستخۆش|سوپاس|parfait|génial|perfecto|genial|mükemmel|harika")
+MORE = "the reply says more than a yes"
+OFF_TILL = "The reply puts the answer off"
+
+
+def beside(words, names=()):
+    """The words of a reply that are neither a yes, nor praise, nor a name of the list, nor harmless around them."""
+    text = _clean(words)
+    for name in sorted({_clean(n).strip() for n in names if n} - {""}, key=len, reverse=True):
+        text = re.sub(r"(?<!\w)[وفبل]{0,2}%s(?!\w)" % re.escape(name), " , ", text, flags=re.I)
+    for known in (HARMLESS, GOES_ON, VERB, _ANY_SHORT, _ONE_PRAISE, THUMB, AROUND, WIDE_AROUND):
+        text = known.sub(" , ", text)
+    return re.findall(r"[^\W\d_][\w'-]*", text)
 
 
 def reply_problem(words, names=()):
-    """Why a reply is no yes to the list that stood right before it, or "". The list says what it is about, the reply need not."""
-    text = _clean(words).strip()
-    why = problem(words, names)
+    """Why a reply is no yes to the list that stood right before it, or "". The list says what it is about, the reply need not.
+
+    A yes word is not enough: "ok, make the header blue" holds one too. Every other word has to be known as harmless.
+    """
+    text = NO_CHANGE.sub(" ", _clean(words)).strip()
+    why = problem(text, names)
+    if not why:
+        left = beside(text, names)
+        if not left:
+            return ""
+        return "The reply asks for a change" if WISH.search(" ".join(left)) else "%s (%s)" % (MORE, " ".join(left[:6]))
+    if WAIT.search(text) and not why.startswith("the sentence is a question"):
+        return OFF_TILL
     if not why.startswith(UNCLEAR):
         return why
     bare = THUMB.sub(" ", text)

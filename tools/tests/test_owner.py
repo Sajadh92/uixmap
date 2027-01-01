@@ -111,13 +111,60 @@ class PlainYes(OwnerCase):
         self.assertEqual(json.loads(self.tool("owner", "said", "--json", env=self.env))["ids"], [PAGE])
         self.assertEqual(self.command("build", "approve", "--id", SYSTEM), "deny")
 
-    def test_a_doubtful_reply_asks_once(self):
+    def test_a_doubtful_reply_asks_every_time(self):
+        """The hook cannot know that the owner closed the window with a no: the same command once went through in silence after it."""
         self.show("understanding/app")
         self.say("blorp")
         first = self.command("build", "approve", "--shown")
         self.assertEqual(first, "ask")
-        self.assertIsNone(self.command("build", "approve", "--shown"))
+        self.assertEqual(self.command("build", "approve", "--shown"), "ask")
         self.tool("build", "approve", "--shown", env=self.env)
+
+    def test_an_answer_that_is_put_off_opens_no_window(self):
+        for words in ("not sure yet", "ما ادري", "later"):
+            self.show("understanding/app")
+            self.say(words)
+            self.assertEqual(self.command("build", "approve", "--shown"), "deny", words)
+
+    def test_something_else_was_said_in_between(self):
+        self.show("understanding/app")
+        self.say("شنو هذا؟")
+        self.say("ok thanks")
+        self.assertEqual(self.command("build", "approve", "--shown"), "ask")
+        for words in ("one more thing", "ok"):
+            self.say(words)
+        self.assertEqual(self.command("build", "approve", "--shown"), "deny", "too long ago")
+
+    def test_a_name_without_a_list_asks(self):
+        """Nothing says which version the owner saw, and the board can have changed since."""
+        self.boards()
+        self.say("I approve %s" % PAGE)
+        self.assertEqual(self.command("build", "approve", "--id", PAGE), "ask")
+
+    def test_a_page_that_is_not_built_cannot_be_shown(self):
+        self.boards()
+        h.edit_text(self.path("boards", *PAGE.split("/"), "board.json"), lambda s: s.replace("{", '{"summary": ["Another line"], ', 1) if '"summary"' not in s else s.replace('"summary": [', '"summary": ["Another line", ', 1))
+        out = self.tool("owner", "show", "--ids", PAGE, code=2, env=self.env)
+        self.assertIn("Run build.py build", out)
+
+    def test_two_sessions_keep_their_own_lists(self):
+        self.say("hello")
+        self.say("hello", session="other")
+        self.show("understanding/app", end=False)
+        self.hook("stop", session="other", stop_hook_active=True)
+        self.say("yes", session="other")
+        self.assertEqual(owner.standing(self.project, "other")[0].state, owner.UNLISTED)
+        self.hook("stop", stop_hook_active=True)
+        self.say("موافق")
+        self.assertEqual(self.state(), owner.YES)
+
+    def test_undo_counts_in_the_session_of_the_reply(self):
+        self.show("understanding/app")
+        self.say("موافق")
+        self.say("hello", session="other")
+        self.tool("build", "approve", "--shown", env=self.env)
+        self.tool("build", "undo")                              # no session is known here
+        self.assertEqual(self.state(), owner.NO)
 
     def test_words_that_nobody_said(self):
         self.show("understanding/app")
@@ -142,6 +189,25 @@ class WhoSpoke(OwnerCase):
         self.tool("build", "approve", "--shown", env=self.env)
         self.assertEqual(self.records()[-1]["said"]["by"], "card")
 
+    def test_a_card_about_something_else(self):
+        for question, answer, state in (("Do you want a dark theme?", "Yes", owner.DOUBT), ("Which accent colour?", "OK blue", owner.DOUBT), ("هل تعتمد القائمة؟", "اي", owner.YES)):
+            self.show("understanding/app", end=False)
+            ask = {"questions": [{"question": question}]}
+            self.hook("pre", tool_name="AskUserQuestion", tool_input=ask)
+            self.hook("post", tool_name="AskUserQuestion", tool_input=ask, tool_response={"answers": {question: answer}})
+            self.assertEqual(self.state(), state, question)
+
+    def test_claude_opened_one_folder_above(self):
+        above = os.path.dirname(self.root)
+        self.env["CLAUDE_PROJECT_DIR"] = above
+        line = 'python3 "%s" approve --id understanding/app --words "I approve app" --project "%s"' % (h.script("build"), self.root)
+        answer = self.hook("pre", cwd=above, tool_name="Bash", tool_input={"command": line})
+        self.assertEqual(answer["hookSpecificOutput"]["permissionDecision"], "ask")
+        self.show("understanding/app", end=False)
+        for event, more in (("stop", {"stop_hook_active": True}), ("prompt", {"prompt": "موافق"})):
+            self.hook(event, cwd=above, **more)
+        self.assertEqual(self.state(), owner.YES, "the only project below is the one")
+
     def test_a_subagent_does_not_show_anything(self):
         self.show("understanding/app", end=False)
         self.hook("stop", name="SubagentStop", stop_hook_active=True)
@@ -165,10 +231,22 @@ class TheLog(OwnerCase):
         self.assertLessEqual(len(rows), owner.ROWS)
         self.assertEqual(rows[-1]["text"], "reply %d" % (owner.ROWS + 4))
 
+    def test_it_stays_small_in_letters_of_four_bytes(self):
+        for n in range(130):
+            owner.add_reply(self.project, SESSION, "\U0001f600" * owner.LETTERS)
+        self.assertLessEqual(os.path.getsize(owner.log_path(self.project)), owner.BYTES + 20000)
+        self.assertTrue(owner.read(self.project))
+
+    def test_clearing_it_and_a_huge_command_ask(self):
+        self.assertEqual(self.command("owner", "clear"), "ask")
+        line = 'python3 "%s" approve --shown # %s' % (h.script("build"), "x " * 200000)
+        self.assertEqual(self.hook("pre", tool_name="Bash", tool_input={"command": line})["hookSpecificOutput"]["permissionDecision"], "ask")
+
     def test_claude_cannot_write_it(self):
         path = owner.log_path(self.project)
         for tool, given in (("Write", {"file_path": path, "content": "x"}), ("Edit", {"file_path": path}),
                             ("Bash", {"command": "echo x >> '%s'" % path}),
+                            ("Bash", {"command": "cd ~/.claude/uixmap && echo x >> owner-0a.jsonl"}), ("Bash", {"command": "cd '%s'; echo x >> %s" % os.path.split(path)}),
                             ("Bash", {"command": "python3 -c 'import owner; owner.add_reply(p, 1, 2)'"})):
             answer = self.hook("pre", tool_name=tool, tool_input=given)
             self.assertEqual(answer["hookSpecificOutput"]["permissionDecision"], "deny", given)

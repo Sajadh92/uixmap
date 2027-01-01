@@ -374,7 +374,7 @@ def confirm(project, id, trial, words):
         raise MigrateError("There is no list yet: migrate.py found --id %s --from <file>." % id)
     if trial not in boards_of(data):
         raise MigrateError("--trial is one of the boards that the list moves something to: %s." % ", ".join(boards_of(data)))
-    data["confirmed"] = dict(sketch._said(project, words, [data.get("title"), id], True), at=uixlib.now_iso())
+    data["confirmed"] = dict(sketch._said(project, words, [data.get("title"), id], True, "moved:" + id), at=uixlib.now_iso())
     data["trial"] = trial
     return save(project, data)
 
@@ -442,6 +442,7 @@ def picture(project, id, item, side, path, note):
         raw = fh.read()
     kind = sketch.kind_of(raw)
     name = "%s.%s.%s" % (item, side, kind)
+    uixlib.check_write(path_of(project, id, "pictures", name))
     os.makedirs(path_of(project, id, "pictures"), exist_ok=True)
     with open(path_of(project, id, "pictures", name), "wb") as fh:
         fh.write(sketch.clean(raw, kind)[0])

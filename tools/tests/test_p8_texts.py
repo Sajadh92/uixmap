@@ -183,6 +183,22 @@ class RoundTrip(Case):
         found = self.read(head + "T002,list.note,Hi {name} {x},")
         self.assertIn("does not know {x}", found["problems"][0]["why"])
 
+    def test_a_line_of_another_board_is_not_taken(self):
+        code = texts.Texts(self.project).codes["more.lead"]
+        found = self.read("code,board,version,name,tr\n%s,%s,1,more.lead,Baska\n" % (code, BOARD))
+        self.assertEqual((found["changes"], [p["kind"] for p in found["problems"]]), ([], ["elsewhere"]))
+        self.assertIn(MORE, found["problems"][0]["why"])
+        self.assertEqual(len(self.read("code,board,version,name,tr\n%s,%s,1,more.lead,Baska\n" % (code, MORE))["changes"]), 1)
+
+    def test_a_bare_table_whose_lines_slipped(self):
+        codes = texts.Texts(self.project).codes
+        keys = ["list.title", "list.note", "list.sum", "more.lead"]
+        slipped = "code,tr\n" + "".join('%s,"%s"\n' % (codes[k], TR[keys[(n + 1) % 4]]) for n, k in enumerate(keys))
+        found = self.read(slipped)
+        self.assertEqual((found["changes"], {p["kind"] for p in found["problems"]}), ([], {"moved"}))
+        good = self.read("code,tr\n%s,Yeni\n%s,Tutar\n" % (codes["list.title"], codes["list.sum"]))
+        self.assertEqual(len(good["changes"]), 2, "a short table of codes and texts is still welcome")
+
     def test_a_text_longer_than_its_place(self):
         some = texts.Texts(self.project)
         some.limits = {"list": {"chars": 8}, "list.note": 30}

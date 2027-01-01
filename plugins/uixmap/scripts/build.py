@@ -1613,6 +1613,9 @@ def item_of(project, id):
         raise BuildError("A demo project has nothing to approve")
     with uixlib.BuildLock(project):
         entry, _ = _entry(project, source, id)
+    built = read_manifest(project)["boards"].get(id) or {}
+    if entry["kind"] == "board" and built.get("hash") != entry["sha256"]:       # the owner can only say yes to a page that they can open
+        raise BuildError('The page of "%s" is not built as its files are now. Run build.py build, show the new page, and ask' % id)
     names = uixlib.names_for(project, id)
     names = names[1:] or names or [id]
     return {"id": id, "sha": entry["sha256"], "name": names[-1] if id.startswith("understanding/") else names[:2][-1]}
@@ -1719,6 +1722,7 @@ def approve_shown(project):
     other = [i["id"] for i in items if i["id"].startswith("issues:") or i["id"] == "publish" or i["id"].startswith("exception:")]
     if other:
         raise BuildError("%s has a command of its own, see backend.md, share.md and project-rules.md" % ", ".join(other))
+    items = [i for i in items if not i["id"].startswith(("sketch:", "moved:"))]     # sketch.py confirm and migrate.py confirm take the same reply
     saved, held = [], []
     with uixlib.BuildLock(project):
         source, ready = Source(project), []
@@ -1780,7 +1784,10 @@ def undo(project):
             if same(rule["approved"]):
                 rules.reopen_rule(project.design, rule["id"])
                 gone.append("rule:" + rule["id"])
-        owner.add(project, "undo", os.environ.get("CLAUDE_CODE_SESSION_ID") or owner.session_of(owner.read(project)), ids=gone)
+        rows_of = owner.read(project)       # the reply that is taken back, in the session where it was written: there it must not count again
+        where = [r.get("s") for r in rows_of if r.get("k") == "said" and isinstance(said, dict) and r.get("sha") == said.get("sha256")]
+        for one in dict.fromkeys(where + [os.environ.get("CLAUDE_CODE_SESSION_ID") or owner.session_of(rows_of)]):
+            owner.add(project, "undo", one, ids=gone)
     return gone
 
 

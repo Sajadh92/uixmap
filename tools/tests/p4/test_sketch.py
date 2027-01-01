@@ -117,6 +117,33 @@ class Sketch(unittest.TestCase):
         self.drawn_again = self.run_it("confirm", "--id", "today", "--words", "موافق")
         self.assertEqual(self.drawn_again[0], 0)
 
+    def test_a_yes_to_something_else_confirms_nothing(self):
+        import owner
+        self.addCleanup(owner.clear, self.project)
+        self.added()
+        self.run_it("read", "--id", "today", "--from", self.given(READING))
+        owner.add_reply(self.project, "s", "yes")
+        code, _, err = self.run_it("confirm", "--id", "today")
+        self.assertEqual(code, 3)
+        self.assertIn("owner.py show --ids sketch:today", err)
+        code, _, err = h.run("owner", "show", "--ids", "sketch:today", "--project", self.tmp)
+        self.assertEqual(code, 0, err)
+        owner.shown_now(self.project, "s")
+        owner.add_reply(self.project, "s", "ok, make it blue")
+        self.assertEqual(self.run_it("confirm", "--id", "today")[0], 3)
+        h.run("owner", "show", "--ids", "sketch:today", "--project", self.tmp)
+        owner.shown_now(self.project, "s")
+        owner.add_reply(self.project, "s", "موافق")
+        self.assertEqual(self.run_it("confirm", "--id", "today")[0], 0)
+
+    @unittest.skipIf(os.name == "nt", "links")
+    def test_nothing_is_written_behind_a_link(self):
+        out = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, out)
+        os.symlink(out, self.project.path("sketches"))
+        self.assertEqual(self.run_it("add", "--picture", self.file, "--id", "today")[0], 2)
+        self.assertEqual(os.listdir(out), [])
+
     def test_the_drawings_are_checked(self):
         self.drawn()
         uixlib.write_text(self.project.path("sketches", "today", "close.html"), PAGE % '<img src="https://example.com/a.png">')

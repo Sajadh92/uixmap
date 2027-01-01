@@ -136,7 +136,7 @@ gates.py check --board <board>
 After their message:
 
 - **It is a yes, in any wording:** `build.py approve --shown`. It saves the board and its new rules together and sets the status in `boards.json` too. Build again, tell the user in one line what was approved and when, and tell them if it notes a base board that is not approved yet.
-- **It is not clear:** run the same command as a plain command of its own. The user is asked once in a window. "Continue" and "do not ask me" approve nothing.
+- **It is not clear:** run the same command as a plain command of its own. The user is asked in a window. "Continue" and "do not ask me" approve nothing.
 - **It is about UIX-Map itself** (its bar, its questions, its own pages), not about their design: `rules.py note add --about uixmap --words "<exact words>"`, and tell them the number it gives. It makes no project rule.
 - **It has notes:** save the exact words with `rules.py note add`, then follow the user note section of `project-rules.md`. A note that is right and holds in more places becomes a project rule. **One note is enough:** before you change anything, find every part and every board with the same fault, correct them together, and tell the user which ones. Then go back to step 4.
 
