@@ -96,6 +96,8 @@
     var around = [probe(node, x - half, y, page, high), probe(node, x + half, y, page, high),
       probe(node, x, y - half, page, high), probe(node, x, y + half, page, high)];
     var big = box.width >= min && box.height >= min;
+    /* The last choice in sight of a rail stands half under "+4", which brings it in on a press. */
+    if (big && within(node, '.uix-run')) { out.unmeasured += 1; return; }
     /* A control of a good size that is half under a sticky bar is free again after a small scroll. */
     if (around.indexOf(0) !== -1 && big && [[-half, 0], [half, 0], [0, -half], [0, half]].every(function (step, at) {
       return around[at] !== 0 || underBar(node, x + step[0], y + step[1]);
@@ -118,7 +120,7 @@
   /* A name in the header of a board may end after its last line when the whole name shows under the pointer. */
   function toldInFull(box, style) {
     var teller = box.closest('.wb [title]');
-    return Boolean(teller && style.webkitLineClamp !== 'none' && teller.title.indexOf(box.textContent.trim()) !== -1);
+    return Boolean(teller && (style.webkitLineClamp !== 'none' || style.textOverflow === 'ellipsis') && teller.title.indexOf(box.textContent.trim()) !== -1);
   }
   function cutText(node, styleOf, seen, out) {
     var box = blockOf(node, styleOf);
@@ -251,12 +253,15 @@
 
   /* The rows that the words of this element really fill, not its box. */
   function rows(node) {
-    var out = [], own = node.getBoundingClientRect(), shut = cuts(getComputedStyle(node).overflowY);
+    var out = [], own = node.getBoundingClientRect(), look = getComputedStyle(node), shut = cuts(look.overflowY), dots = cuts(look.overflowX);
     Array.prototype.forEach.call(node.childNodes, function (child) {
       if (child.nodeType !== 3 || !child.nodeValue.trim()) return;
       var range = document.createRange();
       range.selectNodeContents(child);
-      Array.prototype.forEach.call(range.getClientRects(), function (box) { if (box.width > 1 && box.height > 1 && !(shut && (box.top >= own.bottom - 2 || box.bottom <= own.top + 2))) out.push(box); });
+      Array.prototype.forEach.call(range.getClientRects(), function (box) {
+        /* What ends in dots is seen only as far as its own box goes, and its hidden end is no second line. */
+        if (dots) { var left = Math.max(box.left, own.left), right = Math.min(box.right, own.right); if (out.length && Math.abs(out[0].top - box.top) < 3) return; box = { left: left, right: right, top: box.top, bottom: box.bottom, width: right - left, height: box.height }; }
+        if (box.width > 1 && box.height > 1 && !(shut && (box.top >= own.bottom - 2 || box.bottom <= own.top + 2))) out.push(box); });
     });
     return out;
   }
@@ -305,6 +310,9 @@
         end = Math.max(end, one.right);
       });
       if (end < start) return;
+      /* What scrolls in a rail may run on past the edge. */
+      start = Math.max(start, box.left);
+      end = Math.min(end, box.right);
       var free = Math.abs((start - box.left) - (box.right - end)) / box.width;
       if (free > EMPTY) {
         told.push(node);
@@ -482,6 +490,8 @@
       if (more && !row.querySelector('.uix-past:not([hidden])')) out.add('choice', row, 'choices are hidden and nothing says how many');
       Array.prototype.forEach.call(row.querySelectorAll(':scope > p:not([hidden]),:scope > .uix-way'), function (end) {
         var box = end.getBoundingClientRect(), edge = row.getBoundingClientRect();
+        /* On a phone the count and the other switch are put away. */
+        if (!box.width) return;
         if (box.left < edge.left - 1 || box.right > edge.right + 1 || Math.abs(box.top + box.height / 2 - edge.top - edge.height / 2) > 4) out.add('choice', end, 'the end of the row left its place');
       });
     });
@@ -530,7 +540,7 @@
     });
     nodes.forEach(function (node) {
       var style = styleOf(node);
-      if (!node.matches('img,svg,canvas,video,iframe,input,hr,td,th,[data-picture]') && style.backgroundImage === 'none' && (node.children.length || style.borderTopWidth === '0px')) return;
+      if (!node.matches('img,svg,canvas,video,iframe,input,hr,td,th,[data-picture],[aria-expanded]') && style.backgroundImage === 'none' && (node.children.length || style.borderTopWidth === '0px')) return;
       var box = node.getBoundingClientRect();
       filled.push({ node: node, left: box.left, right: box.right });
     });
@@ -551,6 +561,12 @@
     heading(out);
     var heads = document.querySelectorAll('h1');
     if (heads.length !== 1) out.add('order', heads[1] || document.body, 'the page has ' + heads.length + ' main headings, it needs one');
+  }
+
+  /* A value that the code never turned into words. */
+  function codeWord(node, out) {
+    var found = /\[object \w+\]|(?:^|\s)(?:undefined|null|NaN)(?=$|[\s,.%])/.exec(Array.prototype.map.call(node.childNodes, function (one) { return one.nodeType === 3 ? one.nodeValue : ''; }).join(' '));
+    if (found && !within(node, 'code,pre,[data-fixed],input,textarea')) out.add('draw', node, 'shows "' + found[0].trim() + '", a value of the code and not a text');
   }
 
   /* ---------------------------------------------------------------- run */
@@ -576,6 +592,7 @@
       if (ownText(node)) {
         cutText(node, styleOf, seen, out);
         contrast(node, style, styleOf, out);
+        codeWord(node, out);
       }
       if (ctx.device.safe && (ownText(node) || node.matches(CONTROLS)) && !hiddenText(node, style)) system(node, node.getBoundingClientRect(), floats(node, styleOf), ctx, out);
       sideways(node, style, out);

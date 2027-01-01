@@ -409,6 +409,8 @@ div.uix-short b{color:var(--wb-muted);font-weight:450}
 .uix-help dl > div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:0 14px;align-items:baseline}
 @media (max-width:640px){.uix-help dl > div{grid-template-columns:138px minmax(0,1fr)}}
 .uix-help dd{margin:0}
+/* On a wide screen the statuses take two columns, so that no half of the box stays empty. */
+@media (min-width:1440px){.uix-host .uix-help{grid-template-columns:2fr 1fr}.uix-help dl{grid-template-columns:1fr 1fr;gap:9px 40px}}
 .uix-help .uix-st:not([data-st="approved"],[data-st="proposed"],[data-st="stale"]){background:var(--wb-card)}
 .uix-help ol{display:grid;gap:9px;margin:0;padding-inline-start:22px}
 .uix-dab{display:inline-block;inline-size:14px;block-size:14px;margin-inline-end:6px;border:1px solid var(--wb-edge);border-radius:4px;vertical-align:-2px}

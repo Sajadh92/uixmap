@@ -379,53 +379,6 @@
   }
   function header() {
     var nav = data.nav || {}, now = statusOf(board), at = board.at || board.changed;
-    var own = $('uix-own'), ctl = $('uix-ctl'), key = [document.documentElement.clientWidth, document.fonts ? document.fonts.status : '', data.project.barLang].join();
-    if (packed.key === key) return;
-    line.forEach(function (node) { ctl.append(node); });
-    ctl.hidden = false;
-    var seen = line.filter(function (node) { return !node.hidden; }), style = getComputedStyle(ctl), gap = parseFloat(style.columnGap) || 0;
-    var room = ctl.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-    var up = Array.prototype.filter.call(own.children, function (node) { return !node.hidden; }).map(wide);
-    var down = seen.map(function (node) { return longest(ctl, node); }), size = function (node) { return down[seen.indexOf(node)]; };
-    var order = filled(up, down, line.slice(0, steady).filter(function (node) { return !node.hidden; }).length, room, gap);
-    var plain = climb(up, down, room, gap), full = climb(up, order.map(function (place) { return down[place]; }), room, gap);
-    var ready = full.lines < plain.lines ? order.map(function (place) { return seen[place]; }) : seen, n = Math.min(full.lines, plain.lines) === plain.lines ? plain.n : full.n, at = 0;
-    Array.prototype.forEach.call(document.querySelectorAll('.uix-break'), function (node) { node.remove(); });
-    ready.forEach(function (node, place) {
-      node.dataset.most = size(node);
-      if (place < n) { own.append(node); return; }
-      /* A group that needs a new line at its longest starts there always, so it does not jump when the step changes. */
-      if (at && at + gap + size(node) > room) { ctl.append(el('i', { class: 'uix-break' })); at = 0; }
-      at += (at ? gap : 0) + size(node);
-      ctl.append(node);
-    });
-    packed.key = key;
-  }
-  function ruleText() {
-    var line = $('uix-rule'), rule = rules.filter(function (one) { return one.id === S.rule; })[0];
-    line.hidden = !rule;
-    if (!rule) return;
-    line.replaceChildren(el('b', { class: 'uix-code', text: rule.id }), ' ', el('span', { dir: 'auto', text: rule.text || '' }));
-    if (rule.why) line.append(' ', el('span', { dir: 'auto', text: word('why') + ' ' + rule.why }));
-    if (rule.try) line.append(' ', el('span', { dir: 'auto', text: word('tryIt') + ' ' + rule.try }));
-  }
-
-  function staleReason(stale) { return stale && typeof stale === 'object' ? stale.reason : stale; }
-  function statusLabel(entry) {
-    var text = bar('status.' + entry.effective), reason = entry.effective === 'stale' && staleReason(entry.stale);
-    return reason ? text + ' (' + bar('stale.' + reason) + ')' : text;
-  }
-  function statusOf(entry) { return { effective: entry.effective || entry.status || 'todo', stale: entry.stale }; }
-  function wasSeen() { return Boolean(board.seen && board.seen.build && board.seen.build === data.build); }
-  function nice(text) { return look.nice(text, data.project.barLang); }
-  function logo() {
-    var mark = data.project.logo, box = el('span', { class: 'uix-logo', 'aria-hidden': 'true' });
-    if (!mark) return null;
-    if (mark.svg) box.innerHTML = mark.svg; else box.append(el('img', { alt: '', srcset: mark.uri + ' 1x' }));
-    return box;
-  }
-  function header() {
-    var nav = data.nav || {}, now = statusOf(board), at = board.at || board.changed;
     var gear = el('button', { type: 'button', class: 'uix-gear', id: 'uix-gear', 'aria-expanded': 'false', 'aria-controls': 'uix-set' }, [icon('set'), el('span', { text: word('settings') })]);
     var own = $('uix-own') || el('div', { class: 'uix-own', id: 'uix-own' });
     var full = board.step + ' ' + board.title, said = statusLabel(now) + (at ? ', ' + nice(at) : '');
@@ -693,7 +646,7 @@
       rule: rule ? rule.demo : null };
   }
   /* The pages that UIX-Map draws itself also need what only the host knows, and the language and look of the reader. */
-  function extras() {
+  function forHost() {
     if (!FLUID) return undefined;
     return Object.assign({ ui: { lang: data.project.barLang, dir: data.project.barDir, theme: document.documentElement.dataset.ui } }, forFrames);
   }
@@ -701,7 +654,7 @@
     var frame = frames[id];
     if (!frame || !frame.ready) return;
     frame.iframe.contentWindow.postMessage({ uix: 1, type: 'render', turn: turn, fast: Boolean(fast),
-      ctx: context(frame.device, view), host: FLUID ? Object.assign({ holds: true }, extras()) : undefined }, '*');
+      ctx: context(frame.device, view), host: FLUID ? Object.assign({ holds: true }, forHost()) : undefined }, '*');
   }
   function sendAll(view, fast) {
     turn += 1;
@@ -1234,7 +1187,7 @@
         var one = list.filter(function (row) { return row.iframe.contentWindow === from; })[0];
         if (!one) return false;
         if (message.type === 'ready') {
-          from.postMessage({ uix: 1, type: 'render', turn: 0, fast: true, ctx: context(one.device, one.view), host: extras() }, '*');
+          from.postMessage({ uix: 1, type: 'render', turn: 0, fast: true, ctx: context(one.device, one.view), host: forHost() }, '*');
         } else if (message.type === 'edges') {
           tint(one.shell, message);
         } else if (message.type === 'open') {

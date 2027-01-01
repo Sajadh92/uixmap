@@ -555,8 +555,13 @@ class Content:
         return pages
 
     def _components(self):
-        found = []
-        for name in sorted(set(self.own.get("components") or [])):
+        """The components the board names, and the ones that those draw themselves."""
+        found, asked = [], [str(name) for name in self.own.get("components") or []]
+        for name in asked:              # grows while it runs
+            source = "components/%s/component.js" % name
+            inner = re.findall(r"""\.c\(\s*['"]([a-z0-9-]+)['"]""", self.reader.text(source)) if self.reader.exists(source) else []
+            asked += [one for one in dict.fromkeys(inner) if one not in asked and self.reader.exists("components/%s/component.js" % one)]
+        for name in sorted(set(asked)):
             folder = "components/" + str(name)
             if not self.reader.exists(folder + "/component.js"):
                 self._fault(self.folder + "/board.json", 'Component "%s" has no file %s/component.js.' % (name, folder))

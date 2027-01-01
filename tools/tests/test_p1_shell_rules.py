@@ -238,6 +238,17 @@ class ShellObeysTheRules(unittest.TestCase):
         self.assertIn("follow()", change)
 
 
+class TheCodeOfTheShell(unittest.TestCase):
+    def test_no_function_is_written_twice_in_one_file(self):
+        """The later one wins without a word, and the head of a board once said [object Object]."""
+        for name, text in SCRIPTS.items():
+            names = re.findall(r"^  function (\w+)\(", text, re.M)
+            self.assertEqual(sorted({one for one in names if names.count(one) > 1}), [], name)
+
+    def test_a_value_of_the_code_on_a_page_is_reported(self):
+        self.assertIn("codeWord(node, out)", SCRIPTS["selfcheck.js"])
+
+
 class OneOfAKind(unittest.TestCase):
     """What a project with few things shows: no half row left empty, and no line turned around by a code in it."""
 
