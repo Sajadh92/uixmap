@@ -192,6 +192,5 @@ Then `build.py build --all` and `check.py`.
 | C17 | Touch size of 24 or more, and known words | Use the words of these files for status, data set, theme kind and motion level |
 | C18 | No text without a key | `ctx.t("key")`, `{{t:key}}` or `@key`. `data-fixed` on a part that is the same in every language, such as the names of parts and states on the components board. A warning: a title or label in `props` with no `@` |
 | C19 | Texts speak as the voice card says | No word of `avoid` in `data/voice.json`, a card for each language: `texts.md` |
-| C20 | The boards speak one language at a time | `spoken.py missing` lists every text of the project that lacks a board language, `spoken.py add --from` takes the filled list: `texts.md` |
 
-`R:...` comes from `rules.py check`: `project-rules.md`. `B..` comes from `baseboards.py` and `K..` from `backend.py`: `gates.md` and `backend.md`.
+`C20` comes from the build: a text of the project with no words in a language the boards speak. `spoken.py missing` lists them: `texts.md`, section 5. `R:...` comes from `rules.py check`: `project-rules.md`. `B..` comes from `baseboards.py` and `K..` from `backend.py`: `gates.md` and `backend.md`.

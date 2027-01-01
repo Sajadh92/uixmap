@@ -44,9 +44,11 @@ class TheWords(unittest.TestCase):
 
     def test_a_language_is_offered_when_the_product_or_the_owner_speaks_it(self):
         config = lambda first, langs, **more: {"project": dict({"barLang": first}, **more), "langs": [{"id": one} for one in langs]}
-        self.assertEqual(spoken.offered(config("en", ["en"]), {}), ["en"])
-        self.assertEqual(spoken.offered(config("ar", ["ar", "en-US"]), {}), ["ar", "en"])
-        self.assertEqual(spoken.offered(config("en", ["tr"], barLangs=["ar"]), {}), ["en", "ar"])
+        self.assertEqual(spoken.wanted(config("en", ["en"])), ["en"])
+        self.assertEqual(spoken.wanted(config("ar", ["ar", "en-US"])), ["ar", "en"])
+        self.assertEqual(spoken.wanted(config("en", ["tr"], barLangs=["ar"])), ["en", "ar"])
+        self.assertEqual(spoken.offered(config("ar", ["ar", "en"]), {}), ["ar"])
+        self.assertEqual(spoken.offered(config("ar", ["ar", "en"]), {"a": {"en": "b"}}), ["ar", "en"])
 
     def test_the_page_and_the_build_leave_the_same_things_alone(self):
         with open(os.path.join(ROOT, "templates", "engine", "shell", "look.js"), encoding="utf-8") as fh:
@@ -72,10 +74,16 @@ class TheBoards(unittest.TestCase):
     def build(self):
         return helpers.run("build", "build", "--all", "--project", self.tmp)
 
-    def test_a_text_in_one_language_is_an_error_until_its_words_are_there(self):
+    def test_a_second_language_comes_with_its_first_words_and_then_needs_them_all(self):
         code, out, err = self.build()
-        self.assertIn("C20", out + err)
-        self.assertIn(LINE, out + err)
+        import build
+        told = lambda: [(f.level, f.check) for f in spoken.silent(build.Source(self.project).config, spoken.table(self.project), "x")]
+        self.assertEqual(told(), [("warning", "C20")])
+        self.assertNotIn(LINE, out + err)
+        spoken.add(self.project, {"x": {"en": "y"}})
+        self.assertEqual(told(), [])
+        code, out, err = self.build()
+        self.assertIn('C20 error data/words.json No words in "en" for: ' + LINE, out + err)
         rows = spoken.missing(self.project)
         self.assertIn(LINE, rows)
         self.assertGreater(spoken.add(self.project, {text: {lang: ("The %d" % n if lang == "en" else "اسم") for lang in row} for n, (text, row) in enumerate(rows.items())}), 0)

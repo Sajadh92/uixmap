@@ -110,7 +110,7 @@
     return parts.length === 2 && mine.length === 1 ? mine[0] : name;
   }
   /* The words of the project in the language of the reader: data.words[language][text], written by the build (spoken.py has the same list). */
-  var SILENT = /^(?:langs|values|strings|data|pages|bar|bars|frameDoc|uri|svg|logos?|fonts|report|wrong|right|word|file|path|url|id|key|endpoint|token|props|html|media|frame|en|ar)$/;
+  var SILENT = /^(?:langs|values|strings|data|pages|bar|bars|frameDoc|uri|svg|logos?|fonts|report|warnings|native|wrong|right|word|file|path|url|id|key|endpoint|token|props|html|media|frame|en|ar)$/;
   function spoken(value, words) {
     if (!words || !value || typeof value !== 'object') return;
     Object.keys(value).forEach(function (key) {

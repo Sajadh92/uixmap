@@ -199,6 +199,7 @@ class Source:
         self.boards = self._rows("boards.json", "boards")
         known = {row["label"]: row.get("labels") for row in uixlib.read_json(os.path.join(uixlib.data_dir(), "viewports.json"))["devices"]}
         self.devices = [dict(row, labels=known[row["label"]]) if "labels" not in row and known.get(row.get("label")) else row for row in self._rows("data/viewports.json", "devices")]
+        self.words = spoken.table(project)
         self.by_id = {}
         files = set()
         for board in self.boards:
@@ -455,7 +456,7 @@ class Content:
         """The words of the project in the other languages of the boards. They are no part of an approval: what they say was approved."""
         self.around.update((spoken.FILE, spoken.FILE + "/?"))
         words = self._json(spoken.FILE).get("words") or {}
-        self.findings += [spoken.finding(text, lang, self.id) for text, lang in spoken.lost([self.data, self._drawn()], words, list(self.bars), self.bar_lang)]
+        self.findings += [spoken.finding(text, lang, self.id, bool(words)) for text, lang in spoken.lost([self.data, self._drawn()], words, list(self.bars), self.bar_lang)]
         return words
 
     def _drawn(self):
@@ -482,7 +483,7 @@ class Content:
         """The words of the board page in the language of the project. The reader may pick any other one of self.bars."""
         lang = self.source.config["project"].get("barLang") or "en"
         self.bar_lang, self.bars = lang, {}
-        for one in sorted(spoken.offered(self.source.config, {}), key=lambda one: one == lang):
+        for one in sorted(spoken.offered(self.source.config, self.source.words), key=lambda one: one == lang):
             bar = json.loads(asset(self.reader, "shell/bar.en.json"))
             if one != "en" and os.path.isfile(os.path.join(uixlib.assets_dir(), "shell", "bar.%s.json" % one)):
                 bar.update(json.loads(asset(self.reader, "shell/bar.%s.json" % one)))
@@ -2087,6 +2088,7 @@ def _run(project, only, every, dirty_only, discard_edits):
         home = next((b["id"] for b in source.boards if b["kind"] == "index"), None)
         if home in scope and not source.demo:
             findings += uixlib.for_later(project, [spoken.finding(text, lang, home) for text, lang in start.lost(project)])
+            findings += spoken.silent(source.config, source.words, home)
 
     # The Index shows all boards, so it is looked at in every build that may write it.
     index = next((b["id"] for b in source.boards if b["kind"] == "index"), None)

@@ -506,16 +506,16 @@ def rows(project, totals=None):
     return [row for row, _ in Start(project).all(totals)]
 
 
-def _pages(project, totals=None):
+def _pages(project, totals=None, langs=None):
     """{language: {id: (row, page)}} in the languages of the boards, each page with the words of the project in its language."""
     config, words = _json(project, "board.config.json"), spoken.table(project)
-    return {lang: {row["id"]: (row, spoken.say(page, words, lang) if page else page) for row, page in Start(project, lang).all(totals)} for lang in spoken.offered(config, words)}
+    return {lang: {row["id"]: (row, spoken.say(page, words, lang) if page else page) for row, page in Start(project, lang).all(totals)} for lang in langs or spoken.offered(config, words)}
 
 
-def lost(project):
+def lost(project, langs=None):
     """[(text, language)]: what would stand on these pages in the wrong language."""
     first = (_json(project, "board.config.json").get("project") or {}).get("barLang") or "en"
-    return list(dict.fromkeys(pair for lang, pages in _pages(project).items() for _, page in pages.values() if page for pair in spoken.lost(page, {}, [lang], first)))
+    return list(dict.fromkeys(pair for lang, pages in _pages(project, langs=langs).items() for _, page in pages.values() if page for pair in spoken.lost(page, {}, [lang], first)))
 
 
 def write(project, shell, nav, totals=None):

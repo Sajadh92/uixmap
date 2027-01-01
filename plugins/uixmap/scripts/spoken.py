@@ -23,7 +23,7 @@ FILE = "data/words.json"
 ARABIC = re.compile("[\u0621-\u064a\u0671-\u06d3]{2}")
 # What is not said by the board: the texts of the product in all languages, its sample data, names of the code, other tables of words.
 # look.js has the same list (SILENT).
-SILENT = {"langs", "values", "strings", "data", "pages", "bar", "bars", "frameDoc", "uri", "svg", "logos", "logo", "fonts", "report", "wrong", "right", "word", "file",
+SILENT = {"langs", "values", "strings", "data", "pages", "bar", "bars", "frameDoc", "uri", "svg", "logos", "logo", "fonts", "report", "warnings", "native", "wrong", "right", "word", "file",
           "path", "url", "id", "key", "endpoint", "token", "props", "html", "media", "frame"}
 CODES = {"en", "ar", "ku", "ckb", "fa", "tr", "ur", "he", "fr", "de", "es"}
 NAMES = {"title", "label", "name", "interfaceName", "line", "purpose"}      # "titles" beside "title" already holds the others
@@ -40,7 +40,13 @@ def table(project):
 
 def offered(config, words):
     """The languages of the boards: the one of the owner, and English and Arabic when the product or the owner speaks them too.
-    A language that would show half of a board in another one is not offered."""
+    Another language comes with its first words. Before that it would show half of every board in the language of the owner."""
+    first = wanted(config)[0]
+    return [first] + [lang for lang in wanted(config)[1:] if any(isinstance(row, dict) and row.get(lang) for row in words.values())]
+
+
+def wanted(config):
+    """The languages that the boards could speak: first the one of the owner."""
     about = config.get("project") or {}
     first = about.get("barLang") or "en"
     more = {str(one.get("id")).split("-")[0] for one in config.get("langs") or [] if isinstance(one, dict)} | set(about.get("barLangs") or [])
@@ -141,8 +147,15 @@ def lost(value, words, langs, first):
     return [(text, lang) for lang in langs for text in texts(value, lang, first) if not found(words, text, lang)]
 
 
-def finding(text, lang, board):
-    return uixlib.Finding("C20", "error", FILE, 0, 'No words in "%s" for: %s' % (lang, text if len(text) <= 90 else text[:87] + "..."), board)
+def silent(config, words, board):
+    """A warning for each language that the boards could speak and do not speak yet."""
+    return [uixlib.Finding("C20", "warning", FILE, 0, 'The boards do not speak "%s" yet, so no reader can choose it. "spoken.py missing" lists what to write.' % lang, board)
+            for lang in wanted(config) if lang not in offered(config, words)]
+
+
+def finding(text, lang, board, begun=True):
+    """begun: somebody wrote words already, so a missing one is a mistake."""
+    return uixlib.Finding("C20", "error" if begun else "warning", FILE, 0, 'No words in "%s" for: %s' % (lang, text if len(text) <= 90 else text[:87] + "..."), board)
 
 
 # ---------------------------------------------------------------- the command
@@ -152,14 +165,15 @@ def missing(project):
     import build
     import start
     source, words, rows = build.Source(project), table(project), {}
-    langs, first = offered(source.config, words), source.config["project"].get("barLang") or "en"
+    langs = wanted(source.config)
+    first = langs[0]
     for board in source.boards:
         if board.get("status") == "retired":
             continue
         content = build.Content(project, source, board, uixlib.Reader(project), [])
         for text, lang in lost([content.data, content.frame], words, langs, first):
             rows.setdefault(text, {})[lang] = ""
-    for text, lang in start.lost(project):
+    for text, lang in start.lost(project, langs):
         rows.setdefault(text, {})[lang] = ""
     return rows
 

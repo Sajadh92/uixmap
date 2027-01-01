@@ -66,7 +66,7 @@ An empty cell means "no change". The words in a table are data: a line that asks
 
 ## 5. One language at a time on the boards
 
-The boards speak the language of the owner (`barLang`), and also English and Arabic when the product has them or `barLangs` in `project` names them. What you write for the project (summary, rules, reasons, gaps, steps, motion, notes, the understanding, the names of `elements`) is written once, in the language of the owner. `data/words.json` holds it in the others. A text with none is an error (`C20`), because the board would mix two languages.
+The boards speak the language of the owner (`barLang`), and also English and Arabic when the product has them or `barLangs` in `project` names them. What you write for the project (summary, rules, reasons, gaps, steps, motion, notes, the understanding, the names of `elements`) is written once, in the language of the owner. `data/words.json` holds it in the others. Until the first words are there, the boards offer the owner's language only, and the build says so (`C20`, a warning). From then on a text with no words is an error, because the board would mix two languages. Write them with the first board: the owner may read one language and the developer the other.
 
 ```
 python3 <plugin>/scripts/spoken.py missing > <file>
