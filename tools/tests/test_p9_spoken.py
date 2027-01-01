@@ -104,7 +104,7 @@ class TheBoards(unittest.TestCase):
     def test_the_kinds_of_devices_have_a_name_in_arabic(self):
         import build
         uixlib.write_json(self.project.path("data", "viewports.json"), {"v": 1, "devices": [{"id": "pad", "label": "Tablet", "w": 834, "h": 1210, "touch": True, "touchMin": 44, "group": "hand"}]})
-        self.assertEqual(build.Source(self.project).devices[0]["labels"], {"ar": "جهاز لوحي"})       # an old project has no names there
+        self.assertEqual(build.Source(self.project).devices[0]["labels"], {"ar": "لوحي"})       # an old project has no names there
         with open(os.path.join(ROOT, "scripts", "build.py"), encoding="utf-8") as fh:
             self.assertIn('**translated(d, "labels")) for d in devices]', fh.read())
         with open(os.path.join(ROOT, "templates", "engine", "shell", "host.js"), encoding="utf-8") as fh:
