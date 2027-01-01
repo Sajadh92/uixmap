@@ -484,7 +484,7 @@ def render(row, shell, nav, pages):
             "nav": dict(nav, first=[mine(one) for one in nav["first"]], boards=[mine(one) for one in nav["boards"]]), "pages": lift(pages), "media": media}
     folder = os.path.join(uixlib.assets_dir(), "shell")
     ours = lambda *names: "\n".join(_text(os.path.join(folder, name)) for name in names)
-    fill = {"CSS": ours("font.css", "look.css", "shell.css", "doc.css"), "LOOK": ours("look.js", "devices.js", "panel.js"), "PAGE": ours("selfcheck.js", "doc.js"), "DATA": uixlib.script_json(data)}
+    fill = {"CSS": ours("font.css", "look.css", "shell.css", "doc.css"), "LOOK": ours("look.js", "read.js", "devices.js", "panel.js"), "PAGE": ours("selfcheck.js", "doc.js"), "DATA": uixlib.script_json(data)}
     return re.sub(r"__UIXDOC_(CSS|LOOK|PAGE|DATA)__", lambda m: fill[m.group(1)], ours("doc.html"))
 
 

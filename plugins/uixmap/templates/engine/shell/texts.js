@@ -130,15 +130,15 @@
     var used = {}, places = 0;
     every.forEach(function (one) { one.rows.forEach(function (row) { used[row.key] = true; places += 1; }); });
     var total = Object.keys(used).length;
-    /* The look of a filter row is the one of every board: the name of the group stands in its border. */
+    /* The look of a filter row is the one of every board: its name stands in its border. They stay in the line of the section head while the table moves (BD58). */
     var group = function (name, list, on, total) {
-      return el('div', { class: 'grp' }, [el('span', { 'aria-hidden': 'true', text: w(name) }), look.chips(list, { key: 'texts-' + name, all: w('all'), total: total, clear: w('clear'), name: w(name), count: function (n, m) { return w('some', { n: n, m: m }); } }, on, function (now) {
+      return look.chips(list, { key: 'texts-' + name, all: w('all'), total: total, clear: w('clear'), name: w(name), count: function (n, m) { return w('some', { n: n, m: m }); } }, on, function (now) {
         if (place.childElementCount) draw();
         if (total === undefined) return [now.length || list.length, list.length];
         var held = {};
         every.forEach(function (one) { if (!now.length || now.indexOf(one.id) !== -1) one.rows.forEach(function (row) { held[row.key] = true; }); });
         return [Object.keys(held).length, total];
-      })]);
+      });
     };
     var make = function () {
       var now = chosen();
@@ -165,7 +165,7 @@
     if (langs.length > 1) rowsOf.push(group('languages', langs.map(function (one) { return { id: one.id, label: one.label }; }), langsOn));
     if (whole && every.length > 1) rowsOf.push(group('boards', every.map(function (one) { return { id: one.id, label: (one.step === undefined ? '' : one.step + ' ') + one.title, n: one.rows.length }; }), boardsOn, total));
     draw();
-    return [el('div', { class: 'uix-export' }, rowsOf.concat(bar)), place];
+    return [rowsOf.length ? el('div', { class: 'uix-own-rows' }, rowsOf) : null, el('div', { class: 'uix-export' }, [bar]), place].filter(Boolean);
   }
 
   window.UIXTEXTS = { body: body, csv: csv, boardsOf: boardsOf };

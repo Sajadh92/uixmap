@@ -181,7 +181,7 @@
   /* A figure of the head, and the list of all rules, lead to a part of the explanation: board.html#rules. */
   function toRules() {
     var id = { '#rules': 'method', '#new': 'owner', '#waits': 'waits' }[location.hash], part = id && document.getElementById('uix-part-' + id);
-    if (part) { window.UIXSPEC.only([]); part.scrollIntoView(); }
+    if (part) window.UIXSPEC.reach(part, true);
   }
   function fromAddress() {
     var wanted = new URLSearchParams(location.hash.slice(1)), screen = wanted.get('s');
@@ -700,7 +700,7 @@
     var frame = frames[id];
     if (!frame || !frame.ready) return;
     frame.iframe.contentWindow.postMessage({ uix: 1, type: 'render', turn: turn, fast: Boolean(fast),
-      ctx: context(frame.device, view), host: extras() }, '*');
+      ctx: context(frame.device, view), host: FLUID ? Object.assign({ holds: true }, extras()) : undefined }, '*');
   }
   function sendAll(view, fast) {
     turn += 1;
@@ -778,7 +778,7 @@
     var close = el('button', { type: 'button', 'aria-label': word('unmark'), title: word('unmark') }, [icon('close')]);
     var again = el('button', { type: 'button' }, [icon('up'), word('toText')]), old = spot.back;
     close.addEventListener('click', function () { dropSpot(); if (old) old(); });
-    again.addEventListener('click', function () { dropSpot(); if (old) old('', true); });
+    again.addEventListener('click', function () { dropSpot(); if (!old) return; if (window.UIXBIG.on) window.UIXBIG.back(function () { old('', 'now'); }); else old('', true); });
     $('uix-spot').replaceChildren(el('div', { role: 'group', 'aria-label': [spot.code, spot.title].join(' ') }, [el('i', { dir: 'ltr', text: spot.code }), el('b', { dir: 'auto', text: spot.title }), old ? again : null, close]));
     $('uix-spot').hidden = false;
     placeSpot();
@@ -846,6 +846,8 @@
       S.scr = message.screen;
       S.st = message.state || (changed ? '' : S.st);
       render();
+    } else if (message.type === 'parts' && id === 'fluid') {
+      window.UIXREAD.parts($('uix-parts'), frames[id].iframe, message, function (on) { frames[id].iframe.contentWindow.postMessage({ uix: 1, type: 'parts', chosen: on }, '*'); });
     } else if (message.type === 'places') {
       window.UIXBIG.pins(id, message);
     } else if (message.type === 'where') {

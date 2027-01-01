@@ -10,12 +10,12 @@
       light: 'Light', dark: 'Dark', devices: 'Devices', devicesLead: 'Their order, and the model every board starts with. Drag by the dots or anywhere on the row, or use the arrows.',
       lands: 'Lands here', drag: 'Drag to its place', up: 'Move up', down: 'Move down', model: 'Default model', restore: 'Restore the order and models', moved: '{a} is now number {n}',
       start: 'Start', identity: 'Identity', shared: 'Shared parts', pages: 'Pages', all: 'All', clear: 'Clear choice', shown: '{n} of {m}', every: 'All boards are showing',
-      statuses: 'Choose the statuses to show', find: 'Find a board by name or number', none: 'No board has this name or status.', of: '{n} of {m}', approved: '{n} of {m} approved', menu: 'All boards', notStarted: 'Nothing is drawn yet' },
+      statuses: 'Choose the statuses to show', state: 'Status', find: 'Find a board by name or number', none: 'No board has this name or status.', of: '{n} of {m}', approved: '{n} of {m} approved', menu: 'All boards', notStarted: 'Nothing is drawn yet' },
     ar: { title: 'إعدادات اللوحات', close: 'أغلق', lead: 'تنطبق على كل اللوحات وتبقى محفوظة، ولا تغير تصميمك أبدا.', boards: 'اللوحات', lang: 'اللغة', theme: 'المظهر',
       light: 'فاتح', dark: 'داكن', devices: 'الأجهزة', devicesLead: 'ترتيبها، والجهاز الذي تبدأ به كل لوحة. اسحب من النقاط أو من أي مكان في السطر، أو استعمل الأسهم.',
       lands: 'ينزل هنا', drag: 'اسحبه إلى مكانه', up: 'قدّم', down: 'أخّر', model: 'الجهاز الافتراضي', restore: 'أعد الترتيب والأجهزة الأصلية', moved: 'الترتيب الجديد: {a} رقم {n}',
       start: 'البداية', identity: 'الهوية', shared: 'الأجزاء المشتركة', pages: 'الصفحات', all: 'الكل', clear: 'امسح الاختيار', shown: 'المعروض {n} من {m}', every: 'كل اللوحات معروضة',
-      statuses: 'اختر الحالات التي تظهر', find: 'ابحث عن لوحة بالاسم أو الرقم', none: 'لا توجد لوحة بهذا الاسم أو بهذه الحالة.', of: '{n} من {m}', approved: 'اعتُمد {n} من {m}', menu: 'كل اللوحات', notStarted: 'لم يُرسم شيء بعد' }
+      statuses: 'اختر الحالات التي تظهر', state: 'الحالة', find: 'ابحث عن لوحة بالاسم أو الرقم', none: 'لا توجد لوحة بهذا الاسم أو بهذه الحالة.', of: '{n} من {m}', approved: 'اعتُمد {n} من {m}', menu: 'كل اللوحات', notStarted: 'لم يُرسم شيء بعد' }
   };
   function host() { return window.UIXHOST; }
   function data() { return host().data; }
@@ -63,7 +63,7 @@
       draw(groups(left));
       return [left.length, boards.length];
     };
-    var bar = look.chips(rows, { key: state === list ? 'menu' : 'index', pin: state === list ? null : 'pin', all: w('all'), clear: w('clear'), name: w('statuses'), count: function (n, m) { return n === m ? w('every') : w('shown', { n: n, m: m }); } }, state.on, run);
+    var bar = look.chips(rows, { key: state === list ? 'menu' : 'index', pin: state === list ? null : 'pin', all: w('all'), clear: w('clear'), name: w('statuses'), short: w('state'), count: function (n, m) { return n === m ? w('every') : w('shown', { n: n, m: m }); } }, state.on, run);
     input.addEventListener('input', function () { state.text = input.value; bar.redraw(); });
     return el('div', { class: 'uix-find' }, [el('label', { class: 'uix-q' }, [icon('search'), input]), bar]);
   }

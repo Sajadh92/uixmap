@@ -181,7 +181,7 @@
     if (!both) box.querySelector('[data-way="' + next + '"]').focus({ preventScroll: true });
     return next === 'one' ? chosen.slice(-1) : chosen;
   }
-  /* What is chosen after a press on one choice. */
+  /* What is chosen after a press on one choice. Where a choice opens a section, "All" means every one of them by its name. */
   function taken(id, chosen, one, most) {
     if (!id) return [];
     if (one) return [id];
@@ -284,33 +284,44 @@
   }
 
   /* A row of filters. rows: [{id, label, n, st}]. Nothing chosen means that everything is shown.
-     words: {key: the name under which the way of choosing is kept, all, clear, name, count(shown, total), total: how many there are when one thing stands under several filters}.
-     changed(chosen) returns [shown, total]. The eye reads "12/40", and a screen reader hears the sentence of count(). */
-  function tally(said, now, words) { said.replaceChildren(el('span', { 'aria-hidden': 'true', class: 'uix-num', dir: 'ltr', text: now[0] + '/' + now[1] }), el('span', { class: 'uix-vh', text: words })); }
+     words: {key: the name under which the way of choosing is kept, all, clear, name: what a screen reader hears, short: the name on the edge, count(shown, total),
+     total: how many there are when one thing stands under several filters, opens: a choice opens its section, so nothing chosen means that all of them are closed (BD57)}.
+     changed(chosen) returns [shown, total]. The eye reads "12/40", and a screen reader hears the sentence of count().
+     The count and the X always stand there, so nothing moves when a choice is made: with nothing chosen the X is switched off (BD53). */
+  function tally(said, now, words) {
+    said.style.setProperty('--_w', String(now[1]).length * 2 + 1 + 'ch');
+    said.replaceChildren(el('span', { 'aria-hidden': 'true', class: 'uix-num', dir: 'ltr', text: now[0] + '/' + now[1] }), el('span', { class: 'uix-vh', text: words }));
+  }
+  function label(text) { return el('em', { 'aria-hidden': 'true', text: text }); }
   function chips(rows, words, chosen, changed) {
     var only = single(rows.length), key = words.key || words.name, one = function () { return only || alone(key); };
-    if (only && chosen.length > 1) chosen.length = 0;
+    var every = rows.map(function (row) { return row.id; }), whole = function () { return words.opens ? rows.length > 0 && chosen.length >= rows.length : !chosen.length; };
+    if (only && chosen.length > 1 && !whole()) chosen.length = 0;
     var said = el('span', { role: 'status' }), clear = el('button', { type: 'button', 'data-clear': true, 'aria-label': words.clear, title: words.clear }, [icon('close')]), end = el('p', {}, [said, clear]);
     var sum = rows.reduce(function (all, row) { return all === null || row.n === undefined ? null : all + Number(row.n); }, 0);
     var buttons = [el('button', { type: 'button', 'data-id': '' }, [words.all, sum === null ? null : el('small', { text: words.total === undefined ? sum : words.total })])].concat(rows.map(function (row) {
       return el('button', { type: 'button', 'data-id': row.id, 'data-st': row.st }, [row.st ? mark(row.st, undefined, words.pin) : null, el('span', { dir: 'auto', text: row.label }), row.n === undefined ? null : el('small', { text: row.n })]);
     }));
-    var box = el('div', { class: 'uix-chips', 'aria-label': words.name }, [el('div', { class: 'uix-rail' }, [el('div', { class: 'uix-run', 'data-scroll-x': 'ok' }, buttons)]), only ? null : end, only ? null : way(key, document.documentElement.lang)]);
+    var box = el('div', { class: 'uix-chips', 'aria-label': words.name, 'data-opens': words.opens }, [label(words.short || words.name), el('div', { class: 'uix-rail' }, [el('div', { class: 'uix-run', 'data-scroll-x': 'ok' }, buttons)]), only ? null : end, only ? null : way(key, document.documentElement.lang)]);
     var draw = function () {
-      if (one() && chosen.length > 1) chosen.splice(0, chosen.length - 1);
+      if (one() && chosen.length > 1 && !whole()) chosen.splice(0, chosen.length - 1);
       var now = changed(chosen);
       box.setAttribute('role', one() ? 'radiogroup' : 'group');
-      buttons.forEach(function (button) { press(button, button.dataset.id ? chosen.indexOf(button.dataset.id) !== -1 : !chosen.length, one()); });
-      clear.hidden = !chosen.length;
-      end.hidden = !chosen.length && now[0] === now[1];
+      buttons.forEach(function (button) { press(button, button.dataset.id ? chosen.indexOf(button.dataset.id) !== -1 && !(words.opens && whole()) : whole(), one()); });
+      if (one() && !chosen.length && words.opens) buttons[0].tabIndex = 0;      /* nothing is open, and the keyboard still needs a way in */
+      clear.disabled = !chosen.length;
       tally(said, now, words.count(now[0], now[1]));
     };
     box.addEventListener('click', function (event) {
       var button = event.target.closest('button');
       if (!button) return;
-      chosen.splice.apply(chosen, [0, chosen.length].concat(button.dataset.way ? turn(button, chosen) : taken(button.dataset.id, chosen, one(), rows.length)));
+      var was = words.opens && whole() && !button.dataset.way ? [] : chosen, id = button.dataset.id;
+      var next = button.dataset.way ? turn(button, whole() && words.opens ? [] : chosen) : words.opens && id === '' ? every : words.opens && id ? taken(id, was, one(), 0) : taken(id, was, one(), rows.length);
+      if (button.dataset.way && words.opens && whole()) next = every.slice();
+      chosen.splice.apply(chosen, [0, chosen.length].concat(next));
       draw();
-      if (button === clear) buttons[0].focus();
+      if (button === clear) buttons[0].focus({ preventScroll: true });
+      if (words.opened && id && chosen.indexOf(id) !== -1) words.opened(id);
     });
     box.redraw = draw;
     draw();
@@ -408,5 +419,5 @@
     panel.style.transition = '';
   }
 
-  window.UIXLOOK = { el: el, from: from, lead: lead, longest: longest, same: same, gear: gear, foot: foot, nice: nice, rename: rename, gather: gather, notice: notice, mark: mark, icon: icon, wave: wave, fold: fold, head: head, chips: chips, tally: tally, single: single, alone: alone, way: way, turn: turn, taken: taken, press: press, partOf: partOf, lay: lay, layAll: layAll };
+  window.UIXLOOK = { el: el, from: from, lead: lead, longest: longest, same: same, gear: gear, foot: foot, nice: nice, rename: rename, gather: gather, notice: notice, mark: mark, icon: icon, wave: wave, fold: fold, head: head, chips: chips, label: label, tally: tally, single: single, alone: alone, way: way, turn: turn, taken: taken, press: press, partOf: partOf, lay: lay, layAll: layAll };
 })();

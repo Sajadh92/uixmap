@@ -5,7 +5,7 @@
 
   var WORDS = {
     en: { waits: 'Waits for you', waitsLead: 'Each of these needs a word from you, or somebody has to fix it.', waitRule: 'A new rule, approved with this board.', waitAsk: 'A question about a rule.', waitException: 'An exception that is not approved.', waitGap: 'Missing in the backend.',
-      spec: 'The full text', lead: 'Every point says what happens, why, and where to see it.', parts: 'Choose the parts to show', all: 'All', clear: 'Clear choice', count: '{n} of {m} shown', every: 'Everything is showing',
+      spec: 'The full text', lead: 'Every point says what happens, why, and where to see it.', parts: 'Choose the sections to open', sections: 'Sections', all: 'All', clear: 'Clear choice', count: '{n} of {m} shown', every: 'Everything is showing',
       points_one: '1 point', points_other: '{n} points', see: 'See it on the screen', figures: 'Figures', never: 'Never', everyone: 'For everyone', server: 'Server', empty: 'Nothing is written for: {n}',
       s_owner: 'Your words', s_project: 'From the project', s_rule: 'UIX-Map rule {n}', s_proposed: 'Proposed, waiting for you', s_agreed: 'Proposed, you approved', s_missing: 'Missing in the backend',
       contents: 'What is on this board', owner: 'Rules of the owner', ownerLead: 'This list wins over every other rule.', method: 'Design rules used',
@@ -32,7 +32,7 @@
       gap: 'Gap', asks: 'What it needs', priority: 'Priority', issue: 'Issue', noIssue: 'none', closed: 'closed',
       high: 'high', medium: 'medium', low: 'low' },
     ar: { waits: 'ينتظرك', waitsLead: 'كل نقطة هنا تحتاج كلمة منك، أو يجب أن يصلحها أحد.', waitRule: 'قاعدة جديدة، تُعتمد مع هذه اللوحة.', waitAsk: 'سؤال عن قاعدة.', waitException: 'استثناء لم يُعتمد.', waitGap: 'ناقص في الخادم.',
-      spec: 'الشرح الكامل', lead: 'كل نقطة تقول ماذا يحدث، ولماذا، وأين تراها.', parts: 'اختر الأقسام التي تظهر', all: 'الكل', clear: 'امسح الاختيار', count: 'المعروض {n} من {m}', every: 'كل الأقسام معروضة',
+      spec: 'الشرح الكامل', lead: 'كل نقطة تقول ماذا يحدث، ولماذا، وأين تراها.', parts: 'اختر الأقسام التي تُفتح', sections: 'الأقسام', all: 'الكل', clear: 'امسح الاختيار', count: 'المعروض {n} من {m}', every: 'كل الأقسام معروضة',
       points_one: 'نقطة واحدة', points_two: 'نقطتان', points_few: '{n} نقاط', points_other: '{n} نقطة', see: 'شاهدها على الشاشة', figures: 'الأرقام', never: 'لا يحدث', everyone: 'للجميع', server: 'الخادم', empty: 'لم يُكتب شيء عن: {n}',
       s_owner: 'كلامك', s_project: 'من المشروع', s_rule: 'قاعدة UIX-Map رقم {n}', s_proposed: 'اقتراح ينتظر موافقتك', s_agreed: 'اقتراح وافقت عليه', s_missing: 'ناقص في الخادم',
       contents: 'ما الموجود في هذه اللوحة', owner: 'قواعد صاحب المشروع', ownerLead: 'هذه القائمة تغلب كل قاعدة أخرى.', method: 'قواعد التصميم المستخدمة',
@@ -70,7 +70,7 @@
     return at.getFullYear() + '-' + two(at.getMonth() + 1) + '-' + two(at.getDate()) + ' ' + two(at.getHours()) + ':' + two(at.getMinutes());
   }
 
-  var look = window.UIXLOOK, el = look.el;
+  var look = window.UIXLOOK, el = look.el, read = window.UIXREAD;
   function plain(value) {
     if (value === null || value === undefined) return '';
     if (Array.isArray(value)) return value.map(plain).filter(Boolean).join(', ');
@@ -120,7 +120,7 @@
     points.push(point);
     var go = function (box, button) {
       window.UIXHOST.see({ code: name.code, title: name.title, show: show, back: function (missing, home) {
-        if (home) box.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        if (home) { reach(box); read.came(box, home === 'now'); } else if (missing) read.came(box, 'stay');
         button.focus({ preventScroll: true });
         if (missing) { button.after(el('small', { class: 'uix-gone', role: 'alert', text: missing })); setTimeout(function () { var old = box.querySelector('.uix-gone'); if (old) old.remove(); }, 4000); }
       } });
@@ -237,7 +237,7 @@
     if (!rows.length) return [];
     return [cards(rows.map(function (row) {
       var to = el('a', { href: '#uix-part-' + row[4], text: w(row[4]) });
-      to.addEventListener('click', function () { only([]); });
+      to.addEventListener('click', function (event) { event.preventDefault(); reach(to.hash.slice(1), true); });
       return card({ code: row[0], title: row[1], body: row[3] ? [plain(row[3])] : [], foot: el('span', {}, [w(row[2]) + ' ', to]) });
     }))];
   }
@@ -353,11 +353,8 @@
     if ((data.screens || []).length || ['sizes', 'behaviour', 'motion', 'access', 'api', 'gaps'].indexOf(key) === -1) return true;
     return ['behaviour', 'motion', 'access'].indexOf(key) !== -1 && ((data.spec || {})[key] || []).length > 0;
   }
-  function section(id, title, lead, body, n) {
-    return el('section', { class: 'uix-sec', id: 'uix-part-' + id, 'aria-labelledby': 'uix-part-' + id + '-h' }, [el('header', {}, [el('div', {}, [el('h2', { id: 'uix-part-' + id + '-h', dir: 'auto', text: title }), lead ? el('p', { dir: 'auto', text: lead }) : null]),
-      n ? el('small', { text: count(n) }) : null])].concat(body));
-  }
-  var chosen = [], filters = null;
+  function section(id, title, lead, body, n) { return read.leaf({ node: 'uix-part-' + id, title: title, lead: lead, small: n ? count(n) : '', body: body }); }
+  var chosen = null, list = null;
   function show(given, bar) {
     points = [];
     data = given;
@@ -371,23 +368,39 @@
       var body = part[2](data, rules);
       if (body.length) add(part[0], w(part[0]), part[1] ? w(part[1]) : '', body); else empty.push(w(part[0]));
     });
+    /* Every section starts closed, so the whole text is first a list of its names. What is the point of the board itself, or stands alone, is open. */
+    if (!chosen) chosen = rows.length === 1 || data.board.kind === 'texts' ? [(rows.filter(function (row) { return row.id === 'texts'; })[0] || rows[0] || {}).id] : [];
     chosen = chosen.filter(function (id) { return rows.some(function (row) { return row.id === id; }); });
-    var bars = look.chips(rows, { key: 'text', all: w('all'), clear: w('clear'), name: w('parts'), count: function (n, m) { return n === m ? w('every') : w('count').replace('{n}', n).replace('{m}', m); } }, chosen, function (on) {
+    var title = el('div', { class: 'uix-title' }, [el('div', {}, [el('h2', { id: 'uix-spec-h', text: w('spec') }), el('p', { text: w('lead') })])]);
+    list = read.sections(rows, { key: 'text', short: w('sections'), all: w('all'), clear: w('clear'), name: w('parts'), count: function (n, m) { return n === m ? w('every') : w('count').replace('{n}', n).replace('{m}', m); } }, chosen, title, function (on) {
       /* Points are counted as on the buttons. A part without a number turns the count into one of parts. */
       var left = 0, every = 0, points = rows.every(function (row) { return row.n !== undefined; }), worth = function (row) { return points ? Number(row.n) : 1; };
-      rows.forEach(function (row) { row.node.hidden = on.length > 0 && on.indexOf(row.id) === -1; every += worth(row); if (!row.node.hidden) left += worth(row); });
+      rows.forEach(function (row) { every += worth(row); if (on.indexOf(row.id) !== -1) left += worth(row); });
       return [left, every];
     });
-    filters = bars;
     box.setAttribute('aria-labelledby', 'uix-spec-h');
-    box.replaceChildren(el('div', { class: 'uix-title' }, [el('h2', { id: 'uix-spec-h', text: w('spec') }), el('p', { text: w('lead') })]), bars);
+    box.dataset.stack = '';
+    box.replaceChildren(title, rows.length > 1 ? list.bar : '');
     rows.forEach(function (row) { box.append(row.node); });
     if (empty.length) box.append(el('p', { class: 'uix-quiet', id: 'uix-empty', text: w('empty').replace('{n}', empty.join(', ')) }));
   }
   function intro(given) { data = given; var own = written(); return own ? own.intro : ''; }
 
-  /* Show these parts only. An empty list shows all of them. */
-  function only(ids) { if (filters) { chosen.splice.apply(chosen, [0, chosen.length].concat(ids)); filters.redraw(); } }
+  /* Opens the section that holds this place, and goes there when asked. to: an element or its id. */
+  function reach(to, move) {
+    var node = typeof to === 'string' ? document.getElementById(to) : to;
+    if (!node || !list) return null;
+    list.open(node);
+    if (move) { if (node.matches('.uix-sec')) read.go(node); else read.came(node.closest('tr,.uix-card') || node); }
+    return node;
+  }
+  /* A link to a place inside the text opens its section first. */
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest && event.target.closest('a[href^="#"]'), to = link && document.getElementById(decodeURIComponent(link.hash.slice(1)));
+    if (!to || !to.closest('.uix-leaf') || event.defaultPrevented) return;
+    event.preventDefault();
+    reach(to, true);
+  });
 
-  window.UIXSPEC = { show: show, intro: intro, only: only, fresh: fresh, waits: waits, points: function () { return points; } };
+  window.UIXSPEC = { show: show, intro: intro, reach: reach, fresh: fresh, waits: waits, points: function () { return points; } };
 })();

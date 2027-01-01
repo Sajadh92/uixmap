@@ -321,7 +321,7 @@
     var name = button.dataset.big;
     if (button.dataset.zoom) to(button.dataset.zoom === 'fit' ? 'fit' : Number(button.dataset.zoom) / 100);
     else if (button.dataset.point) open(Number(button.dataset.point));
-    else if (button.dataset.home) { var card = window.UIXSPEC.points()[button.dataset.home].box; host().drop(); list = false; after = function () { window.UIXSPEC.only([]); if (card) { card.scrollIntoView({ block: 'center', behavior: 'instant' }); card.tabIndex = -1; card.focus({ preventScroll: true }); } }; out(); }
+    else if (button.dataset.home) { var card = window.UIXSPEC.points()[button.dataset.home].box; host().drop(); list = false; after = function () { if (!card) return; window.UIXSPEC.reach(card); window.UIXREAD.came(card, true); card.tabIndex = -1; card.focus({ preventScroll: true }); }; out(); }
     else if (name === 'in' || name === 'out') step(name === 'in' ? 1 : -1);
     else if (name === 'leave') out();
     else if (name) {
@@ -336,7 +336,7 @@
   document.addEventListener('focusin', function (event) { if (event.target.classList && event.target.classList.contains('uix-now')) event.target.select(); });
   window.addEventListener('resize', function () { if (on) fit(); });
 
-  window.UIXBIG = { get on() { return on; }, fit: function () { return Boolean(on) && fit(); }, show: show, start: start, draw: function () { if (on) draw(); }, place: function () { if (on) fit(); }, hear: hear, leave: leave, pins: pins, with: function (file) { return on ? with_(file) : file; },
+  window.UIXBIG = { get on() { return on; }, fit: function () { return Boolean(on) && fit(); }, show: show, start: start, draw: function () { if (on) draw(); }, place: function () { if (on) fit(); }, hear: hear, leave: leave, pins: pins, back: function (run) { after = run; out(); }, with: function (file) { return on ? with_(file) : file; },
     reach: function (rect) {
       var box = section(), at = box.getBoundingClientRect();
       box.scrollLeft += rect.left + rect.width / 2 - at.left - box.clientWidth / 2;

@@ -47,10 +47,28 @@
       shown += part.hidden ? 0 : 1;
     });
     pair(page);
+    tell();
     var box = page.querySelector('.uix-chips[data-key="sections"]');
     if (!box) return;
     light(box, chosen, shown, all);
   }
+  /* On a board the row of the sections stands above the frame, where it can follow the reader, so the board hears what is here and where (BD58). */
+  function outside() { return Boolean(UIX.host && UIX.host.holds); }
+  function tell() {
+    var page = document.querySelector('.uix-fluid');
+    if (!page || !outside()) return;
+    var own = WORDS[page.lang] || WORDS.en, all = page.querySelectorAll('.uix-sec[data-part-id]');
+    window.parent.postMessage({ uix: 1, type: 'parts', name: own.name, all: own.all, clear: own.clear, count: own.count, chosen: chosen,
+      rows: Array.prototype.map.call(all, function (part) { return { id: part.dataset.partId, label: part.dataset.chip, n: part.dataset.n || undefined }; }),
+      heads: Array.prototype.filter.call(all, function (part) { return !part.hidden; }).map(function (part) { var box = part.getBoundingClientRect(); return { id: part.dataset.partId, title: part.querySelector('h2').textContent, top: box.top + window.scrollY, end: box.bottom + window.scrollY }; }) }, '*');
+  }
+  window.addEventListener('message', function (event) {
+    if (event.source !== window.parent || !event.data || event.data.uix !== 1 || event.data.type !== 'parts') return;
+    chosen = (event.data.chosen || []).map(String);
+    pick();
+    window.UIXLOOK.layAll(document);
+    tell();
+  });
   /* The row of choices of a page, the same as on every board: {key, act, lang, name, rows: [{id, label, n}], all, total, chosen}. */
   function row(given) {
     var html = UIX.html, look = window.UIXLOOK, own = WORDS[given.lang], only = look.single(given.rows.length), one = only || look.alone(given.key);
@@ -59,8 +77,8 @@
       return html`<button type="button" data-act="${given.act}" data-id="${id}"${UIX.raw(one ? ' role="radio" aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '"' : ' aria-pressed="' + on + '"')}><span>${label}</span>${n === undefined ? '' : html`<small>${n}</small>`}</button>`;
     }, way = look.way(given.key, given.lang);
     Array.prototype.forEach.call(way.children, function (two) { two.setAttribute('data-act', given.act); });
-    return html`<div class="uix-chips" data-key="${given.key}" role="${one ? 'radiogroup' : 'group'}" aria-label="${given.name}" data-count="${own.count}"><div class="uix-rail"><div class="uix-run" data-scroll-x="ok">${button('', given.all || own.all, given.total)}${given.rows.map(function (two) { return button(two.id, two.label, two.n); })}</div></div>${
-      only ? '' : html`<p hidden><span role="status"></span><button type="button" data-act="${given.act}" data-clear hidden aria-label="${own.clear}" title="${own.clear}">${UIX.raw(CLOSE)}</button></p>${UIX.raw(way.outerHTML)}`}</div>`;
+    return html`<div class="uix-chips" data-key="${given.key}" role="${one ? 'radiogroup' : 'group'}" aria-label="${given.name}" data-count="${own.count}">${UIX.raw(look.label(given.short || given.name).outerHTML)}<div class="uix-rail"><div class="uix-run" data-scroll-x="ok">${button('', given.all || own.all, given.total)}${given.rows.map(function (two) { return button(two.id, two.label, two.n); })}</div></div>${
+      only ? '' : html`<p><span role="status"></span><button type="button" data-act="${given.act}" data-clear disabled aria-label="${own.clear}" title="${own.clear}">${UIX.raw(CLOSE)}</button></p>${UIX.raw(way.outerHTML)}`}</div>`;
   }
   /* The row after a press: what is lit, how many are shown, and the X. */
   function light(box, chosen, shown, all) {
@@ -68,7 +86,7 @@
     box.setAttribute('role', one ? 'radiogroup' : 'group');
     box.querySelectorAll('[data-id]').forEach(function (button) { window.UIXLOOK.press(button, button.dataset.id ? chosen.indexOf(button.dataset.id) !== -1 : !chosen.length, one); });
     if (!end) return;
-    end.hidden = end.querySelector('[data-clear]').hidden = !chosen.length;
+    end.querySelector('[data-clear]').disabled = !chosen.length;
     window.UIXLOOK.tally(end.querySelector('[role="status"]'), [shown, all], fill(box.dataset.count, shown, all));
   }
   /* What is chosen after a press on any button of the row. */
@@ -95,11 +113,11 @@
     var html = UIX.html, say = given.say, own = WORDS[say.lang], blocks = given.blocks;
     return html`<main class="uix-ui uix-fluid t-${given.kind}-page" lang="${say.lang}" dir="${say.dir}">
       ${given.lead ? html`<p class="uix-page-lead">${given.lead}</p>` : ''}${given.tools || ''}
-      ${blocks.length > 1 ? row({ key: 'sections', act: 'uix-pick', lang: say.lang, name: own.name, chosen: [], rows: blocks.map(function (one) { return { id: one.id, label: one.chip || one.title, n: one.n }; }) }) : ''}
+      ${blocks.length > 1 && !outside() ? row({ key: 'sections', act: 'uix-pick', lang: say.lang, name: own.name, chosen: [], rows: blocks.map(function (one) { return { id: one.id, label: one.chip || one.title, n: one.n }; }) }) : ''}
       ${blocks.length ? '' : html`<p class="uix-none">${given.none || ''}</p>`}
       ${blocks.map(function (one) {
         var id = 't-' + given.kind + '-' + one.id;
-        return html`<section class="uix-sec" id="${id}" data-part-id="${one.id}"${one.short ? UIX.raw(' data-short') : ''} aria-labelledby="${id}-h"><header><div><h2 id="${id}-h">${one.code ? html`<span class="uix-no">${one.code}</span> ` : ''}${one.title}</h2>${one.lead ? html`<p>${one.lead}</p>` : ''}</div></header>${one.body}</section>`;
+        return html`<section class="uix-sec" id="${id}" data-part-id="${one.id}" data-chip="${one.chip || one.title}"${one.n === undefined ? '' : html` data-n="${one.n}"`}${one.short ? UIX.raw(' data-short') : ''} aria-labelledby="${id}-h"><header><div><h2 id="${id}-h">${one.code ? html`<span class="uix-no">${one.code}</span> ` : ''}${one.title}</h2>${one.lead ? html`<p>${one.lead}</p>` : ''}</div></header>${one.body}</section>`;
       })}</main>`;
   }
   /* A box that holds things of the project in its own font and colours. "ctx" gives the language and the theme. */
@@ -112,6 +130,7 @@
   if (window.MutationObserver && document.documentElement) {
     var ready = function () {
       new MutationObserver(function () { pick(); window.UIXLOOK.layAll(document); }).observe(document.body, { childList: true });
+      if (window.ResizeObserver) new ResizeObserver(tell).observe(document.body);
     };
     if (document.body) ready(); else document.addEventListener('DOMContentLoaded', ready);
   }

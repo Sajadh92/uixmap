@@ -103,7 +103,9 @@
 .uix-find:has(.uix-shape) .uix-chips{grid-row:2;grid-column:1/-1}
 .uix-shape .uix-ic{inline-size:15px;block-size:15px}
 @media (min-width:1600px){.uix-find:has(.uix-shape){grid-template-columns:minmax(240px,1fr) auto auto}.uix-find:has(.uix-shape) .uix-chips{grid-row:1;grid-column:2}}
-.uix-find .uix-chips{margin:0;padding:6px}
+.uix-find{padding-block-start:8px}
+.uix-find .uix-chips{margin:0}
+.uix-menu .uix-chips{--_on:var(--wb-card)}
 .uix-q{display:flex;align-items:center;gap:10px;min-block-size:48px;padding:0 14px;border:1.5px solid var(--wb-edge);border-radius:12px;background:var(--wb-card);color:var(--wb-muted)}
 .uix-q:focus-within{border-color:var(--wb-focus);outline:1px solid var(--wb-focus)}
 .uix-host .uix-q input{appearance:none;flex:1;inline-size:100%;min-block-size:44px;margin:0;padding:0;border:0;outline:0;background:none;color:var(--wb-fg);font:inherit;cursor:text}
@@ -410,6 +412,7 @@ div.uix-short b{color:var(--wb-muted);font-weight:450}
 .uix-dab{display:inline-block;inline-size:14px;block-size:14px;margin-inline-end:6px;border:1px solid var(--wb-edge);border-radius:4px;vertical-align:-2px}
 .uix-gone{margin-inline-start:8px;color:var(--wb-bad);font-size:13.5px}
 .uix-host[data-print] .uix-sec[hidden]{display:block}
+.uix-host[data-print] .uix-leaf-b[hidden]{block-size:auto;padding:20px 0 44px;content-visibility:visible}
 @media (max-width:1000px){
   .uix-map{flex-wrap:wrap}
   .uix-host .uix-part[data-wide]{flex:1 0 100%;margin-block-start:-19px}
@@ -427,7 +430,7 @@ div.uix-short b{color:var(--wb-muted);font-weight:450}
 
 /* Print view: the width of a sheet of paper, on the screen too */
 .uix-host[data-print]{max-inline-size:754px;margin-inline:auto}
-.uix-host[data-print] :is(.wb,.wl,.stage,.uix-skip,#uix-head,.uix-foot nav,.uix-chips,.uix-spot,.uix-menu,.uix-set){display:none}
+.uix-host[data-print] :is(.wb,.wl,.stage,.uix-skip,#uix-head,.uix-foot nav,.uix-chips,.uix-all,.uix-up,.uix-spot,.uix-menu,.uix-set){display:none}
 .uix-tools{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-block:12px 20px}
 .uix-paper h1{margin:0 0 8px;font-size:22px;line-height:1.35}
 .uix-facts{display:flex;flex-wrap:wrap;gap:6px 24px;margin:0 0 16px}

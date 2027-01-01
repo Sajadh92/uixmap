@@ -394,7 +394,7 @@ class Content:
         self.data = self._data()
         self.frame = self._frame()
         self.shell = {name: asset(reader, "shell/" + name) for name in (
-            "board.html", "frame.html", "font.css", "look.css", "shell.css", "filters.svg", "look.js", "devices.js", "host.js", "big.js", "texts.js", "spec.js", "panel.js",
+            "board.html", "frame.html", "font.css", "look.css", "shell.css", "filters.svg", "look.js", "read.js", "devices.js", "host.js", "big.js", "texts.js", "spec.js", "panel.js",
             "map.js", "frame.js", "selfcheck.js", "spot.js", "pages.js")}
         self.css = [self._text("tokens/tokens.css"), self._text("shell/base.css")]
         self.css += [self.shell["look.css"]] if self.kind in ENGINE_KINDS else []
@@ -1277,7 +1277,7 @@ def render(content, state):
         "TITLE": esc("%s · %s" % (name_in(data["board"], data["project"]["barLang"]), data["project"]["name"])),
         "BARLANG": esc(data["project"]["barLang"]), "BARDIR": data["project"]["barDir"],
         "SHELL_CSS": inline_css(shell["font.css"], shell["look.css"], shell["shell.css"]), "FILTERS": shell["filters.svg"],
-        "DATA": uixlib.script_json(data), "HOST_JS": inline_js(*(shell[n] for n in ("look.js", "selfcheck.js", "devices.js", "host.js", "big.js", "texts.js", "spec.js", "panel.js", "map.js")))})
+        "DATA": uixlib.script_json(data), "HOST_JS": inline_js(*(shell[n] for n in ("look.js", "read.js", "selfcheck.js", "devices.js", "host.js", "big.js", "texts.js", "spec.js", "panel.js", "map.js")))})
     body = re.sub(r"\A\s*<!doctype html>\s*", "", text, flags=re.I)
     return "<!doctype html>\n%s\n%s" % (HEADER, body)
 

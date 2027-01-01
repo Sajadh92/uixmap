@@ -5,8 +5,8 @@
   var $ = function (id) { return document.getElementById(id); }, root = document.documentElement, look = window.UIXLOOK, el = look.el;
   var raw = $('doc-data').textContent, data = JSON.parse(raw), row, page, first = data.project.barLang;
   var WORDS = {
-    en: { all: 'All', clear: 'Clear', show: 'Show only', shown: '{n} of {m}', unknown: 'Not known yet', unsure: 'Not sure', open: 'Not answered', proposed: 'Waiting for your answer', chosen: 'You chose this one', empty: 'Nothing is written here.', source_one: '1 source', source_other: '{n} sources' },
-    ar: { all: 'الكل', clear: 'مسح', show: 'عرض', shown: '{n} من {m}', unknown: 'لا نعرفه بعد', unsure: 'غير متأكدين', open: 'بلا جواب', proposed: 'تنتظر جوابك', chosen: 'اخترت هذا', empty: 'لم يُكتب شيء هنا.', source_one: 'مصدر واحد', source_two: 'مصدران', source_few: '{n} مصادر', source_other: '{n} مصدرا' }
+    en: { all: 'All', clear: 'Clear', show: 'Show only', sections: 'Sections', shown: '{n} of {m}', unknown: 'Not known yet', unsure: 'Not sure', open: 'Not answered', proposed: 'Waiting for your answer', chosen: 'You chose this one', empty: 'Nothing is written here.', source_one: '1 source', source_other: '{n} sources' },
+    ar: { all: 'الكل', clear: 'مسح', show: 'عرض', sections: 'الأقسام', shown: '{n} من {m}', unknown: 'لا نعرفه بعد', unsure: 'غير متأكدين', open: 'بلا جواب', proposed: 'تنتظر جوابك', chosen: 'اخترت هذا', empty: 'لم يُكتب شيء هنا.', source_one: 'مصدر واحد', source_two: 'مصدران', source_few: '{n} مصادر', source_other: '{n} مصدرا' }
   }, w;
 
   function nice(text) { return look.nice(text, data.project.barLang); }
@@ -130,7 +130,8 @@
   function draw() {
     header();
     var boxes = page.sections.map(section);
-    $('main').replaceChildren(look.head({ part: 'start', no: row.step, title: row.title, line: row.line, link: next(), status: [row.effective, bar('status.' + row.effective)], facts: [row.at ? el('time', { class: 'uix-num', datetime: row.at, text: nice(row.at) }) : null], figures: page.figures }), el('div', { id: 'uix-pick' }), el('div', { class: 'uix-doc-row' }, boxes));
+    $('main').dataset.stack = '';
+    $('main').replaceChildren(look.head({ part: 'start', no: row.step, title: row.title, line: row.line, link: next(), status: [row.effective, bar('status.' + row.effective)], facts: [row.at ? el('time', { class: 'uix-num', datetime: row.at, text: nice(row.at) }) : null], figures: page.figures }), el('div', { id: 'uix-pick', class: 'uix-held' }), el('div', { class: 'uix-doc-row' }, boxes));
     /* Two short lists beside each other. One that is left alone takes the whole line, so no side stays empty. */
     var pair = function (shown) {
       var side = 0;
@@ -145,7 +146,7 @@
     /* The filters stand under the page head, as on every board. */
     if (boxes.length > 2) {
       $('uix-pick').replaceChildren(look.chips(page.sections.map(function (one) { return { id: one.id, label: one.title, n: (one.items || one.cards || (one.table || {}).rows || []).length || undefined }; }),
-        { key: 'start', all: w.all, clear: w.clear, name: w.show, count: function (n, m) { return w.shown.replace('{n}', n).replace('{m}', m); } }, chosen, function () {
+        { key: 'start', all: w.all, clear: w.clear, name: w.show, short: w.sections, count: function (n, m) { return w.shown.replace('{n}', n).replace('{m}', m); } }, chosen, function () {
           boxes.forEach(function (box, i) { box.hidden = chosen.length > 0 && chosen.indexOf(page.sections[i].id) === -1; });
           var shown = boxes.filter(function (box) { return !box.hidden; });
           pair(shown);
