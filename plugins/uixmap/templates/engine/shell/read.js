@@ -253,7 +253,8 @@
       button.setAttribute('aria-current', 'location');
       var run = button.parentElement, a = button.getBoundingClientRect(), b = run.getBoundingClientRect();
       var ends = a.width > b.width - 110, rtl = getComputedStyle(run).direction === 'rtl';      /* one that is longer than the free run shows its start */
-      if (a.left < b.left + 52 || a.right > b.right - 52) run.scrollBy({ left: !ends ? (a.left + a.right - b.left - b.right) / 2 : rtl ? a.right - b.right + 15 : a.left - b.left - 15, behavior: calm() ? 'instant' : 'smooth' });
+      var room = button.hasAttribute('data-hand') ? 38 : 52;                                     /* one that was just pressed and is in sight stays under the hand */
+      if (a.left < b.left + room - (rtl ? 0 : 38) * (run.scrollLeft ? 0 : 1) || a.right > b.right - room + (rtl ? 38 : 0) * (run.scrollLeft ? 0 : 1)) run.scrollBy({ left: !ends ? (a.left + a.right - b.left - b.right) / 2 : rtl ? a.right - b.right + 15 : a.left - b.left - 15, behavior: calm() ? 'instant' : 'smooth' });
     });
   }
   /* Where the free page starts for this element. */

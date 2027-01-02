@@ -80,7 +80,7 @@
   .wb:has(.uix-lead):not(:has(.uix-own,.uix-about)) .uix-ctl{grid-area:1/2/3/3;align-self:start;padding-block-start:13px}
 }
 @media (min-width:801px) and (max-width:1000px){
-  .wb:has(.uix-lead) .uix-lead{max-inline-size:236px;margin-inline-end:12px}
+  .wb:has(.grp:not([hidden]),.uix-about) .uix-lead{max-inline-size:236px;margin-inline-end:12px}
 }
 @media (max-width:800px){
   .uix-top{gap:0 8px;padding-block-end:0}
@@ -88,8 +88,11 @@
   .uix-lead .uix-nav{order:-3;flex:1 1 100%;max-inline-size:none;margin-block-end:14px}
   .uix-about > div{order:-2;flex:1 1 100%;margin-block-end:12px}
   .uix-host .uix-gear{flex:none;align-self:flex-start;margin-block-end:12px}
-  .uix-about .uix-sums{flex:0 1 auto;min-inline-size:0;margin-block-end:12px}
-  .uix-about .uix-sums li{flex:0 1 auto}
+  /* Boxes on one line are equally high, and a line that holds no choices reaches the far edge, as the name above it does (LY53). */
+  .uix-top:has(.uix-sums) .uix-gear{align-self:stretch}
+  .uix-about .uix-sums{flex:1 1 0;min-inline-size:0;margin-block-end:12px}
+  .uix-about .uix-sums li{flex:1 1 auto;padding-inline:clamp(10px,2.4vw,20px)}
+  .uix-top:not(:has(.uix-sums,.grp:not([hidden]))) .uix-gear{flex:1 1 100%}
 }
 .uix-host .seg button{text-align:center}
 .seg{display:flex;flex-wrap:wrap;gap:2px}
@@ -471,12 +474,8 @@ div.uix-short b{color:var(--wb-muted);font-weight:450}
 @media (max-width:1300px){
   .uix-find:not(:has(.uix-shape)){grid-template-columns:minmax(0,1fr)}
 }
-@media (max-width:600px){
-  .uix-about .uix-sums{flex:1 1 0}
-  .uix-about .uix-sums li{flex:1 1 auto}
-}
 @media (max-width:480px){
-  .uix-host .uix-gear span{display:none}
+  .uix-top:has(.uix-sums,.grp:not([hidden])) .uix-gear span{display:none}
 }
 @media (max-width:760px){
   .uix-main{padding-inline:16px}

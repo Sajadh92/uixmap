@@ -167,6 +167,10 @@ class Plan(unittest.TestCase):
         self.assertEqual(({one[2] for one in rows}, {one[3] for one in rows}, {one[5] for one in rows}), ({"ar", "en"}, {"light", "dark"}, {"phone", "tablet", "laptop"}))
         self.assertIn(("role", "nurse"), [one[4] for one in rows])
 
+    def test_one_fault_at_many_widths_is_one_line(self):
+        found = [(900, "cut | li | 12 px are cut"), (880, "cut | li | 14 px are cut"), (400, "side | body | the page scrolls sideways")]
+        self.assertEqual(pictures.ranges(found), [("cut | li | 12 px are cut", 880, 900, 2), ("side | body | the page scrolls sideways", 400, 400, 1)])
+
     def test_a_page_without_folding_sections_is_seen_in_its_middle(self):
         names = [one[0] for one in pictures.scenes(dict(self.OFFERS, parts=[], menu=False, gear=False, views=[]))]
         self.assertLessEqual({"middle", "later", "middle-phone"}, set(names))

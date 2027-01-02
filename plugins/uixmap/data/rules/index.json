@@ -1,9 +1,9 @@
 {
  "version": "2026-12-28",
  "source_date": "2026-12-28",
- "hash": "6b027b7797feba1314ebf665a27e6782a12ddaceec8080ecc22017b2c5d1ec4f",
+ "hash": "6ebe5dd9af75ea2a1e4224618d4a62ca2294cd937bb65deebb04eb68e55ed7f9",
  "counts": {
-  "rules": 711,
+  "rules": 712,
   "groups": 21,
   "core": 32,
   "guard": 18,
@@ -44,15 +44,15 @@
    "ar": "بنية اللوحة والمراجعة",
    "file": "BD.json",
    "rules": 61,
-   "bytes": 63942
+   "bytes": 64254
   },
   {
    "id": "LY",
    "en": "Layout, structure and platforms",
    "ar": "التخطيط والتركيب والمنصات",
    "file": "LY.json",
-   "rules": 63,
-   "bytes": 59776
+   "rules": 64,
+   "bytes": 61849
   },
   {
    "id": "NV",
@@ -260,7 +260,7 @@
   {"id":"BD50","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"ac50e995cc2a"},
   {"id":"BD51","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"93980fcdfccc"},
   {"id":"BD52","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"08030aab83a5"},
-  {"id":"BD53","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"c73a566347ee"},
+  {"id":"BD53","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"4b6d87976bd0"},
   {"id":"BD54","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"733abd9f8400"},
   {"id":"BD55","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"0df0e0cabae2"},
   {"id":"BD56","g":"BD","level":"recommended","guard":false,"about":{"part":["board"]},"when":{},"suits":{},"h":"63dbf8703003"},
@@ -332,6 +332,7 @@
   {"id":"LY50","g":"LY","level":"recommended","guard":false,"about":{"part":["card","list"]},"when":{},"suits":{"volume":["many"]},"h":"e105ba00ceea"},
   {"id":"LY51","g":"LY","level":"recommended","guard":false,"about":{"part":["layout"]},"when":{},"suits":{"screen":["phone","tablet","desktop"]},"h":"45fae8727559"},
   {"id":"LY52","g":"LY","level":"recommended","guard":false,"about":{"part":["layout","board"]},"when":{},"suits":{"screen":["phone","tablet","desktop"]},"h":"4ea0357ca52f"},
+  {"id":"LY53","g":"LY","level":"recommended","guard":false,"about":{"part":["layout","header","board"]},"when":{},"suits":{"screen":["phone","tablet","desktop"]},"h":"d861d023ab63"},
   {"id":"NV1","g":"NV","level":"recommended","guard":false,"about":{"part":["shell"]},"when":{},"suits":{"screen":["phone","tablet","desktop"],"pull":["duty"],"habit":["heavy"]},"h":"344503e446b5"},
   {"id":"NV2","g":"NV","level":"recommended","guard":false,"x":"wcag","about":{"part":["shell"]},"when":{},"suits":{"habit":["heavy"],"pull":["duty"],"lang":["multilang"],"people":["tenants"]},"h":"786fea3c72cd"},
   {"id":"NV3","g":"NV","level":"recommended","guard":false,"about":{"part":["layout","button"]},"when":{},"suits":{"screen":["phone","tablet"],"habit":["regular"],"shape":["records"],"lang":["multilang"]},"h":"664b0ba77ae3"},

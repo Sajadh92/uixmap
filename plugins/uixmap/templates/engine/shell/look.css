@@ -266,11 +266,12 @@ main h1:focus{outline:none}
 .uix-chips .uix-way button::before,.uix-chips .uix-way button::after{display:none}
 .uix-way .uix-ic{inline-size:18px;block-size:18px}
 .uix-chips .uix-ring{inline-size:16px;block-size:16px}
+.uix-chips :is([aria-pressed="true"],[aria-checked="true"]) small{opacity:1}
 .uix-chips small{font-size:13px;opacity:.78;font-variant-numeric:tabular-nums}
 .uix-chips p{display:flex;flex:none;gap:4px;align-items:center;margin:0;padding-inline-start:8px;color:var(--wb-muted);font-size:14px;white-space:nowrap}
-.uix-chips p > span{position:relative;min-inline-size:calc(var(--_w,0ch) + 14px);text-align:center}
+.uix-chips p > span{position:relative;padding-inline:4px}
 .uix-ui .uix-chips [data-clear]{justify-content:center;inline-size:36px;padding:0;color:var(--wb-link)}
-.uix-chips p[data-off]{opacity:0;pointer-events:none}
+.uix-chips p[data-off]{display:none}
 .uix-ui .uix-chips .uix-past{position:absolute;inset-block-start:50%;justify-content:center;inline-size:32px;min-inline-size:0;block-size:32px;min-block-size:0;padding:0;border-color:var(--wb-edge);border-radius:50%;background:var(--wb-card);color:var(--wb-link);font-size:13px;font-weight:650;translate:0 -50%}
 .uix-ui .uix-chips .uix-past:hover{border-color:var(--wb-link)}
 .uix-past[data-past="before"]{inset-inline-start:0}
@@ -426,7 +427,6 @@ main h1:focus{outline:none}
 }
 @media (max-width:640px){
   .uix-chips p{gap:0;padding-inline-start:4px;font-size:13px}
-  .uix-chips p[data-off]{display:none}
   .uix-chips p > span{position:absolute;inline-size:1px;min-inline-size:0;block-size:1px;overflow:hidden;clip-path:inset(50%)}
   .uix-chips .uix-way{margin-inline-start:3px;padding:1px}
   .uix-ui .uix-chips .uix-way button[aria-pressed="false"],.uix-ui .uix-chips .uix-past[data-past="before"]{display:none}

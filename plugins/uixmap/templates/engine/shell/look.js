@@ -357,17 +357,22 @@
   });
 
   /* A row of choices is always one line (BD53). What does not fit goes behind a fading edge, where a circle counts it: "+3", and "+9" is the most.
-     The circle, a finger, a wheel that moves sideways or a pull with the mouse brings the rest. The count and the clear button stay outside and never move.
-     ROOM: what an edge with a circle covers. */
-  var ROOM = 40, pull = null;
+     The circle, a finger, a wheel that moves sideways or a pull with the mouse brings the rest. The count and the clear button stand outside it, and only while something is chosen.
+     ROOM: what an edge with a circle covers. CIRCLE: from the last whole choice to the end of the circle. */
+  var ROOM = 40, CIRCLE = 48, pull = null;
   function fit(run) {
-    var rail = run.parentElement, most = run.scrollWidth - run.clientWidth, at = Math.abs(run.scrollLeft), view = run.getBoundingClientRect(), rtl = getComputedStyle(run).direction === 'rtl';
+    var rail = run.parentElement, row = rail.parentElement, most = run.scrollWidth - run.clientWidth, at = Math.abs(run.scrollLeft), view = run.getBoundingClientRect(), rtl = getComputedStyle(run).direction === 'rtl';
+    var all = Array.prototype.filter.call(run.children, function (one) { return one.getBoundingClientRect().width; }), end = row.querySelector(':scope > p:not([data-off])'), given = Number(row.dataset.give) || 0;
+    if (!all.length || !view.width) return { before: [], after: [] };
+    /* What has nothing to say takes no room. At the end of a title's line the row grows from its fixed end, so there the count takes its room from the choices,
+       and the ones that were there stay under the hand. Elsewhere the row ends where its choices end. */
+    var inside = Boolean(row.closest('header > .uix-own-rows,.uix-here')), wide = view.width + (at < 2 ? given : 0);
+    if (at < 2 && most <= given + 2) { most = 0; }
     var hidden = { before: [], after: [] }, more = { before: most > 2 && at > 1, after: most > 2 && at < most - 1 };
-    Array.prototype.forEach.call(run.children, function (one) {
-      var box = one.getBoundingClientRect(), start = rtl ? view.right - box.right : box.left - view.left, end = rtl ? box.left - view.left : view.right - box.right;
-      if (!box.width) return;
+    all.forEach(function (one) {
+      var box = one.getBoundingClientRect(), start = rtl ? view.right - box.right : box.left - view.left;
       if (more.before && start < ROOM - 2) hidden.before.push(start);
-      else if (more.after && end < ROOM - 2) hidden.after.push(start);
+      else if (more.after && wide - start - box.width < ROOM - 2) hidden.after.push(start);
     });
     ['before', 'after'].forEach(function (side) {
       var circle = rail.querySelector('[data-past="' + side + '"]'), n = hidden[side].length, text = '\u200e+' + Math.min(n, 9);
@@ -386,8 +391,20 @@
       run.toggleAttribute('data-' + side, more[side]);
     });
     /* While the row rests at its start, it ends after a whole choice: a half word or half a mark looks broken. In movement the edge fades. */
-    var whole = at < 2 && hidden.after.length ? Math.round(view.width - hidden.after[0]) : 0, cut = whole ? whole + 'px' : '';
+    var whole = at < 2 && hidden.after.length ? Math.round(wide - hidden.after[0]) : 0, give = at >= 2 ? given : inside ? 0 : Math.max(0, whole - CIRCLE), cut = whole ? whole - give + 'px' : '';
     if (rail.style.getPropertyValue('--_cut') !== cut) { if (cut) rail.style.setProperty('--_cut', cut); else rail.style.removeProperty('--_cut'); }
+    var first = all[0].getBoundingClientRect(), last = all[all.length - 1].getBoundingClientRect(), way = row.querySelector(':scope > .uix-way'), look = getComputedStyle(row);
+    var rest = inside && end && way ? Math.ceil(Math.max(first.right, last.right) - Math.min(first.left, last.left) + way.getBoundingClientRect().width + parseFloat(getComputedStyle(way).marginInlineStart) +
+      parseFloat(look.paddingInlineStart) + parseFloat(look.paddingInlineEnd) + parseFloat(look.borderInlineStartWidth) * 2) : 0;
+    var size = rest ? 'min(100%, ' + rest + 'px)' : give ? 'calc(100% - ' + give + 'px)' : '';
+    if (give !== given) { if (give) row.dataset.give = give; else delete row.dataset.give; }
+    if (row.dataset.size !== size) { row.dataset.size = size; row.style.maxInlineSize = size; }
+    /* The count came and covers the very choice that was pressed: it comes into view. */
+    if (rail.dataset.end !== String(Boolean(end))) {
+      rail.dataset.end = Boolean(end);
+      var hand = run.contains(document.activeElement) ? document.activeElement.getBoundingClientRect() : null, past = hand ? (rtl ? run.getBoundingClientRect().left + ROOM - hand.left : hand.right - run.getBoundingClientRect().right + ROOM) : 0;
+      if (end && most > 2 && past > 2) run.scrollBy({ left: rtl ? -past : past, behavior: 'instant' });
+    }
     return hidden;
   }
   function calm() { return matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'; }
@@ -438,9 +455,8 @@
      words: {key: the name under which the way of choosing is kept, all, clear, name: what a screen reader hears, short: the name on the edge, count(shown, total),
      total: how many there are when one thing stands under several filters, opens: a choice opens its section, so nothing chosen means that all of them are closed (BD57)}.
      changed(chosen) returns [shown, total]. The eye reads "12/40", and a screen reader hears the sentence of count().
-     The count and the X always stand there, so nothing moves when a choice is made: with nothing chosen the X is switched off (BD53). */
+     The count and the X come with the first choice and take only the room they need, from the far end, so no choice before them moves (BD53). */
   function tally(said, now, words) {
-    said.style.setProperty('--_w', String(now[1]).length * 2 + 1 + 'ch');
     said.replaceChildren(el('span', { 'aria-hidden': 'true', class: 'uix-num', dir: 'ltr', text: now[0] + '/' + now[1] }), el('span', { class: 'uix-vh', text: words }));
   }
   function label(text) { return el('em', { 'aria-hidden': 'true', text: text }); }
@@ -460,7 +476,7 @@
       box.setAttribute('role', one() ? 'radiogroup' : 'group');
       buttons.forEach(function (button) { press(button, button.dataset.id ? chosen.indexOf(button.dataset.id) !== -1 : !chosen.length, one()); });
       clear.disabled = !chosen.length;
-      end.toggleAttribute('data-off', !chosen.length);      /* nothing to count and nothing to clear: out of sight, and the room stays */
+      end.toggleAttribute('data-off', !chosen.length);      /* nothing to count and nothing to clear: they are not there, and keep no room */
       tally(said, now, words.count(now[0], now[1]));
     };
     box.addEventListener('click', function (event) {
@@ -479,7 +495,7 @@
 
   /* Each card goes to the shortest column, and the last one of every column reaches the common end where little is missing. The order in the page,
      for the keyboard and a screen reader, stays the written one. */
-  var LEAST = 420, GAP = 16;
+  var LEAST = 396, GAP = 16;
   function lay(box) {
     var wide = box.clientWidth, cards = Array.prototype.filter.call(box.children, function (one) { return !one.hidden; });
     if (!wide || !cards.length) return;

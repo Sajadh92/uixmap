@@ -369,6 +369,13 @@
     if (!lead) return;
     var nav = lead.querySelector('.uix-nav').getBoundingClientRect(), gear = lead.querySelector('.uix-gear').getBoundingClientRect();
     if (getComputedStyle(lead).display !== 'contents' && gear.top >= nav.bottom && Math.abs(nav.width - gear.width) > SPARE) out.add('bar', lead, 'the two boxes are ' + Math.round(nav.width) + ' and ' + Math.round(gear.width) + ' px wide');
+    /* On a narrow window the boxes stand in lines: equally high on one line, and a line without choices reaches the edge that the name reaches (LY53). */
+    if (getComputedStyle(lead).display === 'contents') {
+      var sums = document.querySelector('#uix-top .uix-sums'), beside = Array.prototype.some.call(document.querySelectorAll('#uix-own > .grp:not([hidden])'), function (node) { var box = node.getBoundingClientRect(); return box.width && box.top < gear.bottom - 4; });
+      var boxes = [gear].concat(sums && sums.getBoundingClientRect().width ? [sums.getBoundingClientRect()] : []), final = boxes[boxes.length - 1];
+      if (boxes[1] && boxes[1].top < gear.bottom - 4 && Math.abs(boxes[1].height - gear.height) > SPARE) out.add('bar', sums, 'the boxes of one line are ' + Math.round(gear.height) + ' and ' + Math.round(boxes[1].height) + ' px high');
+      if (!beside && Math.abs(rtl ? final.left - nav.left : final.right - nav.right) > SPARE) out.add('bar', sums || lead, 'this line ends ' + Math.round(Math.abs(rtl ? final.left - nav.left : final.right - nav.right)) + ' px before the line above it');
+    }
     /* The name of the board: one line, in the middle between what stands before and after it. */
     var name = lead.querySelector('.uix-name-w > span'), words = name && name.lastElementChild, arrow = lead.querySelector('.uix-more > svg');
     if (words && rows(words).length > 1) out.add('bar', words, 'the name of the board breaks into lines');
@@ -612,6 +619,13 @@
       if (all.length > 3 && !row.querySelector('.uix-way')) out.add('choice', row, 'no switch between one choice and several');
       if (Array.prototype.some.call(all, function (one) { return Math.abs(one.getBoundingClientRect().top - top) > 1; })) out.add('choice', row, 'the choices stand on more than one line');
       if (more && !row.querySelector('.uix-past:not([hidden])')) out.add('choice', row, 'choices are hidden and nothing says how many');
+      /* What shows only after a choice keeps no room before it, and the row ends where its choices end (BD53). */
+      var count = row.querySelector(':scope > p'), way = row.querySelector(':scope > .uix-way'), circle = row.querySelector('[data-past="after"]:not([hidden])');
+      if (count && count.hasAttribute('data-off') && count.getBoundingClientRect().width) out.add('choice', count, 'keeps ' + Math.round(count.getBoundingClientRect().width) + ' px for something that is not shown');
+      if (way && way.getBoundingClientRect().width && Math.abs(run.scrollLeft) < 2 && !row.closest('header > .uix-own-rows,.uix-here')) {
+        var from = (circle || all[all.length - 1]).getBoundingClientRect(), to = (count && count.getBoundingClientRect().width ? count : way).getBoundingClientRect(), empty = Math.max(to.left - from.right, from.left - to.right);
+        if (empty > 30) out.add('choice', row, Math.round(empty) + ' px stand empty before the end of the row');
+      }
       Array.prototype.forEach.call(row.querySelectorAll(':scope > p:not([hidden]),:scope > .uix-way'), function (end) {
         var box = end.getBoundingClientRect(), edge = row.getBoundingClientRect();
         /* On a phone the count and the other switch are put away. */
