@@ -1,26 +1,28 @@
 /* Two small things of every page of the site: the way from light to dark, and the way back to the top.
-   TURN(from, change): the new theme comes out of the button that was pressed as a sheet of folded paper. It opens fold by fold, then lies flat
-   and is the page. change() is what turns the theme. Without motion, or in a browser that cannot do it, the theme changes at once. */
+   TURN(from, change): a sheet of folded paper comes out of the button that was pressed, opens over the window, and goes on down. The new theme lies
+   behind it. The sheet moves from the first frame after the press, and change(), which turns the theme, runs while the sheet covers everything:
+   however long a page needs for its new colours, nobody waits for a movement. Without motion the theme changes at once. */
 window.TURN = (() => {
-  const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches, root = document.documentElement;
-  let sheet;
-  // the sheet at one moment: how wide and how far down it is open, and how deep its folds still are. Always as many corners, so that it can move
-  const cut = (x, y, W, H, wide, down, deep, folds) => {
-    const left = x + (-12 - x) * wide, right = x + (W + 12 - x) * wide, top = y + (-12 - y) * wide, end = y + (H + 12 - y) * down, up = [], low = [];
-    for (let n = 0; n <= folds; n++) { const at = (left + (right - left) * n / folds).toFixed(1), d = n % 2 ? deep : 0; up.push(`${at}px ${(top + d).toFixed(1)}px`); low.unshift(`${at}px ${(end - d).toFixed(1)}px`); }
-    return `polygon(${[...up, ...low].join()})`;
+  let busy = false;
+  // the sheet at one moment: its left, right, top and lower edge, and how deep its folds are. Always as many corners, so that it can move
+  const cut = (left, right, top, low, deep, folds) => {
+    const up = [], down = [];
+    for (let n = 0; n <= folds; n++) { const at = (left + (right - left) * n / folds).toFixed(1), d = n % 2 ? deep : 0; up.push(`${at}px ${(top + d).toFixed(1)}px`); down.unshift(`${at}px ${(low - d).toFixed(1)}px`); }
+    return `polygon(${[...up, ...down].join()})`;
   };
   return (from, change) => {
-    if (!document.startViewTransition || calm() || !from || document.hidden) return change();
-    const r = from.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, W = innerWidth, H = innerHeight, folds = W < 700 ? 4 : 8;
-    sheet?.remove(); sheet = document.createElement('div'); sheet.className = 'turn-sheet'; sheet.style.setProperty('--fold', 100 / folds + '%');
-    const mine = sheet, move = document.startViewTransition(() => { change(); document.body.append(mine); });
-    move.ready.then(() => {
-      const way = [cut(x, y, W, H, .01, .01, 0, folds), cut(x, y, W, H, .55, .3, 46, folds), cut(x, y, W, H, 1, .8, 60, folds), cut(x, y, W, H, 1, 1.02, 0, folds)], how = { duration: 820, easing: 'cubic-bezier(.45,.15,.3,1)', fill: 'both' };
-      for (const one of ['root', 'sheet']) root.animate({ clipPath: way, offset: [0, .38, .72, 1] }, { ...how, pseudoElement: `::view-transition-new(${one})` });
-      root.animate({ opacity: [1, 1, .6, 0], offset: [0, .38, .72, 1] }, { ...how, pseudoElement: '::view-transition-new(sheet)' });
-    }).catch(() => {});
-    move.finished.finally(() => mine.remove());
+    if (busy || !from || document.hidden || !Element.prototype.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) return change()?.();
+    busy = true;
+    const r = from.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, W = innerWidth, H = innerHeight, folds = W < 700 ? 4 : 8, D = W < 700 ? 34 : 56, sheet = document.createElement('div');
+    sheet.className = 'turn-sheet'; sheet.style.setProperty('--fold', 100 / folds + '%'); document.body.append(sheet);
+    const over = cut(-12, W + 12, -D - 12, H + D + 12, D, folds), end = () => { sheet.remove(); busy = false; };
+    const open = sheet.animate({ clipPath: [cut(x - 22, x + 22, y - 22, y + 22, 8, folds), cut(x * .4, x + (W - x) * .6, y * .3, y + (H - y) * .38, D, folds), over], offset: [0, .45, 1] }, { duration: 360, easing: 'cubic-bezier(.3,.3,.5,1)', fill: 'both' });
+    open.finished.then(() => {
+      let after; try { after = change(); } catch (e) { end(); throw e; }
+      requestAnimationFrame(() => requestAnimationFrame(() => {      // the new colours are painted behind the sheet before it goes on
+        sheet.animate({ clipPath: [over, cut(-12, W + 12, H + 12, H + D + 24, D, folds)] }, { duration: 460, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'both' }).finished.finally(() => { end(); after?.(); });
+      }));
+    }, () => { change()?.(); end(); });
   };
 })();
 addEventListener('DOMContentLoaded', () => {

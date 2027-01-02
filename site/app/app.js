@@ -104,6 +104,16 @@
     app.querySelector('.g-side [aria-current]')?.scrollIntoView({ block: 'nearest' });
   }
   const HOME_FONT = { id: 'home', fonts: 'Fredoka:wght@500..700&family=Zain:wght@400;700;800' };
+  const turn = () => {   // only the theme changes: what is drawn stays, so a page of many parts does not wait
+    const was = S.mode, now = S.mode = was === 'dark' ? 'light' : 'dark', button = app.querySelector('[data-mode-switch]'); keep.set('mode', now);
+    // the browser also draws looks that are far below the window. They sleep now, and wake one by one when the sheet is gone
+    const far = [...app.querySelectorAll('.hm-shot,.g-looks>*')].filter(e => { const r = e.getBoundingClientRect(); return r.bottom < 0 || r.top > innerHeight; });
+    for (const e of far) e.style.contentVisibility = 'hidden';
+    for (const e of [root, app, ...app.querySelectorAll('.g-look,.hm-shot>div')]) if (e.dataset.mode) e.dataset.mode = now;
+    if (button) { button.ariaLabel = now === 'dark' ? w('Light theme', 'المظهر الفاتح') : w('Dark theme', 'المظهر الداكن'); button.innerHTML = ico(now === 'dark' ? 'sun' : 'moon'); }
+    const wake = () => { const e = far.shift(); if (e) { e.style.contentVisibility = ''; setTimeout(wake, 40); } };
+    return wake;
+  };
   const set = (key, value) => { S[key] = value; keep.set(key, value); show(true); };
   addEventListener('hashchange', () => show());
   // A link to the page that is already open changes nothing, so the menu or the search over it closes here.
@@ -113,7 +123,7 @@
     if (t.matches('main a')) { e.preventDefault(); const to = t.getAttribute('href').slice(1); if (to) document.getElementById(to)?.focus(); }
     else if (d.wear) set('style', d.wear); else if (d.pick) { const [i, s] = d.pick.split(':'); const m = { ...S.mix }; if (m[i] === s) delete m[i]; else m[i] = s; set('mix', m); }
     else if ('clear' in d) set('mix', {}); else if ('openFind' in d) find(true); else if (d.go) { const box = t.closest('details'); if (box) box.open = false; const to = document.getElementById(d.go); to.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }); to.focus({ preventScroll: true }); }
-    else if ('modeSwitch' in d) TURN(t, () => set('mode', S.mode === 'dark' ? 'light' : 'dark')); else if ('langSwitch' in d) set('lang', S.lang === 'ar' ? 'en' : 'ar');
+    else if ('modeSwitch' in d) TURN(t, turn); else if ('langSwitch' in d) set('lang', S.lang === 'ar' ? 'en' : 'ar');
     else if ('menu' in d) { const open = app.querySelector('.g-side').classList.toggle('is-open'); t.setAttribute('aria-expanded', open); app.querySelector('.g-top').classList.toggle('is-over', open); }
     else if (e.target === t || e.target.closest('a.item')) find(false); });
   addEventListener('change', e => { if (!e.target.matches('[data-style-select]')) return; if (location.hash.startsWith('#/style/')) location.hash = '#/style/' + e.target.value; else set('style', e.target.value); });
