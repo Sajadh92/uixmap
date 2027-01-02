@@ -43,6 +43,11 @@ const is = (what, ok) => { n += 1; if (!ok) bad.push(what); };
           const q = b.getBoundingClientRect(), top = Math.min(...c.map(o => o.getBoundingClientRect().top)), end = Math.max(...c.map(o => o.getBoundingClientRect().bottom)); return [x.id, Math.round(top - q.top), Math.round(q.bottom - end)]; }).filter(Boolean);
       });
       gaps.forEach(g => is(at + ' ' + g[0] + ' has ' + g[1] + ' px above its words and ' + g[2] + ' below', g[1] <= 26 && g[2] <= 30 && g[1] <= g[2] + 2));
+      if (w === 390) {      /* The same page under a finger: every choice is 44 high. */
+        const hand = await (await b.newContext({ viewport: { width: w, height: 844 }, hasTouch: true, isMobile: true })).newPage(); await hand.goto(url); await hand.waitForTimeout(350);
+        const low = await hand.evaluate(() => [...document.querySelectorAll('.uix-chips button,.grp button')].filter(x => x.offsetParent && !x.closest('.uix-menu,.uix-set') && !x.matches('.uix-past') && x.getBoundingClientRect().height < 43.5).map(x => x.textContent.trim().slice(0, 20) + ' ' + Math.round(x.getBoundingClientRect().height)));
+        is(at + ' under a finger: ' + low.slice(0, 3).join(', '), !low.length); await hand.context().close();
+      }
       await page.context().close();
     }
   };
