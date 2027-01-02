@@ -2,6 +2,8 @@
 
 The project keeps the engine that built it in `<design>/_engine`, with its version. When the plugin is another version, a session starts with a line that says so, and nothing is built until the owner decided: **upgrade, or stay**. Both are good answers. Ask before any other work on the boards.
 
+The new engine is a copy of the scripts in this plugin. Nothing is fetched for it, and nothing here updates or installs the plugin itself: that is done by the owner, in Claude.
+
 ## The offer
 
 1. `upgrade.py try` does step 1 in a copy that is thrown away. It names the files in `migrations/` of the plugin, one for each version on the way. Read them in that order. A project that is three versions behind has three.
