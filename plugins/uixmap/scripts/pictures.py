@@ -36,7 +36,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import uixlib
 
-MOST = 30                       # pictures of one board; a picture costs the reviewer about as much as a page of text
+MOST, ART_MOST = 30, 12         # pictures of one board, and more when its look carries an idea; a picture costs the reviewer about as much as a page of text
 WAIT, CHECK_WAIT = 20, 240      # seconds: for one answer of the browser, and for "Check all"
 WIDE, BETWEEN, SMALL, PHONE = (1440, 1000), (750, 1000), (1100, 760), (390, 844)
 NAMES = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "msedge", "chrome")
@@ -291,6 +291,24 @@ def states(offers):
     return out
 
 
+def art_scenes(offers):
+    """More pictures of a page that shows the parts of the product, when the look carries an idea: three widths in both themes, and one where nothing may move."""
+    if not offers["fluid"]:
+        return []
+    out = [("art-%s-%s" % (word, theme), size, number % 2, theme, [("theme", theme), ("down", 0.4)], "the ideas of the look, %s, %s" % (word, theme))
+           for theme in ("light", "dark") for number, (word, size) in enumerate((("wide", WIDE), ("between", BETWEEN), ("phone", PHONE)))]
+    return out + [("art-still", WIDE, 0, "light", [("still",), ("down", 0.4)], "the ideas of the look for a person who asked for no movement")]
+
+
+def art_states(offers):
+    """The first screen on every device, in every theme and in both directions: an idea that is missing in one of them is seen beside the others."""
+    if offers["fluid"] or not offers["devices"]:
+        return []
+    screen = (offers["screens"] or [{"id": None, "states": []}])[0]
+    state = (screen["states"] or [None])[0]
+    return [(screen["id"], state, lang, theme, None, device) for device in offers["devices"] for theme in offers["themes"] or [None] for lang in (offers["inLangs"] or [None])[:2]]
+
+
 # ---------------------------------------------------------------- taking them
 
 def target(project, args):
@@ -317,6 +335,7 @@ def target(project, args):
 
 
 def prepare(page, url, project_id, lang, theme, size):
+    page.call("Emulation.setEmulatedMedia", features=[])
     page.size(size, size == PHONE)
     page.js(STORE, project_id, lang, theme)
     page.open(url)
@@ -327,6 +346,10 @@ def run(page, doing):
     for step in doing:
         if step[0] == "press" and not page.js(PRESS, step[1]):
             return step[1]
+        if step[0] == "theme":                     # of the product; a board without the choice stays as it is
+            page.js(PRESS, '#wb [data-k="theme"][data-v="%s"]' % step[1])
+        if step[0] == "still":
+            page.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion", "value": "reduce"}])
         if step[0] == "down":
             page.js(DOWN, step[1])
         if step[0] == "into":
@@ -348,8 +371,11 @@ def take(args, project):
         page.open(plain)
         offers = page.js(OFFERS)
         langs, where = sorted(offers["tools"] or [offers["lang"]], key=lambda one: one != offers["lang"]), offers["project"]
-        plan = [one for one in scenes(offers) if not only or one[0] in only]
+        ideas = uixlib.art_ideas(project) if board else []
+        plan = [one for one in scenes(offers) + (art_scenes(offers) if ideas else []) if not only or one[0] in only]
         shown = [one for one in states(offers)] if not only or "states" in only else []
+        if ideas and (not only or "art" in only):
+            shown += [one for one in art_states(offers) if one not in shown]
         if args.command == "list":
             rows = [{"name": one[0], "shows": one[5]} for one in plan] + [{"name": "state", "shows": " ".join(str(part) for part in one if part)} for one in shown]
             return 0, {"pictures": rows}, ["%s: %s" % (one["name"], one["shows"]) for one in rows]
@@ -366,7 +392,7 @@ def take(args, project):
             page.picture(os.path.join(folder, file))
             taken.append({"file": file, "shows": shows, "size": "%d x %d" % size, "language": lang, "theme": theme})
         if shown:
-            taken += sheets(page, plain, where, langs[0], shown, folder, short, max(1, args.most - len(taken)), notes)
+            taken += sheets(page, plain, where, langs[0], shown, folder, short, max(1, args.most + (ART_MOST if ideas else 0) - len(taken)), notes)
         if board and not only:
             report(page, url, offers, where, langs[0], os.path.join(folder, short + ".txt"), notes)
     lines = ["%s | %s%s | %s, %s" % (one["file"], one["shows"], "", one["size"], "%s %s" % (one.get("language") or "", one.get("theme") or "")) for one in taken]
@@ -458,7 +484,7 @@ def parser():
         what = one.add_mutually_exclusive_group(required=True)
         what.add_argument("--board", metavar="ID")
         what.add_argument("--page", metavar="FILE", help="a page that the engine draws, such as index.html")
-        one.add_argument("--only", metavar="NAME,NAME", help="names from list; states for the sheets of the product")
+        one.add_argument("--only", metavar="NAME,NAME", help="names from list; states for the sheets of the product, art for the first screen everywhere")
         one.add_argument("--most", type=int, default=MOST, metavar="N", help="at most so many pictures (%d)" % MOST)
         one.add_argument("--browser", metavar="FILE")
         one.add_argument("--project", metavar="DIR")

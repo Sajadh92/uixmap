@@ -2,6 +2,7 @@
 
 <design>/look/look.json        what each direction is, where it comes from, and the choice
 <design>/look/directions.html  one page that draws them; `build` copies it to dist/look.html
+<design>/look/art.json         the ideas of the chosen look that must be carried through: references/art.md
 
 A finding here is a hint for a person. No script can say that something is beautiful.
 """
@@ -21,6 +22,10 @@ import uixlib
 from uixlib import Finding
 
 JSON, PAGE, OUT, DRAFT = "look/look.json", "look/directions.html", "dist/look.html", "look/draft.html"
+ART, ART_MOST = uixlib.ART, 4       # the ideas of the look; more than four and nobody remembers one
+ART_KEYS = {"idea": "what it is, in one sentence", "carries": "what it tells people", "small": "what it becomes on a small screen or a small part",
+            "dark": "what it becomes in the other theme", "direction": "what turns in the other direction of text",
+            "still": "what is left when nothing may move", "limit": "how much of it is enough"}
 AXES = ("type", "colour", "shape", "depth", "layout", "picture", "controls", "motion")
 PARTS = ("screen", "button", "field", "error", "search", "select", "checkbox", "radio", "switch", "number",
          "slider", "date", "file", "tabs", "steps", "status", "message")
@@ -220,6 +225,55 @@ def check(project):
         add("L07", "The chosen direction changed after the choice. Show it again." if table(data.get("choice")).get("direction")
             else "The owner has not chosen a direction yet.", "warning")
     return found
+
+
+# ---------------------------------------------------------------- the ideas of the look
+
+def art(project):
+    """(ideas, findings L11 and L12). No idea is a good answer: a quiet product says so in "quiet"."""
+    data, found, seen = data_of(project, ART), [], set()
+
+    def add(code, message, level="error"):
+        found.append(Finding(code, level, ART, 0, message, ""))
+
+    ideas = rows(data.get("ideas"))
+    if not data:
+        add("L11", "Nobody wrote which ideas this look carries. See references/art.md; a quiet look says why in \"quiet\".", "warning")
+    elif not ideas and not worded(data.get("quiet")):
+        add("L11", "No \"ideas\", and \"quiet\" does not say why this look needs none.")
+    if len(ideas) > ART_MOST:
+        add("L11", "%d ideas. Keep %d at most: an idea that is everywhere is a habit, and five are noise." % (len(ideas), ART_MOST))
+    for number, one in enumerate(ideas, 1):
+        name = one["id"] if filled(one.get("id")) else "number %d" % number
+        if not filled(one.get("id")) or name in seen:
+            add("L12", "Idea %s has no \"id\" of its own." % name)
+        seen.add(name)
+        for key, what in ART_KEYS.items():
+            if not worded(one.get(key)):
+                add("L12", "Idea \"%s\" does not say \"%s\": %s." % (name, key, what))
+        for key in ("where", "never"):
+            if not isinstance(one.get(key), list) or not any(map(worded, one[key])):
+                add("L12", "Idea \"%s\" has no list \"%s\"." % (name, key))
+    return ideas, found
+
+
+def art_of_style(style):
+    """The ideas that the plugin knows in a style of the library."""
+    listed = table(uixlib.read_json(os.path.join(uixlib.data_dir(), "art.json")).get("styles"))
+    if style not in listed:
+        raise UsageError("There is no style \"%s\": library.py list." % style)
+    return listed[style]
+
+
+def told(ideas):
+    """One block of lines for each idea, as the designer and the art reviewer read it."""
+    word = lambda value: value if isinstance(value, str) else " / ".join(str(v) for v in table(value).values())
+    out = []
+    for one in ideas:
+        out.append("%s: %s" % (one.get("id"), word(one.get("idea"))))
+        out += ["  %s: %s" % (key, word(one.get(key)) if key in ART_KEYS else "; ".join(map(word, one.get(key) or [])))
+                for key in ("carries", "where", "never", "small", "dark", "direction", "still", "limit")]
+    return out
 
 
 # ---------------------------------------------------------------- signs of a dated look
@@ -461,7 +515,7 @@ def main(argv=None):
     common.add_argument("--json", action="store_true", help="print one JSON object")
     parser = argparse.ArgumentParser(prog="look.py", description="The look: drawn directions, the owner's choice, signs of a dated look.")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("check", parents=[common], help="findings L01 to L10")
+    commands.add_parser("check", parents=[common], help="findings L01 to L12")
     commands.add_parser("build", parents=[common], help="check, then write dist/look.html")
     one = commands.add_parser("choose", parents=[common], help="save the direction the owner chose, or note a mix that must be drawn first")
     one.add_argument("--direction", required=True, metavar="ID")
@@ -469,13 +523,20 @@ def main(argv=None):
     one.add_argument("--mix", action="append", default=[], metavar="PART=ID", help="a part taken from another direction")
     commands.add_parser("draft", parents=[common], help="check look/draft.html, the first screen; the next build shows it on the index")
     commands.add_parser("signs", parents=[common], help="measured signs of a dated look in tokens and components")
+    one = commands.add_parser("art", parents=[common], help="the ideas of this look, checked; with --style those of a style of the library")
+    one.add_argument("--style", metavar="ID")
     args = parser.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     try:
-        project = uixlib.find_project(args.project)
-        if args.command == "choose":
+        project = None if args.command == "art" and args.style else uixlib.find_project(args.project)
+        if args.command == "art":
+            ideas, found = (art_of_style(args.style), []) if args.style else art(project)
+            shown = {"ideas": ideas, "findings": [f._asdict() for f in found]}
+            code = int(any(f.level == "error" for f in found))
+            lines = told(ideas) + [uixlib.format_finding(f) for f in found] + ["%d ideas%s" % (len(ideas), "" if ideas else ": this look is quiet, and no art reviewer is sent")]
+        elif args.command == "choose":
             made = choose(project, args.direction, args.words, args.mix)
             shown, code = made, 0
             lines = ["saved: %s" % made["direction"]] if not made["mix"] else [
@@ -489,6 +550,8 @@ def main(argv=None):
                                               if many else "A person must still look at the board.")]
         else:
             found = {"build": build, "draft": draft}.get(args.command, check)(project)
+            if args.command == "check" and chosen(project):
+                found += art(project)[1]
             errors = sum(f.level == "error" for f in found)
             shown = {"errors": errors, "warnings": len(found) - errors, "findings": [f._asdict() for f in found]}
             code = 1 if errors else 0

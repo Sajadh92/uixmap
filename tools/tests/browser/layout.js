@@ -41,11 +41,12 @@ const places = () => [...document.querySelectorAll('.uix-nav,.uix-gear,#uix-own 
         found.issues.forEach(text => tell(text, where()));
         if (found.box) boxes.add(found.box);
         /* The folded head of a page with any number of figures, and the map with any parts in any order (BD51). */
-        if (file === some[0] || file === 'index.html') (await page.evaluate(() => {
+        if (file === some[0] || file === 'index.html') (await page.evaluate(async () => {
           const look = window.UIXLOOK, out = [], seams = name => UIXCHECK.measure({ device: { touch: false, touchMin: 24 } }, true).issues.filter(one => one.kind === 'seam').forEach(one => out.push(name + ': ' + one.msg));
           const stage = document.getElementById('uix-head') || document.body, kept = Array.from(stage.childNodes), map = stage.querySelector('.uix-map');
           for (let n = 0; n < 7; n += 1) for (const next of [null, { file: '#', title: 'Next', over: 'Next' }]) {
             stage.replaceChildren(look.head({ part: 'pages', title: 'T', line: 'L', figures: Array.from({ length: n }, (_, at) => [at, 'n']), link: next }));
+            await new Promise(go => requestAnimationFrame(() => requestAnimationFrame(go)));   /* the sheet is folded when its size is known */
             if (stage.querySelectorAll('.uix-head-n li').length !== n) out.push('the test did not draw ' + n + ' figures');
             seams('a head of ' + n + ' figures' + (next ? ' and a link' : ''));
           }
