@@ -40,12 +40,12 @@ Open `<id>.json`, then **every** picture in its order. Do not open STYLE, NOTES,
 
 Most faults are two things that should be the same and are not. For each kind of thing that comes more than once, name its parts and go through all of them, in all pictures:
 
-- Cards, rows, chips, heads of sections, fields, boxes in one row: the same height, the same inner room, the same edge, each fact at the same place. Read the place of the status, the date, the arrow and the button on **each** card, not on the first.
+- Cards, rows, chips, heads of sections, fields, boxes in one row: the same height, the same inner room, the same edge, each fact at the same place. Read the inner room and the place of the status, the date, the arrow and the button on **each** card, not on the first.
 - Columns of a table: does each column stand on the side that fits what it holds, and its title with it? Can the eye follow one row, and one column? Is the table full of one value that says nothing?
 - Edges: draw a line in your mind down the start side and the end side. What does not touch it?
 - The same part at two widths: is it **made for** this width, or the same drawing squeezed, cut or broken? In `<id>.widths.png` lay each pair side by side: do the boxes of one line have one height, does each line reach the same edge, is the order still the same?
 - A table or list where nearly every cell says the same, or where figures stand under words: what does the reader learn from it?
-- The two languages, and light and dark: what is missing, turned the wrong way, weaker, or lost on its ground?
+- The two languages, and light and dark: what is missing, turned the wrong way, weaker, or lost on its ground? Name each arrow in a right-to-left picture: back points to the right there, next to the left, and what stood at the end of a line in the other language stands at the left edge.
 - The states of the product beside each other: what happened, what does it mean for me, what do I do? No two look alike. The same message at the same place, in the same form.
 - The same part inside two devices, and on two boards (FAMILY).
 

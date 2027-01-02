@@ -134,6 +134,11 @@
   /* The eight longest names, one below the other: the widest of them gives the box its width on every page. */
   function longest(names) { return names.map(String).sort(function (a, b) { return b.length - a.length; }).slice(0, 8).join('\n'); }
 
+  /* The four outer corners of every folded sheet, the map and the heads, are round, as in the logo and on uixmap.com (BD51). This is the only place of the numbers: a wide sheet, and one of 700 px or less. */
+  function round(wide) { return wide > 700 ? 22 : 16; }
+  /* The points of one corner, from the end side of it to the other. put gets how far in from the side and how far from the top or bottom, in px. */
+  function corner(wide, put, back) { var much = round(wide); for (var n = 0; n <= 5; n += 1) { var t = (back ? 5 - n : n) / 5; put(+(much * t * t).toFixed(2), +(much * (1 - t) * (1 - t)).toFixed(2)); } }
+
   /* The head of a page is one sheet of the same map (BD51, LY52). Where two panels meet there is a fold, and it runs through every row, the title too. A row without panels is folded
      every STEP px. Paper, light and roads are one drawing behind the words, in the pixels of the sheet, so nothing can break between two panels. cells: the panels, the title first. */
   var STEP = 230, EDGE = 8, creased = 0, SPACE = drawing('uix-ic', '0 0 1 1', 'M0 0').namespaceURI;
@@ -152,6 +157,13 @@
         var title = one.node === cells[0], many = title || panels.cells.length === 1 ? Math.max(title && panels.cells.length > 1 ? 1 : 2, Math.round((one.to - one.from) / STEP)) : 1;
         for (var n = 1; n <= many; n += 1) folds.push(one.from + (one.to - one.from) * n / many);
       });
+      /* A panel of another row that ends between two folds brings the nearest fold to its edge. */
+      rows.forEach(function (row) { if (row !== panels) row.cells.forEach(function (one) { [one.from, one.to].forEach(function (x) {
+        if (x < 3 || x > W - 3) return;
+        var near = 1;
+        for (var n = 1; n < folds.length - 1; n += 1) if (Math.abs(folds[n] - x) < Math.abs(folds[near] - x)) near = n;
+        if (folds.length > 2) folds[near] = x;
+      }); }); });
       var key = [W, H, rtl, document.documentElement.dataset.ui, folds.join(), rows.map(function (row) { return row.top; }).join()].join();
       if (was === key) return;
       was = key;
@@ -180,7 +192,13 @@
       make('path', { class: 'uix-road', d: path, 'clip-path': 'url(#' + id + '-k)' }, svg);
       sides.forEach(function (one) { if (one.card) put(one, { class: 'uix-pc' }); });
       sides.forEach(function (one) { put(one, { fill: one.shade, opacity: one.card ? 0.4 : 1 }); });
-      var edge = function (r) { return folds.map(function (at, n) { return side(at) + 'px ' + line(r, n).toFixed(1) + 'px'; }); };
+      var edge = function (r) {
+        var out = [], end = folds.length - 1, low = r ? -1 : 1, at = function (x, y) { out.push(side(x) + 'px ' + y.toFixed(1) + 'px'); };
+        folds.forEach(function (x, n) {
+          if (n && n < end) at(x, line(r, n)); else corner(W, function (inn, down) { at(n ? x - inn : inn, line(r, n) + low * down); }, n);
+        });
+        return out;
+      };
       box.style.clipPath = 'polygon(' + edge(0).concat(edge(rows.length).reverse()).join(',') + ')';
       if (old) old.replaceWith(svg); else box.append(svg);
     }
@@ -212,15 +230,24 @@
       box.style.setProperty('--_c', cols);
       given.rows.forEach(function (row, at) {
         var from = 0;
-        row.forEach(function (pair) {
+        row.forEach(function (pair, place) {
           var part = pair[0], many = pair[1], points = [], under = [], light = [], put = function (list, x, y) { list.push((rtl ? 'calc(100% - ' + x + ')' : x) + ' ' + y); };
+          /* A point of the outline. At an outer corner of the sheet it is a round corner: end, the end side; low, the bottom. */
+          var point = function (list, x, y, end, low, outer, back) {
+            if (!outer) return put(list, 'calc(' + x + ')', 'calc(' + y + ')');
+            corner(box.clientWidth, function (inn, down) { put(list, 'calc(' + x + (end ? ' - ' : ' + ') + inn + 'px)', 'calc(' + y + (low ? ' - ' : ' + ') + down + 'px)'); }, back);
+          };
           if (strip) {
-            [[at % 2, '0%'], [(at + 1) % 2, '100%']].forEach(function (edge, low) { put(points, edge[0] && low ? 'calc(100% - var(--_z))' : low ? '100%' : edge[0] ? 'var(--_z)' : '0%', edge[1]); put(points, edge[0] && !low ? 'calc(100% - var(--_z))' : low ? edge[0] ? 'var(--_z)' : '0%' : '100%', edge[1]); });
+            [[at % 2, '0%'], [(at + 1) % 2, '100%']].forEach(function (edge, low) {
+              var outer = at === (low ? last : 0);
+              [low, 1 - low].forEach(function (end) { point(points, end ? edge[0] ? '100% - var(--_z)' : '100%' : edge[0] ? '0% + var(--_z)' : '0%', edge[1], end, low, outer, end !== low); });
+            });
           } else for (var n = 0; n <= many; n += 1) {
             var far = (from + n) % 2, x = n * 100 / many + '%';
-            put(points, x, far ? 'var(--_z)' : '0px');
+            var end = n === many, side = n ? end && place === row.length - 1 : place === 0;
+            point(points, x, far ? 'var(--_z)' : '0px', end, 0, side && !at, end);
             /* The last row comes back to the reader. Between two rows the line goes up and down with the folds, and both rows have it. */
-            put(under, x, (at === last ? far : !far) ? 'calc(100% - var(--_z))' : '100%');
+            point(under, x, (at === last ? far : !far) ? '100% - var(--_z)' : '100%', end, 1, side && at === last, end);
             if (n < many) light.push((far ? 'var(--_lit) ' : 'var(--_near) ') + x + ',' + (far ? 'transparent ' + (n + 0.08) * 100 / many + '%,transparent ' : 'var(--_dim) ') + (n + 1) * 100 / many + '%');
           }
           part.style.clipPath = 'polygon(' + points.concat(under.reverse()).join(',') + ')';
