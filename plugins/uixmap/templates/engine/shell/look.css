@@ -209,6 +209,9 @@ h2 .uix-at:not(:empty)::before{margin-inline-start:8px}
 .uix-leaf:has(> .uix-under):not([data-stuck]) > header > .uix-own-rows{translate:0 calc(var(--_n,44px)/2 - 7px)}
 .uix-leaf:has(> .uix-under):not([data-stuck]) > header:has(> .uix-own-rows){--_t:transparent;z-index:8;background:linear-gradient(var(--_t),var(--_t)) 0 0/100% calc(100% - 10px) no-repeat}
 .uix-leaf:has(> header:hover,> .uix-under:hover):not([data-stuck]) > header:has(> .uix-own-rows){--_t:color-mix(in srgb,var(--wb-link) 8%,var(--wb-bg))}
+/* Held under the header, the line has room for the whole frame of a filter with its name, the same above and below (BD58). It lies over the page by that much and pushes nothing. */
+.uix-leaf[data-open][data-stuck] > header:has(> .uix-own-rows){block-size:77px;margin-block-end:-23px;padding-block:9px 10px}
+.uix-leaf[data-open][data-stuck] > header > .uix-own-rows{margin-block:0;padding-block-start:8px}
 .uix-leaf > header > .uix-own-rows:has(> :nth-child(2)){max-inline-size:50%}
 .uix-leaf:has(> header > .uix-own-rows > :nth-child(2)) > .uix-under > [dir]{padding-inline-end:50%}
 @media (min-width:1000px){.uix-ui .uix-leaf > header .uix-chips button{min-block-size:32px}}
@@ -350,7 +353,13 @@ main h1:focus{outline:none}
 .uix-said{display:block;white-space:pre-line}
 .uix-line[data-bad]{color:var(--wb-bad);font-size:14px;font-weight:500}
 .uix-stack .uix-go{white-space:nowrap}
-.uix-users summary{inline-size:fit-content;white-space:nowrap;color:var(--wb-link);cursor:pointer}
+:is(.uix-users,.uix-from) > summary{display:flex;gap:6px;align-items:center;inline-size:fit-content;list-style:none;cursor:pointer}
+:is(.uix-users,.uix-from) > summary::-webkit-details-marker{display:none}
+/* The arrow of everything that opens on a board, and not the one of the browser. */
+:is(.uix-users,.uix-from) > summary::after{content:"";flex:none;box-sizing:border-box;inline-size:8px;block-size:8px;margin-block-start:-4px;margin-inline:3px;border:solid currentColor;border-width:0 1.7px 1.7px 0;rotate:45deg;transition:rotate .18s}
+:is(.uix-users,.uix-from)[open] > summary::after{margin-block-start:4px;rotate:225deg}
+.uix-users summary{white-space:nowrap;color:var(--wb-link)}
+.uix-users summary:hover{text-decoration:underline;text-underline-offset:3px}
 .uix-users .uix-stack{margin-block-start:6px}
 .uix-tongues{display:grid;gap:7px;margin:0}
 .uix-tongues > div{display:grid;grid-template-columns:88px minmax(0,1fr);gap:0 12px}

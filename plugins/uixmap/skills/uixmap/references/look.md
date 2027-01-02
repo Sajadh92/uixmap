@@ -13,7 +13,7 @@ The plugin has **no look of its own**. It has rules for a good one (group `LK`),
 5. **Stop.** The user takes one direction, or asks for a mix: "number 2, with the buttons of number 1". A note such as "none of them, warmer" goes back to step 1 with their exact words.
 6. **Save the choice.** `look.py choose --direction <id>`. The user's reply must say which direction, by its name or number; the script reads it from the record (`--words` only where no hook ran). A later change to the page or to one of these directions ends the choice: show it again.
    **A mix is drawn before it is chosen.** With `--mix button=<id>`, one for each part from another direction, the command only notes the wish. Send `uixmap-stylist` with `MODE: mix`: it draws the mix as one direction more. Show it, and save the yes to it like any other. Nobody approves what they have not seen.
-7. **Then the design system.** `uixmap-stylist` with `MODE: parts` turns the chosen direction into tokens and components. Its laws become project rules, and the design system board begins with the style. `baseboards.py check` reports B15 on a design system with no chosen look.
+7. **Then the design system.** `uixmap-stylist` with `MODE: parts` turns the chosen direction into tokens and components. Its laws become project rules, and the design system board begins with the style. It first writes `look/art.json`: the artistic ideas that the look must carry through every part, size, theme and direction, or why it needs none ([art.md](art.md)). Check it with `look.py art`. `baseboards.py check` reports B15 on a design system with no chosen look.
 
 "Do not ask me": choose the strongest direction for this product, say which and why, and go on. Do not run `look.py choose` for them. B15 then stays a warning, and the look is shown again with the design system board.
 
@@ -93,6 +93,8 @@ A part that this product does not need goes in `leave_out` with its reason. The 
 ```
 
 `usual` is the look you decided not to draw. A text may be one string, or an object with a language each. A mix also has `"mix_of":["<id>","<id>"]`. `choice` and `asked` are written by `look.py choose` only. When a finished design came in and its look stays, `"kept":"<source id>"` stands beside `directions`, and one direction is enough (`migration.md`).
+
+`look/art.json` holds the ideas of the chosen look: [art.md](art.md).
 
 `look/directions.html` is one complete page with its own CSS and script. It may load Google Fonts and nothing else from the network. Boards themselves load nothing, so a font that is chosen here needs its file and its licence before board 02: ask the user before you download one.
 

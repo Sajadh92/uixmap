@@ -17,8 +17,16 @@ const [, , dist, names = 'all', langs = 'en,ar', from = '340', to = '1540', step
         await page.setViewportSize({ width, height: 900 });
         await page.waitForTimeout(120);
         tried += 1;
-        const found = await page.evaluate(() => UIXCHECK.measure({ device: { touch: false, touchMin: 24 } }, true).issues.map(one => one.kind + ' | ' + one.sel + ' | ' + one.msg).concat(document.documentElement.scrollWidth - document.documentElement.clientWidth > 1 ? ['the page scrolls sideways'] : []));
-        for (const text of found) { const key = text.replace(/\d+(\.\d+)?/g, '#'), one = faults[key] = faults[key] || { text, at: {} }; (one.at[file + ' ' + lang] = one.at[file + ' ' + lang] || []).push(width); }
+        /* Once at the top, and once in the middle of each section that has filters, where its head is held under the header. */
+        const held = await page.evaluate(() => [...document.querySelectorAll('.uix-leaf:has(> header > .uix-own-rows,> .uix-own-rows)')].map(one => one.id));
+        const all = new Set();
+        for (const id of [''].concat(held)) {
+          await page.evaluate(id => { const one = id && document.getElementById(id); if (one && !one.hasAttribute('data-open')) one.querySelector('h2 button').click(); scrollTo(0, one ? one.getBoundingClientRect().top + scrollY + 60 : 0); }, id);
+          if (id) await page.waitForTimeout(80);
+          const found = await page.evaluate(() => UIXCHECK.measure({ device: { touch: false, touchMin: 24 } }, true).issues.map(one => one.kind + ' | ' + one.sel + ' | ' + one.msg).concat(document.documentElement.scrollWidth - document.documentElement.clientWidth > 1 ? ['the page scrolls sideways'] : []));
+          found.forEach(text => all.add(text));
+        }
+        for (const text of all) { const key = text.replace(/\d+(\.\d+)?/g, '#'), one = faults[key] = faults[key] || { text, at: {} }; (one.at[file + ' ' + lang] = one.at[file + ' ' + lang] || []).push(width); }
       }
       await context.close();
     }

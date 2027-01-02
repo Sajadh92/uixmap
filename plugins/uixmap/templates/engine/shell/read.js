@@ -104,15 +104,17 @@
         var head = part.querySelector(':scope > header'), at = part.getBoundingClientRect();
         if (!head || !at.height) return;
         seat(part, head, wide);
+        /* While the head is held it may be higher (look.css), so this is asked before it is measured, and the height at rest is kept. */
+        var held = getComputedStyle(head).position === 'sticky' && at.top < first - 1;
+        part.toggleAttribute('data-stuck', held);
         part.style.setProperty('--_s2', first + (getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0) + 'px');
-        part.style.setProperty('--_n', head.offsetHeight - 10 + 'px');
+        if (!held) part.style.setProperty('--_n', head.offsetHeight - 10 + 'px');
         var name = head.querySelector('.uix-at'), on = passed(Array.prototype.filter.call(part.querySelectorAll('h3,h4'), function (one) { return !one.closest('.uix-card,article') && one.getClientRects().length && one.parentElement.offsetWidth > part.offsetWidth * 0.85; }).map(function (one, n, all) {
           var next = all[n + 1];
           return { title: one.textContent.trim(), top: one.getBoundingClientRect().top, end: next ? next.getBoundingClientRect().top : at.bottom };
         }), px(part, '--_s2') - 8);
         if (on && !name) head.querySelector('h2').append(name = el('span', { class: 'uix-at', 'aria-hidden': 'true', dir: 'auto' }));
         if (name && name.textContent !== on) { var was = head.offsetHeight; name.textContent = on; if (head.offsetHeight > was) name.textContent = ''; }
-        part.toggleAttribute('data-stuck', getComputedStyle(head).position === 'sticky' && at.top < first - 1);
         part.toggleAttribute('data-gone', getComputedStyle(head).position === 'sticky' && at.top < first && at.bottom < first + head.offsetHeight);
         if (at.top <= first + 30 && at.bottom > first + 60) now = part.id;
       });

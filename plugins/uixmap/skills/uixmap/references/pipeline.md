@@ -98,7 +98,7 @@ backend.py check
 
 ## Stage 9. Checks and reviewers
 
-- **Who:** `check.py`, the self-check inside each board, `uixmap-reviewer` for the content, `uixmap-style-reviewer` for the pictures of `pictures.py` (rounds: `gates.md`), `uixmap-language-reviewer` for the words, and helpers if present.
+- **Who:** `check.py`, the self-check inside each board, `uixmap-reviewer` for the content, `uixmap-style-reviewer` for the pictures of `pictures.py` (rounds: `gates.md`), `uixmap-language-reviewer` for the words, `uixmap-art-reviewer` for the ideas of a look that has some (`art.md`), and helpers if present.
 - **Steps:** `gates.md`.
 - **Pass** means no error from `check.py` and no open critical or high finding.
 - **Stops when something fails.** Show what failed. Never call a skipped check a pass: write "not checked" and the reason.
@@ -165,7 +165,7 @@ What it means:
 | Missing | What happens |
 |---|---|
 | Python | Stop. Explain how to install it. There is no other way in this version |
-| abofles | The plugin's eleven agents do all the work. Lost: choosing a model for each task, special reviewers, a cost receipt. The result file is the same |
+| abofles | The plugin's twelve agents do all the work. Lost: choosing a model for each task, special reviewers, a cost receipt. The result file is the same |
 | Better Design | The plugin's own method and checks are enough. Lost: outside design system examples and outside checks. The result file is the same, with the line "not checked" |
 | Browser tool | The reviewer reads the board's code and does not see it drawn. The board says "nobody has recorded a check yet" until a person looks at this build and the check is saved |
 | Agents | One board at a time, on the one private page of the project, and a list of what was skipped |

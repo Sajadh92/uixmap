@@ -83,7 +83,7 @@ A new build with another hash makes the old files count for nothing. Take new on
 
 ## 3. Gates a reviewer decides
 
-`uixmap:uixmap-reviewer` reads the board. `uixmap:uixmap-style-reviewer` looks at the pictures first and with no rules in mind, as the owner will, both at the board and at the design inside the devices, and answers the gate Look. `uixmap:uixmap-language-reviewer` reads its texts and answers the gate Words ([texts.md](texts.md)). A gate passes only when its line is true.
+`uixmap:uixmap-reviewer` reads the board. `uixmap:uixmap-style-reviewer` looks at the pictures first and with no rules in mind, as the owner will, both at the board and at the design inside the devices, and answers the gate Look. `uixmap:uixmap-language-reviewer` reads its texts and answers the gate Words ([texts.md](texts.md)). When `look.py art` lists an idea, `uixmap:uixmap-art-reviewer` follows it through the same pictures and answers the gate Art ([art.md](art.md)). A gate passes only when its line is true.
 
 | Gate | Pass when |
 |---|---|
@@ -101,6 +101,7 @@ A new build with another hash makes the old files count for nothing. Take new on
 | Explanation | An owner understands it without help. A developer can build from it |
 | Agreement | Nothing clashes with an approved board or a project rule |
 | Look | In the pictures: the laws of the chosen style hold, all parts are one family, edges line up, no two states look alike |
+| Art | Only for a look with ideas: each one is whole and the same at every part, size, theme, direction and state, never over a word, and no more of it than its `limit` |
 
 `VERDICT: fail` when a critical or high finding is open. **Every finding is corrected, not only the heavy ones**: what stays open is told to the owner.
 
@@ -116,7 +117,7 @@ Reviewers only read. You save each reply, unchanged, with one command. Never wri
 - The command checks the form, writes the first line itself (`# uixmap-review v1 by=<by> build=<board hash> date=<YYYY-MM-DD>`) and saves the reply as `<design>/reviews/<board stem>/<by>.md`. The stem of `merchant/20-orders` is `merchant--20-orders`. It fills in nothing else.
 - `Not saved:` and exit code 2: a line is missing, double or wrong. Ask the reviewer for the whole reply again. Never add a verdict or change a finding yourself.
 - A review of an older build is `outdated` and does not count.
-- `<by>` is `uixmap-reviewer`, `uixmap-style-reviewer`, `uixmap-language-reviewer`, `abofles-uiux`, `abofles-qa` or `better-design`. A helper with another form of answer: write its findings in the lines of `uixmap-reviewer`, with `FINDINGS:` and `VERDICT:`, and keep its own text below a line `--- original ---`.
+- `<by>` is `uixmap-reviewer`, `uixmap-style-reviewer`, `uixmap-art-reviewer`, `uixmap-language-reviewer`, `abofles-uiux`, `abofles-qa` or `better-design`. A helper with another form of answer: write its findings in the lines of `uixmap-reviewer`, with `FINDINGS:` and `VERDICT:`, and keep its own text below a line `--- original ---`.
 - Two reviewers with the same finding: both stay.
 
 | Step | Command |

@@ -14,6 +14,7 @@ BOARD: <id>
 INTERFACE: <id or shared>
 FOLDER: <board folder>
 PAGE: <page folder or none>
+ART: <the ideas of the look and what becomes of them in each place, or none>
 PROFILE: <path>
 CONFIG: <path>
 RULES: <rules.json: every rule to decide, with its reason. The match output: what is inherited, and what was left out>
@@ -41,6 +42,7 @@ LANG: <user language>
 
 - **One source.** Colours, type, spaces, corners, shadows and motion come from tokens. Shared parts come from components. No literal colour and no copy of a component in a page.
 - **Correct is not enough: it must look good.** Read `look/look.json` beside CONFIG and the chosen direction in `look/directions.html`. That direction, with its `mix`, is the look of this product. Carry its bold part and its kind of controls into this board, and do not fall back to grey lines, white boxes and the font of the device. Its `laws` say what an edge, a shadow and a chosen thing mean: hold them on every frame. No chosen look: say so under NEEDS.
+- **An idea is worked through, never pasted on.** ART lists the ideas of the look. In each part where one belongs, it is whole at every size, theme, direction and state, and it is still there without movement. Draw it again for the room, never squeeze, cut or stretch it, and let no line of it touch a word. Keep it away from everything under `never`. A shared part that misses it is a REQUEST `component`.
 - **Every part comes from the components board.** Look in `parts.json` and `components/` first. A part that is not there, or has not the state you need: a REQUEST `component` with what it does, its content and its states, and stop at that place. Never draw a private copy, also not for now.
 - **A starter is not a design.** A component or template with a `starter` mark holds behaviour and states only. If one is still on a shared part, make a REQUEST.
 - **Numbers come from this product**, its users and its devices, with a written reason. Fixed limits are contrast, touch size, visible focus, reduced motion and no flashing.

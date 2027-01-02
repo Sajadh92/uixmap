@@ -389,11 +389,11 @@
   var ROOM = 40, CIRCLE = 48, pull = null;
   function fit(run) {
     var rail = run.parentElement, row = rail.parentElement, most = run.scrollWidth - run.clientWidth, at = Math.abs(run.scrollLeft), view = run.getBoundingClientRect(), rtl = getComputedStyle(run).direction === 'rtl';
-    var all = Array.prototype.filter.call(run.children, function (one) { return one.getBoundingClientRect().width; }), end = row.querySelector(':scope > p:not([data-off])'), given = Number(row.dataset.give) || 0;
+    var all = Array.prototype.filter.call(run.children, function (one) { return one.getBoundingClientRect().width; }), end = row.querySelector(':scope > p:not([data-off])'), inside = Boolean(row.closest('header > .uix-own-rows,.uix-here')), base = Number(row.dataset.base) || 0, given = (Number(row.dataset.give) || 0) - (inside && end ? base : 0);
     if (!all.length || !view.width) return { before: [], after: [] };
     /* What has nothing to say takes no room. At the end of a title's line the row grows from its fixed end, so there the count takes its room from the choices,
-       and the ones that were there stay under the hand. Elsewhere the row ends where its choices end. */
-    var inside = Boolean(row.closest('header > .uix-own-rows,.uix-here')), wide = view.width + (at < 2 ? given : 0);
+       and the ones that were there stay under the hand: the row keeps its start (base), and what is left over goes behind its end. */
+    var wide = view.width + (at < 2 ? given : 0);
     if (at < 2 && most <= given + 2) { most = 0; }
     var hidden = { before: [], after: [] }, more = { before: most > 2 && at > 1, after: most > 2 && at < most - 1 };
     all.forEach(function (one) {
@@ -418,13 +418,19 @@
       run.toggleAttribute('data-' + side, more[side]);
     });
     /* While the row rests at its start, it ends after a whole choice: a half word or half a mark looks broken. In movement the edge fades. */
-    var whole = at < 2 && hidden.after.length ? Math.round(wide - hidden.after[0]) : 0, give = at >= 2 ? given : inside ? 0 : Math.max(0, whole - CIRCLE), cut = whole ? whole - give + 'px' : '';
+    var whole = at < 2 && hidden.after.length ? Math.round(wide - hidden.after[0]) : 0, give = at >= 2 ? given : Math.max(0, whole - CIRCLE), cut = whole ? whole - give + 'px' : '';
     if (rail.style.getPropertyValue('--_cut') !== cut) { if (cut) rail.style.setProperty('--_cut', cut); else rail.style.removeProperty('--_cut'); }
     var first = all[0].getBoundingClientRect(), last = all[all.length - 1].getBoundingClientRect(), way = row.querySelector(':scope > .uix-way'), look = getComputedStyle(row);
     var rest = inside && end && way ? Math.ceil(Math.max(first.right, last.right) - Math.min(first.left, last.left) + way.getBoundingClientRect().width + parseFloat(getComputedStyle(way).marginInlineStart) +
       parseFloat(look.paddingInlineStart) + parseFloat(look.paddingInlineEnd) + parseFloat(look.borderInlineStartWidth) * 2) : 0;
-    var size = rest ? 'min(100%, ' + rest + 'px)' : give ? 'calc(100% - ' + give + 'px)' : '';
-    if (give !== given) { if (give) row.dataset.give = give; else delete row.dataset.give; }
+    if (!inside || !end) base = inside ? give : 0;
+    /* In a title's line the room is given back with margins, before all rows of that line and behind this one: the others may not grow into it. */
+    var gift = inside && end ? base + give : give, before = inside && base ? base + 'px' : '', behind = inside && end && give ? give + 'px' : '', lead = inside ? row.parentElement.firstElementChild : row;
+    var size = rest ? 'min(100%, ' + (rest - give) + 'px)' : give && !inside ? 'calc(100% - ' + give + 'px)' : '';
+    if (String(gift || '') !== (row.dataset.give || '')) { if (gift) row.dataset.give = gift; else delete row.dataset.give; }
+    if (String(base || '') !== (row.dataset.base || '')) { if (base) row.dataset.base = base; else delete row.dataset.base; }
+    if (row.style.marginInlineEnd !== behind) row.style.marginInlineEnd = behind;
+    if (inside && row === row.parentElement.lastElementChild && lead.style.marginInlineStart !== before) lead.style.marginInlineStart = before;
     if (row.dataset.size !== size) { row.dataset.size = size; row.style.maxInlineSize = size; }
     /* The count came and covers the very choice that was pressed: it comes into view. */
     if (rail.dataset.end !== String(Boolean(end))) {

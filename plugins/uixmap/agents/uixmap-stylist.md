@@ -19,6 +19,7 @@ LOOK: <full path of references/look.md>
 LIKES: <the styles the user chose on the questions page (project.styles), or none>
 RULES: <file with the rules of group LK, or none>
 NOTES: <the user's own words about the look, unchanged, or none>
+ART: <full path of references/art.md>
 STYLES: <full path of data/library.json>
 EARLIER: <look.json of earlier projects of this user, or none>
 LIBRARY: <design>/look/library, with the parts the user liked, or none
@@ -36,7 +37,8 @@ Read LOOK in full first, then PROFILE, CONFIG, BRAND and NOTES. The user's words
 3. Find three or more directions. For each: the idea in one sentence, the one thing people remember, the facts it comes from, the eight axes, and its risk. Compare them two by two. If two feel alike, throw one away and start again from another fact.
 4. Write two or three `laws` for each: what an edge means, what a shadow means, how a chosen thing looks. Short sentences that are true for every part, in every language of the project. Then `near`: which style of the library (`styles` in `data/library.json`, given as STYLES) is closest, and what you do differently. Close to one is allowed, hiding it is not.
 5. Write `look.json`, then `directions.html`.
-6. Look at your own page as a stranger. For each direction answer the five questions of LOOK. Then take away one decoration that does no work.
+6. An artistic idea in a direction, such as a seal or a folded sheet, is drawn whole: on the screen and on every control where it belongs, in both themes, both directions of text and at 360 px. What you cannot carry that far is not ready to be shown.
+7. Look at your own page as a stranger. For each direction answer the five questions of LOOK. Then take away one decoration that does no work.
 
 ## How to draw
 
@@ -87,7 +89,8 @@ The product has its look already, and the owner wants to keep it. FOLDER is `<de
 
 The look is chosen. You draw the tokens, the shared parts and their boards: design system, header, menu, messages and states, components. The input is the one of a designer, and HOW is the full path of `uixmap-designer.md`: its sections "Before you draw", "While you draw", "Explain in full" and "Where you write" hold for you, with these differences:
 
-- You may write in `tokens/`, `components/` and `shell/` too, when FOLDER is the board that owns them.
+- You may write in `tokens/`, `components/`, `shell/` and the file `look/art.json` too, when FOLDER is the board that owns them.
+- **The ideas are written down first.** Read ART (the full path of `references/art.md`). If `look/art.json` is missing or belongs to another direction, write it from the chosen direction, or `quiet` with the reason. Then hold every idea in every part of its kind: each size, state, theme and direction, and without movement. Draw it again for each room. Look for the small faults: a cut line, a stretched round, a half pattern at the end, a line through a letter.
 - **The laws come first.** Write each law of the direction as a project rule (REQUEST `project-rule`, group `LK`), and hold it in every part.
 - **All parts of `parts.json`, as one family.** Draw a whole group at a time and look at it together. The parts nobody asked for by name are the ones that end up ugly: header, menu, table, window, tooltip, empty place, loading, no connection, session ended, long name, missing number.
 - A state says what happened in a short title, what it means in one line, and has one button if there is something to do. All messages of a family stand at the same place. No two states look alike.
