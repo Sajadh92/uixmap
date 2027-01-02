@@ -57,3 +57,53 @@
 .uix-from{font-size:13px;color:var(--wb-muted)}
 .uix-from summary{inline-size:fit-content;min-block-size:28px;padding-block:3px;cursor:pointer;text-decoration:underline;text-decoration-color:var(--wb-edge);text-underline-offset:3px}
 .uix-from summary:hover{color:var(--wb-link)}
+
+/* The page that offers the rules of the project: the rules at one side, and beside them exactly what will be sent. */
+.uix-offer{display:grid;grid-template-columns:minmax(0,1fr);gap:0 28px;align-items:start}
+.uix-offer .uix-sec{margin-block-end:24px}
+.uix-offer .uix-sec > header .uix-go{margin-inline-start:auto}
+.uix-offer .uix-lines{padding:0;overflow:clip}
+.uix-offer .uix-lines li{padding:0}
+.uix-offer .uix-lines li + li{border:0}
+.uix-offer label{display:flex;gap:12px;align-items:flex-start;padding:11px 18px;cursor:pointer}
+.uix-offer label:hover{background:var(--wb-soft)}
+.uix-offer label:has(:checked){background:var(--wb-pick);box-shadow:inset 3px 0 0 var(--wb-link)}
+[dir="rtl"] .uix-offer label:has(:checked){box-shadow:inset -3px 0 0 var(--wb-link)}
+.uix-offer input{flex:none;inline-size:20px;block-size:20px;margin:4px 0 0}
+.uix-offer label > span{display:grid;gap:2px;min-inline-size:0;line-height:1.65}
+.uix-offer small{color:var(--wb-muted);font-size:14px}
+.uix-offer small i{font-style:normal;font-weight:600}
+.uix-offer small em{color:var(--wb-link);font-style:normal}
+.uix-offer-side{display:flex;flex-direction:column;border:1px solid var(--wb-line);border-radius:16px;background:var(--wb-card)}
+.uix-offer-sent{padding:16px 18px 14px}
+.uix-offer-sent h2{margin:0 0 4px;font-size:19px}
+.uix-offer-sent > p{margin:0 0 12px;font-size:14px}
+.uix-offer-texts{display:grid;gap:12px}
+.uix-offer-texts > p{margin:0;padding:18px;border:1px dashed var(--wb-edge);border-radius:12px;text-align:center}
+.uix-offer-texts > div > div{display:flex;gap:8px;align-items:center;justify-content:space-between;min-block-size:32px;font-size:14.5px}
+.uix-ui .uix-offer-x{display:grid;flex:none;place-items:center;inline-size:28px;block-size:28px;padding:0;border:0;border-radius:8px;background:none;color:var(--wb-muted)}
+.uix-offer-x .uix-ic{inline-size:15px;block-size:15px}
+.uix-offer textarea{display:block;box-sizing:border-box;inline-size:100%;min-block-size:72px;padding:9px 12px;border:1px solid var(--wb-edge);border-radius:10px;background:var(--wb-bg);color:var(--wb-fg);font:inherit;font-size:14px;line-height:1.6;resize:none;overflow:hidden}
+.uix-offer-foot{display:grid;gap:8px;padding:12px 18px 14px;border-block-start:1px solid var(--wb-line);border-radius:0 0 16px 16px;background:var(--wb-card)}
+.uix-offer-foot p{margin:0;font-size:13.5px;line-height:1.5}
+.uix-offer-told:empty{display:none}
+.uix-ui .uix-main-go{display:inline-flex;gap:9px;align-items:center;justify-content:center;min-block-size:42px;padding:0 18px;border:1px solid var(--wb-on);border-radius:10px;background:var(--wb-on);color:var(--wb-on-fg);font-size:15px;font-weight:600;text-decoration:none}
+.uix-ui .uix-main-go:hover{filter:brightness(1.1)}
+.uix-main-go b{display:grid;place-items:center;box-sizing:border-box;min-inline-size:22px;block-size:22px;padding-inline:6px;border-radius:11px;background:var(--wb-on-fg);color:#2b46e0;font-size:13px}
+.uix-main-go b[hidden]{display:none}
+.uix-ui .uix-offer-foot .uix-go{min-block-size:42px;padding-inline:14px;font-size:14.5px}
+/* Nothing is chosen: both buttons are off, and look it. */
+.uix-ui .uix-offer-foot :is(.uix-main-go[data-off],.uix-go:disabled){border-color:var(--wb-line);background:none;color:var(--wb-muted);opacity:1;filter:none;cursor:not-allowed}
+@media (min-width:1000px){
+  .uix-offer{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+  .uix-offer-side{position:sticky;inset-block-start:calc(var(--_bar,0px) + 88px);max-block-size:max(360px,calc(100vh - var(--_bar,0px) - 176px));margin-block-start:10px}
+  .uix-offer-sent{flex:1 1 auto;min-block-size:0;overflow-y:auto;overscroll-behavior:contain}
+  .uix-offer-foot{flex:none}
+}
+/* On a narrow window the text stands under the rules, and the button with its number stays in reach. */
+@media (max-width:999px){
+  .uix-offer-side{display:contents}
+  .uix-offer-sent{margin-block-end:14px;border:1px solid var(--wb-line);border-radius:16px;background:var(--wb-card)}
+  .uix-offer-foot{position:sticky;z-index:8;inset-block-end:0;margin-inline:-24px;padding-inline:24px;border-radius:0;background:var(--wb-bg)}
+}
+@media (max-width:640px){.uix-offer-foot{margin-inline:-16px;padding-inline:16px}.uix-offer-foot .uix-gos > *{flex:1 1 auto;justify-content:center}}

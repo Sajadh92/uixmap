@@ -25,6 +25,7 @@ WORDS = {
     "en": {"understanding": "What we understood", "understanding_line": "Read it as the owner: what is right, what is wrong, what is missing.",
            "questions": "Questions for you", "questions_line": "Every question has our choice already. Change what you do not like.",
            "choices": "What you decided", "choices_line": "Every answer, who gave it, and everything you approved, with the time.",
+           "offer": "Your rules can help others", "offer_line": "Choose the rules of this project to offer to the library of UIX-Map. We read each one before it reaches every project.", "f_change": "changes to the library", "f_offer": "project rules",
            "rules": "Rules of this design", "rules_line": "How many rules are used, the rules made for this project, and every exception.",
            "draft": "First draft", "draft_line": "One screen, drawn early to see that we understood you. It is not approved, and nothing is built on it.",
            "look": "The drawn looks", "look_line": "Different looks for your own product. Choose one, or mix them.",
@@ -56,6 +57,7 @@ WORDS = {
     "ar": {"understanding": "ما فهمناه", "understanding_line": "اقرأه بعين صاحب المشروع: ما الصحيح، وما الخطأ، وما الناقص.",
            "questions": "أسئلة لك", "questions_line": "كل سؤال مختار له جواب من عندنا. غيّر ما لا يعجبك.",
            "choices": "ما قررته", "choices_line": "كل جواب ومن أعطاه، وكل ما اعتمدته مع الوقت.",
+           "offer": "قواعدك قد تفيد غيرك", "offer_line": "اختر من قواعد هذا المشروع ما تقترحه على مكتبة UIX-Map. نقرأ كل واحدة قبل أن تصل إلى كل المشاريع.", "f_change": "تعديل على المكتبة", "f_offer": "قواعد المشروع",
            "rules": "قواعد هذا التصميم", "rules_line": "كم قاعدة مستخدمة، والقواعد التي كُتبت لهذا المشروع، وكل استثناء.",
            "draft": "أول مسودة", "draft_line": "شاشة واحدة مرسومة مبكرا لنتأكد أننا فهمناك. ليست معتمدة، ولا يُبنى عليها شيء.",
            "look": "الأشكال المرسومة", "look_line": "أشكال مختلفة لمنتجك أنت. اختر واحدا، أو اخلط بينها.",
@@ -346,6 +348,23 @@ class Start:
         return row, self.page(row, sections, [(given.get("library") or 0, self.say["f_library"]), (given.get("used") or 0, self.say["f_used"]),
                                               (len(own), self.say["f_project"]), (len(live), self.say["f_exceptions"])])
 
+    # ---------------------------------------------------------------- what the owner may offer to the library
+
+    def offer(self, totals):
+        """A page of its own, outside the numbers and the approvals: the rules of this project, to choose from and to send on GitHub.
+        It holds the rule, its reason and where it fits. The name of a board groups them here and is never in the text that is sent."""
+        rules, language = offered(totals), "ar" if self.lang == "ar" else "en"
+        labels = {}
+        for facet in _list(uixlib.read_json(os.path.join(uixlib.data_dir(), "tags.json")).get("facets")):
+            labels.update({(facet["key"], tag["key"]): tag.get(language) or tag["key"] for tag in _list(facet.get("tags"))})
+        said = lambda given: [labels.get((facet, one), one) for facet, tags in (given or {}).items() for one in (tags if isinstance(tags, list) else [tags]) if isinstance(one, str)]
+        where = lambda one: (one.get("first_board") or one.get("where") or "") if (one.get("first_board") or one.get("where")) in self.boards else ""
+        row = self.row("offer")
+        cards = [{"id": one["id"], "name": one.get("name") or "", "text": one.get("text") or "", "why": one.get("why") or "", "over": [x for x in one.get("overrides") or [] if isinstance(x, str)],
+                  "about": said(one.get("about")), "when": said(one.get("when")), "suits": said(one.get("suits")), "group": where(one), "from": self._name(where(one)) if where(one) else self.say["product"]} for one in rules]
+        changes = len([one for one in cards if one["over"]])
+        return row, dict(self.page(row, [], [(len(cards), self.say["f_offer"])] + ([(changes, self.say["f_change"])] if changes else [])), rules=cards)
+
     # ---------------------------------------------------------------- what is drawn before the boards
 
     def drawn(self):
@@ -489,12 +508,17 @@ def render(row, shell, nav, pages):
             return {key: _keep(media, one) if key in MEDIA and isinstance(one, str) else lift(one) for key, one in value.items()}
         return [lift(one) for one in value] if isinstance(value, list) else value
     mine = lambda one: dict(one, current=one["id"] == row["id"])
-    data = {"v": 1, "project": shell["project"], "bar": shell["bar"], "bars": shell["bars"], "devices": shell["devices"], "row": row["id"],
+    data = {"v": 1, "project": shell["project"], "bar": shell["bar"], "bars": shell["bars"], "devices": shell["devices"], "row": row["id"], **({} if any(one["id"] == row["id"] for one in nav["first"]) else {"own": row}),
             "nav": dict(nav, first=[mine(one) for one in nav["first"]], boards=[mine(one) for one in nav["boards"]]), "pages": lift(pages), "media": media}
     folder = os.path.join(uixlib.assets_dir(), "shell")
     ours = lambda *names: "\n".join(_text(os.path.join(folder, name)) for name in names)
-    fill = {"CSS": ours("font.css", "look.css", "shell.css", "doc.css"), "LOOK": ours("look.js", "read.js", "devices.js", "panel.js"), "PAGE": ours("selfcheck.js", "doc.js"), "DATA": uixlib.script_json(data)}
+    fill = {"CSS": ours("font.css", "look.css", "shell.css", "doc.css"), "LOOK": ours("look.js", "read.js", "devices.js", "panel.js"), "PAGE": ours("selfcheck.js", *(["offer.js"] if row["id"] == "start/offer" else []), "doc.js"), "DATA": uixlib.script_json(data)}
     return re.sub(r"__UIXDOC_(CSS|LOOK|PAGE|DATA)__", lambda m: fill[m.group(1)], ours("doc.html"))
+
+
+def offered(totals):
+    """The rules of the project that are in use, so they can be offered to the library."""
+    return [one for one in _list((totals or {}).get("project_rules")) if one.get("status") != "proposed" and one.get("text")]
 
 
 def _keep(media, text):
@@ -522,6 +546,10 @@ def lost(project, langs=None):
 def write(project, shell, nav, totals=None):
     """Write the pages whose content changed, and take away those that have no source any more."""
     kept, every = set(), _pages(project, totals)
+    if offered(totals) and not _json(project, "board.config.json").get("demo"):
+        for lang, pages in every.items():
+            row, page = Start(project, lang).offer(totals)
+            pages[row["id"]] = (row, spoken.say(page, spoken.table(project), lang))
     first = list(every)[0]
     for id, (row, page) in every[first].items():
         if page:

@@ -153,6 +153,27 @@ class Pages(StartCase):
         self.assertEqual([one["id"] for one in page["sections"]], ["own", "exceptions", "notes"])
         self.assertEqual(page["sections"][0]["cards"][0]["tag"], "proposed")
 
+    def test_the_rules_to_offer_stand_on_a_page_outside_the_numbers(self):
+        """One page with a button on the index. It is no board: no number, no approval, and it goes away with the last rule."""
+        self.understood()
+        _, rows, data = self.rows()
+        rule = {"id": "P-A-1", "name": "Big", "text": "T", "why": "W", "first_board": "gone/board", "first_use": "a.json:3"}
+        offer = lambda *more: start.write(self.project, data, data["nav"], {"project_rules": list(more)})
+        offer(rule, dict(rule, id="P-A-2", overrides=["CL4"]), dict(rule, id="P-A-3", status="proposed"))
+        page = self.page("start--offer.html")
+        self.assertEqual(page["own"]["id"], "start/offer")
+        self.assertNotIn("start/offer", [one["id"] for one in page["nav"]["first"]])
+        self.assertNotIn("first_use", json.dumps(page), "never where a rule stands in the project")
+        self.assertNotIn("gone/board", json.dumps(page))
+        found = self.spoken("start--offer.html")
+        self.assertEqual([(one["id"], one["over"]) for one in found["rules"]], [("P-A-1", []), ("P-A-2", ["CL4"])])
+        self.assertEqual([one[0] for one in found["figures"]], [2, 1])
+        offer(dict(rule, status="proposed"))
+        self.assertFalse(os.path.exists(self.project.path("dist", "start--offer.html")))
+        self.change("board.config.json", lambda config: config.update(demo=True))
+        offer(rule)
+        self.assertFalse(os.path.exists(self.project.path("dist", "start--offer.html")), "a demo has nobody to offer it")
+
     def test_the_questions_stay_until_they_are_answered(self):
         self.write("understanding/questions.json", {"set": "main", "rev": 2, "title": "Questions"})
         self.write("dist/questions.html", "<p>")

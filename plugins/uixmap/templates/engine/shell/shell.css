@@ -44,6 +44,8 @@
 .uix-about > div{flex:1 1 220px;min-inline-size:0}
 .uix-about > div > p:first-child{color:var(--wb-fg);font-size:17px}
 .uix-about p{max-inline-size:90ch;margin:0;color:var(--wb-muted);line-height:1.55;overflow-wrap:anywhere}
+.uix-host .uix-give{margin-block-start:9px;text-decoration:none}
+.uix-give b{display:grid;place-items:center;min-inline-size:22px;block-size:20px;padding-inline:5px;box-sizing:border-box;border-radius:10px;background:var(--wb-pick);font-size:12.5px}
 .uix-nav > :only-child{border-radius:9px!important}
 .uix-host :is(.uix-home,.uix-more):hover,.uix-host .uix-more[aria-expanded="true"]{background:var(--wb-pick);color:var(--wb-link)}
 .uix-logo{display:grid;place-items:center;block-size:26px;max-inline-size:90px;color:var(--wb-fg)}
@@ -351,16 +353,6 @@ div.uix-row > b{color:var(--wb-muted);font-weight:450}
 .uix-sides .uix-pills i{block-size:7px}
 .uix-host :is(.uix-jump,.uix-sides a):focus-visible{outline-color:#ffffff}
 .uix-host .spec > .uix-find{margin-block-end:26px}
-/* The owner's own rules, offered to the library */
-.uix-offer > header{align-items:center}
-.uix-offer ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(460px,100%),1fr));gap:10px;align-items:start;margin:10px 0 12px;padding:0;list-style:none}
-.uix-offer label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
-.uix-offer .uix-code{white-space:nowrap}
-.uix-offer input{flex:none;inline-size:18px;block-size:18px;margin:4px 0 0}
-.uix-offer li small{display:block;margin-block-end:4px;color:var(--wb-muted);font-size:13px}
-.uix-offer textarea{display:block;box-sizing:border-box;inline-size:100%;min-block-size:96px;padding:10px 12px;border:1px solid var(--wb-edge);border-radius:10px;background:var(--wb-bg);color:var(--wb-fg);font:inherit;font-size:14px;line-height:1.6;resize:vertical}
-.uix-host .uix-offer .uix-go{text-decoration:none}
-.uix-host .uix-offer .uix-go:is([data-off],:disabled){border-color:var(--wb-line);color:var(--wb-muted);cursor:not-allowed;background:none}
 /* The search, the statuses and the way to show stay under the header while the boards pass, as the row of sections does on a board (BD58). On a low or a narrow window only the statuses do. */
 .uix-host .spec > .uix-find{z-index:9;background:var(--wb-bg);box-shadow:0 0 0 100vmax var(--wb-bg);clip-path:inset(-14px -100vw -9px)}
 @media (min-width:1000px) and (min-height:640px){.uix-host .spec > .uix-find{position:sticky;inset-block-start:calc(var(--_bar,0px) + 14px)}}

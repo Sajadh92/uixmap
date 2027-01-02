@@ -296,9 +296,10 @@
       });
       document.body.append(up);
     }
-    var on = !big() && window.scrollY > window.innerHeight * 0.9, foot = document.querySelector('.uix-foot');
+    var on = !big() && window.scrollY > window.innerHeight * 0.9, foot = document.querySelector('.uix-foot'), held = document.querySelector('.uix-offer-foot'), high = foot ? foot.getBoundingClientRect().top : window.innerHeight;
+    if (held && getComputedStyle(held).position === 'sticky') high = Math.min(high, held.getBoundingClientRect().top);      /* buttons that stay at the end of a narrow window */
     if (up.title !== w('top')) { up.title = w('top'); up.setAttribute('aria-label', w('top')); }
-    up.style.setProperty('--_foot', Math.max(0, foot ? window.innerHeight - foot.getBoundingClientRect().top : 0) + 'px');
+    up.style.setProperty('--_foot', Math.max(0, window.innerHeight - high) + 'px');
     up.toggleAttribute('data-on', on);
     up.inert = !on;
   }

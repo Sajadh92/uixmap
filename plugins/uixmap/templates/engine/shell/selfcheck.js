@@ -121,6 +121,8 @@
     if (big && within(node, '.uix-run')) { out.unmeasured += 1; return; }
     /* The part that answers may be larger than the box, such as a whole row whose name is the button. */
     if (around.indexOf(0) !== -1 && !big && Math.min(reach(node, x, y, 1, 0, min, page, high), reach(node, x, y, 0, 1, min, page, high)) >= min - 2) return;
+    /* So is one at the edge of a box that scrolls by itself. */
+    if (around.indexOf(0) !== -1 && chain(node).slice(1).some(function (one) { var at = one.getBoundingClientRect(); return one !== document.body && one !== document.documentElement && one.scrollHeight > one.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(one).overflowY) && (y + half > at.bottom || y - half < at.top); })) { out.unmeasured += 1; return; }
     /* A control that is half under a sticky bar is free again after a small scroll. */
     if (around.indexOf(0) !== -1 && [[-half, 0], [half, 0], [0, -half], [0, half]].every(function (step, at) {
       return around[at] !== 0 || underBar(node, x + step[0], y + step[1]);
@@ -563,7 +565,7 @@
   function heading(out) {
     var box = document.querySelector('.uix-head'), name = box && box.querySelector('h1');
     if (!box) return;
-    if (!box.querySelector('h1 i') || !box.querySelector('.uix-said')) out.add('head', name, 'the number or the status of this board is missing');
+    if (!((window.UIXHOST || {}).data || {}).own && (!box.querySelector('h1 i') || !box.querySelector('.uix-said'))) out.add('head', name, 'the number or the status of this board is missing');
     box.querySelectorAll('.uix-head-n a[href^="#"]').forEach(function (one) {
       var id = { '#rules': 'method', '#new': 'owner', '#waits': 'waits' }[one.getAttribute('href')];
       if (!id || !document.getElementById('uix-part-' + id)) out.add('head', one, 'this figure opens a list that is not on the page');

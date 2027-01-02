@@ -429,7 +429,7 @@
     $('uix-head').replaceChildren(look.head({ part: look.partOf(board), no: board.step, title: board.title, line: window.UIXSPEC.intro(data) || (board.purposes || {})[data.project.barLang] || (data.summary || [])[0],
       status: [now.effective, statusLabel(now)], times: times(), facts: extras(), figures: figures(), link: related() }));
   }
-  function footer() { look.foot($('uix-foot'), data.project.barLang, data.project.style); }
+  function footer() { look.foot($('uix-foot'), data.project); }
   /* The header stays in sight only where it leaves enough room for the design. */
   function stick() {
     var wrap = $('wb'), high = wrap.getBoundingClientRect().height, on = window.innerWidth > 640 && high < window.innerHeight * 0.26;

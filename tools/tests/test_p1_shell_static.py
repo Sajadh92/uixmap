@@ -18,7 +18,7 @@ SHELL = os.path.join(ENGINE, "shell")
 KINDS = ("system", "brand", "texts", "flows", "backend")
 HOST = ("shell/look.js", "shell/read.js", "shell/devices.js", "shell/host.js", "shell/texts.js", "shell/spec.js", "shell/panel.js", "shell/map.js")
 INSIDE = ("shell/frame.js", "shell/selfcheck.js", "shell/spot.js", "shell/pages.js")
-SCRIPTS = HOST + INSIDE + tuple("templates/%s/template.js" % k for k in KINDS)
+SCRIPTS = HOST + INSIDE + ("shell/offer.js",) + tuple("templates/%s/template.js" % k for k in KINDS)
 STYLES = ("shell/look.css", "shell/shell.css") + tuple("templates/%s/template.css" % k for k in KINDS)
 
 BOARD_PLACEHOLDERS = {"TITLE", "BARLANG", "BARDIR", "SHELL_CSS", "FILTERS", "DATA", "HOST_JS"}
@@ -198,7 +198,7 @@ class SelfContained(unittest.TestCase):
                 for word in ("fetch(", "XMLHttpRequest", "import(", "@import", 'type="module"', "<link", "src=", "WebSocket", "http:"):
                     self.assertNotIn(word, text)
                 self.assertIsNone(re.search(r"^\s*(import|export)\s", text, re.M))
-                text = text.replace("'https://github.com/Sajadh92/uixmap/issues/new?template=rule.yml'", "", 1) if rel == "shell/map.js" else text    # a link the owner presses to offer a rule
+                text = text.replace("'https://github.com/Sajadh92/uixmap/issues/new?template=rule.yml'", "", 1) if rel == "shell/offer.js" else text    # a link the owner presses to offer a rule
                 self.assertIsNone(re.search(r"https://\w", OWN_LINKS.sub("", text)), "only the footer may name an address, and only uixmap.com")
                 self.assertIsNone(re.search(r"url\((?!#|'?\s*#|'data:image/)", text))
 

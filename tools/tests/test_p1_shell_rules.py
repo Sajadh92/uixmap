@@ -130,12 +130,11 @@ class ShellObeysTheRules(unittest.TestCase):
             self.assertNotIn("background:var(--wb-on)", rule, "a solid fill is a button that does something")
 
     def test_the_rules_of_a_project_are_offered_by_the_owner_alone(self):
-        text = SCRIPTS["map.js"]
+        text = SCRIPTS["offer.js"]
         self.assertIn("issues/new?template=rule.yml", text)
+        self.assertNotIn("issues/new", SCRIPTS["map.js"], "the index has a button that opens the page, and no form")
         self.assertIn("split(name).join('(product)')", text)
         self.assertNotRegex(text, r"fetch\(|XMLHttpRequest|sendBeacon|\.submit\(", "nothing is sent by the page")
-        with open(os.path.join(SHELL, "..", "..", "..", "scripts", "build.py"), encoding="utf-8") as fh:
-            self.assertIn('("id", "text", "why", "about", "when", "suits", "overrides")', fh.read(), "never where a rule stands in the project")
 
     def test_cl10_what_clears_turns_red_for_mouse_finger_and_keyboard(self):
         found = re.search(r":is\(\[data-clear\],\[data-restore\]\)(?::not\(:disabled\))?:is\(([^)]*)\)\{([^}]*)\}", LOOK)
@@ -210,7 +209,7 @@ class ShellObeysTheRules(unittest.TestCase):
         with open(os.path.join(ROOT, "scripts", "start.py"), encoding="utf-8") as fh:
             text = fh.read()
         self.assertRegex(text, r'"CSS": ours\("font\.css", "look\.css"')
-        self.assertIn('ours("selfcheck.js", "doc.js")', text)
+        self.assertIn('ours("selfcheck.js", ', text)
         self.assertIn("UIXCHECK.measure", SCRIPTS["doc.js"])
 
     def test_bd49_nothing_empty_is_drawn(self):

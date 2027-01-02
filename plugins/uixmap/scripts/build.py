@@ -222,7 +222,7 @@ class Source:
         self.langs = [lang["id"] for lang in self.config["langs"]]
 
     def named_style(self):
-        """The style that the foot of every page names: {"name", "near", "from", "page"}, or None as long as no look was chosen.
+        """The design of the product, which the foot of every page names with the closest style of the library: {"name", "near", "from", "page"}, or None as long as no look was chosen.
 
         near is an id of the library on uixmap.com, and the link goes there. Without one it goes to the design system board.
         Read past the reader: the foot is no part of what the owner approves.
@@ -239,9 +239,12 @@ class Source:
             if os.path.isfile(page):
                 with open(page, "rb") as fh:
                     text = fh.read().decode("utf-8-sig", "replace")
-            one = uixlib.look_chosen(uixlib.read_json(self.project.path("look", "look.json")), text)
+            looks = uixlib.read_json(self.project.path("look", "look.json"))
+            one = uixlib.look_chosen(looks, text)
+            if looks.get("choice"):
+                given = None        # the words of an older project say nothing about a look that was drawn and chosen after them
             listed = {s["id"]: {"en": s["en"], "ar": s["ar"]} for s in uixlib.read_json(os.path.join(uixlib.data_dir(), "library.json"))["styles"]}
-        except (OSError, KeyError, TypeError, uixlib.BadJson):
+        except (OSError, KeyError, TypeError, AttributeError, uixlib.BadJson):
             one, listed = None, {}
         one = one or {}
         near = one.get("near").get("style") if isinstance(one.get("near"), dict) else None
@@ -2185,9 +2188,7 @@ def _run(project, only, every, dirty_only, discard_edits):
     for name, entry in entries.items():
         entry["no"] = shown.get(name)
     if found and "library" in found:
-        # what the owner may offer to the library: the rule, its reason and what it is about, never where it stands in this project
-        own = [{k: r[k] for k in ("id", "text", "why", "about", "when", "suits", "overrides") if r.get(k)} for r in found["project_rules"]]
-        totals = {"library": found["library"], "applied": found["used"], "project": found["project"], "own": own}
+        totals = {"library": found["library"], "applied": found["used"], "project": found["project"], "offer": 0 if source.demo else len(start.offered(found))}
 
     def make_report():
         for row in rows:

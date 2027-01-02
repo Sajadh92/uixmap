@@ -89,6 +89,14 @@ class Directions(LookCase):
         self.data["directions"][1]["idea"] = "Another idea."
         self.save()
         self.assertIsNone(style(), "it changed after the owner chose it")
+        config = self.project.path("board.config.json")
+        data = h.uixlib.read_json(config)
+        data["project"]["style"] = "Old words"
+        h.uixlib.write_json(config, data)
+        self.assertIsNone(style(), "older words do not stand for a look that waits for a new yes")
+        del self.data["choice"]
+        self.save()
+        self.assertEqual((style()["name"], style()["near"]), ("Old words", ""), "an older project keeps the words it wrote")
 
     def test_two_are_not_enough(self):
         self.data["directions"].pop()

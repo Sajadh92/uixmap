@@ -3,7 +3,7 @@
   'use strict';
 
   var $ = function (id) { return document.getElementById(id); }, root = document.documentElement, look = window.UIXLOOK, el = look.el;
-  var raw = $('doc-data').textContent, data = JSON.parse(raw), row, page, first = data.project.barLang;
+  var raw = $('doc-data').textContent, data = JSON.parse(raw), row, page, names, first = data.project.barLang;
   var WORDS = {
     en: { all: 'All', clear: 'Clear', show: 'Show only', sections: 'Sections', shown: '{n} of {m}', unknown: 'Not known yet', unsure: 'Not sure', open: 'Not answered', proposed: 'Waiting for your answer', chosen: 'You chose this one', empty: 'Nothing is written here.', said: 'Your words', source_one: '1 source', source_other: '{n} sources' },
     ar: { all: 'الكل', clear: 'مسح', show: 'عرض', sections: 'الأقسام', shown: '{n} من {m}', unknown: 'لا نعرفه بعد', unsure: 'غير متأكدين', open: 'بلا جواب', proposed: 'تنتظر جوابك', chosen: 'اخترت هذا', empty: 'لم يُكتب شيء هنا.', said: 'من كلامك', source_one: 'مصدر واحد', source_two: 'مصدران', source_few: '{n} مصادر', source_other: '{n} مصدرا' }
@@ -95,6 +95,7 @@
   function adopt() {
     data = JSON.parse(raw);
     data.first = first;
+    names = [data.project.name].concat(Object.keys(data.project.names || {}).map(function (one) { return data.project.names[one]; })).filter(Boolean);
     var lang = data.bars[tool.lang] ? tool.lang : first;
     data.bar = data.bars[lang] || data.bar;
     data.project.barLang = lang;
@@ -102,7 +103,8 @@
     look.rename(data.project, lang);
     look.rename(data.nav, lang);
     look.rename(data.devices, lang);
-    row = look.gather(data.nav).filter(function (one) { return one.current; })[0];
+    row = look.gather(data.nav).filter(function (one) { return one.current; })[0] || data.own;      /* the page that offers the rules has no number */
+    if (row === data.own) row.title = (row.titles || {})[lang] || row.title;
     row.line = (row.lines || {})[lang] || row.line;
     page = data.pages[lang] || data.pages.en;
     w = WORDS[lang] || WORDS.en;
@@ -121,11 +123,12 @@
     if (again) again.focus({ preventScroll: true });
   }
   function header() {
-    var lang = data.project.barLang, same = look.same(lang), said = bar('status.' + row.effective) + (row.at ? ', ' + nice(row.at) : '');
-    $('top').replaceChildren(look.lead({ wide: look.longest(data.nav.boards.map(function (one) { return one.title; })), title: row.title, mark: look.mark(row.effective, row.step), back: data.nav.index ? [data.nav.index, same.nav] : null,
-      more: { title: row.step + ' ' + row.title + ' (' + said + '). ' + same.menu, said: said + '. ' + same.menu }, gear: look.gear(lang) }));
+    var lang = data.project.barLang, same = look.same(lang), said = row.step ? bar('status.' + row.effective) + (row.at ? ', ' + nice(row.at) : '') : '';
+    $('top').replaceChildren(look.lead({ wide: look.longest(data.nav.boards.map(function (one) { return one.title; })), title: row.title, mark: row.step ? look.mark(row.effective, row.step) : null, back: data.nav.index ? [data.nav.index, same.nav] : null,
+      more: { title: row.step ? row.step + ' ' + row.title + ' (' + said + '). ' + same.menu : same.menu, said: said ? said + '. ' + same.menu : same.menu }, gear: look.gear(lang) }));
   }
   function next() {
+    if (!row.step) return null;
     var one = data.nav.boards.filter(function (one) { return one.step > row.step && one.effective !== 'todo' && one.effective !== 'retired'; })[0];
     return one ? { file: one.file, over: look.same(data.project.barLang).next, title: one.title, no: one.step, status: one.effective } : null;
   }
@@ -134,7 +137,7 @@
     header();
     var boxes = page.sections.map(section);
     $('main').dataset.stack = '';
-    $('main').replaceChildren(look.head({ part: 'start', no: row.step, title: row.title, line: row.line, link: next(), status: [row.effective, bar('status.' + row.effective)], facts: [row.at ? el('time', { class: 'uix-num', datetime: row.at, text: nice(row.at) }) : null], figures: page.figures }), el('div', { id: 'uix-pick', class: 'uix-held' }), el('div', { class: 'uix-doc-row' }, boxes));
+    $('main').replaceChildren(look.head({ part: 'start', no: row.step, title: row.title, line: row.line, link: next(), status: row.step ? [row.effective, bar('status.' + row.effective)] : null, facts: [row.at ? el('time', { class: 'uix-num', datetime: row.at, text: nice(row.at) }) : null], figures: page.figures }), el('div', { id: 'uix-pick', class: 'uix-held' }), el('div', { class: 'uix-doc-row' }, boxes));
     /* Two short lists beside each other. One that is left alone takes the whole line, so no side stays empty. */
     var pair = function (shown) {
       var side = 0;
@@ -157,7 +160,8 @@
           return [shown.length, boxes.length];
         }));
     } else pair(boxes);
-    look.foot($('foot'), data.project.barLang, data.project.style);
+    if (page.rules) window.UIXOFFER.draw(page.rules, { lang: data.project.barLang, names: names, filters: $('uix-pick'), box: $('main').lastElementChild });
+    look.foot($('foot'), data.project);
     window.UIXPANEL.draw();
     look.layAll(document);
     stick();
