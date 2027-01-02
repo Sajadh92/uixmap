@@ -15,7 +15,7 @@ SEEN: <folder reviews/<board stem>/seen and the id of this build. <id>.json says
 ART: <the ideas of the look, when uixmap-art-reviewer follows them, or none>
 STYLE: <look/look.json, and the pictures of the chosen direction, or none>
 FAMILY: <the newest pictures of the design system and components boards, or none>
-REFERENCE: <the picture of the same kind of board in the reference project of the plugin, or none>
+REFERENCE: <file of the picture of the same kind of board in the reference project, or none>
 LOOK: <references/look.md, or none>
 SIGNS: <output of look.py signs, or none>
 NOTES: <earlier notes of the owner about how things look, unchanged, or none>

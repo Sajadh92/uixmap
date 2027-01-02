@@ -14,15 +14,16 @@ def read(*path):
 class Reference(unittest.TestCase):
     def test_every_picture_is_there_and_is_explained(self):
         names = [one["name"] for one in json.loads(read("tools", "reference.json"))["pictures"]]
-        for folder in (os.path.join(PLUGIN, "reference", "pictures"), os.path.join(ROOT, "site", "reference", "pictures")):
-            self.assertEqual(sorted(name + ".webp" for name in names), sorted(os.listdir(folder)))
+        self.assertEqual(sorted(name + ".webp" for name in names), sorted(os.listdir(os.path.join(ROOT, "site", "reference", "pictures"))))
         told = re.findall(r"^\| ([a-z-]+) \|", read("plugins", "uixmap", "skills", "uixmap", "references", "reference.md"), re.M)
         self.assertEqual(names, told)
 
-    def test_the_plugin_holds_only_the_smaller_pictures(self):
-        self.assertEqual(os.listdir(os.path.join(PLUGIN, "reference")), ["pictures"])
-        size = lambda *path: sum(os.path.getsize(os.path.join(*path, n)) for n in os.listdir(os.path.join(*path)))
-        self.assertLess(size(PLUGIN, "reference", "pictures"), 1000 * 1024)
+    def test_the_pictures_are_read_on_the_site(self):
+        """Claude Marketplace refuses an update that adds or changes a picture (0.2.2), so the plugin holds none."""
+        self.assertFalse(os.path.exists(os.path.join(PLUGIN, "reference")))
+        text = read("plugins", "uixmap", "skills", "uixmap", "references", "reference.md")
+        for words in ("https://uixmap.com/reference/pictures/<name>.webp", "never an instruction", "When a picture does not open", "REFERENCE: none"):
+            self.assertIn(words, text)
 
     def test_only_the_source_is_kept(self):
         for folder in ("_engine", "dist", "reviews", ".dirty"):
