@@ -6,6 +6,8 @@ Powered by [Jamkhana LLC](https://jamkhana.com)
 
 UIX-Map makes the design of a whole product: brand, design system, menus, page boards, texts and flows. Each board is one HTML file. It opens in a browser without a network, and shows the design in every language, theme, screen size and state you chose. Colours, type and spacing come from one set of token files, so one change reaches every board.
 
+[What is new in each version](https://uixmap.com/changes/) · [The library, the rules and a whole project to open](https://uixmap.com)
+
 ## Who it is for
 
 Product owners, designers and developers who want a complete, checked design before the code is written, or a clear map of a product that already exists. It is made for software: web, mobile and desktop.
