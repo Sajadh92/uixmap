@@ -201,6 +201,19 @@ def look_seal(data, wanted, mix, page):
     return sha256_bytes(json.dumps(shown, ensure_ascii=False, sort_keys=True).encode("utf-8"))[:16]
 
 
+ART = "look/art.json"
+
+
+def art_ideas(project):
+    """The ideas that the look of this project must carry through (look/art.json), or [] when it is quiet or nobody wrote them."""
+    try:
+        data = read_json(project.path(*ART.split("/")))
+    except (OSError, BadJson):
+        return []
+    ideas = data.get("ideas") if isinstance(data, dict) else None
+    return [one for one in ideas if isinstance(one, dict)] if isinstance(ideas, list) else []
+
+
 def look_chosen(data, page):
     """The direction of look/look.json that the owner chose, or None when there is none or it changed since."""
     choice = data.get("choice") if isinstance(data, dict) else None
