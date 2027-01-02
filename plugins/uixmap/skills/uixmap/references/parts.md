@@ -21,7 +21,7 @@ Then put the same thing on two screens into one part.
 
 ## Where a part comes from
 
-`data/library.json` of the plugin holds the names of all components of [uixmap.com](https://uixmap.com). `library.py list` prints them and needs no network; `--group <id>` and `--find <word>` narrow it, in English or Arabic.
+`data/library.json` of the plugin holds the names of all components of the library, which is in the plugin and can be seen on [uixmap.com](https://uixmap.com). `library.py list` prints them; `--group <id>` and `--find <word>` narrow it, in English or Arabic.
 
 | `from` | When | Also |
 |---|---|---|

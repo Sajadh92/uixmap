@@ -75,9 +75,14 @@ def _context(event, text):
     return {"hookSpecificOutput": {"hookEventName": event, "additionalContext": text}}
 
 
-def _decide(decision, reason):
-    return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": decision,
-                                   "permissionDecisionReason": reason}}
+# The hook can ask the owner or refuse. It never lets a call through that Claude Code would ask about.
+
+def _ask_first(reason):
+    return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask", "permissionDecisionReason": reason}}
+
+
+def _refuse(reason):
+    return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": reason}}
 
 
 def _names(ids):
@@ -202,7 +207,7 @@ def on_pre(data, project):
             owner.shown_now(project, data.get("session_id"))
         return None
     if _touches_log(project, data):
-        return _decide("deny", "This is the record of what the owner answered. Only the hooks of UIX-Map write it. owner.py said tells "
+        return _refuse("This is the record of what the owner answered. Only the hooks of UIX-Map write it. owner.py said tells "
                        "whether the last reply approves the list, and owner.py clear deletes it when the owner asks for that.")
     if data.get("tool_name") == "Bash":
         command = _table(data.get("tool_input")).get("command")
@@ -223,7 +228,7 @@ def on_pre(data, project):
         row = _of_source(_sources(project), os.path.join(data.get("cwd") or project.root, path)) if isinstance(path, str) and path else None
         return _source_note(row) if row else None
     if rel.startswith(GENERATED[:2]) or rel in GENERATED[2:]:
-        return _decide("ask", "This file is generated. Edit the source in %s/ and build again."
+        return _ask_first("This file is generated. Edit the source in %s/ and build again."
                        % os.path.basename(project.design))
     # A disk that ignores case opens approvals.json under the name Approvals.json too.
     known = next((name for name in APPROVALS + ("boards.json", ISSUES) if name == rel.lower()), None)
@@ -258,7 +263,7 @@ def _touches_log(project, data):
 
 def _ask(notes):
     text = "\n".join(dict.fromkeys(notes))
-    return _decide("ask", text if len(text) <= MAX_CHARS else text[:MAX_CHARS] + "...")
+    return _ask_first(text if len(text) <= MAX_CHARS else text[:MAX_CHARS] + "...")
 
 
 def _before_command(project, command, cwd, session=None):
@@ -275,7 +280,7 @@ def _before_command(project, command, cwd, session=None):
         sure = not HIDDEN_VERB.search(command) and not ISSUE_COMMAND.search(command)
         return None if sure else _ask([_unsure_note(command)])
     if denied:
-        return _decide("deny", "\n".join(dict.fromkeys(denied)))
+        return _refuse("\n".join(dict.fromkeys(denied)))
     answer = _before_issues(project, command, cwd or project.root) if opens else None
     if answer and answer["hookSpecificOutput"]["permissionDecision"] == "deny":
         return answer
@@ -650,7 +655,7 @@ def _of_source(sources, path):
 def _source_note(row):
     """The original is never changed. The code of a living product is, by its own work, so that is a note and no question."""
     if row[1] in ("boards", "pictures"):
-        return _decide("ask", "This changes \"%s\", the original that a migration only reads. The new boards are made from it and compared with it. "
+        return _ask_first("This changes \"%s\", the original that a migration only reads. The new boards are made from it and compared with it. "
                        "Allow it only if you want the original itself changed." % row[0])
     return _context("PreToolUse", "Note: this belongs to \"%s\", which the migration only reads. Change it only when the owner asked for a change of the product itself, "
                     "never to make the new boards fit." % row[0])
@@ -945,20 +950,20 @@ def _before_issues(project, command, cwd):
     import check
     errors = sum(f.level == "error" for f in check.run(project))
     if errors:
-        return _decide("deny", "check.py reports %d errors. Fix them before opening issues." % errors)
+        return _refuse("check.py reports %d errors. Fix them before opening issues." % errors)
     data = _json(project, ISSUES)
     if not data:
-        return _decide("ask", "Open issues? There is no list in backend/issues.json.")
+        return _ask_first("Open issues? There is no list in backend/issues.json.")
     digest = issues_hash(data)
     if _table(data.get("approved")).get("sha256") != digest:
-        return _decide("ask", "Open issues? List: %d items, sha256 %s." % (len(_rows(data.get("issues"))), digest[:12]))
+        return _ask_first("Open issues? List: %d items, sha256 %s." % (len(_rows(data.get("issues"))), digest[:12]))
     try:
         if _printed_command(project, command, cwd):
             return None
         why = "It is not one of the commands that backend.py issues commands prints, alone and unchanged"
     except Exception as err:        # UserError: the approval does not hold any more
         why = str(err)
-    return _decide("ask", "Open an issue outside the approved list? The user approved list %s for the repository %s. %s." % (
+    return _ask_first("Open an issue outside the approved list? The user approved list %s for the repository %s. %s." % (
         data.get("list"), data.get("repo"), why))
 
 

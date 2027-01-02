@@ -133,7 +133,7 @@ class Names(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout.decode("utf-8", "replace"))
 
     def test_the_list_needs_no_network(self):
-        code, out, err = h.run("library", "list", env={"UIXMAP_LIBRARY": "", "https_proxy": "http://127.0.0.1:9", "HTTPS_PROXY": "http://127.0.0.1:9"})
+        code, out, err = h.run("library", "list", env={"https_proxy": "http://127.0.0.1:9", "HTTPS_PROXY": "http://127.0.0.1:9"})
         self.assertEqual(code, 0, err)
         self.assertGreater(len(baseboards.library_items()), 400)
         self.assertIn("button-main", h.run("library", "list", "--group", "buttons")[1])

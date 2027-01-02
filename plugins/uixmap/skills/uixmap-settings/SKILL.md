@@ -47,7 +47,7 @@ Use `--detail` for a typed value, for example `--value custom --detail '{"hex":"
 
 One round at a time. An unanswered question keeps its old value.
 
-An external choice (install, connect, publish, open issues) is saved as an answer only. Doing it is a separate step that needs the user's clear yes at that time.
+An external choice (install, connect, publish, open issues) is saved as an answer only. The user installs and connects by themselves, never you. Publishing and opening issues are separate steps that need the user's clear yes at that time.
 
 ## 5. Report the effect
 

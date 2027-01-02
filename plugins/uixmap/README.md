@@ -8,6 +8,14 @@ UIX-Map makes the design of a whole product: brand, design system, menus, page b
 
 [What is new in each version](https://uixmap.com/changes/) · [The library, the rules and a whole project to open](https://uixmap.com)
 
+## Our own suggestions
+
+**UIX-Map may suggest two other free products that we make ourselves.** The questions page asks once if you want [Abo Fles](https://abofles.com), our plugin that picks the model for each agent. The answer "no" is chosen for you. When your backend is C#, or you ask for it, Claude may also suggest [DynamicWhere.ex](https://doc.dynamicwhere.com), our library for filters, search and tables.
+
+These are suggestions only. UIX-Map never installs them or anything else, and Claude gets no line to install them with. If you want one, you add it yourself from its own page. Everything here works without them.
+
+بالعربية: قد تقترح UIX-Map منتجين مجانيين آخرين من صنعنا: Abo Fles وDynamicWhere.ex. هذا اقتراح فقط، ولا تثبّت الإضافة شيئا أبدا. إن أردت أحدهما فأضفه بنفسك من صفحته، وكل شيء هنا يعمل من دونهما.
+
 ## Who it is for
 
 Product owners, designers and developers who want a complete, checked design before the code is written, or a clear map of a product that already exists. It is made for software: web, mobile and desktop.
@@ -65,6 +73,7 @@ Or call a skill by name: `/uixmap:uixmap`, `/uixmap:uixmap-board`, `/uixmap:uixm
 | 3 skills, 12 agents | Plan, read, move a finished design in, draw the look and follow its artistic idea through every part, design, write the words in the dialect you chose, review, change a setting |
 | 712 design rules, 169 page and component recipes | Matched to your product by its users, tasks and risks. In English and Arabic |
 | 20 starter components, 3 starter pages | Working keyboard use, right to left and dark theme. They must be redesigned for your product |
+| The component library | More than 500 components in 22 styles, the same as on [uixmap.com](https://uixmap.com), as material to redesign for your product |
 | Exports | Tokens for CSS, Tailwind, Dart, Swift, Kotlin and JSON. Texts for developers. PDF of a board |
 
 ## What it runs, sends and changes
@@ -76,7 +85,7 @@ Or call a skill by name: `/uixmap:uixmap`, `/uixmap:uixmap-board`, `/uixmap:uixm
 - **Your replies:** so that a plain "ok" is enough, a hook keeps the messages you write in such a project, and the list you were shown, in one file on your computer: `~/.claude/uixmap/owner-<number>.jsonl`. It holds the last 200 entries at most, 400 KB, and up to 4,000 letters of each message, and only your user account can read it. It is never sent anywhere and stands outside your project, so it does not get into your repository. An approval in the project holds a fingerprint and the time, not your words. To delete it, ask Claude or run `owner.py clear`.
 - **Reads outside:** a backend, another product or a finished design in a folder beside your project is read only after you allow that folder (`scaffold.py source`). It is written in `.uixmap.json`, and nothing there is changed.
 - **Changes:** files in the design folder of your project, a small `.uixmap.json` at its root, and the folder you name for an export. The hooks and the build refuse to write through links that lead outside it.
-- **Sends:** the scripts and hooks collect no data. One script can use the network: `library.py`, and only after your yes. It downloads the components you named from uixmap.com, and its request holds only the name of the file. The plugin holds the names and uses of the library parts, not the parts. Every other script and hook makes no network request. The plugin needs no account or key. Claude itself may open official pages: to check a library, a font, an icon set or a native name, and the DynamicWhere.ex reference when a project uses that library or its ideas. Such a request holds only the address of the page. As in any Claude session, what Claude reads goes to your model provider.
+- **Sends:** the scripts and hooks collect no data. No script and no hook makes a network request, and none of them fetches or installs anything. The component library is in the plugin. The pictures for the reviewers talk to the browser on your own computer only. The plugin needs no account or key. Claude itself may open official pages: to check a library, a font, an icon set or a native name, and the DynamicWhere.ex site when a project uses that library or its ideas. Such a request holds only the address of the page. A font that your design needs is a file you add, or one that Claude fetches from the address it shows you, after your yes to that file. As in any Claude session, what Claude reads goes to your model provider.
 - **Your rules:** when your project has rules of its own, their number at the top of the index opens a page where you can offer them to our library, if you want. You choose them, read and change the text that is sent, and a link opens a new issue on GitHub with that text in it. The issue is public. Nothing is sent before you press Create there, with your own account. The text holds the rule, its reason and where it fits, and the name of your project is taken out. Look for other private names yourself.
 - **Private page:** if you say yes, Claude puts the boards on one private claude.ai page, so that you can open them on your phone. Only you see it until you share it yourself. The page with the drawn looks may load Google Fonts. Boards load nothing.
 - **Issues:** it writes drafts only. Opening them needs your yes to that exact list, asked alone.
@@ -99,7 +108,7 @@ This is our own promotion: we, [Jamkhana LLC](https://jamkhana.com), make these 
 - **[Abo Fles](https://abofles.com)** picks the model and effort for every Claude Code subagent, and ends the task with a receipt in real tokens and dollars. For anyone who runs agents. [On Claude Marketplace](https://claude.com/marketplace/plugins/abo-fles)
 - **[DynamicWhere.ex](https://doc.dynamicwhere.com)** is a .NET library that turns a JSON filter into an Entity Framework Core query, and its plugin gives Claude the full reference. For ASP.NET Core and EF Core projects. [On Claude Marketplace](https://claude.com/marketplace/plugins/dynamicwhere-ex)
 
-If Abo Fles is installed, UIX-Map can use its reviewers. If your product uses DynamicWhere.ex, UIX-Map can show which of its features fit your screens.
+If Abo Fles is installed, UIX-Map can use its reviewers. If your product uses DynamicWhere.ex, UIX-Map can show which of its features fit your screens. For its full reference without that plugin, save [its page for language models](https://doc.dynamicwhere.com/llms.txt) as `backend/llms.txt` in your design folder.
 
 ## Credits
 
