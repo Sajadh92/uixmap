@@ -535,7 +535,7 @@ def main(argv=None):
             ideas, found = (art_of_style(args.style), []) if args.style else art(project)
             shown = {"ideas": ideas, "findings": [f._asdict() for f in found]}
             code = int(any(f.level == "error" for f in found))
-            lines = told(ideas) + [uixlib.format_finding(f) for f in found] + ["%d ideas%s" % (len(ideas), "" if ideas else ": this look is quiet, and no art reviewer is sent")]
+            lines = told(ideas) + [uixlib.format_finding(f) for f in found] + ["%d ideas%s" % (len(ideas), "" if ideas else ": no entry yet" if any("Nobody wrote" in f.message for f in found) else ": this look is quiet, and no art reviewer is sent")]
         elif args.command == "choose":
             made = choose(project, args.direction, args.words, args.mix)
             shown, code = made, 0

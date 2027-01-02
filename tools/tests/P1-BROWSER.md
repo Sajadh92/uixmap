@@ -21,7 +21,7 @@ Expected for every page: it appears, the console has no error, and no request le
 | # | Do | Expect |
 |---|---|---|
 | A1 | Look at the top | Project name, one line, the numbers, then the folded map. One pill is one board, full when it is approved |
-| A2 | Press "See the boards" on a fold | The page moves to that part |
+| A2 | Press "See boards" on a fold | The page moves to that part |
 | A3 | Press two statuses, then "Clear" | Only these boards show, with "n of m". The chosen ones take a light tint of their colour and a check. Clear stands at the far side, turns red under the pointer, and brings all back |
 | A4 | Search a name, a number, and an Arabic word with another form of its letters | The right boards stay |
 | A5 | Look at a board that was not started | A dashed card with its purpose. It cannot be opened |

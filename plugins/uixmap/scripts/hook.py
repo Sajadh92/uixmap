@@ -1233,9 +1233,15 @@ def _version_lines(project):
                                   "project. Do not offer the upgrade again unless the owner asks. Guide: references/upgrade.md" % choice["on"]] if choice else []
 
 
+def _open_upgrade(project):
+    """An upgrade whose step 2 or 3 is not done: a new session would take the project for finished."""
+    data = uixlib.upgrade_of(project)
+    return ["UIX-Map: the upgrade of this project is not finished. upgrade.py list says what is left. Guide: references/upgrade.md"] if data and data.get("open") else []
+
+
 def on_session(data, project):
     lines = []
-    for part in (_version_lines, _board_lines, _understanding_lines):
+    for part in (_version_lines, _open_upgrade, _board_lines, _understanding_lines):
         with contextlib.suppress(Exception):    # one part that fails must not hide the other
             lines += part(project)
     return "\n".join(lines[:MAX_SESSION_LINES]) or None

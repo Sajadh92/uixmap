@@ -32,6 +32,22 @@ mine = read(sys.argv[3])
 print(json.dumps({"sha256": mine.hash, "groups": mine.groups, "needs": {n: read(n).hash for n in source.needs(source.by_id[sys.argv[3]])}}))
 """
 
+ERRORS = """
+import json, sys
+sys.path.insert(0, sys.argv[1])
+import build, check, uixlib
+project, id, found = uixlib.find_project(sys.argv[2]), sys.argv[3], []
+source = build.Source(project)
+board = source.by_id[id]
+content = build.Content(project, source, board, uixlib.Reader(project), found)
+shown = () if board["kind"] == "index" else (id,)
+found += [f for f in check.run(project, boards=[id], proposed=shown) if f.check != "C16"]
+if shown and board.get("status") not in ("proposed", "approved"):
+    found += build._open_rules(content)
+print(json.dumps(["%s %s: %s" % (f.check, f.path, f.message) for f in found
+                  if f.level == "error" and f.board in ("", id) and not build._only_missing_approval(f, id)]))
+"""
+
 
 def order(version):
     """A version as something that can be compared. "" and words come first."""
@@ -62,6 +78,12 @@ def version(project):
         said = [str(_read(project.path(*rel.split("/"))).get("engine") or "") for rel in ("dist/.manifest.json", "tokens/tokens.lock.json")]
         have = next((v for v in said if v), UNKNOWN if have == "" else "")
     return have if have and have != uixlib.ENGINE_VERSION else None
+
+
+def knows_purpose(project):
+    """False when the engine in the project is from before 0.2.0: its boards.json has no "purpose", and one that is there fails its check."""
+    have = version(project)
+    return not have or have == UNKNOWN or order(have) >= (0, 2, 0)
 
 
 def called(have):
@@ -182,13 +204,14 @@ YES = "The owner's yes at %s to the list they saw: %s"
 
 
 def entry_form(project, row):
-    """An approval in the form that the project's own engine reads. Before 0.2.0 it knew no `said` and looked for the name in a sentence."""
+    """An approval in the form that the project's own engine reads. Before 0.2.0 it knew no `said` and no `at`: one of them in the file is
+    an error of its checks, and then no later board can be approved. It looked for the name in a sentence, which keeps the time here."""
     have = version(project)
     if not have or order(have) >= (0, 2, 0):
         return row
     at = (row.get("said") or {}).get("at") or row.get("at") or uixlib.now_iso()
     words = row.get("words") or YES % (at, row["id"].replace("understanding/", ""))
-    return dict({k: row[k] for k in ("id", "kind", "sha256", "groups", "needs", "date", "said", "at") if k in row}, words=words)
+    return dict({k: row[k] for k in ("id", "kind", "sha256", "groups", "needs", "date") if k in row}, words=words)
 
 
 def one_yes(row):
@@ -198,10 +221,9 @@ def one_yes(row):
 
 
 def errors(project, id):
-    """The errors of a board by the checks of the project's own engine."""
-    done = _run(project, [project.path("_engine", "check.py"), "--board", id, "--json", "--project", project.root], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    """What stops a yes to a board, by the checks of the project's own engine, as its own approve asks them: as if the board were shown."""
+    done = _run(project, ["-c", ERRORS, project.path("_engine"), project.root, id], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     try:
-        found = json.loads(done.stdout.decode("utf-8")).get("findings") or []
+        return json.loads(done.stdout.decode("utf-8"))
     except ValueError:
         raise ValueError("The checks of the engine in the project gave no answer: %s" % done.stderr.decode("utf-8", "replace").strip()[-300:]) from None
-    return ["%s %s: %s" % (f.get("check"), f.get("path"), f.get("message")) for f in found if f.get("level") == "error"]

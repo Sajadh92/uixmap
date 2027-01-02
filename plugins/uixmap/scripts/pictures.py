@@ -319,10 +319,10 @@ RANGES = {"phone": (320, 480), "tablet": (600, 1120), "desktop": (1000, 1920)}
 # Which parts stand on which line: when this text changes, the layout changed.
 LAYOUT = """()=>{const out=[],line=[];[...document.querySelectorAll('.uix-nav,.uix-gear,#uix-about>*,.grp,.uix-head-s>*:not(svg),.uix-head-n>li,.uix-map>*,.uix-find>*')].forEach((n,at)=>{
   const r=n.getBoundingClientRect();if(!r.width||r.bottom>1400)return;let row=line.findIndex(y=>Math.abs(y-r.top)<14);if(row<0)row=line.push(r.top)-1;out.push(at+':'+row)});return out.join(' ')}"""
-MEASURE = """touch=>typeof UIXCHECK==='undefined'?[]:UIXCHECK.measure({device:{touch,touchMin:touch?44:24}},true).issues.map(o=>[o.kind,o.sel,o.msg].join(' | '))
+MEASURE = """touch=>typeof UIXCHECK==='undefined'||!UIXCHECK.measure?[]:UIXCHECK.measure({device:{touch,touchMin:touch?44:24}},true).issues.map(o=>[o.kind,o.sel,o.msg].join(' | '))
   .concat(document.documentElement.scrollWidth-document.documentElement.clientWidth>1?['side | body | the page scrolls sideways']:[])"""
 # The design itself: one frame is made wider step by step, as a window would be.
-INSIDE = """async(from,to,step,touch)=>{const f=document.querySelector('#stage .dev iframe');if(!f||!f.contentWindow.UIXCHECK)return [];const was=f.getAttribute('style')||'',out=[];
+INSIDE = """async(from,to,step,touch)=>{const f=document.querySelector('#stage .dev iframe');if(!f||!f.contentWindow.UIXCHECK||!f.contentWindow.UIXCHECK.measure)return [];const was=f.getAttribute('style')||'',out=[];
   for(let w=from;w<=to;w+=step){f.style.setProperty('width',w+'px','important');f.style.setProperty('max-width','none','important');await new Promise(go=>setTimeout(go,90));
     const d=f.contentDocument.documentElement;f.contentWindow.UIXCHECK.measure({device:{touch,touchMin:touch?44:24}},false).issues.forEach(o=>out.push([w,[o.kind,o.sel,o.msg].join(' | ')]));
     if(d.scrollWidth-d.clientWidth>1)out.push([w,'side | body | the design scrolls sideways'])}

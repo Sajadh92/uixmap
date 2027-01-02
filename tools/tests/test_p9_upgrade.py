@@ -124,10 +124,49 @@ class Upgrade(unittest.TestCase):
         import own
         row = {"id": BOARD, "kind": "board", "sha256": "a", "said": {"sha256": "x", "at": "2026-05-01T10:00:00Z"}, "at": "2026-05-01T10:00:01Z", "date": "2026-05-01"}
         old = own.entry_form(self.project, row)
-        self.assertEqual({"id", "kind", "sha256", "date", "words", "said", "at"}, set(old), "the older engine reads past what it does not know")
+        self.assertEqual({"id", "kind", "sha256", "date", "words"}, set(old), "the checks of the older engine refuse any other key")
         self.assertIn(BOARD, old["words"])
         self.assertEqual("2026-05-01T10:00:00Z", own.one_yes(old))
         self.assertIsNone(own.one_yes({"words": "I approve it"}))
+
+    def test_a_project_that_stays_gets_new_boards_and_more_than_one_yes(self):
+        """The engine of 0.1.0 refuses a board with a "purpose" and an approval with "at": one of them stopped every later yes."""
+        path = self.project.path("_engine", "check.py")
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        for new, old in (('"purpose", "purposes", "needs"', '"needs"'), ('"kind", "v", "sha256"', '"kind", "sha256"'), ('"carried",\n', '\n'), ('"at", "date")), said=_SAID)', '"date")))')):
+            self.assertEqual(text.count(new), 1, new)
+            text = text.replace(new, old)
+        uixlib.write_text(path, text)
+        h.edit_json(self.project.path("_engine", "engine.lock.json"), lambda lock: lock["files"].update({"check.py": uixlib.sha256_file(path)}))
+        keep = ("id", "kind", "sha256", "groups", "needs", "words", "date")
+        h.edit_json(self.project.path("approvals.json"), lambda d: d.update(approvals=[{k: r[k] for k in keep if k in r} for r in d["approvals"]]))
+        self.say("upgrade", "stay", "--words", "Stay")
+        code, out, err = self.say("scaffold", "board", "--id", "app/40-new", "--title", "New", "--purpose", "What is new", "--add")
+        self.assertEqual(code, 0, err)
+        self.assertIn('no "purpose"', out)
+        self.assertEqual(self.say("scaffold", "board", "--id", "app/41-next", "--title", "Next", "--add")[0], 0, "it is not asked for what the engine cannot keep")
+        with open(self.project.path("boards.json"), encoding="utf-8") as fh:
+            self.assertNotIn("purpose", fh.read())
+        code, out, err = self.say("build", "approve", "--id", "understanding/app", "--words", "Test words: I approve app")
+        self.assertEqual(code, 0, out + err)
+        code, out, err = self.say("build", "approve", "--id", "app/40-new", "--words", "Test words: I approve app/40-new")
+        self.assertEqual(code, 1)
+        self.assertIn("list of elements is empty", out + err, "an empty board is judged as if it were shown")
+        self.assertNotIn("Unknown key", out + err)
+
+    def test_an_open_upgrade_is_said_at_the_start(self):
+        import hook
+        hook.uixlib = uixlib
+        uixlib.write_json(self.project.path("upgrade.json"), {"v": 1, "open": True})
+        self.assertIn("not finished", hook._open_upgrade(self.project)[0])
+        uixlib.write_json(self.project.path("upgrade.json"), {"v": 1, "open": False})
+        self.assertEqual([], hook._open_upgrade(self.project))
+
+    def test_pictures_of_an_older_page_need_no_measure(self):
+        import pictures
+        for code in (pictures.MEASURE, pictures.INSIDE):
+            self.assertIn("UIXCHECK.measure", code.split("[]")[0])
 
     def test_the_way_to_this_version_is_written(self):
         """A version without its migration file is not released."""
