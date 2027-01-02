@@ -1,4 +1,9 @@
 [
+ {"version": "0.2.2", "date": "2027-01-02", "title": ["A lighter plugin", "إضافة أخف"],
+  "parts": [{"list": [
+     ["The component library stays on this site, and the plugin holds only its index. Claude opens the parts you choose here and reads them as a reference, which needs the internet. Without it Claude says so and goes on.", "تبقى مكتبة العناصر في هذا الموقع، وفي الإضافة فهرسها فقط. يفتح Claude هنا العناصر التي تختارها ويقرؤها مرجعا، وهذا يحتاج إلى الإنترنت. ومن دونه يخبرك Claude بذلك ويكمل."],
+     ["The plugin is about half its size. The files of the RiverCare project left it, and its finished boards are on this site as before. Claude still lays your boards beside its pictures.", "صار حجم الإضافة نصف ما كان تقريبا. خرجت منها ملفات مشروع RiverCare، ولوحاته الجاهزة في هذا الموقع كما كانت. وما زال Claude يضع لوحاتك بجانب صوره."],
+     ["Projects of 0.2.0 and 0.2.1 need no upgrade: the part that builds the boards is the same.", "لا تحتاج مشاريع 0.2.0 و0.2.1 إلى ترقية: الجزء الذي يبني اللوحات هو نفسه."]]}]},
  {"version": "0.2.1", "date": "2027-01-02", "title": ["The library comes with the plugin", "المكتبة تأتي مع الإضافة"],
   "parts": [{"list": [
      ["All 513 components in 22 styles are in the plugin now. Claude no longer fetches them from this site, so they also work without a network.", "كل العناصر الـ513 بأشكالها الـ22 صارت داخل الإضافة. لم يعد Claude يجلبها من هذا الموقع، فتعمل من دون شبكة أيضا."],

@@ -1,5 +1,6 @@
 /* Takes one picture of every kind of board of the reference project, or compares them with the kept ones.
      node tools/reference.js <dist folder> <pictures folder> keep|compare <folder for the differences> [name,name]
+     node tools/reference.js - <pictures folder> small <folder of the smaller copies> [name,name]
    tools/reference.py builds the project and calls this. Needs Playwright with Chromium. */
 'use strict';
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
@@ -11,6 +12,19 @@ const WIDTH = 1200, NEAR = 32, SHARE = 0.002;            // a pixel differs past
   const browser = await chromium.launch(), bad = [];
   fs.mkdirSync(kept, { recursive: true });
   const bench = await (await browser.newContext()).newPage();
+  if (mode === 'small') {
+    fs.mkdirSync(out, { recursive: true });
+    for (const one of list.pictures.filter(each => !only.length || only.includes(each.name))) {
+      const data = fs.readFileSync(path.join(kept, one.name + '.webp')).toString('base64');
+      const less = await bench.evaluate(async ([old, width]) => {
+        const image = new Image(); image.src = 'data:image/webp;base64,' + old; await image.decode();
+        const w = Math.min(width, image.width), h = Math.round(image.height * w / image.width), canvas = new OffscreenCanvas(w, h), pen = canvas.getContext('2d'); pen.imageSmoothingQuality = 'high'; pen.drawImage(image, 0, 0, w, h);
+        const bytes = new Uint8Array(await (await canvas.convertToBlob({ type: 'image/webp', quality: 0.55 })).arrayBuffer()); let text = ''; for (const one of bytes) text += String.fromCharCode(one); return btoa(text);
+      }, [data, 1000]);
+      fs.writeFileSync(path.join(out, one.name + '.webp'), Buffer.from(less, 'base64'));
+    }
+    await browser.close(); return;
+  }
   for (const one of list.pictures.filter(each => !only.length || only.includes(each.name))) {
     const context = await browser.newContext({ viewport: { width: one.width || 1440, height: one.height || 1000 }, reducedMotion: 'reduce', colorScheme: 'light', timezoneId: 'Asia/Baghdad', locale: 'en' });
     const page = await context.newPage(), wrong = [];

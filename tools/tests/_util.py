@@ -12,7 +12,7 @@ PLUGIN = os.path.join(ROOT, "plugins", "uixmap")
 RULES = os.path.join(PLUGIN, "scripts", "rules.py")
 BUILD = os.path.join(ROOT, "tools", "build_rules_data.py")
 DATA = os.path.join(PLUGIN, "data")
-PROFILES = os.path.join(PLUGIN, "evals", "profiles.json")
+PROFILES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "evals", "profiles.json")
 SRC = os.path.join(ROOT, "docs", "plan")
 
 PINNED_VERSION = "2026-12-24"

@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 esc = lambda s: html.escape(s, quote=True)
-CHANGED = "2026-12-29"      # the day the words of privacy or terms last changed
+CHANGED = "2027-01-02"      # the day the words of privacy or terms last changed
 
 
 
@@ -61,7 +61,7 @@ def privacy(links):
         ("Who we are", ["%s makes UIX-Map and runs uixmap.com. This page is about the plugin and this website. Last changed: %s." % (maker, CHANGED)]),
         ("The plugin", ["Its scripts and hooks collect nothing and send us nothing. It keeps its files in the design folder of your project and in one small settings file.",
                         "So that a plain yes is enough to approve a board, a hook keeps the messages you write in such a project in one file on your own computer, outside the project. It holds the last 200 entries at most, is never sent, and you can delete it with one command.",
-                        "No script and no hook uses the network. The component library is in the plugin, so nothing is fetched from uixmap.com.",
+                        "No script and no hook uses the network. When you choose parts of the component library, Claude opens them on uixmap.com and reads them there. The request holds only the address.",
                         "If you say yes, Claude puts the boards on one private claude.ai page, to open them on your phone. Only you see it until you share it.",
                         "Claude itself may open official pages, to check a library, a font or an icon set. What Claude reads goes to your model provider, as in any session, under the policy of that provider."]),
         ("This website", ["It has no accounts, no advertising and no analytics, and it sets no cookies. Fonts and pictures come from uixmap.com, and the site tells your browser to load nothing from any other company.",
@@ -72,7 +72,7 @@ def privacy(links):
         ("من نحن", ["تصنع شركة %s إضافة UIX-Map وتدير موقع uixmap.com. وهذه الصفحة عن الإضافة وعن هذا الموقع. آخر تغيير: <bdi>%s</bdi>." % (maker, CHANGED)]),
         ("الإضافة", ["برامجها لا تجمع شيئا ولا ترسل إلينا شيئا. وتحفظ ملفاتها في مجلد التصميم في مشروعك وفي ملف إعدادات صغير واحد.",
                      "ولتكفي كلمة موافقة بسيطة لاعتماد اللوحة، يحفظ برنامج منها رسائلك التي تكتبها في هذا المشروع في ملف واحد على جهازك، خارج المشروع. فيه آخر 200 سطر على الأكثر، ولا يُرسل أبدا، وتحذفه بأمر واحد.",
-                     "ولا يستخدم أي برنامج منها الشبكة. مكتبة العناصر داخل الإضافة نفسها، فلا يُجلب شيء من uixmap.com.",
+                     "ولا يستخدم أي برنامج منها الشبكة. وحين تختار عناصر من المكتبة يفتحها Claude في uixmap.com ويقرؤها هناك، ولا يحمل الطلب إلا العنوان.",
                      "وإن وافقت وضع Claude اللوحات على صفحة خاصة في claude.ai لتفتحها على هاتفك. ولا يراها غيرك حتى تشاركها أنت.",
                      "وقد يفتح Claude نفسه صفحات رسمية ليتحقق من مكتبة أو خط أو مجموعة أيقونات. وما يقرؤه يذهب إلى مزود النموذج كما في أي جلسة، وفق سياسة ذلك المزود."]),
         ("هذا الموقع", ["لا حسابات فيه ولا إعلانات ولا أدوات تحليل، ولا يضع ملفات تعريف الارتباط. الخطوط والصور تأتي من uixmap.com، ويطلب الموقع من متصفحك ألا يحمّل شيئا من أي شركة أخرى.",

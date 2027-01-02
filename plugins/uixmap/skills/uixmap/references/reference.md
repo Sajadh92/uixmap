@@ -4,30 +4,30 @@ One invented hospital, built only with this plugin and looked at board by board.
 
 ## The pictures
 
-They are in `${CLAUDE_PLUGIN_ROOT}/reference/pictures/`. Open only the one or two of the kind you work on.
+They are in the folder `reference/pictures` of this plugin (`${CLAUDE_PLUGIN_ROOT}`), one file for each name below. Open only the one or two of the kind you work on. They are made smaller: judge the order, the weight and the width by them, not the sharpness of a letter.
 
-| File | What it shows |
+| Name | What it shows |
 |---|---|
-| `index.webp` | The index: the map, the filters and every board with its state |
-| `understanding.webp` | What was understood: each fact at one side, where it comes from at the other |
-| `choices.webp` | What the owner decided, and when |
-| `logo.webp` | The logo first, its explanation below |
-| `design-system.webp` | Colours, type, spacing and the other foundations |
-| `components.webp` | Every shared part with its states and what it promises |
-| `texts.webp` | Every text with its code, in every language |
-| `flows.webp` | The journeys by the names of the work |
-| `backend.webp` | What serves each part, and what is missing |
-| `page-head.webp` | The top of a page board: what it is for, its state, its numbers |
-| `page-list.webp` | A working list with a side panel, on a laptop |
-| `page-cards-dark.webp` | The same page as cards, in the dark |
-| `page-phone.webp` | All the devices beside each other |
-| `page-steps.webp` | A form in steps, with its checks |
-| `page-table.webp` | A heavy table with groups, sums and picked rows, in English |
-| `page-wall.webp` | A screen on a wall, read from far |
-| `explanation.webp` | The full explanation under a board, one section open |
-| `settings.webp` | The settings panel over a board |
-| `menu.webp` | The menu of the boards |
-| `large-view.webp` | One device in the large view, with its own zoom and the same choices above it |
+| index | The index: the map, the filters and every board with its state |
+| understanding | What was understood: each fact at one side, where it comes from at the other |
+| choices | What the owner decided, and when |
+| logo | The logo first, its explanation below |
+| design-system | Colours, type, spacing and the other foundations |
+| components | Every shared part with its states and what it promises |
+| texts | Every text with its code, in every language |
+| flows | The journeys by the names of the work |
+| backend | What serves each part, and what is missing |
+| page-head | The top of a page board: what it is for, its state, its numbers |
+| page-list | A working list with a side panel, on a laptop |
+| page-cards-dark | The same page as cards, in the dark |
+| page-phone | All the devices beside each other |
+| page-steps | A form in steps, with its checks |
+| page-table | A heavy table with groups, sums and picked rows, in English |
+| page-wall | A screen on a wall, read from far |
+| explanation | The full explanation under a board, one section open |
+| settings | The settings panel over a board |
+| menu | The menu of the boards |
+| large-view | One device in the large view, with its own zoom and the same choices above it |
 
 ## Compare before you show
 
@@ -42,16 +42,8 @@ After the last build, when you look at the board (section 2 of `gates.md`), open
 
 A no is a fault of your board: correct it before the owner sees it. A difference that comes from the product itself, such as another kind of page, is no fault. When a shared part looks different, do not patch the board: run `build.py build --all` first, because the engine copy may be old.
 
-## The source
+## The boards themselves
 
-`${CLAUDE_PLUGIN_ROOT}/reference/rivercare/design/` is the whole source, without the engine copy and the built pages. Open a file there when a form is not clear from `page-source.md`, `board-source.md` or `full-text.md`: one file, for its form.
+All boards of this project stand finished on [uixmap.com/reference](https://uixmap.com/reference/), where the owner can open them, press through the screens and read the full text. Name this page when the owner asks what the result looks like. You do not need it for your work: each board is a large page that a script draws, so a web reading gives you little of it, and the pictures are here.
 
-| You need | Open |
-|---|---|
-| A full explanation | `boards/staff/10-emergency/text.en.md` |
-| A page with roles, views and states | `pages/staff/emergency/` |
-| A form in steps | `pages/staff/order/` |
-| A component with its promises | `components/facts/` |
-| What the server gives and what is missing | `backend/` |
-
-Never write in that folder, and never build it in place. To look at the finished boards, copy it to a temporary folder, then run `scaffold.py engine` and `build.py build --all` there.
+The form of a source file is in `page-source.md`, `board-source.md` and `full-text.md`. A small project that builds as it stands is in `templates/demo` of this plugin: open one file there when a form is still not clear.

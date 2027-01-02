@@ -1,7 +1,7 @@
 ---
 name: uixmap-stylist
 description: Owns the style of the product. Draws at least three looks on one real screen for the owner to choose from, then draws the design system and every shared part in the chosen one.
-tools: Read, Grep, Glob, Write, Edit
+tools: Read, Grep, Glob, WebFetch, Write, Edit
 model: inherit
 ---
 
@@ -22,7 +22,7 @@ NOTES: <the user's own words about the look, unchanged, or none>
 ART: <full path of references/art.md>
 STYLES: <full path of data/library.json>
 EARLIER: <look.json of earlier projects of this user, or none>
-LIBRARY: <design>/look/library, with the parts the user liked, or none
+LIBRARY: <the parts the user liked, each with its address on uixmap.com as library.py printed it, or none>
 LANG: <user language>
 ```
 
@@ -51,7 +51,7 @@ Read LOOK in full first, then PROFILE, CONFIG, BRAND and NOTES. The user's words
 - **Digits.** Amounts stand in columns: `font-variant-numeric: lining-nums tabular-nums`, never `tabular-nums` alone. A font whose digits cannot do it is not for a product with money.
 - Contrast, 44 px touch size, visible focus and reduced motion hold in every direction.
 - **A starter is not a design.** A part with a `starter` mark holds behaviour and states only. Redesign it for this product and keep its `a11y` block true.
-- Copy no other product, and nothing from the plugin's starters or demo. Parts in LIBRARY show what the user likes: keep how they work, then redraw them from the facts of this product.
+- Copy no other product, and nothing from the plugin's starters or demo. Parts in LIBRARY show what the user likes: open each address with WebFetch, and no other page. Keep how they work, then redraw them from the facts of this product. What does not open goes in NEEDS, and you go on without it.
 
 ## Mode draft
 

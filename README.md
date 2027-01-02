@@ -46,7 +46,7 @@ Ask a tool for a screen, and you get everybody's screen. Then each page is made 
 | [site](site) | The website that shows the library. `python3 site/build.py` makes it |
 | [tools/tests](tools/tests) | The tests |
 
-The library is a seed. Take a part, then make it your own. The plugin knows the names of its parts, and downloads one only when you name it and say yes.
+The library is a seed. Take a part, then make it your own. The plugin holds only the names of its parts. When you choose some, Claude opens them on uixmap.com and reads them there, which needs the internet.
 
 For a language model: [uixmap.com/llms.txt](https://uixmap.com/llms.txt).
 
