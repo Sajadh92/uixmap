@@ -182,7 +182,7 @@
       /* A project with few parts of these kinds shows what it has. */
       known.forEach(function (row) { if (shown.length < 3 && shown.indexOf(row) === -1) shown.push(row); });
       return html`${one ? html`<div class="uix-box t-system-cell t-system-look"><p class="t-system-idea" dir="auto">${pick(one.idea)}</p>
-          <dl class="t-system-facts">${pick(one.remember) ? html`<div><dt>${w('remember')}</dt><dd dir="auto">${pick(one.remember)}</dd></div>` : ''}${one.near ? html`<div><dt>${w('near', pick(one.near))}</dt><dd dir="auto">${pick(one.different)}</dd></div>` : ''}</dl></div>` : ''}${glance()}
+          <dl class="t-system-facts">${pick(one.remember) ? html`<div><dt>${w('remember')}</dt><dd dir="auto">${pick(one.remember)}</dd></div>` : ''}${one.near ? html`<div><dt>${w('near', pick(one.nearName || one.near))}</dt><dd dir="auto">${pick(one.different)}</dd></div>` : ''}</dl></div>` : ''}${glance()}
         ${shown.length ? html`<h3>${w(one ? 'main' : 'parts0')}</h3><div data-even="260">${shown.map(function (row) { return sampleOf(row, (row.variants || [])[0] || '', (row.states || []).indexOf('open') === -1 ? '' : 'open'); })}</div>` : ''}
         ${one && one.laws.length ? html`<h3>${w('laws')}</h3><ol class="t-system-laws">${one.laws.map(function (law) { return html`<li class="uix-box" dir="auto">${pick(law)}</li>`; })}</ol>` : ''}`;
     };

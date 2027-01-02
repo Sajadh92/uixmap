@@ -1113,8 +1113,11 @@ def _base_layer(ctx, rel):
             continue
         good = [(p, re.sub(r"\s*!important$", "", v).lower()) for p, v, _ in decls]
         good = [(p, v) for p, v in good if v not in empty]
-        props |= {p for p, _ in good}
-        for target in _targets(selector):
+        targets = _targets(selector)
+        # The bar of the page belongs to the root: on the body or a box it colours only the bars inside.
+        rooted = any(re.match(r":root|html\b|\*(?!:)", t) for t in targets)
+        props |= {p for p, _ in good if p not in ("scrollbar-color", "scrollbar-width") or rooted}
+        for target in targets:
             tag = _tag(target)
             for part in ("::selection", ":focus-visible", "::-webkit-scrollbar-thumb", "::placeholder"):
                 if part in target:

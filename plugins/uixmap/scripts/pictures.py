@@ -134,7 +134,7 @@ class Browser:
     def __enter__(self):
         self.home = tempfile.mkdtemp(prefix="uixmap-pictures-")
         args = [self.path, "--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + self.home, "--no-first-run", "--no-default-browser-check",
-                "--hide-scrollbars", "--mute-audio", "--disable-extensions", "--disable-background-networking", "--disable-component-update", "--disable-sync",
+                "--mute-audio", "--disable-extensions", "--disable-background-networking", "--disable-component-update", "--disable-sync",
                 "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1", "--allow-file-access-from-files", "--force-color-profile=srgb"]
         if hasattr(os, "geteuid") and os.geteuid() == 0:
             args.append("--no-sandbox")         # as root, in a container, it does not start otherwise

@@ -265,7 +265,7 @@ class Styles(unittest.TestCase):
                 found.setdefault(prop, []).append((selector, value))
         for prop in ("scrollbar-color", "scrollbar-width", "accent-color", "caret-color", "color-scheme", "cursor"):
             self.assertIn(prop, found)
-        text = read("shell/shell.css")
+        text = read("shell/shell.css") + read("shell/look.css")
         for part in ("::selection", ":focus-visible", "::-webkit-scrollbar-thumb", "button:disabled"):
             self.assertIn(part, text)
 

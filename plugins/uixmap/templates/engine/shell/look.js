@@ -42,13 +42,9 @@
     return el('span', { class: 'uix-pin', 'data-st': st, 'data-small': what === undefined, 'aria-hidden': what === undefined ? 'true' : null }, [pin, what === undefined ? null : what.nodeType ? what : el('span', { text: what })]);
   }
   function icon(name) { var svg = drawing('uix-ic', '0 0 24 24', ICONS[name]); svg.setAttribute('data-ic', name); return svg; }
-  /* Three long lines on a flat sheet, for the head of a page. The map draws its own roads (sheet). */
+  /* The window of one side of the map on the roads. */
   function wave() {
-    var path = '';
-    [[27, 13], [66, 12], [105, 13]].forEach(function (line) {
-      for (var x = -20; x <= 920; x += 10) path += (x === -20 ? 'M' : 'L') + x + ' ' + (line[0] + line[1] * Math.cos((x - 95) * Math.PI / 187)).toFixed(1);
-    });
-    var svg = drawing('uix-wave', '0 0 900 130', path);
+    var svg = drawing('uix-wave', '0 0 900 130', 'M0 0');
     svg.setAttribute('preserveAspectRatio', 'none');
     return svg;
   }
@@ -138,15 +134,57 @@
   /* The eight longest names, one below the other: the widest of them gives the box its width on every page. */
   function longest(names) { return names.map(String).sort(function (a, b) { return b.length - a.length; }).slice(0, 8).join('\n'); }
 
-  /* One sheet folds at every side, and two sides that meet have one height there. So the sides are counted together, whatever they are and however many.
-     A side marked data-wide holds two folds. */
-  function fold(sides) {
-    var near = true;
-    sides.forEach(function (one) {
-      var way = near ? ['in', 'out'] : ['out', 'in'];
-      if (one.hasAttribute('data-wide')) one.dataset.fold = way.join(' ');
-      else { one.dataset.fold = way[0]; near = !near; }
-    });
+  /* The head of a page is one sheet of the same map (BD51, LY52). Where two panels meet there is a fold, and it runs through every row, the title too. A row without panels is folded
+     every STEP px. Paper, light and roads are one drawing behind the words, in the pixels of the sheet, so nothing can break between two panels. cells: the panels, the title first. */
+  var STEP = 230, EDGE = 8, creased = 0, SPACE = drawing('uix-ic', '0 0 1 1', 'M0 0').namespaceURI;
+  function crease(box, cells) {
+    var was = '';
+    function lay() {
+      var all = box.getBoundingClientRect(), W = all.width, H = all.height, rtl = getComputedStyle(box).direction === 'rtl', rows = [], folds = [0];
+      if (!W) return;
+      cells.forEach(function (cell) {
+        var at = cell.getBoundingClientRect(), one = { node: cell, from: rtl ? all.right - at.right : at.left - all.left, to: rtl ? all.right - at.left : at.right - all.left, top: at.top - all.top, low: at.bottom - all.top };
+        var row = rows[rows.length - 1];
+        if (row && Math.abs(row.top - one.top) < 12) { row.cells.push(one); row.low = Math.max(row.low, one.low); } else rows.push({ top: one.top, low: one.low, cells: [one] });
+      });
+      var panels = rows.reduce(function (most, row) { return row.cells.length > most.cells.length ? row : most; }, rows[0]);
+      panels.cells.forEach(function (one) {
+        var title = one.node === cells[0], many = title || panels.cells.length === 1 ? Math.max(title && panels.cells.length > 1 ? 1 : 2, Math.round((one.to - one.from) / STEP)) : 1;
+        for (var n = 1; n <= many; n += 1) folds.push(one.from + (one.to - one.from) * n / many);
+      });
+      var key = [W, H, rtl, document.documentElement.dataset.ui, folds.join(), rows.map(function (row) { return row.top; }).join()].join();
+      if (was === key) return;
+      was = key;
+      var side = function (x) { return (rtl ? W - x : x).toFixed(1); }, far = function (n) { return n % 2; };
+      /* how far back the sheet is at x: 0 in front, 1 behind */
+      var deep = function (x) { for (var n = 1; n < folds.length - 1 && x > folds[n]; n += 1); var part = Math.max(0, Math.min(1, (x - folds[n - 1]) / (folds[n] - folds[n - 1]))); return far(n - 1) ? 1 - part : part; };
+      var line = function (row, n) { return row === 0 ? far(n) * EDGE : row === rows.length ? H - far(n) * EDGE : rows[row].top + (far(n) ? -EDGE : EDGE) * 0.6; };
+      var make = function (name, given, to) { var node = document.createElementNS(SPACE, name); Object.keys(given).forEach(function (one) { node.setAttribute(one, given[one]); }); if (to) to.append(node); return node; };
+      var old = box.querySelector(':scope > .uix-creased'), id = old ? old.dataset.id : 'uix-creased-' + (creased += 1);
+      var svg = make('svg', { class: 'uix-creased', 'aria-hidden': 'true', viewBox: '0 0 ' + W.toFixed(1) + ' ' + H.toFixed(1), 'data-id': id, 'data-folds': folds.slice(1, -1).map(side).join(' ') }), defs = make('defs', {}, svg);
+      var blend = function (name, from, to, stops) { var one = make('linearGradient', { id: id + name, gradientUnits: 'userSpaceOnUse', x1: side(from), x2: side(to) }, defs); stops.forEach(function (stop) { make('stop', { offset: stop[0], class: stop[1] }, one); }); return 'url(#' + id + name + ')'; };
+      var paint = blend('-c', 0, W, [[0, 'uix-pa'], [1, 'uix-pb']]), shade = [], sides = [];
+      for (var n = 1; n < folds.length; n += 1) shade.push([0, 1].map(function (dark) { return blend('-' + n + dark, folds[n - 1], folds[n], dark ? [[0, 'uix-d1'], [1, 'uix-d2']] : [[0, 'uix-l1'], [0.1, 'uix-l2'], [1, 'uix-d0']]); }));
+      rows.forEach(function (row, r) {
+        for (var n = 1; n < folds.length; n += 1) {
+          var mid = (folds[n - 1] + folds[n]) / 2, cell = row.cells.filter(function (one) { return mid > one.from && mid < one.to; })[0] || row.cells[0];
+          sides.push({ card: cell.node.matches('.uix-head-l'), shade: shade[n - 1][(n + r + 1) % 2], points: [[n - 1, r], [n, r], [n, r + 1], [n - 1, r + 1]].map(function (p) { return side(folds[p[0]]) + ',' + line(p[1], p[0]).toFixed(1); }).join(' ') });
+        }
+      });
+      var put = function (one, given) { given.points = one.points; make('polygon', given, svg); };
+      sides.forEach(function (one) { if (!one.card) put(one, { fill: paint, stroke: paint }); });
+      var path = '', step, x;
+      for (var y = 30; y < H + 20; y += 44) for (x = -8, step = 0; x <= W + 8; x += 8, step += 1) path += (step ? 'L' : 'M') + side(x) + ' ' + (y + 9 * Math.cos(x * Math.PI / 210 + y / 60) + 26 * (deep(x) - 0.5)).toFixed(1);
+      var clip = make('clipPath', { id: id + '-k' }, defs);
+      sides.forEach(function (one) { if (!one.card) make('polygon', { points: one.points }, clip); });
+      make('path', { class: 'uix-road', d: path, 'clip-path': 'url(#' + id + '-k)' }, svg);
+      sides.forEach(function (one) { if (one.card) put(one, { class: 'uix-pc' }); });
+      sides.forEach(function (one) { put(one, { fill: one.shade, opacity: one.card ? 0.4 : 1 }); });
+      var edge = function (r) { return folds.map(function (at, n) { return side(at) + 'px ' + line(r, n).toFixed(1) + 'px'; }); };
+      box.style.clipPath = 'polygon(' + edge(0).concat(edge(rows.length).reverse()).join(',') + ')';
+      if (old) old.replaceWith(svg); else box.append(svg);
+    }
+    if (window.ResizeObserver) { var eye = new ResizeObserver(lay); [box].concat(cells).forEach(function (one) { eye.observe(one); }); }
   }
 
   /* The map is one sheet of paper, and it is folded anew for the room it has (BD51, LY48). parts: the sides in reading order. One of them may be
@@ -243,16 +281,16 @@
     return rows.length ? el('div', { class: 'uix-facts' }, rows) : null;
   }
   function head(given) {
-    var box = el('header', { class: 'uix-head', 'data-part': given.part }, [
-      el('div', { class: 'uix-head-t' }, [wave(), el('h1', {}, [given.no ? el('i', { text: given.no }) : null, el('span', { dir: 'auto', text: given.title })]), given.line ? el('p', { dir: 'auto', text: given.line }) : null, told(given)]),
+    var box = el('div', { class: 'uix-head-s' }, [
+      el('div', { class: 'uix-head-t' }, [el('h1', {}, [given.no ? el('i', { text: given.no }) : null, el('span', { dir: 'auto', text: given.title })]), given.line ? el('p', { dir: 'auto', text: given.line }) : null, told(given)]),
       given.figures.length ? el('ul', { class: 'uix-head-n' }, given.figures.map(function (one) {
-        var both = [el('b', { text: one[0] }), el('span', { text: one[1] })];
+        var both = [el('b', { text: one[0] }), el('span', { text: String(one[1]).replace('UIX-Map', 'UIX-\u2060Map') })];   /* the name never breaks at its hyphen */
         return el('li', {}, one[2] ? [el('a', { href: one[2] }, both)] : both);
       })) : null,
       given.link ? el('a', { class: 'uix-head-l', href: given.link.file }, [given.link.no ? mark(given.link.status, given.link.no) : null, el('span', {}, [el('small', { text: given.link.over }), el('b', { dir: 'auto', text: given.link.title })]), icon('next')]) : null
     ]);
-    fold(Array.prototype.slice.call(box.querySelectorAll('.uix-head-t,.uix-head-n li,.uix-head-l')));
-    return box;
+    crease(box, Array.prototype.slice.call(box.querySelectorAll('.uix-head-t,.uix-head-n li,.uix-head-l')));
+    return el('header', { class: 'uix-head', 'data-part': given.part }, [box]);
   }
 
   /* A row with "All" and two others is a choice of one (BD40): a press moves the choice, as a radio does, and there is nothing to clear. */
@@ -347,6 +385,9 @@
       if (circle.textContent !== text) circle.textContent = text;
       run.toggleAttribute('data-' + side, more[side]);
     });
+    /* While the row rests at its start, it ends after a whole choice: a half word or half a mark looks broken. In movement the edge fades. */
+    var whole = at < 2 && hidden.after.length ? Math.round(view.width - hidden.after[0]) : 0, cut = whole ? whole + 'px' : '';
+    if (rail.style.getPropertyValue('--_cut') !== cut) { if (cut) rail.style.setProperty('--_cut', cut); else rail.style.removeProperty('--_cut'); }
     return hidden;
   }
   function calm() { return matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'; }
@@ -568,5 +609,5 @@
     panel.style.transition = '';
   }
 
-  window.UIXLOOK = { el: el, from: from, lead: lead, longest: longest, same: same, gear: gear, foot: foot, nice: nice, rename: rename, spoken: spoken, gather: gather, notice: notice, mark: mark, nil: nil, sides: sides, icon: icon, wave: wave, sheet: sheet, fold: fold, head: head, chips: chips, label: label, tally: tally, single: single, alone: alone, way: way, turn: turn, taken: taken, press: press, partOf: partOf, lay: lay, layAll: layAll };
+  window.UIXLOOK = { el: el, from: from, lead: lead, longest: longest, same: same, gear: gear, foot: foot, nice: nice, rename: rename, spoken: spoken, gather: gather, notice: notice, mark: mark, nil: nil, sides: sides, icon: icon, wave: wave, sheet: sheet, head: head, chips: chips, label: label, tally: tally, single: single, alone: alone, way: way, turn: turn, taken: taken, press: press, partOf: partOf, lay: lay, layAll: layAll };
 })();

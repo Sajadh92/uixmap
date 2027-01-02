@@ -14,7 +14,7 @@ const MAP = framed => {
     const heads = [...part.querySelectorAll('h3,h4')].filter(one => seen(one) && free(one) && one.parentElement.getBoundingClientRect().width > part.clientWidth * 0.9);
     return Object.assign(at(part), { id: part.id, title: part.querySelector('h2').textContent.trim(), filter: Boolean(part.querySelector('.uix-own-rows .uix-chips')),
       heads: heads.map((one, n) => Object.assign(at(one), { text: one.textContent.trim(), stop: heads.slice(n + 1).filter(two => two.localName <= one.localName).map(two => at(two).top)[0] || at(part).end })),
-      tables: [...part.querySelectorAll('table')].filter(one => one.tHead && seen(one.tHead) && free(one) && getComputedStyle(one.tHead).position !== 'absolute').map(one => Object.assign(at(one), { high: at(one.tHead).end - at(one.tHead).top, cells: [...one.tHead.rows[one.tHead.rows.length - 1].cells].map(cell => ({ text: cell.textContent.trim(), x: at(cell).x })) })) });
+      tables: [...part.querySelectorAll('table')].filter(one => one.tHead && seen(one.tHead) && free(one) && getComputedStyle(one.tHead).position !== 'absolute').map(one => Object.assign(at(one), { high: at(one.tHead).end - at(one.tHead).top, cells: [...one.tHead.rows[one.tHead.rows.length - 1].cells].filter(seen).map(cell => ({ text: cell.textContent.trim(), x: at(cell).x })) })) });
   });
 };
 /* What a reader sees under the header now. */

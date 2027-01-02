@@ -1,9 +1,6 @@
 /* The page around the frames. The colours come from look.css. */
 .uix-host{padding:0;color:var(--wb-fg);-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 .uix-host ::selection{background:var(--wb-on);color:var(--wb-on-fg)}
-.uix-host ::-webkit-scrollbar{inline-size:10px;block-size:10px}
-.uix-host ::-webkit-scrollbar-track{background:transparent}
-.uix-host ::-webkit-scrollbar-thumb{background:var(--wb-edge);border:2px solid var(--wb-bg);border-radius:10px}
 .uix-host button{appearance:none;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
 .uix-host button:disabled{cursor:not-allowed;opacity:.35}
 .uix-host a{color:var(--wb-link);text-underline-offset:4px;cursor:pointer}
@@ -66,8 +63,9 @@
 .uix-break{flex:0 0 100%;block-size:0}
 .grp > span{position:absolute;inset-block-start:-8px;inset-inline-start:9px;padding:0 5px;background:var(--wb-bg);color:var(--wb-muted);font-size:12.5px;line-height:14px;white-space:nowrap;pointer-events:none}
 /* Two boxes stand first, of one width on every board, taken from the widest name with a limit: which board (back, number, name, the menu) and the board settings below it. Both lines of choices start after them,
-   at the same edge, and run to the far end. On a narrow window the boxes stand side by side and the choices go below them. */
-@media (min-width:1001px){
+   at the same edge, and run to the far end. The order never changes with the width (BD45): which board, then its words, then the settings. On a narrow window the name takes its whole line,
+   the words come under it, and the settings start the next line, with the choices or the figures after them. */
+@media (min-width:801px){
   .wb:has(.uix-lead){display:grid;grid-template-columns:auto minmax(0,1fr)}
   .wb:has(.uix-lead)::after,.wb:has(.uix-lead) > :not(.uix-top,.uix-ctl){grid-column:1/-1}
   .wb:has(.uix-lead) .uix-top{display:contents}
@@ -81,11 +79,17 @@
   .wb:has(.uix-lead) .uix-ctl{grid-area:2/2;align-content:start;padding:0 16px;padding-inline-start:0}
   .wb:has(.uix-lead):not(:has(.uix-own,.uix-about)) .uix-ctl{grid-area:1/2/3/3;align-self:start;padding-block-start:13px}
 }
-@media (max-width:1000px){
-  .uix-lead{flex:0 0 auto}
-  .uix-own.uix-line{flex:1 1 100%}
-  .uix-own.uix-line{margin-block-start:8px}
-  .uix-top:has(.uix-line){padding-block-end:0}
+@media (min-width:801px) and (max-width:1000px){
+  .wb:has(.uix-lead) .uix-lead{max-inline-size:236px;margin-inline-end:12px}
+}
+@media (max-width:800px){
+  .uix-top{gap:0 8px;padding-block-end:0}
+  .uix-lead,.uix-about,.uix-own:has(.grp:not([hidden])){display:contents}
+  .uix-lead .uix-nav{order:-3;flex:1 1 100%;max-inline-size:none;margin-block-end:14px}
+  .uix-about > div{order:-2;flex:1 1 100%;margin-block-end:12px}
+  .uix-host .uix-gear{flex:none;align-self:flex-start;margin-block-end:12px}
+  .uix-about .uix-sums{flex:0 1 auto;min-inline-size:0;margin-block-end:12px}
+  .uix-about .uix-sums li{flex:0 1 auto}
 }
 .uix-host .seg button{text-align:center}
 .seg{display:flex;flex-wrap:wrap;gap:2px}
@@ -338,7 +342,7 @@ div.uix-row > b{color:var(--wb-muted);font-weight:450}
 /* The search, the statuses and the way to show stay under the header while the boards pass, as the row of sections does on a board (BD58). On a low or a narrow window only the statuses do. */
 .uix-host .spec > .uix-find{z-index:9;background:var(--wb-bg);box-shadow:0 0 0 100vmax var(--wb-bg);clip-path:inset(-14px -100vw -9px)}
 @media (min-width:1000px) and (min-height:640px){.uix-host .spec > .uix-find{position:sticky;inset-block-start:calc(var(--_bar,0px) + 14px)}}
-@media (max-width:999px),(max-height:639px){.uix-host .spec > .uix-find{display:contents}.uix-host .spec > .uix-find > *{margin-block-end:12px}.uix-host .spec > .uix-find > .uix-chips{position:sticky;z-index:9;inset-block-start:calc(var(--_bar,0px) + 14px);background:var(--wb-bg);box-shadow:0 0 0 100vmax var(--wb-bg);clip-path:inset(-14px -100vw -9px)}}
+@media (max-width:999px),(max-height:639px){.uix-host .spec > .uix-find{display:contents}.uix-host .spec > .uix-find > *{margin-block-end:12px}.uix-host .spec > .uix-find > .uix-chips{position:sticky;z-index:9;inset-block-start:calc(var(--_bar,0px) + 14px);background:var(--wb-bg);box-shadow:0 0 0 100vmax var(--wb-bg);clip-path:inset(-11px -100vw -3px)}}
 .uix-base-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:26px 28px;margin-block-end:30px}
 #uix-groups > .uix-group{margin-block-end:30px}
 .uix-group,.uix-pages{min-inline-size:0;scroll-margin-block-start:calc(var(--_bar,0px) + var(--_find,54px) + 34px)}
@@ -467,15 +471,19 @@ div.uix-short b{color:var(--wb-muted);font-weight:450}
 @media (max-width:1300px){
   .uix-find:not(:has(.uix-shape)){grid-template-columns:minmax(0,1fr)}
 }
+@media (max-width:600px){
+  .uix-about .uix-sums{flex:1 1 0}
+  .uix-about .uix-sums li{flex:1 1 auto}
+}
+@media (max-width:480px){
+  .uix-host .uix-gear span{display:none}
+}
 @media (max-width:760px){
   .uix-main{padding-inline:16px}
   .uix-find:has(.uix-shape){grid-template-columns:minmax(0,1fr)}
   .uix-find:has(.uix-shape) .uix-chips{grid-row:auto}
   .uix-shape{justify-self:start}
   .uix-top,.uix-ctl,.uix-review{padding-inline:12px}
-  .uix-top{row-gap:12px}
-  .uix-host .uix-gear span{display:none}
-  .uix-lead,.uix-lead .uix-nav{flex:1 1 auto;max-inline-size:none}
   .uix-host .uix-menu{inset-inline:8px;padding:10px}
   .uix-menu .uix-key{inset-block-end:-10px;margin:14px -10px -10px}
   .uix-spot > div{min-block-size:48px}

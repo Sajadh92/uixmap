@@ -23,7 +23,21 @@
 .uix-ui [data-part="pages"]{--_a:#c40f6f;--_b:#c23a08;--_t:var(--wb-pages)}
 
 .uix-ui{margin:0;background:var(--wb-bg);color:var(--wb-fg);font:16px/1.65 "UIX Sans",system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;font-weight:400;
-  accent-color:var(--wb-on);caret-color:var(--wb-focus);scrollbar-color:var(--wb-edge) transparent;scrollbar-width:thin;cursor:default}
+  accent-color:var(--wb-on);caret-color:var(--wb-focus);cursor:default}
+/* Every scroll bar has the colours of the line under the header (LY35). The bar of the page belongs to the root and never sees a rule of the body, so the rules stand on the root.
+   Where the browser cannot draw a bar with many colours, it gets the brand colour. */
+:root:has(> .uix-ui){--_roll:#0b62f0,#4527f4,#8a18ee,#c40f98,#e3125e;--_lane:#eef0f8}
+:root[data-ui="dark"]:has(> .uix-ui){--_roll:#10d8fc,#6f8bff,#a77bff,#ff6fc4,#ff8a5c;--_lane:#1d1930}
+:root:has(> .uix-ui)::-webkit-scrollbar,.uix-ui ::-webkit-scrollbar{inline-size:12px;block-size:12px}
+:root:has(> .uix-ui)::-webkit-scrollbar-track,.uix-ui ::-webkit-scrollbar-track{background:var(--_lane)}
+:root:has(> .uix-ui)::-webkit-scrollbar-thumb,.uix-ui ::-webkit-scrollbar-thumb{min-block-size:48px;min-inline-size:48px;border:3px solid var(--_lane);border-radius:12px;background:linear-gradient(180deg,var(--_roll)) padding-box}
+.uix-ui ::-webkit-scrollbar-thumb:horizontal{background:linear-gradient(90deg,var(--_roll)) padding-box}
+:root:has(> .uix-ui)::-webkit-scrollbar-thumb:hover,.uix-ui ::-webkit-scrollbar-thumb:hover{border-width:1.5px}
+.uix-ui ::-webkit-scrollbar-corner{background:var(--_lane)}
+@supports not selector(::-webkit-scrollbar){
+  :root:has(> .uix-ui),.uix-ui *{scrollbar-color:#2b46e0 var(--_lane)}
+  :root[data-ui="dark"]:has(> .uix-ui),:root[data-ui="dark"] .uix-ui *{scrollbar-color:#8f9dff var(--_lane)}
+}
 .uix-ui *,.uix-ui *::before,.uix-ui *::after{box-sizing:border-box}
 .uix-ui [hidden]:not([hidden="until-found"]){display:none!important}
 .uix-ic{flex:none;inline-size:18px;block-size:18px;fill:none;stroke:currentcolor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -37,7 +51,21 @@
 .uix-ui [dir="auto"]{text-align:-webkit-match-parent;text-align:match-parent}
 
 /* Page head: title and one line, figures, and the way to one related board. The same block on every board. */
-.uix-head{--_z:9px;display:flex;margin:0 0 18px;color:#ffffff;filter:drop-shadow(0 5px 12px var(--wb-shadow))}
+.uix-head{margin:0 0 18px;color:#ffffff;filter:drop-shadow(0 5px 12px var(--wb-shadow))}
+.uix-head-s{position:relative;display:flex}
+/* The paper lies over the plain grounds of the panels and under every word. */
+.uix-creased{position:absolute;z-index:0;inset:0;inline-size:100%;block-size:100%;pointer-events:none}
+.uix-head-s :is(h1,p,.uix-facts,b,li span,.uix-ring,.uix-head-l > *){position:relative;z-index:1}
+.uix-pa{stop-color:var(--_a)}
+.uix-pb{stop-color:var(--_b)}
+.uix-pc{fill:var(--wb-card)}
+:root[data-ui="dark"] .uix-pc{fill:var(--wb-soft)}
+.uix-road{fill:none;stroke:#ffffff;stroke-width:7;opacity:.11}
+.uix-d0{stop-color:#000000;stop-opacity:.05}
+.uix-d1{stop-color:#000000;stop-opacity:.1}
+.uix-d2{stop-color:#000000;stop-opacity:.3}
+.uix-l1{stop-color:#ffffff;stop-opacity:.16}
+.uix-l2{stop-color:#ffffff;stop-opacity:0}
 .uix-head h1,.uix-head p,.uix-head ul{margin:0;padding:0}
 .uix-ui{overflow-wrap:break-word}
 .uix-head h1{display:flex;align-items:flex-start;gap:12px;overflow-wrap:anywhere;font-size:30px;font-weight:700;line-height:1.25;text-wrap:balance}
@@ -51,11 +79,9 @@
 .uix-ui .uix-said .uix-ring{inline-size:18px;block-size:18px;min-inline-size:0}
 .uix-facts{display:flex;flex-wrap:wrap;gap:2px 16px;margin-block-start:7px;font-size:14px;font-weight:600;line-height:1.5}
 /* One middle line for the whole sheet: the title with its line and times, the figures with their words, and the related board each stand centred on it as one group (BD51). */
-.uix-head-t{position:relative;flex:1 1 0;display:flex;flex-direction:column;justify-content:center;min-inline-size:0;padding-block:24px;padding-inline:24px 28px;background:linear-gradient(90deg,var(--_a),var(--_b))}
+.uix-head-t{flex:1 1 0;display:flex;flex-direction:column;justify-content:center;min-inline-size:0;padding-block:24px;padding-inline:24px 28px;background:linear-gradient(90deg,var(--_a),var(--_b))}
 .uix-head-t:dir(rtl){background:linear-gradient(270deg,var(--_a),var(--_b))}
-.uix-head-t > :not(svg){position:relative}
 .uix-wave{position:absolute;inset:0;inline-size:100%;block-size:100%;fill:none;stroke:#ffffff;stroke-width:7;opacity:.12}
-[dir="rtl"] .uix-head-t > .uix-wave{transform:scaleX(-1)}
 /* Figures share one line and their words the next, which is as high as the longest words. So a long word moves no figure. */
 .uix-head-n{display:grid;grid-template-rows:1fr auto auto 1fr;grid-auto-flow:column;grid-auto-columns:142px;list-style:none}
 .uix-head-n li{display:grid;grid-row:1/-1;grid-template-rows:subgrid;align-content:center;padding-block:20px;padding-inline:18px 10px;background:var(--_b)}
@@ -74,12 +100,6 @@
 .uix-head-l b{font-weight:600;line-height:1.35}
 .uix-head-l:hover b{text-decoration:underline;text-underline-offset:4px}
 .uix-ui .uix-head-l:focus-visible{outline-offset:-8px}
-/* One sheet that folds (BD51). look.fold counts its sides from the first to the last: "in" goes away from the reader, "out" comes back. A wide side has a fold in its middle. */
-[data-fold="in"],[data-fold="out"]:dir(rtl){clip-path:polygon(0 0,100% var(--_z),100% calc(100% - var(--_z)),0 100%)}
-[data-fold="out"],[data-fold="in"]:dir(rtl){clip-path:polygon(0 var(--_z),100% 0,100% 100%,0 calc(100% - var(--_z)))}
-[data-fold="in out"]{clip-path:polygon(0 0,50% var(--_z),100% 0,100% 100%,50% calc(100% - var(--_z)),0 100%)}
-[data-fold="out in"]{clip-path:polygon(0 var(--_z),50% 0,100% var(--_z),100% calc(100% - var(--_z)),50% 100%,0 calc(100% - var(--_z)))}
-
 /* A head without colour: the start of the text under the frames, and of each section */
 .uix-title{display:flex;gap:10px 24px;align-items:center;justify-content:space-between;margin:52px 0 0}
 .uix-title h2{margin:0;font-size:26px;font-weight:700;line-height:1.3}
@@ -185,9 +205,12 @@ h2 .uix-at:not(:empty)::before{margin-inline-start:8px}
 .uix-sec > header > .uix-own-rows .uix-chips{padding-block:7px 3px}
 /* A row in the head adds no height to it, so a section with filters has the same head as one without, open or closed. */
 .uix-leaf > header > .uix-own-rows{margin-block:-16px -10px}
-/* Its border keeps off the line above the section and off the sentence below it. */
-.uix-leaf[data-open]:has(> header > .uix-own-rows){margin-block-start:10px}
-.uix-leaf[data-open]:has(> header > .uix-own-rows) > .uix-under{margin-block-start:0}
+/* It stands in the middle of the name and its sentence, as the arrow does, and two filters leave the sentence its half of the line. So no border touches a line or a word. */
+.uix-leaf:has(> .uix-under):not([data-stuck]) > header > .uix-own-rows{translate:0 calc(var(--_n,44px)/2 - 7px)}
+.uix-leaf:has(> .uix-under):not([data-stuck]) > header:has(> .uix-own-rows){--_t:transparent;z-index:8;background:linear-gradient(var(--_t),var(--_t)) 0 0/100% calc(100% - 10px) no-repeat}
+.uix-leaf:has(> header:hover,> .uix-under:hover):not([data-stuck]) > header:has(> .uix-own-rows){--_t:color-mix(in srgb,var(--wb-link) 8%,var(--wb-bg))}
+.uix-leaf > header > .uix-own-rows:has(> :nth-child(2)){max-inline-size:50%}
+.uix-leaf:has(> header > .uix-own-rows > :nth-child(2)) > .uix-under > [dir]{padding-inline-end:50%}
 @media (min-width:1000px){.uix-ui .uix-leaf > header .uix-chips button{min-block-size:32px}}
 .uix-sec > header > .uix-own-rows > :first-child:not(:last-child){flex:none}
 .uix-leaf:not([data-open]) .uix-own-rows{display:none}
@@ -199,7 +222,7 @@ h2 .uix-at:not(:empty)::before{margin-inline-start:8px}
 [data-came]{position:relative;z-index:1;border-radius:16px;outline:3px solid var(--wb-clear);outline-offset:2px;animation:uix-came .92s ease-in-out 6}
 .uix-ui tr[data-came]{border-radius:0;outline-offset:-3px;background:color-mix(in srgb,var(--wb-clear) 12%,transparent)}
 @keyframes uix-came{50%{outline-color:color-mix(in srgb,var(--wb-clear) 25%,transparent);box-shadow:0 0 0 9px color-mix(in srgb,var(--wb-clear) 20%,transparent)}}
-.uix-ui .uix-up{position:fixed;z-index:14;inset-block-end:calc(var(--_foot,0px) + 16px);inset-inline-start:50%;display:grid;place-items:center;inline-size:48px;block-size:48px;margin-inline-start:-24px;padding:0;border:1px solid var(--wb-edge);border-radius:50%;background:var(--wb-card);color:var(--wb-link);box-shadow:0 8px 24px var(--wb-shadow);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(18px) scale(.7);transition:opacity .2s,transform .28s cubic-bezier(.3,1.5,.5,1),visibility .2s}
+.uix-ui .uix-up{position:fixed;z-index:14;inset-block-end:calc(var(--_foot,0px) + 16px);inset-inline-end:14px;display:grid;place-items:center;inline-size:46px;block-size:46px;padding:0;border:1px solid var(--wb-edge);border-radius:50%;background:var(--wb-card);color:var(--wb-link);box-shadow:0 8px 24px var(--wb-shadow);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(18px) scale(.7);transition:opacity .2s,transform .28s cubic-bezier(.3,1.5,.5,1),visibility .2s}
 .uix-ui .uix-up[data-on]{opacity:1;visibility:visible;transform:none}
 .uix-ui .uix-up .uix-ic{inline-size:22px;block-size:22px;transition:translate .2s}
 .uix-ui .uix-up:hover{border-color:var(--wb-on);background:var(--wb-on);color:var(--wb-on-fg)}
@@ -209,12 +232,13 @@ main h1:focus{outline:none}
 /* Filter chips: one or more, always in one line. The run moves behind its two edges, and an edge fades only when something is behind it.
    The run is a little higher than its buttons, so the check on a chosen one and the ring of the keyboard are not cut. */
 .uix-rail{position:relative;flex:0 1 auto;min-inline-size:0}
-.uix-run{--_s:0px;--_e:0px;--_to:90deg;display:flex;gap:3px;margin:-7px;padding:7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-padding-inline:42px}
+.uix-run{--_s:0px;--_e:0px;--_soft:0px;--_to:90deg;display:flex;gap:3px;margin:-7px;padding:7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-padding-inline:42px}
 .uix-run::-webkit-scrollbar{display:none}
 .uix-run:dir(rtl){--_to:270deg}
 .uix-run[data-before]{--_s:44px}
-.uix-run[data-after]{--_e:44px}
-.uix-run:is([data-before],[data-after]){-webkit-mask:linear-gradient(var(--_to),transparent var(--_s),#000000 calc(var(--_s)*1.7),#000000 calc(100% - var(--_e)*1.7),transparent calc(100% - var(--_e)));mask:linear-gradient(var(--_to),transparent var(--_s),#000000 calc(var(--_s)*1.7),#000000 calc(100% - var(--_e)*1.7),transparent calc(100% - var(--_e)))}
+.uix-run[data-after]{--_e:max(44px,var(--_cut,0px));--_soft:30px}
+.uix-rail[style*="--_cut"] > .uix-run{--_soft:2px}
+.uix-run:is([data-before],[data-after]){-webkit-mask:linear-gradient(var(--_to),transparent var(--_s),#000000 calc(var(--_s)*1.7),#000000 calc(100% - var(--_e) - var(--_soft)),transparent calc(100% - var(--_e)));mask:linear-gradient(var(--_to),transparent var(--_s),#000000 calc(var(--_s)*1.7),#000000 calc(100% - var(--_e) - var(--_soft)),transparent calc(100% - var(--_e)))}
 .uix-run > button{flex:none;white-space:nowrap}
 .uix-ui.uix-ui .uix-chips [data-hand]:focus-visible{outline-color:transparent}
 .uix-chips{--_on:var(--wb-bg);position:relative;display:flex;flex-wrap:nowrap;gap:0;align-items:center;box-sizing:border-box;inline-size:fit-content;max-inline-size:100%;margin:16px 0 20px;padding:8px 6px 5px;border:1px solid var(--wb-edge);border-radius:12px}
@@ -250,7 +274,7 @@ main h1:focus{outline:none}
 .uix-ui .uix-chips .uix-past{position:absolute;inset-block-start:50%;justify-content:center;inline-size:32px;min-inline-size:0;block-size:32px;min-block-size:0;padding:0;border-color:var(--wb-edge);border-radius:50%;background:var(--wb-card);color:var(--wb-link);font-size:13px;font-weight:650;translate:0 -50%}
 .uix-ui .uix-chips .uix-past:hover{border-color:var(--wb-link)}
 .uix-past[data-past="before"]{inset-inline-start:0}
-.uix-past[data-past="after"]{inset-inline-end:0}
+.uix-past[data-past="after"]{inset-inline-end:max(0px,calc(var(--_cut,0px) - 48px))}
 /* What clears or puts back is quiet, and fills with red under the pointer, the finger and the keyboard. Each theme has its own red. An X that only closes stays neutral. */
 .uix-ui :is([data-clear],[data-restore]):not(:disabled):is(:hover,:focus-visible,:active){border-color:transparent;background:var(--wb-clear);color:var(--wb-clear-fg)}
 .uix-ui input[type="search"]::-webkit-search-cancel-button{appearance:none;inline-size:28px;block-size:28px;border-radius:7px;--_x:var(--wb-muted);background:linear-gradient(45deg,transparent 45%,var(--_x) 45% 55%,transparent 55%) center/13px 13px no-repeat,linear-gradient(-45deg,transparent 45%,var(--_x) 45% 55%,transparent 55%) center/13px 13px no-repeat;cursor:pointer}
@@ -381,15 +405,14 @@ main h1:focus{outline:none}
   .uix-ui .uix-head-l{inline-size:236px;padding-inline:18px 14px}
 }
 @media (max-width:1080px){
-  .uix-head{display:grid;grid-template-columns:minmax(0,1fr) auto}
-  .uix-ui .uix-head-t.uix-head-t{grid-column:1/-1;clip-path:polygon(0 0,50% var(--_z),100% 0,100% 100%,0 100%);padding-block:24px}
+  .uix-head-s{display:grid;grid-template-columns:minmax(0,1fr) auto}
+  .uix-ui .uix-head-t.uix-head-t{grid-column:1/-1;padding-block:26px 24px}
   .uix-head-n{grid-auto-columns:minmax(0,1fr)}
-  .uix-ui .uix-head-n li[data-fold],.uix-ui .uix-head > .uix-head-l{clip-path:none}
-  .uix-head-n li{padding-block:14px}
+  .uix-head-n li{padding-block:20px}
   .uix-head-n b{line-height:1.2}
 }
 @media (max-width:640px){
-  .uix-head{grid-template-columns:minmax(0,1fr)}
+  .uix-head-s{grid-template-columns:minmax(0,1fr)}
   .uix-head h1{font-size:26px}
   .uix-head-t{padding-inline:16px}
   .uix-ui .uix-head-l{inline-size:auto;padding:12px 16px}

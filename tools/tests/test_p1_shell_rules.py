@@ -27,7 +27,7 @@ class ShellObeysTheRules(unittest.TestCase):
     def test_every_rule_named_here_exists(self):
         with open(os.path.join(ROOT, "data", "rules", "index.json"), encoding="utf-8") as fh:
             known = {one["id"] for one in json.load(fh)["rules"]}
-        self.assertEqual(set(), {"ST10", "ST49", "LY45", "AC52", "CL27", "CL10", "DT1", "DT42", "DT60", "DT61", "DT63", "LY47", "LY48", "LY49", "LY50", "NV37", "CL28", "LK13", "BD39", "BD41", "BD45", "BD46", "BD47", "BD48", "BD49", "BD50", "BD51", "BD52", "BD53", "BD54", "BD55", "BD56", "BD57", "BD58", "BD59", "BD60", "BD61", "SR45", "LY46", "NV36"} - known)
+        self.assertEqual(set(), {"ST10", "ST49", "LY45", "AC52", "CL27", "CL10", "DT1", "DT42", "DT60", "DT61", "DT63", "LY47", "LY48", "LY49", "LY50", "LY51", "LY35", "LY52", "NV37", "CL28", "LK13", "BD39", "BD41", "BD45", "BD46", "BD47", "BD48", "BD49", "BD50", "BD51", "BD52", "BD53", "BD54", "BD55", "BD56", "BD57", "BD58", "BD59", "BD60", "BD61", "SR45", "LY46", "NV36"} - known)
 
     def test_st10_a_message_stands_at_the_top_centre(self):
         news = block(".uix-news")
@@ -56,6 +56,18 @@ class ShellObeysTheRules(unittest.TestCase):
         places = dict(re.findall(r"\.wb:has\(\.uix-lead\) \.(uix-[a-z]+)\{grid-area:([\d/]+)", SHELL_CSS))
         self.assertEqual({"uix-lead": "1/1/3/2", "uix-own": "1/2", "uix-about": "1/2/3/3", "uix-ctl": "2/2"}, places)
         self.assertNotRegex(block(".uix-own") + block(".uix-ctl,.uix-review"), r"margin-inline-start:auto|justify-content:(?:end|flex-end)")
+
+    def test_ly51_the_order_of_the_header_holds_on_a_narrow_window(self):
+        name, words = (int(re.search(r"%s\{order:(-\d)" % re.escape(part), SHELL_CSS).group(1)) for part in (".uix-lead .uix-nav", ".uix-about > div"))
+        self.assertLess(name, words)
+        self.assertNotRegex(SHELL_CSS, r"\.uix-gear\{(?:[^}]*;)?order:")
+        self.assertIn(".uix-lead,.uix-about,.uix-own:has(.grp:not([hidden])){display:contents}", SHELL_CSS)
+
+    def test_ly35_the_bar_of_the_page_is_coloured_at_the_root(self):
+        self.assertRegex(LOOK, r":root:has\(> \.uix-ui\)::-webkit-scrollbar-thumb")
+        self.assertRegex(LOOK, r":root:has\(> \.uix-ui\),[^{]*\{scrollbar-color:")
+        with open(os.path.join(ROOT, "scripts", "pictures.py"), encoding="utf-8") as fh:
+            self.assertNotIn("hide-scrollbars", fh.read())
 
     def test_bd46_the_order_and_the_free_room_are_measured(self):
         self.assertIn("function pack(", SCRIPTS["host.js"])
@@ -197,7 +209,8 @@ class ShellObeysTheRules(unittest.TestCase):
 
     def test_bd51_the_sides_of_a_folded_sheet_are_counted_together(self):
         self.assertIn("function seams(", SCRIPTS["selfcheck.js"])
-        self.assertRegex(SCRIPTS["look.js"], r"fold\(Array\.prototype\.slice\.call\(box\.querySelectorAll\('\.uix-head-t,\.uix-head-n li,\.uix-head-l'")
+        self.assertRegex(SCRIPTS["look.js"], r"crease\(box, Array\.prototype\.slice\.call\(box\.querySelectorAll\('\.uix-head-t,\.uix-head-n li,\.uix-head-l'")
+        self.assertIn("this panel ends where the sheet has no fold", SCRIPTS["selfcheck.js"])
         self.assertIn("look.sheet(map, sides)", SCRIPTS["map.js"])
         for name, text in (("look.css", LOOK), ("shell.css", SHELL_CSS)):
             for rule in re.findall(r"([^{}]+)\{[^{}]*clip-path:polygon", text):
@@ -247,11 +260,12 @@ class ShellObeysTheRules(unittest.TestCase):
         self.assertIn("nothing is chosen, not even", SCRIPTS["selfcheck.js"])
 
     def test_bd58_nothing_changes_while_the_page_moves(self):
-        """The line of a section has its last shape from the start: the scroll only says which border is drawn."""
+        """The line of a section has its last shape from the start: the scroll only says which border is drawn.
+        Paint may differ (a shift with translate, a ground): it moves no line, and browser/steady.js measures that."""
         for text in (LOOK, SHELL_CSS):
             self.assertNotRegex(text, r"clip-path:inset\(0 0 calc")
             for rule in re.findall(r"[^{}]*\[data-(?:stuck|gone)\][^{}]*\{([^}]*)\}", text):
-                self.assertRegex(rule, r"^(?:border-block-end-color:[^;]+|opacity:0|position:relative;z-index:7)$")
+                self.assertRegex(rule, r"^(?:border-block-end-color:[^;]+|opacity:0|position:relative;z-index:7|translate:[^;]+|--_t:[^;]+(?:;z-index:8;background:[^;]+)?)$")
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "browser", "read.js"), encoding="utf-8") as fh:
             self.assertIn("moved sideways", fh.read())
 

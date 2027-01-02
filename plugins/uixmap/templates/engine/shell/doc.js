@@ -163,7 +163,7 @@
     stick();
   }
   function stick() {
-    var high = $('wb').getBoundingClientRect().height, on = window.innerWidth > 1000 && high < window.innerHeight * 0.26;
+    var high = $('wb').getBoundingClientRect().height, on = window.innerWidth > 640 && high < window.innerHeight * 0.26;
     $('wb').toggleAttribute('data-stick', on);
     root.style.setProperty('--_bar', (on ? Math.round(high) : 0) + 'px');
   }

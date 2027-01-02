@@ -48,7 +48,7 @@
     var totals = (host.data.nav || {}).totals || {}, need = panel.asked(boards), rows = [[w('of', { n: done(need), m: need.length }), w('approvedBoards')]];
     if (totals.library) rows.push([w('of', { n: totals.applied, m: totals.library }), w('applied'), 'start--rules.html']);
     if (totals.project) rows.push([totals.project, w('own'), 'start--rules.html']);
-    return el('ul', { class: 'uix-sums' }, rows.map(function (row) { var both = [el('b', { text: row[0] }), el('span', { text: row[1] })]; return el('li', {}, row[2] ? [el('a', { href: row[2] }, both)] : both); }));
+    return el('ul', { class: 'uix-sums' }, rows.map(function (row) { var both = [el('b', { text: row[0] }), el('span', { text: String(row[1]).replace('UIX-Map', 'UIX-\u2060Map') })]; return el('li', {}, row[2] ? [el('a', { href: row[2] }, both)] : both); }));
   }
   /* A part has two sides only when each side has something on it: the pages of several interfaces. */
   function fold(part, groups) {

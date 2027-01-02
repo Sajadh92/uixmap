@@ -368,7 +368,7 @@
     var lead = document.querySelector('.uix-lead'), rtl = document.documentElement.dir === 'rtl';
     if (!lead) return;
     var nav = lead.querySelector('.uix-nav').getBoundingClientRect(), gear = lead.querySelector('.uix-gear').getBoundingClientRect();
-    if (gear.top >= nav.bottom && Math.abs(nav.width - gear.width) > SPARE) out.add('bar', lead, 'the two boxes are ' + Math.round(nav.width) + ' and ' + Math.round(gear.width) + ' px wide');
+    if (getComputedStyle(lead).display !== 'contents' && gear.top >= nav.bottom && Math.abs(nav.width - gear.width) > SPARE) out.add('bar', lead, 'the two boxes are ' + Math.round(nav.width) + ' and ' + Math.round(gear.width) + ' px wide');
     /* The name of the board: one line, in the middle between what stands before and after it. */
     var name = lead.querySelector('.uix-name-w > span'), words = name && name.lastElementChild, arrow = lead.querySelector('.uix-more > svg');
     if (words && rows(words).length > 1) out.add('bar', words, 'the name of the board breaks into lines');
@@ -377,7 +377,7 @@
       var middle = (Math.min(group[0].left, group[1].left) + Math.max(group[0].right, group[1].right)) / 2, off = middle - (rtl ? stop.right + row.right : row.left + stop.left) / 2;
       if (Math.abs(off) > 8) out.add('bar', words, 'the name stands ' + Math.round(Math.abs(off)) + ' px beside the middle');
     }
-    var parts = Array.prototype.map.call(document.querySelectorAll('#uix-own > .grp:not([hidden]),#uix-ctl > .grp:not([hidden])'), function (node) { return { node: node, id: node.dataset.grp, box: node.getBoundingClientRect() }; }).filter(function (one) { return one.box.width; });
+    var gearOf = lead.querySelector('.uix-gear'), parts = Array.prototype.map.call(document.querySelectorAll('#uix-own > .grp:not([hidden]),#uix-ctl > .grp:not([hidden])'), function (node) { return { node: node, id: node.dataset.grp, box: node.getBoundingClientRect() }; }).filter(function (one) { return one.box.width; });
     /* What stands beside the two boxes starts at the top, on the line of the name (BD45). */
     var about = document.querySelector('#uix-about p'), first = about && gear.top >= nav.bottom && rows(about)[0], side = first && (rtl ? first.right <= nav.left : first.left >= nav.right);
     if (side && Math.abs((first.top + first.bottom) / 2 - (nav.top + nav.bottom) / 2) > 6) out.add('bar', about, 'the words start ' + Math.round((first.top + first.bottom) / 2 - (nav.top + nav.bottom) / 2) + ' px away from the line of the name');
@@ -388,7 +388,10 @@
       var line = lines[lines.length - 1];
       if (line && one.box.top < line[0].box.bottom - 4) line.push(one); else lines.push([one]);
     });
-    var home = document.querySelector('#uix-own:has(.grp:not([hidden]))') || document.getElementById('uix-ctl'), style = getComputedStyle(home), room = home.getBoundingClientRect(), gap = parseFloat(style.columnGap) || 0;
+    var home = document.querySelector('#uix-own:has(.grp:not([hidden]))') || document.getElementById('uix-ctl');
+    /* On a narrow window the button of the settings starts the first line of choices. */
+    if (getComputedStyle(home).display === 'contents') { home = document.getElementById('uix-top'); lines[0].unshift({ node: gearOf, box: gear }); }
+    var style = getComputedStyle(home), room = home.getBoundingClientRect(), gap = parseFloat(style.columnGap) || 0;
     var edge = to(room) - parseFloat(rtl ? style.paddingLeft : style.paddingRight), start = from(lines[0][0].box);
     lines.forEach(function (line, at) {
       if (Math.abs(from(line[0].box) - start) > SPARE) out.add('bar', line[0].node, 'this line of choices starts ' + Math.round(Math.abs(from(line[0].box) - start)) + ' px away from the first one');
@@ -476,8 +479,19 @@
       return [Math.min.apply(null, all), Math.max.apply(null, all)];
     };
     var broken = function (a, b, step) { if (step > 1.5) out.add('seam', b.node, 'the folded sheet breaks here: a step of ' + Math.round(step) + ' px beside ' + path(a.node)); };
-    document.querySelectorAll('.uix-head,.uix-map').forEach(function (sheet) {
-      var all = Array.prototype.map.call(sheet.querySelectorAll('.uix-head-t,.uix-head-n li,.uix-head-l,.uix-part'), shape), map = sheet.matches('.uix-map');
+    /* The head of a page: where two panels meet there is a fold of the whole sheet, and only words of the title may cross one (LY52). */
+    document.querySelectorAll('.uix-head-s').forEach(function (sheet) {
+      var paper = sheet.querySelector(':scope > .uix-creased'), whole = sheet.getBoundingClientRect(), folds = paper ? paper.dataset.folds.split(' ').filter(Boolean).map(Number) : [];
+      if (!whole.width) return;
+      if (!folds.length) out.add('seam', sheet, 'this sheet has no fold');
+      sheet.querySelectorAll('.uix-head-n li,.uix-head-l').forEach(function (one) {
+        var box = one.getBoundingClientRect();
+        [box.left - whole.left, box.right - whole.left].forEach(function (x) { if (x > 3 && x < whole.width - 3 && !folds.some(function (at) { return Math.abs(at - x) < 3; })) out.add('seam', one, 'this panel ends where the sheet has no fold'); });
+        if (one.matches('li')) one.querySelectorAll('b,span').forEach(function (word) { rows(word).forEach(function (row) { if (folds.some(function (at) { return row.left - whole.left < at - 1 && row.right - whole.left > at + 1; })) out.add('seam', word, 'stands across a fold of the sheet'); }); });
+      });
+    });
+    document.querySelectorAll('.uix-map').forEach(function (sheet) {
+      var all = Array.prototype.map.call(sheet.querySelectorAll('.uix-part'), shape), map = true;
       all.forEach(function (a) { all.forEach(function (b) {
         if (a === b) return;
         var tall = Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top), wide = Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left);

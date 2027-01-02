@@ -341,6 +341,8 @@
     var seen = line.filter(function (node) { return !node.hidden; }), style = getComputedStyle(ctl), gap = parseFloat(style.columnGap) || 0;
     var room = ctl.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
     var up = Array.prototype.filter.call(own.children, function (node) { return !node.hidden; }).map(wide);
+    /* On a narrow window the button of the settings starts this line. */
+    if (getComputedStyle(own).display === 'contents') up.unshift(wide($('uix-gear')));
     var down = seen.map(function (node) { return longest(ctl, node); }), size = function (node) { return down[seen.indexOf(node)]; };
     var order = filled(up, down, line.slice(0, steady).filter(function (node) { return !node.hidden; }).length, room, gap);
     var plain = climb(up, down, room, gap), full = climb(up, order.map(function (place) { return down[place]; }), room, gap);
@@ -430,7 +432,7 @@
   function footer() { look.foot($('uix-foot'), data.project.barLang, data.project.style); }
   /* The header stays in sight only where it leaves enough room for the design. */
   function stick() {
-    var wrap = $('wb'), high = wrap.getBoundingClientRect().height, on = window.innerWidth > 1000 && high < window.innerHeight * 0.26;
+    var wrap = $('wb'), high = wrap.getBoundingClientRect().height, on = window.innerWidth > 640 && high < window.innerHeight * 0.26;
     wrap.toggleAttribute('data-stick', on);
     document.documentElement.style.setProperty('--_bar', (on ? Math.round(high) : 0) + 'px');
   }

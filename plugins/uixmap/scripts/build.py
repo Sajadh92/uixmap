@@ -855,7 +855,7 @@ class Content:
         style = near.get("style")
         return {"name": one.get("name") or {}, "idea": one.get("idea") or "", "remember": one.get("remember") or "",
                 "laws": [law for law in one.get("laws") or [] if law] if isinstance(one.get("laws"), list) else [],
-                "near": _library_style(style), "different": near.get("different") or ""}
+                "near": style if isinstance(style, str) and style != "none" else "", "nearName": _library_style(style), "different": near.get("different") or ""}
 
     def _native(self, meta):
         """Native names of a component on the platforms of this board."""
@@ -1027,7 +1027,7 @@ class Content:
             parts["backend"] = {"source": shown["source"], "mode": shown["mode"], "rows": shown["rows"], "screens": shown["screens"],
                                 "gaps": [{k: v for k, v in gap.items() if k != "issue"} for gap in shown["gaps"]]}
         if self.extra.get("look"):
-            parts["tokens/look"] = self.extra["look"]
+            parts["tokens/look"] = {k: v for k, v in self.extra["look"].items() if k != "nearName"}      # the name comes from the library, no owner said yes to it
         mapping = {rel: sha for rel, sha in self.reader.inputs.items()
                    if rel not in parts and rel not in self.around
                    and not rel.startswith(("rules/", "understanding/", "shell/bar.", "_engine/assets/shell/bar."))}
