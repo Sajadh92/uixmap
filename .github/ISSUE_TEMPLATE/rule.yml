@@ -5,7 +5,7 @@ labels: [rule]
 body:
   - type: markdown
     attributes:
-      value: "The index of your boards can fill this form for you. This issue is public: write no name of your product, its screens, its texts or its data. We read every proposal and decide. No rule enters the library by itself."
+      value: "This form is for writing by hand. Your boards can write the text for you: press the number of project rules at the top of their index. This issue is public: write no name of your product, its screens, its texts or its data. We read every proposal and decide. No rule enters the library by itself."
   - type: textarea
     id: rules
     attributes: {label: "The rules", description: "For each one: the rule in one or two sentences, why it helps, where it fits and where it does not. For a change, the code of our rule, such as BD45."}

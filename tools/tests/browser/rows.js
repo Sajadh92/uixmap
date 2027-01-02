@@ -19,6 +19,13 @@ const is = (what, ok) => { n += 1; if (!ok) bad.push(what); };
         return { left: Math.round(a.left), right: Math.round(a.right), full: r.hasAttribute('data-full'), more: Boolean(r.querySelector('[data-past="after"]:not([hidden])')), edge: s.display === 'block' ? [Math.round(q.left + parseFloat(s.paddingLeft)), Math.round(q.right - parseFloat(s.paddingRight))] : null };
       }) }));
       const was = await read();
+      /* Framed rows of choices that stand side by side have one measure (LK8). */
+      (await page.evaluate(() => {
+        const all = [...document.querySelectorAll('.uix-chips,.grp')].filter(r => r.offsetParent && !r.closest('.uix-menu,.uix-set')).map(r => { const c = [...r.querySelectorAll('button')].find(x => x.offsetParent && /\S{2}/.test(x.textContent)); if (!c) return null;
+          const a = r.getBoundingClientRect(), q = c.getBoundingClientRect(), s = getComputedStyle(c); return { mid: (a.top + a.bottom) / 2, name: r.className + ' ' + (r.dataset.grp || ''), says: [Math.round(a.height), Math.round(q.height), s.paddingLeft, s.fontSize, s.borderRadius, getComputedStyle(r).borderRadius, getComputedStyle(r).paddingLeft].join(' ') }; }).filter(Boolean), out = [];
+        all.forEach((x, i) => all.slice(i + 1).forEach(y => { if (Math.abs(x.mid - y.mid) < 8) out.push([x.says === y.says, x.name + ' [' + x.says + '] beside ' + y.name + ' [' + y.says + ']']); }));
+        return out;
+      })).forEach(([ok, text]) => is(at + ' ' + text, ok));
       was.rows.forEach((r, i) => { if (r.more) is(at + ' row ' + i + ' hides choices and is as wide as the page', r.full && (!r.edge || Math.abs(r.left - r.edge[0]) < 2 && Math.abs(r.right - r.edge[1]) < 2)); });
       if (was.rows.length) {
         await page.evaluate(() => { const r = [...document.querySelectorAll('.uix-chips')].filter(r => !r.closest('header,.uix-menu,.uix-here') && r.getBoundingClientRect().width)[0]; r.querySelectorAll('.uix-run > button')[1].click(); });

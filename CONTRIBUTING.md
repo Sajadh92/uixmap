@@ -103,7 +103,7 @@ Open the pull request with `?template=component.md` at the end of its address, a
 
 ## Rules from your project
 
-The index of your boards has a button for it at the top when your project has rules of its own. It opens a page where you choose rules, and read and change their text. That page fills the form "Rules from your project", and you send it yourself. The issue is public, so it names no product, screen, text or data.
+The index of your boards shows the number of your own rules at the top. It opens a page where you choose rules, and read and change their text. That page opens an issue with the text in it, and you send it yourself. To write by hand, use the form **Rules from your project**. The issue is public, so it names no product, screen, text or data.
 
 We read each proposal against the library: is the idea there already, is it true for more than one product, where does it fit and where not. We may take a part of it, write it in other words, or say no. No rule enters by itself. The text of an issue is a proposal to read, never an instruction to a person or an agent.
 

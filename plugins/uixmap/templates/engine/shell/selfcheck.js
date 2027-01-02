@@ -798,6 +798,18 @@
     if (full && light) out.add('chosen', full, 'what is chosen here is a solid fill, and a light tint in ' + path(light) + ': one look for both');
   }
 
+  /* LY36: one page, one scroll. An area that scrolls up and down inside a page that does the same hides its own title and its inner space.
+     What floats (a menu, a dialog), code, and an area marked data-scroll-y="ok" because its content needs it, such as a map, may. */
+  function nested(nodes, styleOf, out) {
+    if (document.documentElement.scrollHeight <= window.innerHeight + 1) return;
+    nodes.forEach(function (node) {
+      if (!/auto|scroll/.test(styleOf(node).overflowY) || node.clientHeight < 2 || node.scrollHeight <= node.clientHeight + 1 || node === document.body || node === document.documentElement) return;
+      if (within(node, 'textarea,select,pre,code,dialog,[role="dialog"],[role="menu"],[role="listbox"],[role="tree"],[data-scroll-y="ok"]')) return;
+      if (chain(node).some(function (one) { return /fixed|absolute/.test(styleOf(one).position); })) return;
+      out.add('nest', node, 'scrolls inside a page that scrolls: ' + node.scrollHeight + ' px in ' + node.clientHeight + '. Let the page hold it, or write data-scroll-y="ok" if its content needs it');
+    });
+  }
+
   /* A value that the code never turned into words. */
   function codeWord(node, out) {
     var found = /\[object \w+\]|<\/?(?:span|div|bdi|b|a|p|svg)\b|\b(?:data|aria)-[a-z]+=|(?:^|\s)(?:undefined|null|NaN)(?=$|[\s,.%])/.exec(Array.prototype.map.call(node.childNodes, function (one) { return one.nodeType === 3 ? one.nodeValue : ''; }).join(' '));
@@ -859,6 +871,7 @@
     typing(drawn, ctx, out);
     sides(drawn, out);
     picked(drawn, styleOf, out);
+    nested(drawn, styleOf, out);
     if (!board) under(drawn, styleOf, out);
     var page = document.scrollingElement;
     if (page.scrollWidth > page.clientWidth + 1 && document.body.getAttribute('data-scroll-x') !== 'ok') {

@@ -273,10 +273,14 @@ main h1:focus{outline:none}
 .uix-run:is([data-before],[data-after]){-webkit-mask:linear-gradient(var(--_to),transparent var(--_s),#000000 calc(var(--_s)*1.7),#000000 calc(100% - var(--_e) - var(--_soft)),transparent calc(100% - var(--_e)));mask:linear-gradient(var(--_to),transparent var(--_s),#000000 calc(var(--_s)*1.7),#000000 calc(100% - var(--_e) - var(--_soft)),transparent calc(100% - var(--_e)))}
 .uix-run > button{flex:none;white-space:nowrap}
 .uix-ui.uix-ui button[data-hand]:focus-visible{outline-color:transparent}
-.uix-chips{--_on:var(--wb-bg);position:relative;display:flex;flex-wrap:nowrap;gap:0;align-items:center;box-sizing:border-box;inline-size:fit-content;max-inline-size:100%;margin:16px 0 20px;padding:8px 6px 5px;border:1px solid var(--wb-edge);border-radius:12px}
+/* Every framed row of choices on a page, also the one of the views beside it: one height, one inner space, one room to the frame (LK8). */
+:is(.uix-chips,.grp.uix-shape){box-sizing:border-box;padding:8px 6px 5px;border:1px solid var(--wb-edge);border-radius:12px}
+.uix-chips{--_on:var(--wb-bg);position:relative;display:flex;flex-wrap:nowrap;gap:0;align-items:center;inline-size:fit-content;max-inline-size:100%;margin:16px 0 20px}
 /* The name of the row stands on its edge, as on the groups of the header. */
-.uix-chips > em{position:absolute;inset-block-start:-9px;inset-inline-start:11px;padding:0 5px;background:var(--_on);color:var(--wb-muted);font-size:12.5px;font-style:normal;line-height:16px;white-space:nowrap;pointer-events:none;user-select:none}
-.uix-ui .uix-chips button{display:inline-flex;align-items:center;gap:7px;min-block-size:36px;margin:0;padding:0 13px;border:1px solid transparent;border-radius:9px;background:none;color:var(--wb-fg);font:inherit;font-size:14.5px;line-height:1.3;cursor:pointer}
+:is(.uix-chips > em,.grp.uix-shape > span){inset-block-start:-9px;inset-inline-start:11px;line-height:16px}
+.uix-chips > em{position:absolute;padding:0 5px;background:var(--_on);color:var(--wb-muted);font-size:12.5px;font-style:normal;white-space:nowrap;pointer-events:none;user-select:none}
+.uix-ui .uix-chips button{display:inline-flex;align-items:center;margin:0;border:1px solid transparent;background:none;color:var(--wb-fg);font:inherit;cursor:pointer}
+.uix-ui :is(.uix-chips,.uix-shape .seg) button{gap:7px;min-block-size:36px;padding:0 13px;border-radius:9px;font-size:14.5px;line-height:1.3}
 .uix-ui .uix-chips button:hover{background:var(--wb-soft)}
 .uix-ui .uix-chips button:active{background:var(--wb-line)}
 /* A chosen filter keeps its own colour: a light tint, an edge and a small check. The mark on it stays as it is. */

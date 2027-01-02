@@ -131,8 +131,12 @@ class ShellObeysTheRules(unittest.TestCase):
 
     def test_the_rules_of_a_project_are_offered_by_the_owner_alone(self):
         text = SCRIPTS["offer.js"]
-        self.assertIn("issues/new?template=rule.yml", text)
-        self.assertNotIn("issues/new", SCRIPTS["map.js"], "the index has a button that opens the page, and no form")
+        self.assertIn("issues/new'", text)
+        self.assertIn("'&body='", text)
+        self.assertNotIn("template=", text, "a board lives for years: its link may not need a form or a field that can get another name")
+        with open(os.path.join(ROOT, "..", "..", ".github", "ISSUE_TEMPLATE", "config.yml"), encoding="utf-8") as fh:
+            self.assertIn("blank_issues_enabled: true", fh.read(), "the boards open a plain issue")
+        self.assertNotIn("issues/new", SCRIPTS["map.js"], "the index has a link to the page, and no form")
         self.assertIn("split(name).join('(product)')", text)
         self.assertNotRegex(text, r"fetch\(|XMLHttpRequest|sendBeacon|\.submit\(", "nothing is sent by the page")
 

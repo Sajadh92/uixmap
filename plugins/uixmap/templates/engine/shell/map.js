@@ -6,7 +6,7 @@
   var STATUSES = ['proposed', 'stale', 'wip', 'approved', 'info', 'todo', 'retired'], PARTS = ['start', 'identity', 'shared', 'pages'];
   var WORDS = {
     en: { lead: 'The map of the whole design. Every card opens one board.', demoNote: 'This is a demo project. Nothing here can be approved.', of: '{n} of {m}', approvedBoards: 'boards approved', applied: 'UIX-Map rules applied', own: 'project rules',
-      offer: 'Offer your rules to the library',
+      share: 'project rules: share them with us',
       view: 'Show as', cards: 'Cards', compact: 'Compact', table: 'Table', number: 'Number', holds: 'What it holds', status: 'Status', date: 'Date and time',
       startT: 'What we understood and what you decided', identityT: 'Logo, colours and font', sharedT: 'Parts that repeat on every page', pagesT: 'Each page on its own board, by interface', approved: '{n} of {m} approved', see: 'See boards',
       count_one: '1 board', count_other: '{n} boards', none: 'No boards yet.', filled: 'approved', open: 'not approved yet', legend: 'What each status means',
@@ -18,7 +18,7 @@
       tokens: 'New values of the design', name: 'Name', theme: 'Theme', from: 'Before', to: 'Now', fresh: 'New names: {n}', gone: 'Removed names: {n}', dirty: 'Changed, not built yet', errors: 'Errors: {n}',
       'new': 'new', rebuilt: 'built again', unchanged: 'no change', removed: 'removed', w_own: 'the board itself', w_shared: 'a shared part', w_tokens: 'colours, fonts or sizes', w_engine: 'a new version of UIX-Map' },
     ar: { lead: 'خريطة التصميم كله. كل بطاقة تفتح لوحة واحدة.', demoNote: 'هذا مشروع تجريبي، ولا يمكن اعتماد شيء فيه.', of: '{n} من {m}', approvedBoards: 'لوحات معتمدة', applied: 'قواعد UIX-Map المطبقة', own: 'قواعد خاصة بالمشروع',
-      offer: 'اقترح قواعدك على المكتبة',
+      share: 'قواعد مشروعك: شاركها معنا',
       view: 'طريقة العرض', cards: 'بطاقات', compact: 'مختصرة', table: 'جدول', number: 'الرقم', holds: 'ماذا فيها', status: 'الحالة', date: 'التاريخ والوقت',
       startT: 'ما فهمناه وما قررته أنت', identityT: 'الشعار والألوان والخط', sharedT: 'أجزاء تتكرر في كل صفحة', pagesT: 'لكل صفحة لوحة، مرتبة حسب الواجهة', approved: 'اعتُمد {n} من {m}', see: 'شاهد اللوحات',
       count_one: 'لوحة واحدة', count_two: 'لوحتان', count_few: '{n} لوحات', count_other: '{n} لوحة', none: 'لا توجد لوحات بعد.', filled: 'معتمدة', open: 'لم تُعتمد بعد', legend: 'معنى كل حالة',
@@ -50,8 +50,9 @@
   function figures(boards) {
     var totals = (host.data.nav || {}).totals || {}, need = panel.asked(boards), rows = [[w('of', { n: done(need), m: need.length }), w('approvedBoards')]];
     if (totals.library) rows.push([w('of', { n: totals.applied, m: totals.library }), w('applied'), 'start--rules.html']);
-    if (totals.project) rows.push([totals.project, w('own'), 'start--rules.html']);
-    return el('ul', { class: 'uix-sums' }, rows.map(function (row) { var both = [el('b', { text: row[0] }), el('span', { text: String(row[1]).replace('UIX-Map', 'UIX-\u2060Map') })]; return el('li', {}, row[2] ? [el('a', { href: row[2] }, both)] : both); }));
+    /* The rules that the owner made can help every project: their number is the way to the page that offers them. */
+    if (totals.library) rows.push(totals.offer ? [totals.project, w('share'), 'start--offer.html', true] : [totals.project || 0, w('own')]);
+    return el('ul', { class: 'uix-sums' }, rows.map(function (row) { var both = [el('b', { text: row[0] }), el('span', { text: String(row[1]).replace('UIX-Map', 'UIX-\u2060Map') })]; return el('li', {}, row[2] ? [el('a', { href: row[2], 'data-go': row[3] || null }, both.concat(row[3] ? [icon('next')] : []))] : both); }));
   }
   /* A part has two sides only when each side has something on it: the pages of several interfaces. */
   function fold(part, groups) {
@@ -184,12 +185,6 @@
     return out;
   }
 
-  /* The rules that the owner made for this project can help every project: a page of its own offers them. */
-  function offer() {
-    var n = ((host.data.nav || {}).totals || {}).offer;
-    return n ? el('a', { class: 'uix-go uix-give', href: 'start--offer.html' }, [icon('rule'), el('span', { text: w('offer') }), el('b', { class: 'uix-num', text: n })]) : null;
-  }
-
   function show(given) {
     host = given;
     shape = host.tool.view;
@@ -197,7 +192,7 @@
     document.getElementById('stage').hidden = true;
     document.getElementById('uix-skip').setAttribute('href', '#spec');
     /* The name of the project is in the first box, so it is not said again: what it is and how far it is stand beside it. */
-    document.getElementById('uix-about').replaceChildren(el('div', {}, [el('p', { dir: 'auto', text: (data.board.purposes || {})[data.project.barLang] || (data.summary || [])[0] || w('lead') }), data.project.demo ? el('p', { class: 'uix-quiet', text: w('demoNote') }) : offer()]), figures(boards));
+    document.getElementById('uix-about').replaceChildren(el('div', {}, [el('p', { dir: 'auto', text: (data.board.purposes || {})[data.project.barLang] || (data.summary || [])[0] || w('lead') }), data.project.demo ? el('p', { class: 'uix-quiet', text: w('demoNote') }) : null]), figures(boards));
     var sides = PARTS.map(function (part) { return fold(part, groups); }).filter(Boolean);
     var map = el('div', { class: 'uix-map' }), lay = look.sheet(map, sides);
     document.getElementById('uix-head').replaceChildren(map);

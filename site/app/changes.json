@@ -21,7 +21,7 @@
      ["A plain yes is enough to approve, and one command takes the last yes back. A yes with a wish in it is not counted as a yes.", "تكفي كلمة موافقة بسيطة، ويلغي أمر واحد آخر موافقة. والموافقة التي معها طلب لا تُحسب موافقة."],
      ["The questions come on one page with a real proposal for each, and styles are chosen by picture. A mix is drawn before you choose it.", "تأتي الأسئلة في صفحة واحدة مع اقتراح حقيقي لكل سؤال، وتُختار الأشكال بالصورة. ويُرسم المزيج قبل أن تختاره."],
      ["Each board says how many rules were used on it, and opens them.", "تقول كل لوحة كم قاعدة استُخدمت فيها، وتفتحها لك."],
-     ["The rules you made for your project can help others: a button on the index opens a page where you choose them and change the text, and you send them yourself on GitHub.", "القواعد التي كتبتها لمشروعك قد تفيد غيرك: زر في الفهرس يفتح صفحة تختار منها وتغيّر النص، ثم ترسلها بنفسك على GitHub."],
+     ["The rules you made for your project can help others: their number on the index opens a page where you choose them and change the text, and you send them yourself on GitHub.", "القواعد التي كتبتها لمشروعك قد تفيد غيرك: يفتح عددها في الفهرس صفحة تختار منها وتغيّر النص، ثم ترسلها بنفسك على GitHub."],
      ["If you say yes, the whole project stands on one private page in Claude, to open on your phone.", "وإن وافقت وقف المشروع كله على صفحة خاصة واحدة في Claude، لتفتحه على هاتفك."]]},
    {"name": ["On this site", "على هذا الموقع"], "list": [
      ["Every rule can be read, searched and filtered, in English and Arabic.", "كل القواعد تُقرأ ويُبحث فيها وتُفلتر، بالعربية والإنكليزية."],

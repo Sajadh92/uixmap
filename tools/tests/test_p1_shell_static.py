@@ -198,7 +198,7 @@ class SelfContained(unittest.TestCase):
                 for word in ("fetch(", "XMLHttpRequest", "import(", "@import", 'type="module"', "<link", "src=", "WebSocket", "http:"):
                     self.assertNotIn(word, text)
                 self.assertIsNone(re.search(r"^\s*(import|export)\s", text, re.M))
-                text = text.replace("'https://github.com/Sajadh92/uixmap/issues/new?template=rule.yml'", "", 1) if rel == "shell/offer.js" else text    # a link the owner presses to offer a rule
+                text = text.replace("'https://github.com/Sajadh92/uixmap/issues/new'", "", 1) if rel == "shell/offer.js" else text    # a link the owner presses to offer a rule
                 self.assertIsNone(re.search(r"https://\w", OWN_LINKS.sub("", text)), "only the footer may name an address, and only uixmap.com")
                 self.assertIsNone(re.search(r"url\((?!#|'?\s*#|'data:image/)", text))
 

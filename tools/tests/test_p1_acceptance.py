@@ -205,7 +205,7 @@ class AcceptanceTest(Demo):
             whole = page + self.data(name)["frameDoc"]
             for word in ("<link", "fetch(", "XMLHttpRequest", "import(", 'type="module"', "@import"):
                 self.assertNotIn(word, whole, name)
-            self.assertEqual(set(re.findall(r"https?://[\w.-]+[^\s\"'<>\\)]*", whole)) - {"http://www.w3.org/2000/svg"} - FOOT - {"https://github.com/Sajadh92/uixmap/issues/new?template=rule.yml"}, set())
+            self.assertEqual(set(re.findall(r"https?://[\w.-]+[^\s\"'<>\\)]*", whole)) - {"http://www.w3.org/2000/svg"} - FOOT - {"https://github.com/Sajadh92/uixmap/issues/new"}, set())
             for target in re.findall(r"""\b(?:src|href)=["']([^"']+)["']""", page.split('id="uix-data"')[0]):
                 self.assertRegex(target, r"^(#|[\w-]+\.html$)")
 
