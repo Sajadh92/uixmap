@@ -1,0 +1,40 @@
+{
+ "title": ["From 0.1 to 0.2", "من 0.1 إلى 0.2"],
+ "about": ["What happens to a project that UIX-Map 0.1 built: what stays, what changes, what needs your yes, and how to go back.", "ما يحدث لمشروع بنته UIX-Map 0.1: ما يبقى، وما يتغير، وما يحتاج موافقتك، وكيف ترجع."],
+ "lead": ["The plugin updates by itself, your project does not. It keeps the version that built it, and Claude asks you first: upgrade, or stay. Both are good answers.", "تتحدث الإضافة وحدها، أما مشروعك فلا. يحتفظ بالنسخة التي بنته، ويسألك Claude أولا: ترقية أم بقاء. وكلا الجوابين صحيح."],
+ "steps": [
+  [["A try on a copy", "تجربة على نسخة"], ["The project is not touched. You hear what you gain, and which of your boards change.", "لا يُلمس مشروعك. تعرف ما تكسبه، وأي لوحاتك تتغير."]],
+  [["New frame, same design", "إطار جديد والتصميم نفسه"], ["After your yes, a copy is kept and every page is built again. The design inside the devices stays.", "بعد موافقتك تُحفظ نسخة وتُبنى كل الصفحات من جديد. ويبقى التصميم داخل الأجهزة."]],
+  [["Your texts in order", "ترتيب نصوصك"], ["Long texts are cut into parts with titles. Every sentence stays.", "تُقسم النصوص الطويلة إلى أجزاء بعناوين. وتبقى كل جملة."]],
+  [["A look at every page", "نظرة على كل صفحة"], ["Claude opens each page and compares it with the copy. Then you get one list of what waits for your yes.", "يفتح Claude كل صفحة ويقارنها بالنسخة. ثم تصلك قائمة واحدة بما ينتظر موافقتك."]]],
+ "work": ["What happens to your work", "ماذا يحدث لعملك"],
+ "groups": [
+  {"name": ["Stays as it is", "يبقى كما هو"], "list": [
+   ["The look, the colours, the fonts and the sizes", "الشكل والألوان والخطوط والمقاسات"],
+   ["The screens and all their states", "الشاشات وكل حالاتها"],
+   ["Your answers, notes, project rules and exceptions", "إجاباتك وملاحظاتك وقواعد مشروعك واستثناءاته"],
+   ["Your approvals, with their words and dates", "موافقاتك بكلماتها وتواريخها"]]},
+  {"name": ["Changes by itself", "يتغير وحده"], "list": [
+   ["The index becomes a folded map with a menu, filters and search", "يصبح الفهرس خريطة مطوية مع قائمة وفلاتر وبحث"],
+   ["The pages are numbered 1, 2, 3 in one row. File names stay", "تُرقّم الصفحات 1 و2 و3 في تسلسل واحد. وتبقى أسماء الملفات"],
+   ["The boards speak one language at a time. A second one is offered once its words are written", "تتكلم اللوحات لغة واحدة في كل مرة. وتُعرض الثانية حين تُكتب كلماتها"],
+   ["Files that the plugin generates are written anew. If you changed one by hand, the try names it and the copy keeps it", "تُكتب الملفات التي تولدها الإضافة من جديد. فإن غيّرت أحدها بيدك ذكرته التجربة وحفظته النسخة"]]},
+  {"name": ["Needs your yes once", "يحتاج موافقتك مرة"], "list": [
+   ["The logo board: the logo comes first, and its explanation is cut into parts", "لوحة الشعار: يأتي الشعار أولا، ويُقسم شرحه إلى أجزاء"],
+   ["The design system board, when the components move to a board of their own", "لوحة نظام التصميم، حين تنتقل العناصر إلى لوحة خاصة بها"],
+   ["Boards whose texts get codes. The words stay the same", "اللوحات التي تأخذ نصوصها رموزا. وتبقى الكلمات نفسها"],
+   ["Safety and access rules that have no decision yet", "قواعد السلامة وسهولة الوصول التي لا قرار لها بعد"]]}],
+ "choose": ["Say one of these to Claude", "قل لـClaude واحدة من هذه"],
+ "answers": [
+  {"say": ["Upgrade my boards", "رقِّ لوحاتي"], "then": ["Claude tries it on a copy, tells you the result and waits for your yes.", "يجرب Claude على نسخة، ويخبرك بالنتيجة، وينتظر موافقتك."]},
+  {"say": ["Stay on 0.1", "ابقَ على 0.1"], "then": ["Building, checking, new boards and approvals go on as before, without what is new in 0.2. You are not asked again until a later version, and you can change your mind on any day.", "يستمر البناء والفحص واللوحات الجديدة والموافقات كما كانت، من دون جديد 0.2. ولا تُسأل ثانية حتى تأتي نسخة أحدث، ولك أن تغير رأيك في أي يوم."]},
+  {"say": ["Take the upgrade back", "ألغِ الترقية"], "then": ["The copy from before goes back in its place. What was done since is kept beside it. If the upgrade breaks on the way, this happens by itself.", "ترجع النسخة السابقة إلى مكانها، ويُحفظ بجانبها ما عُمل بعدها. وإن تعطلت الترقية في الطريق حدث هذا وحده."]}],
+ "asked": ["What you will be asked", "ما ستُسأل عنه"],
+ "questions": [
+  ["The dialect of each language", "لهجة كل لغة"],
+  ["Where the boards open: in the browser, or on one private page in Claude", "أين تُفتح اللوحات: في المتصفح، أم على صفحة خاصة واحدة في Claude"],
+  ["Where each product runs: browser, home screen or an app store", "أين يعمل كل منتج: المتصفح أو الشاشة الرئيسية أو متجر التطبيقات"],
+  ["Whether old separate pages become one. None is deleted without your word", "هل تصير الصفحات المنفصلة القديمة صفحة واحدة. ولا تُحذف أي منها من دون كلمتك"],
+  ["How many rounds the reviewer may take before you see a board", "كم جولة يأخذها المراجع قبل أن ترى اللوحة"]],
+ "later": ["You can put any part off. Claude writes your words down and goes on with the rest.", "لك أن تؤجل أي جزء. يسجل Claude كلماتك ويكمل الباقي."]
+}

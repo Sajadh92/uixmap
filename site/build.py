@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "tools"))
-import pages
+import pages, sheets
 LIB, OUT = ROOT / "library", ROOT / "dist"
 VERSION = "library/v1"
 MARK = ".uixmap-build"
@@ -118,8 +118,9 @@ def plugin():
     base, subjects = ROOT.parent / "plugins/uixmap", []
     for group in json.loads(read(base / "data/rules/index.json"))["groups"]:
         own = json.loads(read(base / "data/rules" / group["file"]))["rules"]
-        short = sorted((r for r in own if r.get("why") and r.get("why_ar")), key=lambda r: (len(r["en"]) > 190, r.get("level") != "core", len(r["en"])))
-        subjects.append({"id": group["id"], "en": group["en"], "ar": group["ar"], "n": len(own), "show": [r["id"] for r in short[:3]]})
+        subjects.append({"id": group["id"], "en": group["en"], "ar": group["ar"], "n": len(own)})
+    for n, one in enumerate(subjects):              # the colours that the subjects have on their own page too
+        one.update(a=sheets.colour(n / len(subjects)), b=sheets.colour((n + 1) / len(subjects)))
     return {"version": json.loads(read(base / ".claude-plugin/plugin.json"))["version"], "rules": sum(s["n"] for s in subjects), "subjects": subjects,
             "recipes": json.loads(read(base / "data/recipes/index.json"))["counts"]["recipes"], "agents": len(list((base / "agents").glob("*.md"))),
             "skills": len(list((base / "skills").glob("*/SKILL.md")))}
@@ -152,16 +153,16 @@ def main():
         # Only a folder that this script made may be emptied.
         if not OUT.is_dir() or (any(OUT.iterdir()) and not (OUT / MARK).is_file()):
             sys.exit("%s is not empty and is not a build (it has no %s). Name another folder." % (OUT, MARK))
-        for made in [OUT / "index.html", OUT / "icon.png", OUT / "llms.txt", OUT / "robots.txt", OUT / "og.jpg", OUT / "_headers", OUT / "404.html", OUT / "sitemap.xml", OUT / MARK]:
+        for made in [OUT / "index.html", OUT / "icon.png", OUT / "llms.txt", OUT / "robots.txt", OUT / "og.jpg", OUT / "mark.webp", OUT / "_headers", OUT / "404.html", OUT / "sitemap.xml", OUT / MARK]:
             made.unlink(missing_ok=True)
-        for made in ("library", "fonts", "privacy", "terms", "components", "reference"):
+        for made in ("library", "fonts", "privacy", "terms", "components", "reference", "rules", "changes", "upgrade", "ar"):
             shutil.rmtree(OUT / made, ignore_errors=True)
     (OUT / VERSION).mkdir(parents=True)
     (OUT / MARK).write_text("Made by site/build.py, which replaces what it made here.\n", encoding="utf-8")
     slim = [{k: v for k, v in g.items() if k not in ("css", "js", "file")} for g in parts]
     about, faq = plugin(), json.loads(read(ROOT / "app/faq.json"))
-    shown = {r for g in parts for i in g["items"] for r in i.get("rules", [])} | {r for s in about["subjects"] for r in s["show"]}
-    data = {"links": LINKS, "fonts": "fonts/" if ONLINE else "", "plugin": about, "faq": faq, "groups": slim, "styles": [{k: v for k, v in s.items() if k != "css"} for s in looks], "icons": icons, "art": art,
+    shown = {r for g in parts for i in g["items"] for r in i.get("rules", [])}
+    data = {"links": LINKS, "fonts": "fonts/" if ONLINE else "", "plugin": about, "shots": sheets.shots(["index", "design-system", "page-phone", "page-cards-dark", "page-table"]) if ONLINE else [], "faq": faq, "groups": slim, "styles": [{k: v for k, v in s.items() if k != "css"} for s in looks], "icons": icons, "art": art,
             "rules": {r: {k: RULES[r].get(k, "") for k in ("en", "ar", "why", "why_ar")} for r in sorted(shown) if r in RULES}}
     page = read(ROOT / "app/index.html")
     if ONLINE:
@@ -171,7 +172,7 @@ def main():
     js = "\n".join([read(LIB / "library.js")] + [";(()=>{%s\n})();" % g["js"] for g in parts if g["js"]])
     logo = '[data-style]{--mark:url("%s")}[data-style=home]{--logo:url("%s")}' % (picture("mark.webp", "webp"), picture("logo.webp", "webp"))
     home = scoped({"id": "home", "css": read(ROOT / "app/home.css")})
-    for mark, value in (("/*FAVICON*/", picture("favicon.png", "png")), ("/*HOME_CSS*/", home), ("/*HOME_JS*/", read(ROOT / "app/home.js")), ("/*APP_CSS*/", read(ROOT / "app/app.css") + logo), ("/*LIB_CSS*/", css), ("/*DATA*/", "window.UIXMAP=" + json.dumps(data, ensure_ascii=False).replace("</", "<\\/")),
+    for mark, value in (("/*FAVICON*/", picture("favicon.png", "png")), ("/*HOME_CSS*/", home), ("/*PAPER_CSS*/", "@layer parts{%s}" % read(ROOT / "app/paper.css")), ("/*PAPER_JS*/", read(ROOT / "app/turn.js") + read(ROOT / "app/paper.js")), ("/*HOME_JS*/", read(ROOT / "app/home.js")), ("/*APP_CSS*/", read(ROOT / "app/app.css") + logo), ("/*LIB_CSS*/", css), ("/*DATA*/", "window.UIXMAP=" + json.dumps(data, ensure_ascii=False).replace("</", "<\\/")),
                         ("/*LIB_JS*/", js.replace("</script", "<\\/script")), ("/*APP_JS*/", read(ROOT / "app/app.js"))):
         page = page.replace(mark, value)
     (OUT / "index.html").write_text(page, encoding="utf-8")

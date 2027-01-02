@@ -6,7 +6,7 @@
 
 UIX-Map is a free plugin for [Claude Code](https://claude.com/claude-code). It studies your product first, asks what it does not know, then designs every page as a board: one HTML file that lives in your project and opens without a network. Each board shows the design in every language, theme, size and state you chose.
 
-**Website: [uixmap.com](https://uixmap.com)** · [The library](https://uixmap.com/#/library) · [Read about the plugin](plugins/uixmap/README.md) · [Add a style](CONTRIBUTING.md)
+**Website: [uixmap.com](https://uixmap.com)** · [The library](https://uixmap.com/#/library) · [Every rule](https://uixmap.com/rules/) · [A whole project](https://uixmap.com/reference/) · [What is new](https://uixmap.com/changes/) · [Read about the plugin](plugins/uixmap/README.md) · [Add a style](CONTRIBUTING.md)
 
 Powered by [Jamkhana LLC](https://jamkhana.com). Independent: not made or endorsed by Anthropic.
 
