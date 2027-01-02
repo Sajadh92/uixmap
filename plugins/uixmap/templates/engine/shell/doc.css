@@ -94,14 +94,14 @@
 .uix-ui .uix-offer-foot .uix-go{min-block-size:42px;padding-inline:14px;font-size:14.5px}
 /* Nothing is chosen: both buttons are off, and look it. */
 .uix-ui .uix-offer-foot :is(.uix-main-go[data-off],.uix-go:disabled){border-color:var(--wb-line);background:none;color:var(--wb-muted);opacity:1;filter:none;cursor:not-allowed}
-@media (min-width:1000px){
+@media (min-width:840px){
   .uix-offer{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
   .uix-offer-side{position:sticky;inset-block-start:calc(var(--_bar,0px) + 88px);max-block-size:max(360px,calc(100vh - var(--_bar,0px) - 176px));margin-block-start:10px}
   .uix-offer-sent{flex:1 1 auto;min-block-size:0;overflow-y:auto;overscroll-behavior:contain}
   .uix-offer-foot{flex:none}
 }
 /* On a narrow window the text stands under the rules, and the button with its number stays in reach. */
-@media (max-width:999px){
+@media (max-width:839px){
   .uix-offer-side{display:contents}
   .uix-offer-sent{margin-block-end:14px;border:1px solid var(--wb-line);border-radius:16px;background:var(--wb-card)}
   .uix-offer-foot{position:sticky;z-index:8;inset-block-end:0;margin-inline:-24px;padding-inline:24px;border-radius:0;background:var(--wb-bg)}
