@@ -310,14 +310,15 @@ div.uix-row > b{color:var(--wb-muted);font-weight:450}
 .uix-sums a:hover span{color:var(--wb-fg);text-decoration-color:currentColor}
 .uix-sums span{display:block;color:var(--wb-muted);font-size:14px;line-height:1.35}
 /* look.sheet folds the map for the room it has and gives each side its shape, its light and its number of places (--_k). */
-.uix-map{--_z:20px;--_lit:#ffffff33;--_near:#00000011;--_dim:#00000055;display:grid;grid-template-columns:repeat(var(--_c,1),minmax(0,1fr));margin-block-end:22px;filter:drop-shadow(0 12px 22px var(--wb-shadow))}
+.uix-map{--_z:20px;--_lit:#ffffff33;--_near:#00000011;--_dim:#00000055;display:grid;grid-template-columns:repeat(var(--_c,1),minmax(0,1fr));position:relative;z-index:10;margin-block-end:22px;filter:drop-shadow(0 5px 12px var(--wb-shadow))}
 .uix-part{position:relative;display:flex;flex-direction:column;gap:3px;min-inline-size:0;padding:36px 20px 34px;background:linear-gradient(90deg,var(--_a),var(--_b));color:#ffffff}
 [dir="rtl"] .uix-part{background:linear-gradient(270deg,var(--_a),var(--_b))}
+/* One sheet has no gap: each side goes one px under the next. */
+.uix-part[data-on]{margin-inline-end:-1px}
 /* Two rows share the strip in which their line goes up and down. */
 .uix-part[data-last="false"]{margin-block-end:calc(0px - var(--_z));padding-block-end:calc(24px + var(--_z))}
 .uix-part > :not(.uix-wave){position:relative}
 .uix-part::before{content:"";position:absolute;inset:0;background:var(--_light)}
-.uix-map .uix-wave{stroke-width:19;opacity:.15;transform:none}
 .uix-part h2{margin:0;font-size:23px;font-weight:700;line-height:1.35}
 .uix-part p{margin:0;font-size:14.5px;line-height:1.5}
 /* Sides that stand beside each other have their bars and buttons on one line. */

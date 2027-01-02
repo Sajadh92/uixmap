@@ -112,8 +112,8 @@
 .num-shown{font-size:52px;line-height:1.2}
 /* what is not lit still shows a little: the ghost of every 8 */
 .num-shown::before,.cal-count b::before,.ms-clock::before,.cd-number .h2>.num::before{content:"888,888,888"/"";position:absolute;inset-block-start:0;inset-inline-end:0;color:var(--gh);text-shadow:none;direction:ltr;white-space:nowrap;pointer-events:none}
-.num-shown::before{inset-block-start:4px;inset-inline-end:14px}.num-shown:dir(rtl)::before{left:auto;right:14px}
-.cal-count b,.ms-clock,.cd-number .h2>.num{position:relative}.cal-count b::before{content:"88"/""}.ms-clock::before{content:"8:88"/"";inset:auto}.cd-number .h2{overflow:clip;text-align:end;font-size:52px;text-shadow:3px 3px 0 var(--gh)}.cd-number .h2:dir(rtl){text-align:start}.cd-number .h2:dir(rtl)>.num::before{left:auto;right:0}
+.num-shown::before{inset-block-start:4px;inset-inline-end:14px}.num-shown:dir(rtl)::before{inset:4px 14px auto auto}
+.cal-count b,.ms-clock,.cd-number .h2>.num{position:relative}.cal-count b::before{content:"88"/""}.ms-clock::before{content:"8:88"/"";inset:auto}.cd-number .h2{overflow:clip;text-align:end;font-size:52px;text-shadow:3px 3px 0 var(--gh)}.cd-number .h2:dir(rtl){text-align:start}.cd-number .h2:dir(rtl)>.num::before{inset:0 0 auto auto}
 .cal-count b{font-size:38px;font-weight:500;line-height:1;text-shadow:2px 2px 0 var(--gh)}.ms-clock{border:2px solid var(--frame);font-size:29px}
 /* prices and totals are read off a strip of glass */
 .cd-price,.sec-price,.tx-amount,.cd-big,.is-total,.ls-sum,.shp-end,.frm-total{border:2px solid var(--frame);border-radius:4px;padding:2px 10px!important;box-shadow:inset 0 3px 0 var(--gh)}

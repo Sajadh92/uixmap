@@ -38,7 +38,7 @@
   --focus:#b9f3ff;--scrim:rgb(0 8 8/.66);--art-1:#1f8f6d;--art-2:#d9b648;--art-3:#2c7f95;--art-4:#06302a;--art-5:#cfe9e0;--screen:#010808;
   --sh-2:0 0 0 1px #2c514c,0 16px 34px -10px #000;--sh-3:0 34px 70px -16px #000;
   --trace:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='80'%3E%3Cpath d='M0 50h60c6 0 6-8 12-8s6 8 12 8h10l5 6 8-46 9 62 6-22h12c8 0 8-14 18-14s10 14 18 14h70' fill='none' stroke='%2336d98c' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E");
-  --m1:rgb(85 214 200/.14);--m2:rgb(85 214 200/.05);--mm:#041716;--mc:#041413;--cd:#5fa797;--strip:#0d322b;--band:#0d322b;--bh:15px;--holes:linear-gradient(transparent,transparent);--scrub:#0a6646;--film:#1d3f3b;--board:#234642;--metal:linear-gradient(#9fb3b1,#5e7674 55%,#83999a);--foil:#122e2b;
+  --m1:rgb(85 214 200/.14);--m2:rgb(85 214 200/.05);--mm:#041716;--mc:#041413;--cd:#5fa797;--strip:#0d322b;--band:#0d322b;--bh:15px;--holes:radial-gradient(circle,#010908 4px,transparent 4.6px) calc(50% - 34px) 3px/12px 12px no-repeat,radial-gradient(circle,#010908 4px,transparent 4.6px) calc(50% + 34px) 3px/12px 12px no-repeat;--scrub:#0a6646;--film:#1d3f3b;--board:#234642;--metal:linear-gradient(#9fb3b1,#5e7674 55%,#83999a);--foil:#122e2b;
   --liquid:#36d98c;--cap:#d9fbe9;--star:#ffd23f;--b-warn:#ffd23f;--b-bad:#ff7b74;--b-ok:#7fd45e;--b-info:#55d6f2;--c2x:var(--second);--c1x:#1c6a4b;--tk:.4;
   background-image:linear-gradient(rgb(85 214 200/.045) 1px,transparent 1px),linear-gradient(90deg,rgb(85 214 200/.045) 1px,transparent 1px)}
 [data-style=vitals]:dir(rtl){--pe:13px;--we:13px;--row:calc(20% - 1016px)}
@@ -52,7 +52,7 @@
 /* chosen: a pale ground, a full edge, the beat */
 :is(.chip:is([aria-pressed=true],[aria-checked=true],.is-on),.chip:has(:checked),:is(.cho-seg label,.src-seg>label,.cho-size,.cho-scale label,.cho-face,.cho-big,.cho-card,.cho-plan,.cd-choose>.card,.cho-pic,.dl-branch,.shp-opt,.ppl-poll label,.gal-pick>label):has(:checked),:is(.num-seg,.tb-seg,.shp-days,.shp-rates)>[aria-pressed=true],.nav-seg>[aria-checked=true],.tab[aria-selected=true]:not(.tab-line>*,.tab-file>*,.tab-figures>*,.tab-ears>*),.cal-tiles button[aria-checked=true],.cal-cols button[aria-selected=true],.cal-strip button[aria-checked=true],.nav-pages li>[aria-current],.nav-tile[aria-current],.nav-in[aria-current],.nav-bottom>[aria-current] .nav-pill,.shp-size>:checked+span:first-of-type,.med-text button[aria-current=true],.sec-voice__who>button[aria-selected=true],.btn[aria-pressed=true]:not(.cd-like,.med-player .btn,.ppl-call .btn),.btn[role=tab][aria-selected=true],.item:is([aria-selected=true],[aria-current]:not([aria-current=false]),[aria-checked=true]):not(.mnu-side .item),.ls-chat[aria-current=true],[aria-selected=true]>.ls-node,.med-ep[aria-current],.card.is-on){background:var(--accent-soft);border-color:var(--accent);color:var(--accent-text);font-weight:var(--w-mid);box-shadow:none}
 :is(.chip:is([aria-pressed=true],[aria-checked=true],.is-on),.chip:has(:checked),:is(.cho-seg label,.src-seg>label,.cho-size,.cho-scale label,.cho-face,.cho-big,.cho-card,.cho-plan,.cd-choose>.card,.cho-pic,.dl-branch,.shp-opt,.ppl-poll label,.gal-pick>label):has(:checked),:is(.num-seg,.tb-seg,.shp-days,.shp-rates)>[aria-pressed=true],.nav-seg>[aria-checked=true],.tab[aria-selected=true],.src-tab[aria-selected=true],.nav-link:is([aria-current],[aria-expanded=true]),.cal-tiles button[aria-checked=true],.cal-cols button[aria-selected=true],.cal-strip button[aria-checked=true],.nav-pages li>[aria-current],.nav-tile[aria-current],.nav-in[aria-current],.nav-bottom>[aria-current] .nav-pill,.shp-size>:checked+span:first-of-type,.med-text button[aria-current=true],.sec-voice__who>button[aria-selected=true],.btn[aria-pressed=true]:not(.btn--icon,.btn--main),.btn[role=tab][aria-selected=true],.item:is([aria-selected=true],[aria-current]:not([aria-current=false]),[aria-checked=true]):not(.mnu-side .item),.ls-chat[aria-current=true],[aria-selected=true]>.ls-node,.med-ep[aria-current],.ctl:focus-within)::after{background:var(--accent-text);mask-position:50% 0}
-.src-tab::after{inset-block-end:0}.nav-pill.nav-pill.nav-pill::after{inset-block:-12px auto}
+.src-tab::after{inset-block-end:0}
 /* on a card and on a row one large complex runs along the whole edge */
 :is(.cho-card,.cho-plan,.cd-choose>.card,.dl-branch,.cho-pic,.cho-big,.shp-opt,.ppl-poll label,.med-ep){overflow:visible}
 :is(.cho-card,.cho-plan,.cd-choose>.card,.dl-branch,.cho-pic,.cho-big,.shp-opt,.ppl-poll label,.med-ep,.q.q.q.q.q)::after{inset:auto 9px -7px;block-size:22px;mask-image:var(--pulse)}
@@ -201,18 +201,25 @@ hr:not(.lay-line){block-size:2px;background:var(--line)}
 .tab-bars>i{border:1.5px solid var(--line-strong);background:repeating-linear-gradient(0deg,transparent 0 9px,rgb(255 255 255/.45) 9px 10.5px),var(--accent)}.cha .c-1b{fill:var(--c1x)}
 
 /* a picture is a film: dark frame, a notch in its edge */
-:is(.gal-tile>.art,.gal-wall .art,.gal-strip .art,.gal-prod__main .art,.gal-mosaic .art,.gal-car__track .art,.gal-album .art,.cd-product .art,.src-prod .art,.bg-product .art,.cd-picture>.art){border:7px solid var(--film);border-block-end-width:15px;border-radius:5px;mask:radial-gradient(circle 6px at 26px 0,transparent 95%,#000)}
+:is(.gal-tile>.art,.gal-wall .art,.gal-strip .art,.gal-prod__main .art,.gal-mosaic .art,.gal-car__track .art,.gal-album .art,.cd-product .art,.src-prod .art,.bg-product .art,.cd-picture>.art){border:7px solid var(--film);border-block-end-width:15px;border-radius:5px;mask:radial-gradient(circle 6px at 26px 7px,transparent 95%,#000)}
 
 /* the site: the monitor line runs under the head */
 .g-top{border-block-end-color:transparent}.g-top::after{content:"";position:absolute;inset:auto 0 -6px;block-size:20px;background:var(--accent);mask:var(--ecg) 50% 0/auto 100% no-repeat;pointer-events:none}.g-side h2{color:var(--ink);font-size:14px}
 
 /* the sweep and the flat line */
 .spin{border:0;border-radius:0;background:currentColor;mask:var(--beat) 50%/100% auto no-repeat,linear-gradient(90deg,#000 0 25%,transparent 37%,rgb(0 0 0/.3) 38%,#000 50% 75%,transparent 87%,rgb(0 0 0/.3) 88%,#000) 0 0/200% 100%;mask-composite:intersect;animation:vt-sweep 1.3s linear infinite}
-.sk{background:linear-gradient(90deg,transparent,var(--accent)) -30% 50%/60px 2px no-repeat,linear-gradient(var(--track) 0 0) 0 50%/100% 2px no-repeat,var(--sunken);animation:vt-run 1.8s linear infinite}
+.sk{background:linear-gradient(90deg,transparent,var(--accent)) -30% 100%/60px 2px no-repeat,linear-gradient(var(--track) 0 0) 0 100%/100% 2px no-repeat,var(--sunken);animation:vt-run 1.8s linear infinite}
 }
 @keyframes vt-sweep{from{mask-position:50%,100% 0}to{mask-position:50%,0 0}}
 @keyframes vt-run{to{background-position:130% 50%,0 50%,0 0}}
 /* the scroll bar: a tube with its liquid */
 [data-style=vitals]{--sb:15px;--sb-ink:var(--surface);--sb-hot:var(--accent-soft);--sb-gap:3px;--sb-r:99px;--sb-in:inset 0 0 0 1.5px var(--line-strong);--sb-tex:repeating-linear-gradient(var(--line-strong) 0 1px,transparent 1px 7px) 100% 0/4px 100% no-repeat,linear-gradient(transparent 26%,var(--liquid) 0)}
 [data-style=vitals][data-mode=dark] .note>.ico:first-child{color:#04201c}
+/* The idea, carried through to the parts where it was missing or cut. */
+/* the beat stands beside the picture of the pill, on its lower edge, and never runs through it */
+[data-style=vitals][data-style=vitals][data-style=vitals] .nav-pill::after{inset:auto 0 0;block-size:11px;mask-position:calc(50% + 19px) 0!important}
+[data-style=vitals] .dl-sheet>.dl-grip{display:none}
+[data-style=vitals] .stage:has(.dlg){background:var(--grid),var(--mm)}
+[data-style=vitals] .nav-pages li>:not(a,button)::after{display:none}
+[data-style=vitals] .tb tbody tr:has(.tb-tick :checked){background:var(--accent-soft)}[data-style=vitals] .tb tbody tr:has(.tb-tick :checked)>*{position:relative}[data-style=vitals] .tb tbody tr:has(.tb-tick :checked)>*::after{content:"";position:absolute;inset:auto 0 -3px;block-size:15px;background:var(--accent);mask:linear-gradient(#000 0 0) 0 10px/100% 2px no-repeat;pointer-events:none}[data-style=vitals] .tb tbody tr:has(.tb-tick :checked)>:last-child::after{mask:var(--ecg) 50% 0/auto 100% no-repeat}
 }
