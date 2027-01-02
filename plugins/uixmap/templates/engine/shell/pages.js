@@ -140,7 +140,7 @@
     box.querySelectorAll('[data-id]').forEach(function (button) { window.UIXLOOK.press(button, button.dataset.id ? chosen.indexOf(button.dataset.id) !== -1 : !chosen.length, one); });
     if (!end) return;
     end.querySelector('[data-clear]').disabled = !chosen.length;
-    end.toggleAttribute('data-off', !chosen.length);      /* nothing to count and nothing to clear: out of sight, and the room stays (BD53) */
+    end.toggleAttribute('data-off', !chosen.length);      /* nothing to count and nothing to clear: they are not there, and keep no room (BD53) */
     window.UIXLOOK.tally(end.querySelector('[role="status"]'), [shown, all], fill(box.dataset.count, shown, all));
   }
   /* What is chosen after a press on any button of the row. */

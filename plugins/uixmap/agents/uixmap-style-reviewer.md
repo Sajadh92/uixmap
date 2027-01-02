@@ -43,13 +43,15 @@ Most faults are two things that should be the same and are not. For each kind of
 - Cards, rows, chips, heads of sections, fields, boxes in one row: the same height, the same inner room, the same edge, each fact at the same place. Read the place of the status, the date, the arrow and the button on **each** card, not on the first.
 - Columns of a table: does each column stand on the side that fits what it holds, and its title with it? Can the eye follow one row, and one column? Is the table full of one value that says nothing?
 - Edges: draw a line in your mind down the start side and the end side. What does not touch it?
-- The same part at two widths: is it **made for** this width, or the same drawing squeezed, cut or broken?
+- The same part at two widths: is it **made for** this width, or the same drawing squeezed, cut or broken? In `<id>.widths.png` lay each pair side by side: do the boxes of one line have one height, does each line reach the same edge, is the order still the same?
+- A table or list where nearly every cell says the same, or where figures stand under words: what does the reader learn from it?
 - The two languages, and light and dark: what is missing, turned the wrong way, weaker, or lost on its ground?
 - The states of the product beside each other: what happened, what does it mean for me, what do I do? No two look alike. The same message at the same place, in the same form.
 - The same part inside two devices, and on two boards (FAMILY).
 
 ## Pass 3. Now read
 
+0. `widths` in `<id>.json`: each line is a measured fault at a width between the pictures, on the page or inside a screen of the product. Each one is a finding, unless you can say why it is right.
 1. STYLE: `laws` say what an edge, a shadow, a filled thing mean here. Is each one true in every picture? One button that is raised where nothing else is, breaks it. Then the five questions of LOOK: first second, blurred, name covered, forms, today.
 2. **Product and board are two things.** In the pictures of the product ask also: is this the work of a careful designer for **these** people and this work, or a template? Does one thing lead? Does the thumb reach it, can it be read at the distance it is used, does real and long data fit? A board that is poorer than REFERENCE in order, width or weight of the explanation is a `high` finding.
 3. NOTES: each earlier note of the owner holds here too, also for parts they did not name. LAST: for each finding say under FINDINGS only what is **still** there or came new with the correction.

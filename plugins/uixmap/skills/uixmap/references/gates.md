@@ -54,13 +54,13 @@ The badge, the text size, the views for colour blindness and the buttons "Copy r
 
 Reviewers have no browser. A script takes the pictures, as the owner will meet the board, and the reviewers open them. No picture means not seen.
 
-`pictures.py take --board <board>`: after the last build, and before you send a reviewer. It opens the built file in an installed Chrome, Chromium or Edge that nobody sees, and takes: the top, the middle of the longest sections, the menu and the settings open, everything folded, a width between the usual ones, a small laptop, a phone, both languages and themes, and every state of every screen of the product. It presses "Check all" and saves the report too. It may take a few minutes: run it in the background. `--page index.html` does the same for the index or a start page, which have no board.
+`pictures.py take --board <board>`: after the last build, and before you send a reviewer. It opens the built file in an installed Chrome, Chromium or Edge that nobody sees, and takes: the top, the middle of the longest sections, the menu and the settings open, everything folded, a width between the usual ones, a small laptop, a phone, both languages and themes, and every state of every screen of the product. Then it walks the widths, the page and each screen of the product: it measures each width, prints `at <a> to <b> px: <fault>`, and draws the page before and after each change of its layout (`<id>.widths.png`). A fault with its widths is a finding: correct it before you send a reviewer. It presses "Check all" and saves the report too. It may take a few minutes: run it in the background. `--page index.html` does the same for the index or a start page, which have no board.
 
 **One folder for each board:** `<design>/reviews/<board stem>/seen/`. Each name begins with `<id>`, the first 12 characters of `build:` from `gates.py collect --board <board>`.
 
 | File | What it is |
 |---|---|
-| `<id>.json` | What each picture shows, and what could not be taken |
+| `<id>.json` | What each picture shows, what could not be taken, and under `widths` each fault with the widths where it is there |
 | `<id>.txt` | The text of the button "Copy result", unchanged |
 | `<id>.<name>.png` | One picture. `states-..` holds states of the product beside each other. `jpg` and `webp` work too |
 

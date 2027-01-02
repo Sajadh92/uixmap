@@ -7,7 +7,9 @@
 It opens the built file in an installed Chrome, Chromium or Edge that nobody sees, with an empty profile and no network:
 at the top, in the middle of a long section, with the menu and the settings open, at a width between the usual ones, on a
 phone, in each language and theme of the boards; then every state of every screen of the product, small screens beside
-each other on one sheet. For a board it also runs "Check all" and saves that report. Everything goes to
+each other on one sheet. Then it walks through the widths, 40 px at a time, the page itself and each screen of the product
+in the range of its devices: it measures every width, and draws the page just before and just after each width where the
+layout changes. For a board it also runs "Check all" and saves that report. Everything goes to
 reviews/<board stem>/seen/<first 12 of the build>.*, where the reviewers and gates.py look.
 
 Every command takes --project DIR and --json. Another browser: --browser FILE, or UIXMAP_BROWSER. Exit codes: 0 ok,
@@ -309,6 +311,89 @@ def art_states(offers):
     return [(screen["id"], state, lang, theme, None, device) for device in offers["devices"] for theme in offers["themes"] or [None] for lang in (offers["inLangs"] or [None])[:2]]
 
 
+# ---------------------------------------------------------------- every width, and not only the usual ones (LY53)
+
+STEP, WALK, CHANGES = 40, (360, 1560), 6                    # px; the widths of the page; at most so many changes are drawn
+RANGES = {"phone": (320, 480), "tablet": (600, 1120), "desktop": (1000, 1920)}
+# Which parts stand on which line: when this text changes, the layout changed.
+LAYOUT = """()=>{const out=[],line=[];[...document.querySelectorAll('.uix-nav,.uix-gear,#uix-about>*,.grp,.uix-head-s>*:not(svg),.uix-head-n>li,.uix-map>*,.uix-find>*')].forEach((n,at)=>{
+  const r=n.getBoundingClientRect();if(!r.width||r.bottom>1400)return;let row=line.findIndex(y=>Math.abs(y-r.top)<14);if(row<0)row=line.push(r.top)-1;out.push(at+':'+row)});return out.join(' ')}"""
+MEASURE = """touch=>typeof UIXCHECK==='undefined'?[]:UIXCHECK.measure({device:{touch,touchMin:touch?44:24}},true).issues.map(o=>[o.kind,o.sel,o.msg].join(' | '))
+  .concat(document.documentElement.scrollWidth-document.documentElement.clientWidth>1?['side | body | the page scrolls sideways']:[])"""
+# The design itself: one frame is made wider step by step, as a window would be.
+INSIDE = """async(from,to,step,touch)=>{const f=document.querySelector('#stage .dev iframe');if(!f||!f.contentWindow.UIXCHECK)return [];const was=f.getAttribute('style')||'',out=[];
+  for(let w=from;w<=to;w+=step){f.style.setProperty('width',w+'px','important');f.style.setProperty('max-width','none','important');await new Promise(go=>setTimeout(go,90));
+    const d=f.contentDocument.documentElement;f.contentWindow.UIXCHECK.measure({device:{touch,touchMin:touch?44:24}},false).issues.forEach(o=>out.push([w,[o.kind,o.sel,o.msg].join(' | ')]));
+    if(d.scrollWidth-d.clientWidth>1)out.push([w,'side | body | the design scrolls sideways'])}
+  f.setAttribute('style',was);return out}"""
+KIND = "()=>{const f=document.querySelector('#stage .dev');return f?[f.dataset.dev,f.querySelector('.shell').getBoundingClientRect().width>0,f.querySelector('iframe').clientWidth]:null}"
+
+
+def ranges(found):
+    """[(text, first width, last width, how many)] of [(width, text)]; a number inside a text does not make another fault of it."""
+    kinds = {}
+    for width, text in found:
+        kinds.setdefault(re.sub(r"\d+(\.\d+)?", "#", text), [text, []])[1].append(width)
+    return [(text, min(at), max(at), len(at)) for text, at in kinds.values()]
+
+
+def walk(page, url, where, langs, folder, short, offers):
+    """Every width once. Returns (faults, pictures of the changes)."""
+    faults, sheet = [], None
+    for lang in langs[:2]:
+        prepare(page, url, where, lang, "light", (WALK[1], 900))
+        found, last, changes = [], None, []
+        for width in range(WALK[1], WALK[0] - 1, -STEP):
+            page.size((width, 900))
+            page.js("()=>new Promise(go=>setTimeout(()=>requestAnimationFrame(()=>go(1)),110))")
+            found += [(width, text) for text in page.js(MEASURE, False)]
+            now = page.js(LAYOUT)
+            if last is not None and now != last:
+                changes.append(width)
+            last = now
+        faults += [dict(zip(("fault", "from", "to", "widths"), row), language=lang, where="page") for row in ranges(found)]
+        if sheet is None and changes:
+            sheet = strips(page, url, where, lang, changes, folder, short)
+    if not offers["fluid"] and offers["devices"]:
+        prepare(page, url, where, langs[0], "light", WIDE)
+        for screen in offers["screens"] or [{"id": None}]:
+            for device in offers["devices"]:
+                for key, value in (("scr", screen["id"]), ("dev", device)):
+                    if value is not None:
+                        page.js(PRESS, '#wb [data-k="%s"][data-v="%s"]' % (key, value))
+                page.js(SETTLE)
+                size = (page.js(KIND) or [None, None, 0])[2]
+                kind = "phone" if size < 560 else "tablet" if size < 1000 else "desktop"
+                if size > 1600:                   # a screen on a wall has one size
+                    continue
+                rows = page.js(INSIDE, RANGES[kind][0], RANGES[kind][1], STEP if kind != "phone" else 20, kind != "desktop", wait=60)
+                faults += [dict(zip(("fault", "from", "to", "widths"), row), language="", where="%s on %s" % (screen["id"] or "the screen", device)) for row in ranges(rows)]
+    return faults, [sheet] if sheet else []
+
+
+def strips(page, url, where, lang, changes, folder, short):
+    """One picture: the top of the page just before and just after each change of its layout."""
+    loose, rows = tempfile.mkdtemp(prefix="uixmap-widths-"), []
+    try:
+        for width in changes[:CHANGES]:
+            for at in (width + STEP, width):
+                prepare(page, url, where, lang, "light", (at, 900))
+                file = os.path.join(loose, "%d.png" % at)
+                page.picture(file, {"x": 0, "y": 0, "width": at, "height": 560})
+                rows.append("<figure><figcaption>%d px</figcaption><img src='%s'></figure>" % (at, Path(file).as_uri()))
+        name = os.path.join(loose, "sheet.html")
+        Path(name).write_text("<!doctype html><meta charset='utf-8'><style>body{margin:0;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:14px;background:#888;box-sizing:border-box}figure{margin:0}"
+                              "figcaption{font:14px/1.5 sans-serif;color:#fff}img{display:block;max-width:100%%}</style>%s" % "".join(rows), encoding="utf-8")
+        page.size((1540, 900))
+        page.open(Path(name).as_uri())
+        high = page.js("()=>Math.ceil(document.body.getBoundingClientRect().height)")
+        file = "%s.widths.png" % short
+        page.picture(os.path.join(folder, file), {"x": 0, "y": 0, "width": 1540, "height": high})
+        return {"file": file, "shows": "the page before and after each width where its layout changes: " + ", ".join("%d" % one for one in changes[:CHANGES]), "size": "1540 x %d" % high}
+    finally:
+        shutil.rmtree(loose, ignore_errors=True)
+
+
 # ---------------------------------------------------------------- taking them
 
 def target(project, args):
@@ -393,12 +478,17 @@ def take(args, project):
             taken.append({"file": file, "shows": shows, "size": "%d x %d" % size, "language": lang, "theme": theme})
         if shown:
             taken += sheets(page, plain, where, langs[0], shown, folder, short, max(1, args.most + (ART_MOST if ideas else 0) - len(taken)), notes)
+        faults = []
+        if not only or "widths" in only:
+            faults, drawn = walk(page, plain, where, langs, folder, short, offers)
+            taken += drawn
         if board and not only:
             report(page, url, offers, where, langs[0], os.path.join(folder, short + ".txt"), notes)
     lines = ["%s | %s%s | %s, %s" % (one["file"], one["shows"], "", one["size"], "%s %s" % (one.get("language") or "", one.get("theme") or "")) for one in taken]
-    data = {"v": 1, "build": build, "folder": folder, "id": short, "pictures": taken, "not_taken": notes}
+    data = {"v": 1, "build": build, "folder": folder, "id": short, "pictures": taken, "not_taken": notes, "widths": faults}
     uixlib.write_json(os.path.join(folder, short + ".json"), data)
-    return (1 if notes else 0), data, ["id: %s" % short, "folder: %s" % folder] + lines + ["not taken: " + one for one in notes]
+    told = ["at %d to %d px, %s%s: %s" % (one["from"], one["to"], one["where"], " " + one["language"] if one["language"] else "", one["fault"]) for one in faults]
+    return (1 if notes else 0), data, ["id: %s" % short, "folder: %s" % folder] + lines + ["not taken: " + one for one in notes] + told
 
 
 def sheets(page, url, where, lang, shown, folder, short, room, notes):

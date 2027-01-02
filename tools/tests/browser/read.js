@@ -82,12 +82,16 @@ async function rows() {
       if (on()[0] !== '') pick('');
       await wait();
       check('starts with All', on().join() === '', on());
-      const wide = Math.round(row.getBoundingClientRect().width);
+      const place = id => Math.round(row.querySelector('.uix-run > button[data-id="' + CSS.escape(id) + '"]').getBoundingClientRect().left);
+      check('keeps no room for the count', !cross || !cross.getClientRects().length);
       for (const id of ids.slice(0, 4)) {
-        pick(id); await wait();
+        row.querySelector('.uix-run').scrollLeft = 0; await wait();
+        const was = place(id), start = place(''), run = row.querySelector('.uix-run').getBoundingClientRect(), one = row.querySelector('.uix-run > button[data-id="' + CSS.escape(id) + '"]'), at = one.getBoundingClientRect(), rtl = getComputedStyle(row).direction === 'rtl';
+        const clear = (rtl ? at.left - run.left : run.right - at.right) > 140;              /* not a choice that the count has to cover */
+        one.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })); await new Promise(go => requestAnimationFrame(() => requestAnimationFrame(go)));
+        check('the pressed choice stays under the hand', !clear || Math.abs(place(id) - was) <= 1 && Math.abs(place('') - start) <= 1, [id, was, place(id)]);
         check('is chosen', on().includes(id) && !on().includes(''), [id, on()]);
         { const button = row.querySelector('.uix-run > button[data-id="' + CSS.escape(id) + '"]'), was = button.getAttribute('aria-current'); button.setAttribute('aria-current', 'location'); button.focus(); await new Promise(go => setTimeout(go, 250)); check('is readable while it is chosen, focused and in sight', !readable(button).length, [id, readable(button)]); if (was === null) button.removeAttribute('aria-current'); }
-        check('keeps its width', innerWidth < 641 || Math.abs(Math.round(row.getBoundingClientRect().width) - wide) <= 2, [wide, Math.round(row.getBoundingClientRect().width)]);
         if (cross) { check('has its cross', !cross.disabled && !row.querySelector('p').hasAttribute('data-off')); cross.click(); await wait(); check('the cross returns to All', on().join() === '' && on().length === 1, on()); check('hides the cross', cross.disabled && row.querySelector('p').hasAttribute('data-off')); pick(id); await wait(); }
         pick(ids.length > 2 && ways.length && !row.matches('[role="radiogroup"]') ? id : ''); await wait();
         check('the last one taken away returns to All', on().join() === '' && on().length === 1, on());
