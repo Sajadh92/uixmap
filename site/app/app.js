@@ -106,12 +106,12 @@
   const HOME_FONT = { id: 'home', fonts: 'Fredoka:wght@500..700&family=Zain:wght@400;700;800' };
   const turn = () => {   // only the theme changes: what is drawn stays, so a page of many parts does not wait
     const was = S.mode, now = S.mode = was === 'dark' ? 'light' : 'dark', button = app.querySelector('[data-mode-switch]'); keep.set('mode', now);
-    // the browser also draws looks that are far below the window. They sleep now, and wake one by one when the sheet is gone
-    const far = [...app.querySelectorAll('.hm-shot,.g-looks>*')].filter(e => { const r = e.getBoundingClientRect(); return r.bottom < 0 || r.top > innerHeight; });
-    for (const e of far) e.style.contentVisibility = 'hidden';
+    // what is out of the window sleeps now, in its own size, and wakes piece by piece when the new colours are there: each part costs time
+    const far = [...app.querySelectorAll('.hm-shot,.g-looks>*,main>section:not(:has(.hm-shot)),main>footer')].map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.bottom < 0 || r.top > innerHeight);
+    for (const [e, r] of far) { e.style.blockSize = r.height + 'px'; e.style.contentVisibility = 'hidden'; }
     for (const e of [root, app, ...app.querySelectorAll('.g-look,.hm-shot>div')]) if (e.dataset.mode) e.dataset.mode = now;
     if (button) { button.ariaLabel = now === 'dark' ? w('Light theme', 'المظهر الفاتح') : w('Dark theme', 'المظهر الداكن'); button.innerHTML = ico(now === 'dark' ? 'sun' : 'moon'); }
-    const wake = () => { const e = far.shift(); if (e) { e.style.contentVisibility = ''; setTimeout(wake, 40); } };
+    const wake = () => { const [e] = far.shift() || []; if (e) { e.style.contentVisibility = e.style.blockSize = ''; setTimeout(wake, 30); } };
     return wake;
   };
   const set = (key, value) => { S[key] = value; keep.set(key, value); show(true); };

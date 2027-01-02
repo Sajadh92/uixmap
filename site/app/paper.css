@@ -15,8 +15,12 @@
 .place:focus-visible::after{content:"";position:absolute;inset:24px 7px 20px;border:3px solid currentColor;border-radius:12px;pointer-events:none}
 @media(max-width:1100px){.atlas{grid-template-columns:repeat(3,minmax(0,1fr))}.place{min-block-size:112px;padding:28px 24px 24px;align-content:center;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px}.place:focus-visible::after{inset:18px 8px 14px}}
 @media(max-width:700px){.place{grid-template-columns:minmax(0,1fr);align-content:start;gap:6px;min-block-size:108px;padding:22px 11px 20px 13px}.place b{font-size:24px}.place span{font-size:15px;line-height:1.2}.place:focus-visible::after{inset:14px 4px 10px}}
-/* turn.js: from light to dark as a sheet that opens, and the way back to the top */
-.turn-sheet{position:fixed;inset:0;z-index:9999;will-change:clip-path;background:repeating-linear-gradient(90deg,rgb(255 255 255/.3) 0,transparent var(--fold),rgb(3 3 14/.04) var(--fold),rgb(3 3 14/.34) calc(2*var(--fold))),linear-gradient(100deg,#0b62f0,#4527f4 28%,#8a18ee 52%,#c40f98 76%,#e3125e)}
+/* turn.js: from light to dark, and the way back to the top */
+::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}::view-transition-new(root){mask:radial-gradient(closest-side,#000 86%,transparent) no-repeat}
 .to-top{position:fixed;z-index:25;inset-block-end:calc(var(--foot,0px) + max(20px,env(safe-area-inset-bottom)));inset-inline-end:clamp(14px,2.4vw,32px);display:grid;place-items:center;inline-size:50px;block-size:50px;padding:0;border:0;border-radius:50%;background:var(--accent);color:var(--accent-ink);box-shadow:0 10px 24px -8px rgb(30 10 110/.5);cursor:pointer;opacity:0;visibility:hidden;translate:0 12px;transition:opacity .2s,translate .2s,visibility .2s}
 .to-top.is-on{opacity:1;visibility:visible;translate:0 0}.to-top:hover{filter:brightness(1.14)}.to-top svg{inline-size:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.to-top:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.to-top{transition:none}}@media print{.to-top{display:none}}
+
+/* of the page in a shot of the home page only what its window shows is drawn, so a change of theme has less to paint */
+.hm-shot .mdl-page>:nth-child(n+5){display:none!important}
+@media(min-width:700px){.hm-shot .mdl-page>:nth-child(n+4){display:none!important}}
