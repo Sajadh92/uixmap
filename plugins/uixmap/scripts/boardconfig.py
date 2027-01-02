@@ -61,6 +61,7 @@ EFFECTS = {
     "design_system": {"any": ("tokens build", "all", "all", "", "")},
     "bar_language": {"any": ("build", "all", "none", "", "")},
     "rules_review": {"any": ("", "none", "none", "", "")},
+    "review_rounds": {"any": ("", "none", "none", "", "")},
     "better_design": {"any": ("", "none", "none", "", "")},
     "abofles": {"any": ("", "none", "none", "", "")},
     "publish": {"any": ("", "none", "none", "", "")},

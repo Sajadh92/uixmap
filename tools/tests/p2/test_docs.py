@@ -50,6 +50,7 @@ COMMANDS = {
     "boardconfig.py": {"apply", "set", "effect", "import", "show"},
     "understanding.py": {"check-reading", "snapshot", "changed", "draft", "check", "facet", "status"},
     "build.py": {"build", "status", "approve", "undo", "open"},
+    "pictures.py": {"take", "list"},
     "owner.py": {"show", "said", "clear"},
     "scaffold.py": {"init", "engine", "board", "boards", "profile", "texts", "icon", "source"},
     "spoken.py": {"missing", "add"},
@@ -66,7 +67,7 @@ COMMANDS = {
     "upgrade.py": {"try", "run", "list", "undo"},
     "sketch.py": {"add", "read", "confirm", "draft", "choose", "list"},
     "migrate.py": {"add", "probe", "seen", "read", "found", "confirm", "next", "picture", "compare", "check", "list"},
-    "gates.py": {"scripts", "collect", "check", "finding", "status", "cost", "budget", "review"},
+    "gates.py": {"scripts", "collect", "check", "finding", "status", "cost", "budget", "review", "rounds"},
 }
 
 

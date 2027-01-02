@@ -352,6 +352,7 @@ def main(argv=None):
     one = commands.add_parser("show", help="pin the list you are about to show; the owner's next yes covers it")
     one.add_argument("--ids", required=True, help="with commas: board ids, understanding/<interface>, rule:<id>, "
                      "exception:<rule>+<rule>@<board or project>, sketch:<id>, moved:<id>; alone: issues, publish")
+    one.add_argument("--unseen", metavar="WHY", help="show a board whose pictures nobody looked at, and tell the owner why")
     two = commands.add_parser("said", help="whether the last reply approves the list")
     three = commands.add_parser("clear", help="delete the replies that are kept on this computer for this project")
     for command in (one, two, three):
@@ -364,9 +365,23 @@ def main(argv=None):
     try:
         project = uixlib.find_project(args.project)
         if args.command == "show":
-            items = show(project, [i.strip() for i in args.ids.split(",") if i.strip()])
-            out = {"items": items}
+            import gates
+            ids = [i.strip() for i in args.ids.split(",") if i.strip()]
+            boards = [i for i in ids if i in gates.boards_of(project)]
+            for board in boards:
+                item_of(project, board)             # a page that is not built comes first: no picture of it helps
+            unseen = {i: why for i, why in ((i, gates.not_looked_at(project, i)) for i in boards) if why}
+            if unseen and not (args.unseen or "").strip():
+                raise OwnerError("%s\nThe owner never gets a board before somebody looked at it: pictures.py take --board <id>, then the "
+                                 "reviewers. Where no picture can be taken: --unseen \"<why>\", and tell the owner." % "\n".join("%s: %s." % one for one in unseen.items()))
+            left = {i: gates.open_lines(project, i) for i in boards}
+            items = show(project, ids)
+            for board in boards:
+                gates.board_was_shown(project, board)
+            out = {"items": items, "unseen": unseen, "open": left}
             lines = ["%d. %s (%s)" % (n, i["name"], i["id"]) for n, i in enumerate(items, 1)]
+            lines += ["Tell the owner: nobody looked at pictures of %s. Why: %s" % (i, args.unseen) for i in unseen]
+            lines += ["Still open on %s, tell the owner: %s" % (i, text) for i, rows in left.items() for text in rows]
             lines.append("Now show this list to the owner and stop, or ask with one card. A plain yes covers it all.")
         elif args.command == "clear":
             out = {"cleared": clear(project)}

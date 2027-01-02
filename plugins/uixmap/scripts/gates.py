@@ -6,6 +6,7 @@
     gates.py check   --board ID
     gates.py finding --board ID --by BY --n K --state fixed|waived --note TEXT [--exception ID]
     gates.py review save --board ID --by BY --build HASH --from FILE|-
+    gates.py rounds  --board ID [--more N --said "WORDS"]    one more round, or show it now
     gates.py status
     gates.py cost add --board ID --agent NAME --tokens-in N --tokens-out N [--model NAME] [--source abofles]
     gates.py cost report [--board ID]
@@ -14,7 +15,7 @@
     gates.py budget check [--board ID]
 
 Every command takes --project DIR; all but `cost hook` take --json. Exit codes: 0 ok, 1 the board fails or
-is incomplete, 2 bad input, 3 a limit is reached. This script records and counts. It never approves a board.
+is incomplete, 2 bad input, 3 a limit is reached (rounds: stop correcting and show the board). This script records and counts. It never approves a board.
 Python 3.9 standard library only. No network.
 """
 import sys
@@ -291,6 +292,112 @@ def browser_line(found):
         len(found["pictures"]), found["issues"], found["not_measured"])
 
 
+# ---------------------------------------------------------------- rounds: look, correct, look again
+
+ROUNDS, CLEAN_ROUNDS, MOST_ROUNDS = 2, 5, 20        # without an answer; "until nothing is wrong"; what an answer can ask for
+DIGITS = {ord(sign): str(number) for signs in ("٠١٢٣٤٥٦٧٨٩", "۰۱۲۳۴۵۶۷۸۹") for number, sign in enumerate(signs)}
+
+
+def rounds_wanted(project):
+    """(how many rounds, whether the owner said to go on alone), from the answer E5 (project.review_rounds)."""
+    entry = _table(_table(_table(_json(project, "board.config.json").get("answers")).get("project")).get("review_rounds"))
+    text = ("%s %s" % (entry.get("value"), json.dumps(entry.get("detail") or "", ensure_ascii=False))).translate(DIGITS)
+    number = re.search(r"\d+", text)
+    if number:
+        return max(1, min(int(number.group()), MOST_ROUNDS)), False
+    return (CLEAN_ROUNDS, True) if "clean" in text else (ROUNDS, False)
+
+
+def rounds_path(project, board):
+    return project.path("reviews", uixlib.board_stem(board), "rounds.json")
+
+
+def read_rounds(project, board):
+    """{"rounds": [{"build", "date", "serious", "open"}], "more": N, "shown": bool}: the rounds since the owner last saw it."""
+    data = _json(project, "reviews/%s/rounds.json" % uixlib.board_stem(board))
+    more = data.get("more")
+    return {"v": 1, "rounds": _rows(data.get("rounds")), "more": more if type(more) is int and more > 0 else 0, "shown": data.get("shown") is True}
+
+
+def count_round(project, board, build):
+    """A build that somebody reviewed is one round, however many reviewers looked at it. Called with the lock held."""
+    data = read_rounds(project, board)
+    if data["shown"] and not any(one.get("build") == build for one in data["rounds"]):
+        data = {"v": 1, "rounds": [], "more": 0, "shown": False}        # the owner saw the last one: this is a new piece of work
+    found = [f for review in read_reviews(project, board)[0] if review["build"] == build for f in review["findings"]]
+    row = {"build": build, "date": uixlib.today(), "serious": sum(f["level"] in SERIOUS for f in found), "open": sum(f["level"] != "low" for f in found)}
+    data["rounds"] = [one for one in data["rounds"] if one.get("build") != build] + [row]
+    uixlib.write_json(rounds_path(project, board), data)
+
+
+def board_was_shown(project, board):
+    """owner.py show calls this: what comes after it is counted from one again."""
+    if os.path.isfile(rounds_path(project, board)):
+        with Lock(project, "reviews"):
+            uixlib.write_json(rounds_path(project, board), dict(read_rounds(project, board), shown=True))
+
+
+def rounds_state(project, board):
+    """What to do now: {"next": "look" | "correct" | "show", "why", "used", "limit", "alone", "open"}."""
+    data, (limit, alone) = read_rounds(project, board), rounds_wanted(project)
+    rows, limit = data["rounds"], limit + data["more"]
+    state = {"used": len(rows), "limit": limit, "alone": alone and not data["more"], "open": rows[-1].get("open", 0) if rows else None}
+    if not rows or data["shown"] and rows[-1].get("build") != board_hash(project, board):
+        return dict(state, used=0, next="look", why="nobody has looked at it yet")
+    weight = [(one.get("serious", 0), one.get("open", 0)) for one in rows]
+    if weight[-1] == (0, 0):
+        return dict(state, next="show", why="nothing is open")
+    if rows[-1].get("build") != board_hash(project, board):
+        return dict(state, next="look", why="it was built again after the last round") if len(rows) < limit else \
+            dict(state, next="show", why="the last round was used and corrected. Say that nobody looked at the corrections")
+    if len(rows) >= limit:
+        return dict(state, next="show", why="the last of %d round(s) is used" % limit)
+    if len(rows) > 1 and weight[-1] >= weight[-2]:
+        return dict(state, next="show", why="the last round made nothing better")
+    return dict(state, next="correct", why="%d of %d round(s) used" % (len(rows), limit))
+
+
+def open_lines(project, board):
+    """What is still open on the build of now, the heavy ones first, each in one line."""
+    build, rows = board_hash(project, board), []
+    marks = _marks(_json(project, "reviews/%s.json" % uixlib.board_stem(board)).get("reviews"))
+    reviews = [review for review in read_reviews(project, board)[0] if review["build"] == build]
+    for key, finding in _marks(reviews).items():
+        if finding["level"] != "low" and marks.get(key, finding).get("state") in (None, "open"):
+            rows.append((LEVELS.index(finding["level"]), "%s: %s" % (finding["level"], finding["what"])))
+    return [text for _, text in sorted(rows, key=lambda row: row[0])]
+
+
+def not_looked_at(project, board):
+    """Why nobody can say that somebody looked at this build, or None."""
+    build = board_hash(project, board)
+    problem = browser_evidence(project, board, build)["problem"]
+    if problem:
+        return problem
+    reviews = [one for one in read_reviews(project, board)[0] if one["build"] == build and one["by"] in LOOK_REVIEWERS]
+    return None if any(one["seen_in_browser"] for one in reviews) else "no reviewer looked at the pictures of this build"
+
+
+def cmd_rounds(args, project):
+    need_board(project, args.board)
+    if args.more is not None:
+        if not _filled(args.said):
+            raise GateError("--said holds the owner's own words. Only the owner asks for more rounds.")
+        if not 1 <= args.more <= MOST_ROUNDS:
+            raise GateError("--more is a number from 1 to %d." % MOST_ROUNDS)
+        with Lock(project, "reviews"):
+            data, limit = read_rounds(project, args.board), rounds_wanted(project)[0]
+            data.update(more=max(0, len(data["rounds"]) - limit) + args.more, shown=False, said=args.said)
+            uixlib.write_json(rounds_path(project, args.board), data)
+    state = rounds_state(project, args.board)
+    lines = ["%s: %s" % (state["next"], state["why"]), "rounds: %d of %d" % (state["used"], state["limit"])]
+    left = open_lines(project, args.board)
+    if state["next"] == "show" and left:
+        lines += ["tell the owner what is left:"] + ["- " + text for text in left]
+        lines.append("then ask: leave it, or go on, and for how many rounds (gates.py rounds --more N --said \"...\")")
+    return (3 if state["next"] == "show" else 0), dict(state, left=left), lines
+
+
 # ---------------------------------------------------------------- exceptions
 
 def exception_problem(project, board, finding, wanted):
@@ -535,6 +642,7 @@ def cmd_review_save(args, project):
         path = project.path(rel)
         replaced = os.path.exists(path)
         uixlib.write_text(path, text)
+        count_round(project, args.board, build)
     data = {"saved": rel, "build": build, "verdict": found["verdict"], "findings": len(found["findings"]), "replaced": replaced}
     return 0, data, ["saved: %s%s" % (rel, " (it replaced an older reply)" if replaced else ""), "build: " + build,
                      "verdict: %(verdict)s, findings: %(findings)d" % data]
@@ -869,6 +977,9 @@ def parser():
     one.add_argument("--by", required=True, choices=REVIEWERS)
     one.add_argument("--from", dest="from_", required=True, metavar="FILE|-", help="the reply, unchanged; - reads the input")
     one.add_argument("--build", required=True, metavar="HASH", help="the build the reviewer was given; another one is refused")
+    one = add(commands, "rounds", cmd_rounds, "look again, correct, or show it: exit 3 says show")
+    one.add_argument("--more", type=_count, metavar="N", help="so many more rounds, asked for by the owner")
+    one.add_argument("--said", help="the owner's own words")
     add(commands, "status", cmd_status, "the result of every board", board=None)
 
     cost = commands.add_parser("cost", help="what the agent runs used").add_subparsers(dest="part", required=True)

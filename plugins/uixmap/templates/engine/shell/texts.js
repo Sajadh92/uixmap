@@ -6,12 +6,12 @@
   var WORDS = {
     en: { languages: 'Languages in the table', boards: 'Boards in the table', languagesShort: 'Languages', boardsShort: 'Boards', all: 'All', clear: 'Clear choice', some: '{n} of {m} chosen', copy: 'Copy as CSV', file: 'Download the file', copied: 'The table is copied: {n} lines, {l}. Paste it to the person or the model that will look at the texts.',
       blocked: 'The browser did not allow the copy. Download the file instead.', how: 'Send the table to anyone you trust with the words, then paste it back in the chat or attach the file. You see what changed before anything is written.',
-      code: 'Code', where: 'Where it is', notes: 'Notes', texts: 'Texts', see: 'See it on the screen', later: 'It comes up while the product is used, so no still picture shows it.', wait: 'The screen is still being drawn. Try again in a moment.',
+      and: ', ', code: 'Code', where: 'Where it is', notes: 'Notes', texts: 'Texts', see: 'See it on the screen', later: 'It comes up while the product is used, so no still picture shows it.', wait: 'The screen is still being drawn. Try again in a moment.',
       missing: 'Nothing is written in this language yet', vars: 'Filled in while the product runs:', limit: 'Room for {n} characters', over: '{l}: {n} characters, and there is room for {m}', ratio: 'The longest is {n} times the shortest', unused: 'No board uses it yet', users: 'Boards: {n}',
       sum: 'Texts: {n}. Languages: {l}.', holes: 'Not written yet: {n}.', long: 'Too long: {n}.', left: 'Used by no board, so not in the file: {n}.', once: 'A text on two boards counts once in "All".', close: 'Close' },
     ar: { languages: 'اللغات في الجدول', boards: 'اللوحات في الجدول', languagesShort: 'اللغات', boardsShort: 'اللوحات', all: 'الكل', clear: 'امسح الاختيار', some: 'المختار {n} من {m}', copy: 'انسخ بصيغة CSV', file: 'نزّل الملف', copied: 'نُسخ الجدول: عدد السطور {n}، {l}. الصقه لمن سيراجع النصوص، شخصا كان أو نموذجا.',
       blocked: 'المتصفح لم يسمح بالنسخ. نزّل الملف بدلا منه.', how: 'أرسل الجدول لمن تثق به في الكلام، ثم الصقه في المحادثة أو أرفق الملف. سترى ما تغير قبل أن يُكتب أي شيء.',
-      code: 'الرمز', where: 'مكانه', notes: 'ملاحظات', texts: 'النصوص', see: 'شاهده على الشاشة', later: 'يظهر أثناء استخدام المنتج، فلا تعرضه صورة ثابتة.', wait: 'الشاشة ما زالت تُرسم. حاول بعد لحظة.',
+      and: '، ', code: 'الرمز', where: 'مكانه', notes: 'ملاحظات', texts: 'النصوص', see: 'شاهده على الشاشة', later: 'يظهر أثناء استخدام المنتج، فلا تعرضه صورة ثابتة.', wait: 'الشاشة ما زالت تُرسم. حاول بعد لحظة.',
       missing: 'لم يُكتب شيء بهذه اللغة بعد', vars: 'يُملأ أثناء عمل المنتج:', limit: 'المكان يتسع لـ {n} حرفا', over: '{l}: عدد الحروف {n}، والمكان يتسع لـ {m}', ratio: 'الأطول يساوي {n} مرة من الأقصر', unused: 'لا تستخدمه أي لوحة بعد', users: 'عدد اللوحات: {n}',
       sum: 'عدد النصوص: {n}. عدد اللغات: {l}.', holes: 'لم يُكتب بعد: {n}.', long: 'أطول من مكانه: {n}.', left: 'لا تستخدمه أي لوحة، فليس في الملف: {n}.', once: 'النص الموجود في لوحتين يُعدّ مرة واحدة في "الكل".', close: 'إغلاق' }
   };
@@ -82,7 +82,9 @@
         if (!names.length) names = [line(w('unused'))];
         return names.length > 4 ? el('details', { class: 'uix-users' }, [el('summary', { text: w('users', { n: names.length }) }), el('div', { class: 'uix-stack' }, names)]) : el('div', { class: 'uix-stack' }, names);
       }
-      (row.where || []).forEach(function (one) { box.append(line(el('span', { dir: 'auto', text: one }))); });
+      /* The places stand in one sentence: a line for each makes every row six times as high as its text. */
+      var names = (row.where || []).filter(function (one, at, all) { return all.indexOf(one) === at; });
+      if (names.length) box.append(line([].concat.apply([], names.map(function (one, at) { return [at ? w('and') : null, el('bdi', { text: (((data.spec || {}).partNames || {})[one] || {})[data.project.barLang] || one })]; }))));
       if ((data.screens || []).length) box.append(finder(row));
       return box;
     };

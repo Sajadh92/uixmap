@@ -52,25 +52,23 @@ Each frame measures itself in a browser: touch size, cut text, contrast, sideway
 
 The badge, the text size, the views for colour blindness and the buttons "Copy result", "Check all" and "Print" are there only when the address ends with **`?review=1`**. The owner never sees them, so never send the owner this address. The badge counts measures. It is not a review, and "0 issues" never means that a person looked.
 
-The reviewer has no browser. **You**, the main session, open the built board and save what you saw. The reviewer reads the files. No picture means not seen.
+Reviewers have no browser. A script takes the pictures, as the owner will meet the board, and the reviewers open them. No picture means not seen.
+
+`pictures.py take --board <board>`: after the last build, and before you send a reviewer. It opens the built file in an installed Chrome, Chromium or Edge that nobody sees, and takes: the top, the middle of the longest sections, the menu and the settings open, everything folded, a width between the usual ones, a small laptop, a phone, both languages and themes, and every state of every screen of the product. It presses "Check all" and saves the report too. It may take a few minutes: run it in the background. `--page index.html` does the same for the index or a start page, which have no board.
 
 **One folder for each board:** `<design>/reviews/<board stem>/seen/`. Each name begins with `<id>`, the first 12 characters of `build:` from `gates.py collect --board <board>`.
 
 | File | What it is |
 |---|---|
+| `<id>.json` | What each picture shows, and what could not be taken |
 | `<id>.txt` | The text of the button "Copy result", unchanged |
-| `<id>.<screen>-<state>-<language>-<theme>-<device>.png` | One picture. Leave out what the board does not have. `jpg` and `webp` work too |
+| `<id>.<name>.png` | One picture. `states-..` holds states of the product beside each other. `jpg` and `webp` work too |
 
-Do this after the last build, and before you send the reviewer:
+1. Open three or four of the pictures yourself: what you would not show goes back at once, before it costs a reviewer. Lay them beside the picture of the same kind of board in the reference project, and answer the six lines of [reference.md](reference.md).
+2. A picture is missing that this board needs, such as a window that opens after a press: take it with the browser tool of this session, and save it in the folder under its `<id>`.
+3. **No browser was found** (exit code 2): `--browser <file>`, or the browser tool of this session. Open `<design>/dist/<board stem>.html?review=1`, press "Check all", then "Copy result", and save the text as `<id>.txt`. Take the same places by hand, and each state once: `<board stem>.html#s=<screen>&st=<state>` opens one. If the tool refuses a `file:` address, run `python3 -m http.server 8765 --bind 127.0.0.1 --directory "<design>/dist"` while you need it.
 
-1. Run `gates.py collect --board <board>`, take `<id>`, and make the folder: `mkdir -p "<design>/reviews/<board stem>/seen"`.
-2. Open `<design>/dist/<board stem>.html?review=1` (the index is `index.html`) with the browser tool of this session. If the tool refuses a `file:` address, run `python3 -m http.server 8765 --bind 127.0.0.1 --directory "<design>/dist"` in the background, open `http://127.0.0.1:8765/<board stem>.html?review=1`, and stop that process when you are done.
-3. Wait until the badge shows a result. Press "Check all" and wait for its end. Press "Copy result" and save the text at once: `pbpaste > "<folder>/<id>.txt"` on a Mac, `Get-Clipboard | Set-Content -Encoding utf8 "<folder>/<id>.txt"` in PowerShell. With no clipboard the board shows the text in a box: write it to the file, unchanged.
-4. Take the pictures: every screen in every state once, and each language, theme and device at least once. One more of the whole page, for the text under the frames. The address `<board stem>.html#s=<screen>&st=<state>` opens one state. Save each picture as a file under its name.
-   If the tool cannot save a file, an installed Chrome, Chromium or Edge can, in the first language and all devices: `"<browser>" --headless=new --hide-scrollbars --user-data-dir="<empty folder>" --virtual-time-budget=5000 --window-size=1470,2400 --screenshot="<folder>/<id>.<name>.png" "file://<design>/dist/<board stem>.html#s=<screen>&st=<state>"`. Stop it by its process id if it stays open after the file is there.
-5. Look at the pictures yourself, beside the picture of the same kind of board in the reference project, and answer the six lines of [reference.md](reference.md). Then run `gates.py collect --board <board>` again. The line `browser:` says how many pictures count, or what is missing.
-
-The reviewer gets the folder and `<id>`. It reads `<id>.txt` and opens the pictures of this `<id>` only. It writes `SEEN IN BROWSER: yes` only when it opened them, and it names the file of the picture in a finding about how something looks. A state with no picture is not seen: it says which.
+The line `browser:` of `gates.py collect` says how many pictures count, or what is missing. The reviewer gets the folder and `<id>`. It reads `<id>.txt` and opens the pictures of this `<id>` only. It writes `SEEN IN BROWSER: yes` only when it opened them, and it names the file of the picture in a finding about how something looks. A state with no picture is not seen: it says which.
 
 `gates.py` counts `SEEN IN BROWSER: yes`, from any reviewer, only when all of this is true. If not, the result says `not seen in a browser`:
 
@@ -79,13 +77,13 @@ The reviewer gets the folder and `<id>`. It reads `<id>.txt` and opens the pictu
 
 A new build with another hash makes the old files count for nothing. Take new ones. The script cannot know what a picture shows, so never save one that you did not take from this build.
 
-- Not seen fails nothing, but tell the user. Issues in the report are findings: fix them or say why they stay.
+- `owner.py show` refuses a board whose pictures nobody looked at, unless you say why with `--unseen "<why>"` and tell the owner. Issues in the report are findings: fix them or say why they stay.
 - After the look, write it to `seen` in `board.json` too: `{"tool":"<browser>","date":"<YYYY-MM-DD>","build":"<full hash>","issues":<n>}`. Then build once more: the hash stays the same, and the board no longer says that nobody checked it.
 - `not measured` in the report is a number to say aloud. It is not a pass.
 
 ## 3. Gates a reviewer decides
 
-`uixmap:uixmap-reviewer` reads the board. `uixmap:uixmap-style-reviewer` sees only its pictures and answers the gate Look. `uixmap:uixmap-language-reviewer` reads its texts and answers the gate Words ([texts.md](texts.md)). A gate passes only when its line is true.
+`uixmap:uixmap-reviewer` reads the board. `uixmap:uixmap-style-reviewer` looks at the pictures first and with no rules in mind, as the owner will, both at the board and at the design inside the devices, and answers the gate Look. `uixmap:uixmap-language-reviewer` reads its texts and answers the gate Words ([texts.md](texts.md)). A gate passes only when its line is true.
 
 | Gate | Pass when |
 |---|---|
@@ -104,7 +102,9 @@ A new build with another hash makes the old files count for nothing. Take new on
 | Agreement | Nothing clashes with an approved board or a project rule |
 | Look | In the pictures: the laws of the chosen style hold, all parts are one family, edges line up, no two states look alike |
 
-`VERDICT: fail` when a critical or high finding is open. Two rounds of corrections at most. The same finding twice: stop and show it to the user.
+`VERDICT: fail` when a critical or high finding is open. **Every finding is corrected, not only the heavy ones**: what stays open is told to the owner.
+
+**Rounds.** A round is one look with its corrections. The owner answered how many they want (`E5`, `project.review_rounds`: 1, 2, 3, or `clean`, alone until nothing is wrong, five at most; two without an answer). After you saved the replies, ask `gates.py rounds --board <board>`: `correct` goes on, `look` needs new pictures and a new look, `show` (exit code 3) ends it: nothing is open, the last round is used, or the last one made nothing better. It lists what is left. Tell the owner in plain words and ask: leave it, or go on, and for how many rounds: `gates.py rounds --board <board> --more <N> --said "<their words>"`. A fault marked `[shared]` is corrected in the shared part. `[engine]` belongs to UIX-Map: save it with `rules.py note add --about uixmap` and do not spend a round on it.
 
 ## 4. One result for each board
 

@@ -35,7 +35,7 @@ class OwnerCase(Demo):
         self.tool("build", "build", env=self.env)
 
     def show(self, ids, end=True):
-        out = self.tool("owner", "show", "--ids", ids, env=self.env)
+        out = self.tool("owner", "show", "--ids", ids, "--unseen", "no browser in this test", env=self.env)
         if end:
             self.hook("stop", stop_hook_active=True)
         return out

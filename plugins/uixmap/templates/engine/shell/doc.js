@@ -26,7 +26,7 @@
   function tag(name) { return name ? el('span', { class: 'uix-st', 'data-st': name === 'chosen' ? 'approved' : 'proposed', text: w[name] || name }) : null; }
   function cell(one) {
     if (typeof one === 'string') return [look.nil(one) || words(one)];
-    if (one.links) return one.links.map(function (link) { return el('span', { class: 'uix-line' }, cell(link)); });
+    if (one.links) return [el('span', { class: 'uix-links' }, one.links.map(function (link) { return el('span', {}, cell(link)); }))];
     if (one.token) return marks([one.token]);   /* the name of a value, never a file */
     if (one.href) return [el('a', { href: one.href, dir: 'auto', text: one.text })];
     if (one.time !== undefined) return [el('time', { class: 'uix-num', datetime: one.time, text: nice(one.time) })];

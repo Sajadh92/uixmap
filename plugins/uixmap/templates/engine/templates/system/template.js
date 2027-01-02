@@ -182,7 +182,7 @@
       /* A project with few parts of these kinds shows what it has. */
       known.forEach(function (row) { if (shown.length < 3 && shown.indexOf(row) === -1) shown.push(row); });
       return html`${one ? html`<div class="uix-box t-system-cell t-system-look"><p class="t-system-idea" dir="auto">${pick(one.idea)}</p>
-          <dl class="t-system-facts">${pick(one.remember) ? html`<div><dt>${w('remember')}</dt><dd dir="auto">${pick(one.remember)}</dd></div>` : ''}${one.near ? html`<div><dt>${w('near', one.near)}</dt><dd dir="auto">${pick(one.different)}</dd></div>` : ''}</dl></div>` : ''}${glance()}
+          <dl class="t-system-facts">${pick(one.remember) ? html`<div><dt>${w('remember')}</dt><dd dir="auto">${pick(one.remember)}</dd></div>` : ''}${one.near ? html`<div><dt>${w('near', pick(one.near))}</dt><dd dir="auto">${pick(one.different)}</dd></div>` : ''}</dl></div>` : ''}${glance()}
         ${shown.length ? html`<h3>${w(one ? 'main' : 'parts0')}</h3><div data-even="260">${shown.map(function (row) { return sampleOf(row, (row.variants || [])[0] || '', (row.states || []).indexOf('open') === -1 ? '' : 'open'); })}</div>` : ''}
         ${one && one.laws.length ? html`<h3>${w('laws')}</h3><ol class="t-system-laws">${one.laws.map(function (law) { return html`<li class="uix-box" dir="auto">${pick(law)}</li>`; })}</ol>` : ''}`;
     };
@@ -222,11 +222,11 @@
       return html`<div class="uix-box"><div class="t-system-top"><h3>${theme.label}</h3><span class="t-system-word" data-pass="${failed ? 'no' : 'yes'}">${failed ? w('someFail', failed, list.length) : w('allPass', list.length)}</span></div>
         ${once('min', list).sort(function (a, b) { return b - a; }).map(function (min) {
           var same = list.filter(function (pair) { return pair.min === min; }), flat = same.filter(function (pair) { return /^bg\./.test(pair.bg); }), rest = same.filter(function (pair) { return flat.indexOf(pair) === -1; }), backs = once('bg', flat);
-          return html`<h4>${w('min', min)}</h4>${flat.length ? html`<div class="t-system-wide"><table class="t-system-table" data-sides><thead><tr><td></td>${backs.map(function (name) { return html`<th scope="col">${code(name)}</th>`; })}</tr></thead><tbody>${once('fg', flat).map(function (name) {
+          return html`<h4>${w('min', min)}</h4>${flat.length ? html`<div class="t-system-wide"><table class="t-system-table t-system-pairs" style="--_n:${backs.length}" data-sides><thead><tr><td></td>${backs.map(function (name) { return html`<th scope="col">${code(name)}</th>`; })}</tr></thead><tbody>${once('fg', flat).map(function (name) {
             var uses = flat.filter(function (pair) { return pair.fg === name && pair.use; }).map(function (pair) { return pair.use; }).filter(function (use, at, all) { return all.indexOf(use) === at; });
             return html`<tr><th scope="row">${code(name)}${uses.length ? quiet(uses.join(', ')) : ''}</th>${backs.map(function (back) {
               var pair = flat.filter(function (one) { return one.fg === name && one.bg === back; })[0];
-              return html`<td>${pair ? cell(pair) : ''}</td>`;
+              return html`<td data-l="${back}">${pair ? cell(pair) : ''}</td>`;
             })}</tr>`;
           })}</tbody></table></div>` : ''}${rest.length ? html`<h5>${w('own')}</h5><ul class="t-system-owns">${rest.map(function (pair) {
             return html`<li>${cell(pair)}${code(pair.fg)}${code(pair.bg)}${pair.use ? quiet(pair.use) : ''}</li>`;

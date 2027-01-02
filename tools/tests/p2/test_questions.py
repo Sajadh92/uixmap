@@ -7,7 +7,7 @@ import unittest
 
 from p2_helpers import ROOT, STUB_BOARD, ProjectCase, boardconfig, load, paste, questions, save, understanding
 
-MAIN_CODES = "A5 B2 B3 B1 A3 A4 E4 B4 C3 C2 L1 L2 L3 L4 L5 C1 D4 C4 F4 C5 D1 D2 D3 E1 E3 F3 F1 F2".split()
+MAIN_CODES = "A5 B2 B3 B1 A3 A4 E4 B4 E5 C3 C2 L1 L2 L3 L4 L5 C1 D4 C4 F4 C5 D1 D2 D3 E1 E3 F3 F1 F2".split()
 
 
 def question(data, code):

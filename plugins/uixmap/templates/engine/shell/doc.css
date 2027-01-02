@@ -1,10 +1,10 @@
 /* A page to read: what was understood, what was decided, the rules. The rest comes from look.css and shell.css. */
 .uix-doc main{padding:18px 24px 8px}
 @media (max-width:640px){.uix-doc main{padding-inline:16px}}
-.uix-doc-row{display:grid;grid-template-columns:minmax(0,1fr);gap:0 28px}
+.uix-doc-row{display:grid;grid-template-columns:minmax(0,1fr);gap:0 28px;align-items:start}
 @media (min-width:1000px){.uix-doc-row{grid-template-columns:repeat(2,minmax(0,1fr))}.uix-doc-row > [data-wide]{grid-column:1/-1}}
-.uix-doc-row > .uix-sec{display:flex;flex-direction:column;margin-block-end:26px}
-.uix-lines{flex:1;margin:0;padding:4px 18px;border:1px solid var(--wb-line);border-radius:16px;background:var(--wb-card);list-style:none}
+.uix-doc-row > .uix-sec{margin-block-end:26px}
+.uix-lines{margin:0;padding:4px 18px;border:1px solid var(--wb-line);border-radius:16px;background:var(--wb-card);list-style:none}
 .uix-lines li{padding:11px 0;line-height:1.75;overflow-wrap:break-word}
 .uix-lines li + li{border-block-start:1px solid var(--wb-line)}
 /* What is true stands at one side and where it comes from at the other, so a wide row is used whole. */
@@ -17,7 +17,8 @@
 :root[dir=rtl] .uix-doc :is(.uix-lines,td,th) .uix-code{text-align:right}
 .uix-doc .uix-in{font-size:.88em;unicode-bidi:isolate}
 .uix-doc :is(td,th) .uix-code:first-child{line-height:1.85}
-.uix-doc td .uix-line > a{white-space:nowrap}
+.uix-links{display:flex;flex-wrap:wrap;gap:2px 18px}
+@media (min-width:821px){.uix-doc td:has(> .uix-links){inline-size:45%}}
 .uix-doc :is(td,th) > a{display:inline-block;min-block-size:24px;min-inline-size:24px}
 /* Two columns of points that are read one after the other: down the first, then down the second, and each keeps its own spaces (LY49). */
 @media (min-width:1000px){[data-wide] > .uix-lines:has(> li + li){columns:2;column-gap:37px;column-rule:1px solid var(--wb-line)}[data-wide] > .uix-lines:has(> li + li) > li{break-inside:avoid;border:0}}

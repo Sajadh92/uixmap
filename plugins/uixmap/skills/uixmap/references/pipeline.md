@@ -98,7 +98,7 @@ backend.py check
 
 ## Stage 9. Checks and reviewers
 
-- **Who:** `check.py`, the self-check inside each board, `uixmap-reviewer` for the content, `uixmap-style-reviewer` for the pictures, `uixmap-language-reviewer` for the words, and helpers if present.
+- **Who:** `check.py`, the self-check inside each board, `uixmap-reviewer` for the content, `uixmap-style-reviewer` for the pictures of `pictures.py` (rounds: `gates.md`), `uixmap-language-reviewer` for the words, and helpers if present.
 - **Steps:** `gates.md`.
 - **Pass** means no error from `check.py` and no open critical or high finding.
 - **Stops when something fails.** Show what failed. Never call a skipped check a pass: write "not checked" and the reason.

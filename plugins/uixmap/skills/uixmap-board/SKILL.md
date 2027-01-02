@@ -108,11 +108,11 @@ Fix every error in the source. Never edit a file in `dist/` or `_engine/`. A fai
 
 ## 7. Review
 
-Nobody else can look at the drawn board, so do it now, after the last build: open it, save the self-check and the pictures in `<design>/reviews/<board stem>/seen/`. The steps are in section 2 of `gates.md`. Lay them beside the reference project (`../uixmap/references/reference.md`) and correct each no, before any reviewer.
+**The owner never gets a board that nobody looked at.** After the last build: `pictures.py take --board <board>`. It saves the pictures and the self-check in `<design>/reviews/<board stem>/seen/` (section 2 of `gates.md`). Open a few, lay them beside the reference project (`../uixmap/references/reference.md`), and correct each no before any reviewer.
 
 Ask the limit again (step 4). Then send `uixmap:uixmap-reviewer` with `BOARD`, `FOLDER`, `DIST` (the built file), `RULES` (the same file as for the designer, and `decisions.json`), `OPPORTUNITIES` (the map and the designer's answers, or none), `SOURCE` (the same as for the designer), `GATES` (`../uixmap/references/gates.md`, and a file with the output of step 6) and `SEEN` (the folder `seen` and the `<id>` of this build, or none). If abofles is installed, its UI and QA reviewers may work beside it.
 
-**The look is judged apart.** Send `uixmap:uixmap-style-reviewer` beside it, with `BOARD`, `SEEN`, `STYLE` (`look/look.json` and the pictures of the chosen direction), `FAMILY` (the newest pictures of the design system and components boards), `REFERENCE` (the picture of the same kind in `${CLAUDE_PLUGIN_ROOT}/reference/pictures/`), `LOOK` (`../uixmap/references/look.md`), `SIGNS` (the output of `look.py signs`) and `NOTES` (what the owner said before about how things look: `rules.py note list`). Its `<by>` is `uixmap-style-reviewer`. A fault in a shared part goes to the stylist, not to this board. **So are the words:** send `uixmap:uixmap-language-reviewer`, with `BOARD`, `LANGS`, `VOICE`, `TEXTS`, `SHOWN` (the output of `texts.py csv --boards <board>`), `SEEN` and `NOTES`. Tell the user its `UNSURE`.
+**The look is judged apart.** Send `uixmap:uixmap-style-reviewer` beside it, with `BOARD`, `SEEN`, `STYLE` (`look/look.json` and the pictures of the chosen direction), `FAMILY` (the newest pictures of the design system and components boards), `REFERENCE` (the picture of the same kind in `${CLAUDE_PLUGIN_ROOT}/reference/pictures/`), `LOOK` (`../uixmap/references/look.md`), `SIGNS` (the output of `look.py signs`), `NOTES` (what the owner said before about how things look: `rules.py note list`) and, from the second round, `LAST` (its findings of the round before). Its `<by>` is `uixmap-style-reviewer`. A fault in a shared part goes to the stylist, not to this board. **So are the words:** send `uixmap:uixmap-language-reviewer`, with `BOARD`, `LANGS`, `VOICE`, `TEXTS`, `SHOWN` (the output of `texts.py csv --boards <board>`), `SEEN` and `NOTES`. Tell the user its `UNSURE`.
 
 Save each reply unchanged, then ask for the result. `<by>` is the name of the reviewer, `uixmap-reviewer` for ours. `<hash>` is `build:` from `gates.py collect --board <board>`, taken before you send the reviewer (`gates.md`, section 4). A reply that is not saved goes back to its reviewer: never repair it yourself.
 
@@ -124,7 +124,7 @@ gates.py check --board <board>
 
 `check` exits 0 only when the board passes. `incomplete` means that something was not run on this build. A missing helper is written as not checked. It fails nothing and passes nothing.
 
-`VERDICT: fail` goes back to step 4 with the findings of all reviewers together. **Two rounds at most**, then show the board to the user with what is still open, in plain words. If the same finding comes back a second time, stop at once and show it. If nobody saw the board in a browser, say so.
+`VERDICT: fail` goes back to step 4 with the findings of all reviewers together. `gates.py rounds --board <board>` says after each round whether to go on: the owner chose how many rounds they pay for (`E5`). At `show` stop, tell them in plain words what is still open, and ask whether to leave it or go on (`gates.md`, section 3). A fault that could come back on other boards is a rule to propose, not only a correction.
 
 ## 8. Show and stop
 

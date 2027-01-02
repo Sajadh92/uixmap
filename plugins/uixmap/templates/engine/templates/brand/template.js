@@ -45,6 +45,8 @@
       if (one.uri) return html`<span class="t-brand-logo" role="img" aria-label="${name}"><img class="t-brand-img" alt="" srcset="${one.uri} 1x"></span>`;
       return html`<span class="t-brand-logo" role="img" aria-label="${name}">${UIX.raw(one.svg.replace(/uixlogo(\d+)-/g, 'uixlogo$1-' + drawn + '-'))}</span>`;
     };
+    /* A version is called by the project, or by the surface it is made for. Its id stands beside that, for the developer. */
+    var called = function (one) { return one.title ? say(one.title) : w(words[one.on] ? one.on : 'light'); };
     var nameOf = function (id) { var one = fileOf(id); return one ? id + ', ' + String(one.file).split('/').pop() : id; };
     var surface = function (id, on, inside) {
       var name = on || (fileOf(id) || {}).on || 'light';
@@ -73,7 +75,7 @@
     /* Many places can use one file. It is drawn once, with every place that shows it. */
     var seen = {}, placeFiles = drawnPlaces.filter(function (one) { var again = seen[one.file]; seen[one.file] = true; return !again && !files.some(function (row) { return row.file === one.file; }); });
     var pictures = [];
-    files.forEach(function (one, at) { pictures.push(tile(files.length === 1 ? 'alone' : at === 0 ? 'big' : at < 3 ? (files.length === 2 ? 'side' : 'wide') : 'one', html`<span dir="ltr">${one.id}</span>`, surface(one.id, one.on), proposed(one))); });
+    files.forEach(function (one, at) { pictures.push(tile(files.length === 1 ? 'alone' : at === 0 ? 'big' : at < 3 ? (files.length === 2 ? 'side' : 'wide') : 'one', html`${called(one)} ${code(one.id)}`, surface(one.id, one.on), proposed(one))); });
     if (rows('sizes').length) {
       pictures.push(tile('row', w('sizes'), html`<div class="t-brand-surface t-brand-sizes" data-on="light" style="${surfaces.light ? 'background:' + surfaces.light : ''}">${rows('sizes').map(function (one) {
         return html`<div class="t-brand-size"><div class="t-brand-real" style="block-size:${Number(one.px) || 0}px">${logo(one.file, nameOf(one.file))}</div><span>${one.px}</span></div>`;
@@ -106,7 +108,7 @@
     if (tale.length) add('story', w('about'), '', tale, undefined, true);
     if (files.length) {
       add('files', w('files'), w('filesT'), files.map(function (one, at) {
-        return card('V' + (at + 1), html`<bdi dir="ltr">${one.id}</bdi>`, '', [['use', one.use ? say(one.use) : ''], ['on', words[one.on] ? w(one.on) : one.on || '']], html`<small>${code(base(one.file))}</small>${proposed(one)}`);
+        return card('V' + (at + 1), called(one), '', [['use', one.use ? say(one.use) : ''], ['on', !one.title ? '' : words[one.on] ? w(one.on) : one.on || '']], html`<small>${code(base(one.file))}</small>${proposed(one)}`);
       }));
     }
     var room = [];

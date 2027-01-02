@@ -182,7 +182,7 @@
     if (screens.length) line(w('devices'), data.devices);
     (data.axes || []).forEach(function (axis) { line(axis.id === 'role' ? w('roles') : axis.id === 'data' ? w('data') : axis.label, axis.values); });
     var held = ((data.spec || {}).fonts || []).filter(function (font) { return !font.embedded; }).map(function (font) { return font.family; });
-    if (screens.length) out.push(table(w('screens'), [w('screen'), w('states')], screens.map(function (screen) { return [plain(screen), (screen.states || []).map(plain).join(', ')]; })));
+    if (screens.length) out.push(table(w('screens'), [w('screen'), w('states')], screens.map(function (screen) { return [plain(screen), plain(screen.states || [])]; })));
     if (rows.length) out.push(table(w('contents'), [w('subject'), w('what_')], rows));
     screens.forEach(function (screen) {
       Object.keys(screen.notApplicable || {}).forEach(function (state) { extra.push([plain(screen), code(state), screen.notApplicable[state]]); });
@@ -275,9 +275,9 @@
     if (!rows.length) return sum && sum.matched ? out : [];
     out.push(table(w('method'), [w('id'), w('rule'), w('status'), w('reason'), w('source')], rows.map(function (rule) {
       var from = el('span');
-      (rule.official || []).forEach(function (one, at) { from.append(at ? ', ' : '', link(plain(one.name) + (one.title ? ': ' + one.title : ''), one.url)); });
+      (rule.official || []).forEach(function (one, at) { from.append(at ? (words === WORDS.ar ? '\u060c ' : ', ') : '', link(plain(one.name) + (one.title ? ': ' + one.title : ''), one.url)); });
       if (!(rule.official || []).length && !rule.inherited) from.append(w('design'));
-      return [code(rule.id), inBarLang(data, rule), tag(rule.as === 'kept' ? w('kept') : rule.inherited ? w('inherited') : w(rule.status), rule.inherited || rule.status === 'applied' ? 'yes' : rule.status === 'ask' ? 'part' : undefined), rule.reason, from];
+      return [code(rule.id), el('span', { text: inBarLang(data, rule) }), tag(rule.as === 'kept' ? w('kept') : rule.inherited ? w('inherited') : w(rule.status), rule.inherited || rule.status === 'applied' ? 'yes' : rule.status === 'ask' ? 'part' : undefined), rule.reason, from];
     })));
     return out;
   }

@@ -824,8 +824,14 @@ class Content:
                      for gap in self.gaps or []],
             "api": dict({word: lists.count(word) for word in ("search", "sort", "page")}, endpoints=len(api)),
             "issues": {"drafts": len([row for row in drafts if row.get("gap") not in opened]), "opened": list(opened.values())},
-            "boards": {b["id"]: {"title": b.get("title") or b["id"], **translated(b, "titles"), "file": uixlib.board_file(b)}
+            "boards": {b["id"]: {"title": b.get("title") or b["id"], **translated(b, "titles"), "file": uixlib.board_file(b), "screens": self._screen_names(b["id"])}
                        for b in self.source.boards}}}
+
+    def _screen_names(self, board):
+        """{screen: {"title", "titles"}} of a board, so that a reader meets names and never codes."""
+        rows = self._peek("boards/%s/board.json" % board).get("screens") or []
+        return {row["id"]: dict({"title": row.get("label") or row["id"]}, **({"titles": row["labels"]} if isinstance(row.get("labels"), dict) else {}))
+                for row in rows if isinstance(row, dict) and row.get("id")}
 
     def _parts(self):
         """Per component: which boards list it. Any board may change this, so it is no part of the approval."""
@@ -849,7 +855,7 @@ class Content:
         style = near.get("style")
         return {"name": one.get("name") or {}, "idea": one.get("idea") or "", "remember": one.get("remember") or "",
                 "laws": [law for law in one.get("laws") or [] if law] if isinstance(one.get("laws"), list) else [],
-                "near": style if isinstance(style, str) and style != "none" else "", "different": near.get("different") or ""}
+                "near": _library_style(style), "different": near.get("different") or ""}
 
     def _native(self, meta):
         """Native names of a component on the platforms of this board."""
@@ -944,6 +950,7 @@ class Content:
                 "motion": [dict(m, duration=self._token_text(m.get("duration")), easing=self._token_text(m.get("easing")))
                            for m in own.get("motion") or []],
                 "texts": self._texts(),
+                "partNames": {c["name"]: part_words(c["meta"], c["name"]).get("titles") or {} for c in self.components},
                 "log": log,
                 "rules": self.rules_spec},
             "checks": {"checkAllCap": (config.get("checks") or {}).get("checkAllCap", 200)}}
@@ -1035,6 +1042,17 @@ class Content:
             start = "pages/%s/" % screen["page"]
             screens[screen["id"]] = uixlib.group_hash({r: s for r, s in mapping.items() if r.startswith(start)})
         return uixlib.sha256_bytes("\n".join(groups[n] for n in sorted(groups)).encode("ascii")), groups, screens
+
+
+def _library_style(id):
+    """A style of the library by its name in every language, never by its id. One that the library does not list keeps what was written."""
+    if not isinstance(id, str) or id == "none":
+        return ""
+    try:
+        listed = uixlib.read_json(os.path.join(uixlib.data_dir(), "library.json"))["styles"]
+    except (OSError, KeyError, TypeError, uixlib.BadJson):
+        listed = []
+    return next(({"en": one["en"], "ar": one["ar"]} for one in listed if one["id"] == id), id)
 
 
 def _part_list():

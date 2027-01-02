@@ -347,6 +347,75 @@
         "placeholder": {"en": "Name of another icon library", "ar": "اسم مكتبة أيقونات أخرى"}
       },
       {
+        "code": "E5",
+        "round": "A",
+        "kind": "one",
+        "per_interface": false,
+        "config": "project.review_rounds",
+        "external": false,
+        "title": {
+          "en": "Review rounds before a board reaches you",
+          "ar": "جولات المراجعة قبل أن تصلك اللوحة"
+        },
+        "why": {
+          "en": "A reviewer looks at real pictures of every board and lists what is wrong, and we correct it: that is one round. It ends early when nothing is left, or when a round made nothing better. If something is still open after the last round, you get the board with that short list, and you choose: leave it, or go on for as many rounds as you say. More rounds use more of your Claude limit.",
+          "ar": "مراجع ينظر إلى صور حقيقية لكل لوحة ويكتب كل خطأ يراه، ثم نصلحه: هذه جولة واحدة. تتوقف الجولات مبكرا إذا لم يبق شيء، أو إذا لم تحسن جولة شيئا. وإذا بقي شيء بعد آخر جولة، تصلك اللوحة ومعها قائمة قصيرة به، وأنت تختار: نتركه كما هو، أو نكمل بعدد الجولات الذي تقوله. الجولات الأكثر تستهلك أكثر من حد استخدامك في Claude."
+        },
+        "show_if": null,
+        "default": {
+          "recommended": [
+            "2"
+          ],
+          "preselect": true
+        },
+        "options": [
+          {
+            "key": "1",
+            "label": {
+              "en": "One",
+              "ar": "واحدة"
+            },
+            "hint": {
+              "en": "The cheapest",
+              "ar": "الأقل استهلاكا"
+            }
+          },
+          {
+            "key": "2",
+            "label": {
+              "en": "Two",
+              "ar": "اثنتان"
+            },
+            "hint": {
+              "en": "The second one looks at what the first one corrected",
+              "ar": "الثانية تفحص ما أصلحته الأولى"
+            }
+          },
+          {
+            "key": "3",
+            "label": {
+              "en": "Three",
+              "ar": "ثلاث"
+            }
+          },
+          {
+            "key": "clean",
+            "label": {
+              "en": "Go on alone until nothing is wrong",
+              "ar": "أكمل وحدك حتى لا يبقى خطأ"
+            },
+            "hint": {
+              "en": "At most five, and no question in between",
+              "ar": "خمس على الأكثر، وبلا سؤال بينها"
+            }
+          }
+        ],
+        "placeholder": {
+          "en": "Another number",
+          "ar": "عدد آخر"
+        }
+      },
+      {
         "code": "C3",
         "round": "C",
         "kind": "many",

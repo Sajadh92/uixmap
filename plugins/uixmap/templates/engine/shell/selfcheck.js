@@ -560,9 +560,15 @@
       var head = table.tHead && table.tHead.getClientRects().length && window.innerWidth > 820 ? table.tHead.rows[0] : null;
       Array.prototype.forEach.call(head ? head.cells : [], function (name, at) {
         var cells = Array.prototype.map.call(table.tBodies[0].rows, function (row) { return row.cells[at]; }).filter(Boolean), side = getComputedStyle(name).textAlign;
-        if (cells.some(function (one) { return getComputedStyle(one).textAlign !== side; })) out.add('column', name, 'the name of this column stands at another side than its cells');
+        if (at && cells.length && name.getClientRects().length && cells.every(function (one) { return !one.textContent.trim() && !one.querySelector('svg,img,input,button,[class]'); })) out.add('column', name, 'this column is empty in every row, leave it out');
+        else if (cells.some(function (one) { return getComputedStyle(one).textAlign !== side; })) out.add('column', name, 'the name of this column stands at another side than its cells');
         else if (side !== 'center' && cells.length && cells.every(function (one) { return /^[\d.,:%\u2013-]+$/.test(one.textContent.trim()); })) out.add('column', name, 'a column of numbers that does not stand in the middle');
       });
+    });
+    /* What a cell holds stays in the cell: wider than its column, it covers its neighbour (LK13). */
+    document.querySelectorAll('.uix-ui table :is(th,td)').forEach(function (one) {
+      var room = one.getBoundingClientRect(), wide = room.width > 2 ? Array.prototype.filter.call(one.children, function (kid) { var is = kid.getBoundingClientRect(); return is.left < room.left - 1 || is.right > room.right + 1; })[0] : null;
+      if (wide) out.add('column', wide, 'is wider than its cell and covers the one beside it');
     });
     /* All figures stand on one line, and no word of one is beside or above its figure. */
     var first = null;

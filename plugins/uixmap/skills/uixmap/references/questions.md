@@ -39,6 +39,7 @@ The catalogue is a starting list. Before the build:
 - An option of your own that does such a thing: `questions.py add ... --external <key>`, once for each. It is never recommended.
 - Anything the user types goes in the text box: a colour code, a font name, a path, another language.
 - Style and density are directions. You choose the numbers later, for this product.
+- `E5` with a number of their own: `boardconfig.py set --key review_rounds --value custom --detail '{"rounds": 4}' --said "<words>"`.
 
 ## The rounds
 
@@ -46,7 +47,7 @@ The page is one list, with filters for its parts.
 
 | Part | About | Codes |
 |---|---|---|
-| A | The look: styles near your taste, logo, colour, fonts, icons, style and density of each interface, motion | A3 to A5, B1 to B4, E4 |
+| A | The look: styles near your taste, logo, colour, fonts, icons, style and density of each interface, motion, and how many review rounds a board goes through before the owner sees it | A3 to A5, B1 to B4, E4, E5 |
 | C | Screens and languages: themes, languages, how each language speaks with three example sentences (`L1` Arabic, `L2` English, `L3` Kurdish, `L4` Turkish, `L5` Persian; another language: `texts.md`, section 4), screens, platform, views | C1 to C4, D4, L1 to L5 |
 | D | Technical, all of it can stay as it is: where the boards open when it was not asked in chat, tech, backend, ideal design, search and tables, design system, review of rules, helpers, language of the bar | F4, C5, D1 to D3, E1, E3, F1 to F3 |
 

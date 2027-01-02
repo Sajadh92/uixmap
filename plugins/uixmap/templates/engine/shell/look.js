@@ -436,7 +436,7 @@
     return box;
   }
 
-  /* Each card goes to the shortest column, and the last one of every column reaches the common end. The order in the page,
+  /* Each card goes to the shortest column, and the last one of every column reaches the common end where little is missing. The order in the page,
      for the keyboard and a screen reader, stays the written one. */
   var LEAST = 420, GAP = 16;
   function lay(box) {
@@ -445,21 +445,26 @@
     var n = Math.max(1, Math.min(cards.length, Math.floor((wide + GAP) / (LEAST + GAP))));
     box.dataset.w = wide;
     box.toggleAttribute('data-one', cards.length === 1);
+    /* One column less, when that leaves a much smaller hole; and a card is never drawn far past what it holds. */
+    var best = pour(box, cards, n);
+    if (n > 2 && n < cards.length && best.hole > 90) { var less = pour(box, cards, n - 1); if (less.hole > best.hole * 0.6) best = pour(box, cards, n); else best = less; }
+    best.last.forEach(function (one) { var free = best.end - one.end; one.card.style.alignSelf = free > one.high * 0.35 ? 'start' : 'stretch'; if (free <= one.high * 0.35) one.card.style.gridRow = (one.from + 1) + ' / span ' + (best.end - one.from); });
+  }
+  function pour(box, cards, n) {
     box.style.gridTemplateColumns = 'repeat(' + n + ',minmax(0,1fr))';
     cards.forEach(function (one) { one.style.gridColumn = '1'; one.style.gridRow = 'auto / span 1'; one.style.alignSelf = 'start'; });
-    var high = cards.map(function (one) { return Math.ceil(one.getBoundingClientRect().height); });
-    var ends = [], last = [], at;
+    var high = cards.map(function (one) { return Math.ceil(one.getBoundingClientRect().height); }), ends = [], last = [], at;
     for (at = 0; at < n; at += 1) ends.push(0);
     cards.forEach(function (one, i) {
-      var column = ends.indexOf(Math.min.apply(null, ends));
+      var column = ends.indexOf(Math.min.apply(null, ends)), from = ends[column];
       one.style.gridColumn = String(column + 1);
-      one.style.gridRow = (ends[column] + 1) + ' / span ' + high[i];
-      last[column] = [one, ends[column]];
+      one.style.gridRow = (from + 1) + ' / span ' + high[i];
+      one.style.alignSelf = 'stretch';
       ends[column] += high[i] + GAP;
+      last[column] = { card: one, from: from, high: high[i], end: ends[column] - GAP };
     });
     var end = Math.max.apply(null, ends) - GAP;
-    last.forEach(function (one) { one[0].style.gridRow = (one[1] + 1) + ' / span ' + (end - one[1]); });
-    cards.forEach(function (one) { one.style.alignSelf = 'stretch'; });
+    return { last: last, end: end, hole: last.reduce(function (most, one) { return Math.max(most, end - one.end); }, 0) };
   }
   var watch = window.ResizeObserver && new ResizeObserver(function (list) {
     list.forEach(function (one) { if (one.target.clientWidth && Number(one.target.dataset.w) !== one.target.clientWidth) place(one.target); });
@@ -502,6 +507,10 @@
       Array.prototype.forEach.call(rows[0].cells, function (name, at) {
         var all = rows.filter(function (row) { return rows.heads.indexOf(row) === -1; }).map(function (row) { return holds(row.cells[at]); }), mid = all.indexOf('figure') !== -1 && all.indexOf('words') === -1;
         rows.forEach(function (row) { row.cells[at].classList.toggle('uix-mid', mid); });
+        /* Nothing in any row of any of them: the column is left out, and its room goes to the others (DT62). */
+        var none = at > 0 && all.length > 0 && all.every(function (one) { return !one; });
+        rows.forEach(function (row) { row.cells[at].classList.toggle('uix-void', none); });
+        rows.heads.forEach(function (head) { var col = head.closest('table').querySelectorAll('col')[at]; if (col) col.classList.toggle('uix-void', none); });
       });
     });
   }

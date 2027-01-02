@@ -70,6 +70,10 @@
       return row ? html`<a href="${row.file}" target="_top">${ctx.name(row, speak.lang)}</a>` : code(id);
     };
 
+    /* A screen has its name here too; a code only where nobody gave it one. A page that waits for its board is found by its name. */
+    var screenOf = function (id, screen) { var one = ((boards[id] || {}).screens || {})[screen]; return one ? html`<bdi>${ctx.name(one, speak.lang)}</bdi>` : filled(screen) ? code(screen) : ''; };
+    var near = function (side, screen) { return Object.keys(boards).filter(function (id) { return id.replace(/\/\d+-/, '/') === side + '/' + screen; })[0] || side + '/' + screen; };
+
     var rows = given.rows || [], early = given.screens || [], every = rows.concat(early), gaps = given.gaps || [], none = given.source === 'none';
     var count = function (word) { return every.filter(function (row) { return row.status === word; }).length; };
     var open = gaps.filter(function (gap) { return gap.status !== 'closed'; }), closed = gaps.filter(function (gap) { return gap.status === 'closed'; });
@@ -88,7 +92,7 @@
     var line = function (row) {
       var field = fieldOf(row), cell = function (key, value) { return columns.indexOf(key) === -1 ? '' : html`<td data-l="${w(key)}">${value}</td>`; };
       var or = function (value) { return filled(value) ? code(value) : ''; };
-      return html`<tr class="t-backend-row" data-word="${row.status}"><th scope="row"><bdi>${row.element}</bdi></th>${cell('status', state(row.status))}${cell('screen', or(row.screen))}${cell('endpoint', or(row.endpoint))}${cell('field', or(field))}${
+      return html`<tr class="t-backend-row" data-word="${row.status}"><th scope="row"><bdi>${row.element}</bdi></th>${cell('status', state(row.status))}${cell('screen', screenOf(row.board, row.screen))}${cell('endpoint', or(row.endpoint))}${cell('field', or(field))}${
         cell('gap', row.gap ? html`<a href="#t-backend-gap-${row.gap}" dir="ltr">#${row.gap}</a>` : '')}${cell('note', noteOf(row) ? html`<bdi>${noteOf(row)}</bdi>` : '')}</tr>`;
     };
     var group = function (title, list) {
@@ -106,7 +110,7 @@
     };
     /* A gap can stand under several screens of the contract, but its address belongs to one place. */
     var card = function (gap, short) {
-      var where = (gap.boards || []).length ? gap.boards.map(place) : (gap.where || []).map(function (one) { return code(one.interface + '/' + one.screen); });
+      var where = (gap.boards || []).length ? gap.boards.map(place) : (gap.where || []).map(function (one) { return place(near(one.interface, one.screen)); });
       return html`<article class="uix-card t-backend-card"${short ? '' : html` id="t-backend-gap-${gap.n}"`}><h3><span class="t-backend-code" dir="ltr">#${gap.n}</span> <bdi>${gap.what}</bdi></h3>
         ${gap.status === 'closed' ? html`<p>${w('closed')}</p>` : ''}<p>${fact('needs', filled(gap.endpoint) ? code(gap.endpoint) : '')}</p>
         ${(gap.fields || []).length ? html`<div><p class="t-backend-quiet">${w('fields')}:</p>${fields(gap)}</div>` : ''}<p>${fact('why', filled(gap.why) ? html`<bdi>${gap.why}</bdi>` : '')}</p>
