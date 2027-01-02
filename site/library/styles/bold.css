@@ -17,7 +17,7 @@
 [data-style=bold]:dir(rtl){--x:-1}
 /* at night the poster is a painted wall: light paint lines, yellow does the work, pink is the shadow */
 [data-style=bold][data-mode=dark]{
-  --page:#160f2e;--surface:#261b4a;--raised:#30235c;--sunken:#3b2c70;--ink:#fff6d9;--ink-2:#d8cdf0;--ink-3:#b9abd9;--line:#fff6d9;--line-strong:#fff6d9;--track:#160f2e;
+  --page:#160f2e;--surface:#261b4a;--raised:#30235c;--sunken:#3b2c70;--ink:#fff6d9;--ink-2:#d8cdf0;--ink-3:#b9abd9;--line:#fff6d9;--line-strong:#fff6d9;--track:#3b2c70;
   --accent:#ff5ca6;--accent-ink:#0d0d0d;--accent-soft:#1d4fc4;--accent-text:#fff6d9;--second:#5cc0ff;--second-ink:#0d0d0d;
   --ok:#8df0b8;--ok-soft:#0b4a33;--warn:#ffc569;--warn-soft:#5a3600;--bad:#ff9aa8;--bad-ink:#0d0d0d;--bad-soft:#5e1027;--info:#a9d8ff;--info-soft:#143a80;
   --focus:#5cc0ff;--scrim:rgb(8 4 22/.72);--art-1:#3d7dff;--art-2:#ff9a66;--art-3:#ff5ca6;--art-4:#160f2e;--art-5:#ffd21f;
@@ -70,7 +70,7 @@
 :is(.cho-seg>label,.src-seg>label,.num-seg>button,.tab-box>.tab,.nav-seg>button){color:var(--ink)}:is(.cho-seg>label,.src-seg>label,.num-seg>button,.tab-box>.tab,.nav-seg>button):hover{background:var(--sunken)}
 :is(.cho-seg>label,.src-seg>label):has(:checked),.num-seg [aria-pressed=true],.tab-box>.tab[aria-selected=true],.nav-seg>[aria-checked=true],.tb-seg>[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);box-shadow:none}
 :is(.cho-card,.cho-plan,.cho-pic,.cho-big,.dl-branch,.shp-opt,.cd-choose>.card){cursor:pointer;box-shadow:var(--sh-control);transition:transform var(--t),box-shadow var(--t)}
-:is(.cho-card,.cho-plan,.cho-pic,.cho-big,.dl-branch,.shp-opt,.cd-choose>.card):has(:checked){border-color:var(--line);background:var(--accent);color:var(--accent-ink);--ink-2:var(--accent-ink);--accent-text:var(--accent-ink);box-shadow:none;translate:0 4px}
+:is(.cho-card,.cho-plan,.cho-pic,.cho-big,.dl-branch,.shp-opt,.cd-choose>.card):has(:checked){border-color:var(--line);background:var(--accent);color:var(--accent-ink);--ink-2:var(--accent-ink);--accent-text:var(--accent-ink);box-shadow:none;translate:calc(var(--x)*4px) 4px}
 .cho-pic{border:3px solid var(--line)}:is(.cho-card,.cho-pic,.cho-plan,.shp-opt,.dl-branch,.cd-choose>.card) :is(.check,.radio):checked{background:var(--surface)}&[data-mode=dark] :is(.cho-card,.cho-pic,.cho-plan,.shp-opt,.dl-branch,.cd-choose>.card) :is(.check,.radio):checked{background:var(--ink)}
 .cho-face:has(:checked),.cho-scale label:has(:checked),.cho-size:has(:checked),.shp-size>:checked+span:first-of-type{background:var(--accent);color:var(--accent-ink);border-color:var(--line)}.cho-scale label{border:2px solid var(--line);background:var(--surface)}.cho-star:has(:checked)~.cho-star{color:var(--ink-3)}
 
@@ -87,7 +87,7 @@
 .note>.btn,.note>.ms-x{margin:var(--s3);padding-block:0}
 .meter{block-size:16px;border:3px solid var(--line)}.sk{background:linear-gradient(100deg,var(--empty) 40%,var(--surface) 50%,var(--empty) 60%) 0 0/250% 100%}
 .spin{border:5px solid color-mix(in srgb,currentColor 25%,transparent);border-block-start-color:currentColor;border-radius:0;animation-timing-function:steps(4)}
-.ms-toast{box-shadow:calc(var(--x)*6px) 6px 0 var(--block)}.lay-line{background:var(--line)}
+.ms-toast{box-shadow:none}.lay-line{background:var(--line)}
 
 /* tabs: folders on a thick line */
 .tab{color:var(--ink);font-weight:700}.tab-line,.src-tabs{gap:0;border:0;box-shadow:inset 0 -3px var(--line)}.tab-line>.tab,.src-tab{padding-inline:var(--s3);border:3px solid transparent;border-block-end-color:var(--line);color:var(--ink)}.tab-line>.tab:hover{border-color:transparent;border-block-end-color:var(--line);background:var(--surface)}

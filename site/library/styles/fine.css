@@ -95,4 +95,7 @@ thead th{color:var(--ink-2);font-weight:500;background:none!important;border-blo
 /* the scroll bar: a short bar on a hair line */
 [data-style=fine]{--sb:13px;--sb-ink:var(--accent);--sb-hot:var(--second);--sb-gap:4px;--sb-r:0}
 [data-style=fine]::-webkit-scrollbar-track:vertical,[data-style=fine] ::-webkit-scrollbar-track:vertical{background:linear-gradient(var(--line-strong),var(--line-strong)) 50%/1px 100% no-repeat}[data-style=fine]::-webkit-scrollbar-track:horizontal,[data-style=fine] ::-webkit-scrollbar-track:horizontal{background:linear-gradient(var(--line-strong),var(--line-strong)) 50%/100% 1px no-repeat}
+/* The idea, carried through to the parts where it was missing or cut. */
+[data-style=fine] :is(.nav-round,.mdl-bleed .art,.cd-picture>.art,.ld-pic){border-radius:var(--arch)}
+[data-style=fine] .cho-pic>.cho-mark{inset-block-start:2px;inset-inline-end:2px}
 }

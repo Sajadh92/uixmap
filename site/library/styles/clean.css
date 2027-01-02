@@ -116,4 +116,7 @@
 [data-style=clean] .med-player .btn[aria-pressed=true]:not([data-play]){background:var(--screen-ink);color:var(--screen)}
 [data-style=clean] .cd-bank .cd-peek{background:none;color:inherit;border:1px solid currentColor;box-shadow:none}
 [data-style=clean] .sec-how li:last-child .sec-how__n{color:var(--accent-text)}
+/* The idea, carried through to the parts where it was missing or cut. */
+[data-style=clean] :is(.rng-two::before,.src-track){background:var(--track)}
+[data-style=clean][data-mode=dark] :is(.cho-seg>label:has(:checked),.src-seg>label:has(:checked),.num-seg>[aria-pressed=true],.tb-seg>[aria-pressed=true],.nav-seg>[aria-checked=true],.tab-box>.tab[aria-selected=true]){background:var(--raised);box-shadow:0 0 0 1px var(--line-strong)}
 }
