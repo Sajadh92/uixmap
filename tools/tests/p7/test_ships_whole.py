@@ -1,0 +1,74 @@
+"""Everything that the plugin uses is in the plugin: nothing is fetched, installed or run from elsewhere.
+
+Claude Marketplace refused 0.2.0 for a step that downloads our own files with no fixed version and checksum.
+"""
+import json
+import re
+import unittest
+from pathlib import Path
+
+PLUGIN = Path(__file__).resolve().parents[3] / "plugins/uixmap"
+SKIP = {"__pycache__", ".git"}
+FILES = [p for p in sorted(PLUGIN.rglob("*")) if p.is_file() and not SKIP & set(p.parts)]
+MEDIA = {".png", ".webp", ".jpg", ".woff2", ".woff", ".ttf", ".otf"}
+# what Claude, a hook or a script acts on
+TOLD = [p for p in FILES if p.suffix == ".md" and p.relative_to(PLUGIN).parts[0] in ("skills", "agents", "commands", "migrations", "evals")]
+CODE = [p for p in FILES if p.suffix in (".py", ".sh", ".js") and p.relative_to(PLUGIN).parts[0] in ("scripts", "hooks")] + [PLUGIN / "hooks/hooks.json"]
+STEPS = re.compile(r"""\b(?:curl|wget|npx|bunx|uvx|pipx|Invoke-WebRequest|iwr)\b|\b(?:npm|pnpm|yarn|bun|pip3?|uv|brew|apt(?:-get)?|winget|choco|cargo|gem|go|dotnet)\s+(?:i|install|add|exec|dlx|run|tool|get)\b
+                       |\bgit\s+(?:clone|pull|submodule)\b|\bgh\s+release\b|(?<![\w/.-])/plugin\b|\bclaude\s+(?:plugin|mcp)\b|\bplugin\s+(?:install|marketplace|update)\b""", re.X)
+NETWORK = re.compile(r"\b(?:import|from)\s+(?:urllib\.(?:request|error)|requests|httpx|aiohttp|ftplib|pip|ensurepip)\b|\burlopen\b|\burlretrieve\b|HTTPSConnection|create_default_context")
+
+
+def found(files, pattern):
+    return ["%s:%d: %s" % (p.relative_to(PLUGIN), n, hit.group(0)) for p in files for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1) for hit in pattern.finditer(line)]
+
+
+class ShipsWhole(unittest.TestCase):
+    def test_no_text_tells_claude_to_fetch_or_install(self):
+        self.assertGreater(len(TOLD), 30)
+        self.assertEqual(found(TOLD, STEPS), [])
+
+    def test_no_script_or_hook_fetches_or_installs(self):
+        self.assertGreater(len(CODE), 20)
+        self.assertEqual(found(CODE, STEPS), [])
+        self.assertEqual(found(CODE, NETWORK), [])
+
+    def test_the_only_connection_goes_to_the_browser_on_this_computer(self):
+        calls = [line for p in CODE for line in p.read_text(encoding="utf-8").splitlines() if re.search(r"HTTPConnection\(|create_connection\(|\.connect\(", line)]
+        self.assertTrue(calls)
+        for line in calls:
+            self.assertRegex(line, r"127\.0\.0\.1", line)
+
+    def test_our_other_products_are_only_suggested_and_the_readme_says_so(self):
+        """The owner's decision, 2027-01-02: suggest, never install, and say openly that they are ours."""
+        text = (PLUGIN / "README.md").read_text(encoding="utf-8")
+        part = text.split("## Our own suggestions")[1].split("\n## ")[0]
+        self.assertLess(text.index("## Our own suggestions"), text.index("## Install"))
+        for words in ("Abo Fles", "DynamicWhere.ex", "we make ourselves", "never installs them"):
+            self.assertIn(words, part)
+        questions = json.loads((PLUGIN / "data/questions.catalog.json").read_text(encoding="utf-8"))["sets"]["main"]
+        asked = next(q for q in questions if q["code"] == "F2")
+        self.assertEqual(asked["default"]["recommended"], ["skip"])
+
+    def test_the_patterns_find_what_was_there(self):
+        for text in ("(`curl -fsSL <address> -o <file>`)", "npx thing", "pip install x", "/plugin install abo-fles", "claude plugin update uixmap", "git clone x"):
+            self.assertTrue(STEPS.search(text), text)
+        self.assertTrue(NETWORK.search("import urllib.request"))
+        for text in ("plugins/uixmap", "the installed plugin", "--plugin-dir"):
+            self.assertFalse(STEPS.search(text), text)
+
+    def test_the_hook_never_lets_a_call_through(self):
+        text = (PLUGIN / "scripts/hook.py").read_text(encoding="utf-8")
+        self.assertEqual(set(re.findall(r'"permissionDecision":\s*([^,}]+)', text)), {'"ask"', '"deny"'})
+        self.assertNotIn("updatedInput", text)
+
+    def test_the_size_that_the_marketplace_reads(self):
+        self.assertLessEqual(len(FILES), 512)
+        self.assertEqual([str(p) for p in FILES if p.suffix not in MEDIA and p.stat().st_size > 256 * 1024], [])
+
+    def test_the_manifest_names_only_hosts_that_are_used(self):
+        self.assertEqual(json.loads((PLUGIN / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))["network"]["hosts"], ["fonts.googleapis.com", "fonts.gstatic.com"])
+
+
+if __name__ == "__main__":
+    unittest.main()

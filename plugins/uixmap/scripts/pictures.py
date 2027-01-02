@@ -22,6 +22,7 @@ sys.dont_write_bytecode = True
 import argparse
 import base64
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -31,7 +32,6 @@ import struct
 import subprocess
 import tempfile
 import time
-import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -74,10 +74,9 @@ def find_browser(given=None):
 class Socket:
     """The little of a web socket that the browser needs: text out, text in."""
 
-    def __init__(self, url):
-        host, _, path = url[5:].partition("/")
-        name, _, port = host.partition(":")
-        self.sock = socket.create_connection((name, int(port)), WAIT)
+    def __init__(self, port, path):
+        host = "127.0.0.1:%d" % port            # never another computer, whatever the answer of the browser says
+        self.sock = socket.create_connection(("127.0.0.1", port), WAIT)
         key = base64.b64encode(os.urandom(16)).decode()
         self.sock.sendall(("GET /%s HTTP/1.1\r\nHost: %s\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: %s\r\n"
                            "Sec-WebSocket-Version: 13\r\n\r\n" % (path, host, key)).encode())
@@ -143,10 +142,13 @@ class Browser:
         try:
             self.process = subprocess.Popen(args + ["about:blank"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             port = self._port()
-            direct = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-            with direct.open("http://127.0.0.1:%s/json/list" % port, timeout=WAIT) as answer:
-                page = next(one for one in json.load(answer) if one.get("type") == "page")
-            self.socket = Socket(page["webSocketDebuggerUrl"])
+            local = http.client.HTTPConnection("127.0.0.1", port, timeout=WAIT)      # the browser that was just started, on this computer
+            try:
+                local.request("GET", "/json/list")
+                page = next(one for one in json.load(local.getresponse()) if one.get("type") == "page")
+            finally:
+                local.close()
+            self.socket = Socket(port, page["webSocketDebuggerUrl"][5:].partition("/")[2])
         except BaseException:
             self.__exit__()
             raise
@@ -161,7 +163,7 @@ class Browser:
             try:
                 first = Path(note).read_text(encoding="ascii").split("\n")
                 if len(first) > 1 and first[0].isdigit():
-                    return first[0]
+                    return int(first[0])
             except OSError:
                 pass
             time.sleep(0.05)

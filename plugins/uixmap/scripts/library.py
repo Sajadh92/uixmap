@@ -1,105 +1,47 @@
-"""The uixmap.com library: components in many styles, as a start for the look of a product.
+"""The component library of UIX-Map: components in many styles, as a start for the look of a product.
 
-The plugin holds the names of every component and style (data/library.json), so `list` never uses the network.
-The drawings are on the site: `get` downloads only the parts that were named.
-It sends nothing but the name of the file. What it brings is material to read and redesign: it is never run and never
-goes into a board as it is.
+Everything is in the plugin: data/library.json holds the names, the folder library/ holds the markup and the CSS. Nothing is
+fetched from anywhere. What `get` copies into the project is material to read and redesign: it is never run and never goes
+into a board as it is.
 """
 import sys
 
 sys.dont_write_bytecode = True
 
 import argparse
-import hashlib
-import json
 import os
 import re
-import urllib.error
-import urllib.parse
-import urllib.request
 
 import uixlib
 
-SITE = "https://uixmap.com/library/v1/"
 FOLDER = "look/library"
-LARGEST, SECONDS = 3 * 1024 * 1024, 20
-NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,60}\Z")
+HOME = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "library")
+PART = re.compile(r"<!--part (base|style|html|css|js) ([a-z0-9][a-z0-9-]*)-->\n")
 
 
-class Away(Exception):
-    """The library cannot be reached or gave something wrong: exit 4. The work goes on without it."""
+class Missing(Exception):
+    """The library is not whole: exit 4. The work goes on without it."""
 
 
 class UsageError(Exception):
     """A wrong name: exit 2."""
 
 
-class SameHost(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        old, new = urllib.parse.urlsplit(req.full_url), urllib.parse.urlsplit(newurl)
-        if (new.scheme, new.netloc) != (old.scheme, old.netloc):
-            raise Away("The library sent us to another address: %s." % new.netloc)
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
-
-
-def source():
-    """The address of the library. UIXMAP_LIBRARY names a folder instead, for a copy on this computer."""
-    return os.environ.get("UIXMAP_LIBRARY") or SITE
-
-
-def fetch(name):
-    where = source()
-    if not where.startswith("https://"):
-        try:
-            with open(os.path.join(where, *name.split("/")), "rb") as fh:
-                return fh.read(LARGEST + 1)
-        except OSError as err:
-            raise Away("The copy of the library cannot be read: %s" % err)
-    request = urllib.request.Request(where + name, headers={"User-Agent": "uixmap-plugin"})
-    try:
-        with urllib.request.build_opener(SameHost).open(request, timeout=SECONDS) as answer:
-            return answer.read(LARGEST + 1)
-    except (urllib.error.URLError, OSError, ValueError) as err:
-        raise Away("The library cannot be reached: %s" % getattr(err, "reason", err))
-
-
-def line(value, most):
-    """Words of the site, printed on the screen: one short line, no control letters."""
-    return " ".join("".join(c if c.isprintable() else " " for c in str(value or "")).split())[:most]
-
-
-def index():
-    try:
-        data = json.loads(fetch("index.json").decode("utf-8"))
-        if data["v"] != 1 or not all(isinstance(data[k], t) for k, t in (("styles", list), ("groups", list), ("files", dict))):
-            raise ValueError
-        for row in data["styles"] + data["groups"] + [i for g in data["groups"] for i in g["items"]]:
-            if not NAME.match(row["id"]):
-                raise ValueError
-            for key in ("en", "ar"):
-                row[key] = line(row.get(key), 80)
-        for style in data["styles"]:                # what the style is good for; an older list does not say it
-            fits = style.get("fits") if isinstance(style.get("fits"), dict) else {}
-            style["fits"] = {key: line(fits.get(key), 200) for key in ("en", "ar")}
-        return data
-    except (ValueError, KeyError, TypeError, AttributeError):
-        raise Away("The list of the library cannot be read. A newer plugin may be needed.")
-
-
 def names():
-    """The list that came with the plugin. With UIXMAP_LIBRARY it is the list of that copy."""
-    return index() if source() != SITE else uixlib.read_json(os.path.join(uixlib.data_dir(), "library.json"))
+    return uixlib.read_json(os.path.join(uixlib.data_dir(), "library.json"))
 
 
-def checked(data, name):
-    """One file of the library, as text, when it is the file that the list promises."""
-    body = fetch(name)
-    if len(body) > LARGEST or hashlib.sha256(body).hexdigest() != data["files"].get(name):
-        raise Away("\"%s\" is not the file that the list of the library promises. Nothing was saved." % name)
+def pieces():
+    """{(kind, name): text} of the whole library."""
+    found = {}
     try:
-        return body.decode("utf-8")
-    except ValueError:
-        raise Away("\"%s\" is not text. Nothing was saved." % name)
+        for name in sorted(n for n in os.listdir(HOME) if n.endswith(".txt")):
+            with open(os.path.join(HOME, name), encoding="utf-8") as fh:
+                cut = PART.split(fh.read())
+            found.update({(kind, id): body for kind, id, body in zip(cut[1::3], cut[2::3], cut[3::3])})
+    except (OSError, ValueError) as err:
+        raise Missing("The library of the plugin cannot be read: %s" % err)
+    return found
 
 
 def show(data, group, find):
@@ -128,37 +70,32 @@ def get(project, data, wanted):
         if style not in styles:
             raise UsageError("There is no style \"%s\". The styles: %s." % (style, ", ".join(sorted(styles))))
         pairs.append((item, style))
-    files = {"base.css": checked(data, "base.css")}
-    for name in sorted({home[i] for i, _ in pairs}):
-        try:
-            group = json.loads(checked(data, "groups/%s.json" % name))
-            files[name + ".css"], files[name + ".js.txt"] = group.get("css") or "", group.get("js") or ""
-            for item in group["items"]:
-                if any(item["id"] == i for i, _ in pairs):
-                    files[item["id"] + ".html"] = item["html"] + "\n"
-        except (ValueError, KeyError, TypeError, AttributeError):
-            raise Away("The group \"%s\" of the library cannot be read. Nothing was saved." % name)
-    for style in sorted({s for _, s in pairs}):
-        files["style-%s.css" % style] = checked(data, "styles/%s.css" % style)
-    files["taken.json"] = json.dumps({"v": 1, "from": source() if source() == SITE else "a copy on this computer", "date": uixlib.today(),
-                                      "parts": [{"item": i, "style": s} for i, s in pairs]}, ensure_ascii=False, indent=2) + "\n"
-    if not all(isinstance(body, str) for body in files.values()):
-        raise Away("The library gave something that is not text. Nothing was saved.")
-    missing = [i for i, _ in pairs if i + ".html" not in files]
-    if missing:
-        raise Away("The library lists \"%s\" but does not hold it. Nothing was saved." % "\", \"".join(missing))
+    if not pairs:
+        raise UsageError("Name at least one part, for example button-main=play.")
+    have, files = pieces(), {}
+    need = {"base.css": ("base", "base")}
+    need.update({item + ".html": ("html", item) for item, _ in pairs})
+    need.update({"style-%s.css" % style: ("style", style) for _, style in pairs})
+    for file, key in need.items():
+        if key not in have:
+            raise Missing("\"%s\" is not in the library of this plugin. Nothing was saved." % key[1])
+        files[file] = have[key]
+    for group in sorted({home[item] for item, _ in pairs}):
+        files[group + ".css"], files[group + ".js.txt"] = have.get(("css", group), ""), have.get(("js", group), "")
     for name, body in files.items():
         uixlib.write_text(project.path(*FOLDER.split("/"), name), body)
-    return ["wrote %s/%s" % (FOLDER, n) for n in sorted(files)]
+    uixlib.write_json(project.path(*FOLDER.split("/"), "taken.json"),
+                      {"v": 1, "from": "the library of the UIX-Map plugin", "date": uixlib.today(), "parts": [{"item": i, "style": s} for i, s in pairs]})
+    return ["wrote %s/%s" % (FOLDER, n) for n in sorted(list(files) + ["taken.json"])]
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="library.py", description="Components of uixmap.com as a start for a look.")
+    parser = argparse.ArgumentParser(prog="library.py", description="Components of the library, as a start for a look.")
     commands = parser.add_subparsers(dest="command", required=True)
     one = commands.add_parser("list", help="the styles, what each one fits, and the components; or those that fit a word")
     one.add_argument("--group", metavar="ID")
     one.add_argument("--find", metavar="WORDS")
-    two = commands.add_parser("get", help="download the named components into look/library/")
+    two = commands.add_parser("get", help="copy the named components from the plugin into look/library/")
     two.add_argument("--parts", required=True, metavar="ITEM=STYLE,...", help="for example button-main=play,calendar=fine")
     two.add_argument("--project", metavar="DIR", help="folder of the project (default: this folder)")
     args = parser.parse_args(argv)
@@ -170,9 +107,9 @@ def main(argv=None):
             print("\n".join(show(names(), args.group, args.find)))
         else:
             project = uixlib.find_project(args.project)
-            print("\n".join(get(project, index(), [p for p in args.parts.split(",") if p.strip()])))
+            print("\n".join(get(project, names(), [p for p in args.parts.split(",") if p.strip()])))
             print("This is material, not a design: change it to fit the product before it goes on a board.")
-    except Away as err:
+    except Missing as err:
         print("%s\nGo on without it: references/look.md needs no library." % err, file=sys.stderr)
         return 4
     except (UsageError, uixlib.NoProject, uixlib.BadJson, OSError, ValueError, KeyError, TypeError) as err:

@@ -61,7 +61,7 @@ def privacy(links):
         ("Who we are", ["%s makes UIX-Map and runs uixmap.com. This page is about the plugin and this website. Last changed: %s." % (maker, CHANGED)]),
         ("The plugin", ["Its scripts and hooks collect nothing and send us nothing. It keeps its files in the design folder of your project and in one small settings file.",
                         "So that a plain yes is enough to approve a board, a hook keeps the messages you write in such a project in one file on your own computer, outside the project. It holds the last 200 entries at most, is never sent, and you can delete it with one command.",
-                        "One script can use the network, and only after your yes: it downloads the components you named from uixmap.com. The request holds only the name of the file.",
+                        "No script and no hook uses the network. The component library is in the plugin, so nothing is fetched from uixmap.com.",
                         "If you say yes, Claude puts the boards on one private claude.ai page, to open them on your phone. Only you see it until you share it.",
                         "Claude itself may open official pages, to check a library, a font or an icon set. What Claude reads goes to your model provider, as in any session, under the policy of that provider."]),
         ("This website", ["It has no accounts, no advertising and no analytics, and it sets no cookies. Fonts and pictures come from uixmap.com, and the site tells your browser to load nothing from any other company.",
@@ -72,14 +72,14 @@ def privacy(links):
         ("من نحن", ["تصنع شركة %s إضافة UIX-Map وتدير موقع uixmap.com. وهذه الصفحة عن الإضافة وعن هذا الموقع. آخر تغيير: <bdi>%s</bdi>." % (maker, CHANGED)]),
         ("الإضافة", ["برامجها لا تجمع شيئا ولا ترسل إلينا شيئا. وتحفظ ملفاتها في مجلد التصميم في مشروعك وفي ملف إعدادات صغير واحد.",
                      "ولتكفي كلمة موافقة بسيطة لاعتماد اللوحة، يحفظ برنامج منها رسائلك التي تكتبها في هذا المشروع في ملف واحد على جهازك، خارج المشروع. فيه آخر 200 سطر على الأكثر، ولا يُرسل أبدا، وتحذفه بأمر واحد.",
-                     "يستطيع برنامج واحد استخدام الشبكة، بعد موافقتك فقط: ينزّل العناصر التي سميتها من uixmap.com. ولا يحمل الطلب إلا اسم الملف.",
+                     "ولا يستخدم أي برنامج منها الشبكة. مكتبة العناصر داخل الإضافة نفسها، فلا يُجلب شيء من uixmap.com.",
                      "وإن وافقت وضع Claude اللوحات على صفحة خاصة في claude.ai لتفتحها على هاتفك. ولا يراها غيرك حتى تشاركها أنت.",
                      "وقد يفتح Claude نفسه صفحات رسمية ليتحقق من مكتبة أو خط أو مجموعة أيقونات. وما يقرؤه يذهب إلى مزود النموذج كما في أي جلسة، وفق سياسة ذلك المزود."]),
         ("هذا الموقع", ["لا حسابات فيه ولا إعلانات ولا أدوات تحليل، ولا يضع ملفات تعريف الارتباط. الخطوط والصور تأتي من uixmap.com، ويطلب الموقع من متصفحك ألا يحمّل شيئا من أي شركة أخرى.",
                         "تُحفظ لغتك ومظهرك وشكلك والأجزاء التي اخترتها في متصفحك أنت ليتذكرها الموقع، ولا تُرسل أبدا. امسح بيانات الموقع لتزيلها.",
                         "تستضيف Cloudflare الموقع، وتعالج بيانات تقنية مثل عناوين IP لتوصله وتحميه، وفق سياسة الخصوصية الخاصة بها."]),
         ("أسئلة", ["افتح موضوعا على %s. وما يُكتب هناك يراه الجميع، فلا تكتب شيئا خاصا." % issues])])
-    return page(links, "/privacy/", "Privacy", "What the UIX-Map plugin and uixmap.com do with data: nothing is collected, and one script can use the network only after your yes.", '<div class="text">%s</div>' % (en + ar))
+    return page(links, "/privacy/", "Privacy", "What the UIX-Map plugin and uixmap.com do with data: nothing is collected, and its scripts do not use the network.", '<div class="text">%s</div>' % (en + ar))
 
 
 def terms(links):

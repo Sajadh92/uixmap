@@ -1,4 +1,9 @@
 [
+ {"version": "0.2.1", "date": "2027-01-02", "title": ["The library comes with the plugin", "المكتبة تأتي مع الإضافة"],
+  "parts": [{"list": [
+     ["All 513 components in 22 styles are in the plugin now. Claude no longer fetches them from this site, so they also work without a network.", "كل العناصر الـ513 بأشكالها الـ22 صارت داخل الإضافة. لم يعد Claude يجلبها من هذا الموقع، فتعمل من دون شبكة أيضا."],
+     ["No script of the plugin uses the network, and Claude never installs anything for you: you add another plugin or the reference of DynamicWhere.ex yourself.", "لا يستخدم أي برنامج في الإضافة الشبكة، ولا يثبّت Claude شيئا بدلا منك: أنت تضيف أي إضافة أخرى أو مرجع DynamicWhere.ex بنفسك."],
+     ["Projects of 0.2.0 need no upgrade: the part that builds the boards is the same.", "لا تحتاج مشاريع 0.2.0 إلى ترقية: الجزء الذي يبني اللوحات هو نفسه."]]}]},
  {"version": "0.2.0", "date": "2027-01-02",
   "title": ["Bring what you have, and see every board judged by its picture", "اجلب ما عندك، وكل لوحة يُحكم عليها من صورتها"],
   "parts": [

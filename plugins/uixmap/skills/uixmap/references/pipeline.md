@@ -164,7 +164,7 @@ What it means:
 
 | Missing | What happens |
 |---|---|
-| Python | Stop. Explain how to install it. There is no other way in this version |
+| Python | Stop. Say that Python 3.9 or newer is needed, from python.org or their system. There is no other way in this version |
 | abofles | The plugin's twelve agents do all the work. Lost: choosing a model for each task, special reviewers, a cost receipt. The result file is the same |
 | Better Design | The plugin's own method and checks are enough. Lost: outside design system examples and outside checks. The result file is the same, with the line "not checked" |
 | Browser tool | The reviewer reads the board's code and does not see it drawn. The board says "nobody has recorded a check yet" until a person looks at this build and the check is saved |
