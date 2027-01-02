@@ -113,7 +113,7 @@
     if (t.matches('main a')) { e.preventDefault(); const to = t.getAttribute('href').slice(1); if (to) document.getElementById(to)?.focus(); }
     else if (d.wear) set('style', d.wear); else if (d.pick) { const [i, s] = d.pick.split(':'); const m = { ...S.mix }; if (m[i] === s) delete m[i]; else m[i] = s; set('mix', m); }
     else if ('clear' in d) set('mix', {}); else if ('openFind' in d) find(true); else if (d.go) { const box = t.closest('details'); if (box) box.open = false; const to = document.getElementById(d.go); to.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }); to.focus({ preventScroll: true }); }
-    else if ('modeSwitch' in d) set('mode', S.mode === 'dark' ? 'light' : 'dark'); else if ('langSwitch' in d) set('lang', S.lang === 'ar' ? 'en' : 'ar');
+    else if ('modeSwitch' in d) TURN(t, () => set('mode', S.mode === 'dark' ? 'light' : 'dark')); else if ('langSwitch' in d) set('lang', S.lang === 'ar' ? 'en' : 'ar');
     else if ('menu' in d) { const open = app.querySelector('.g-side').classList.toggle('is-open'); t.setAttribute('aria-expanded', open); app.querySelector('.g-top').classList.toggle('is-over', open); }
     else if (e.target === t || e.target.closest('a.item')) find(false); });
   addEventListener('change', e => { if (!e.target.matches('[data-style-select]')) return; if (location.hash.startsWith('#/style/')) location.hash = '#/style/' + e.target.value; else set('style', e.target.value); });

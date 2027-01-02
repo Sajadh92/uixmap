@@ -35,6 +35,7 @@ class Pages(unittest.TestCase):
             self.assertNotIn("%s", text)
             self.assertFalse(re.findall(r"<script[^>]*src=|<style[^>]*>@import|https?://[^\"' ]+\.(?:js|css|woff2?)\b", text))   # nothing from elsewhere
             self.assertIn("</footer>", text)
+            self.assertIn("window.TURN", text.split("<body>")[0])   # the theme turns on every page
 
     def test_the_sheets_are_there_in_both_languages(self):
         for name in sheets.PAGES:

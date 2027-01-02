@@ -28,3 +28,5 @@ main{overflow-x:clip}
 /* an article: privacy, terms, and the list of the library */
 .text{inline-size:min(100% - 40px,860px);margin-inline:auto;padding-block:32px 0}.text h1{margin-block-end:12px;font-size:clamp(32px,6vw,48px)}.text h2{margin:44px 0 8px;font-size:26px}.text p,.text dd{color:var(--ink-2)}.text p+p{margin-block-start:12px}.text a{color:var(--accent-text);text-underline-offset:.25em}
 .text article+article{margin-block-start:64px;padding-block-start:40px;border-block-start:2px solid var(--line)}.text dt{margin-block-start:14px;font-weight:700}.text dt a{margin-inline-end:10px}.text dt span{font-weight:400;color:var(--ink-2)}.text nav ul{display:flex;flex-wrap:wrap;gap:4px 18px;margin-block-start:16px}.text nav a{display:inline-block;padding-block:6px}
+/* the button of the theme shows the one it leads to */
+.mode>.ico+.ico,[data-mode=dark] .mode>.ico:first-child{display:none}[data-mode=dark] .mode>.ico+.ico{display:inline-grid}

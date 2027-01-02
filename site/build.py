@@ -172,7 +172,7 @@ def main():
     js = "\n".join([read(LIB / "library.js")] + [";(()=>{%s\n})();" % g["js"] for g in parts if g["js"]])
     logo = '[data-style]{--mark:url("%s")}[data-style=home]{--logo:url("%s")}' % (picture("mark.webp", "webp"), picture("logo.webp", "webp"))
     home = scoped({"id": "home", "css": read(ROOT / "app/home.css")})
-    for mark, value in (("/*FAVICON*/", picture("favicon.png", "png")), ("/*HOME_CSS*/", home), ("/*PAPER_CSS*/", "@layer parts{%s}" % read(ROOT / "app/paper.css")), ("/*PAPER_JS*/", read(ROOT / "app/paper.js")), ("/*HOME_JS*/", read(ROOT / "app/home.js")), ("/*APP_CSS*/", read(ROOT / "app/app.css") + logo), ("/*LIB_CSS*/", css), ("/*DATA*/", "window.UIXMAP=" + json.dumps(data, ensure_ascii=False).replace("</", "<\\/")),
+    for mark, value in (("/*FAVICON*/", picture("favicon.png", "png")), ("/*HOME_CSS*/", home), ("/*PAPER_CSS*/", "@layer parts{%s}" % read(ROOT / "app/paper.css")), ("/*PAPER_JS*/", read(ROOT / "app/turn.js") + read(ROOT / "app/paper.js")), ("/*HOME_JS*/", read(ROOT / "app/home.js")), ("/*APP_CSS*/", read(ROOT / "app/app.css") + logo), ("/*LIB_CSS*/", css), ("/*DATA*/", "window.UIXMAP=" + json.dumps(data, ensure_ascii=False).replace("</", "<\\/")),
                         ("/*LIB_JS*/", js.replace("</script", "<\\/script")), ("/*APP_JS*/", read(ROOT / "app/app.js"))):
         page = page.replace(mark, value)
     (OUT / "index.html").write_text(page, encoding="utf-8")

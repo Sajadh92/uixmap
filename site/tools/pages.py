@@ -19,10 +19,10 @@ def style(more=()):
 
 
 # What the visitor chose on the home page holds here too: the theme is set before the page is drawn, and a language that is pressed is kept.
-EARLY = """(()=>{const keep=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('uixmap.'+k));localStorage.setItem('uixmap.'+k,JSON.stringify(v))}catch{return null}},root=document.documentElement;
+EARLY = (ROOT / "site/app/turn.js").read_text(encoding="utf-8") + """(()=>{const keep=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('uixmap.'+k));localStorage.setItem('uixmap.'+k,JSON.stringify(v))}catch{return null}},root=document.documentElement;
 root.dataset.mode=keep('mode')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
 addEventListener('click',e=>{const t=e.target.closest?.('.lang,.mode');if(!t){const b=document.querySelector('.nav-box[open]');if(b&&!b.contains(e.target))b.open=false;return}
-if(t.matches('.lang'))keep('lang',t.lang);else{root.dataset.mode=root.dataset.mode==='dark'?'light':'dark';keep('mode',root.dataset.mode)}});
+if(t.matches('.lang'))keep('lang',t.lang);else TURN(t,()=>{root.dataset.mode=root.dataset.mode==='dark'?'light':'dark';keep('mode',root.dataset.mode)})});
 addEventListener('keydown',e=>{const b=document.querySelector('.nav-box[open]');if(e.key==='Escape'&&b){b.open=false;b.firstElementChild.focus()}})})()"""
 NAV = [("/rules/", "Rules", "القواعد"), ("/reference/", "A whole project", "مشروع كامل"), ("/#/library", "Library", "المكتبة"), ("/changes/", "What is new", "ما الجديد")]
 
@@ -40,10 +40,10 @@ def page(links, path, title, about, body, lang="en", both=False, scripts=(), sty
 <meta name="description" content="%(about)s"><link rel="canonical" href="%(url)s">%(twins)s<meta property="og:type" content="website"><meta property="og:site_name" content="UIX-Map"><meta property="og:title" content="%(title)s | UIX-Map"><meta property="og:description" content="%(about)s"><meta property="og:url" content="%(url)s"><meta property="og:image" content="%(site)s/og.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="640"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="/icon.png"><link rel="stylesheet" href="/fonts/home.css"><script>%(early)s</script><style>%(style)s</style></head>
 <body><header class="top"><div class="in"><a class="logo" href="/"><img src="/mark.webp" width="42" height="42" alt=""><span dir="ltr">UIX-Map</span></a><details class="nav-box"><summary class="tool" aria-label="%(menu)s">%(menu_i)s</summary><nav class="nav" aria-label="%(main)s">%(nav)s</nav></details>
-<button type="button" class="tool mode" aria-label="%(theme)s">%(moon)s</button>%(switch)s</div></header>
+<button type="button" class="tool mode" aria-label="%(theme)s">%(moon)s%(sun)s</button>%(switch)s</div></header>
 <main>%(body)s</main><footer class="end"><div class="in"><span lang="en" dir="ltr">Powered by <a href="https://jamkhana.com">Jamkhana LLC</a></span>%(foot)s</div></footer>%(code)s</body></html>
 """ % {"lang": lang, "dir": "rtl" if lang == "ar" else "ltr", "title": esc(title), "about": esc(about), "url": url, "site": links["site"], "style": style(styles), "body": re.sub(r"UIX-Map(?![^<]*>)", "UIX-\u2060Map", body), "early": EARLY, "nav": nav, "main": w("Main", "الرئيسية"), "menu": w("Menu", "القائمة"), "theme": w("Light or dark", "فاتح أو داكن"),
-       "menu_i": sheets.icon("menu"), "moon": sheets.icon("moon"), "code": "".join("<script>%s</script>" % c.replace("</script", "<\\/script") for c in code),
+       "menu_i": sheets.icon("menu"), "moon": sheets.icon("moon"), "sun": sheets.icon("sun"), "code": "".join("<script>%s</script>" % c.replace("</script", "<\\/script") for c in code),
        "twins": "".join('<link rel="alternate" hreflang="%s" href="%s%s%s">' % (h, links["site"], "/ar" if h == "ar" else "", path) for h in ("en", "ar", "x-default")) if both else "",
        "switch": '<a class="tool lang" lang="%s" hreflang="%s" href="%s%s">%s</a>' % (other, other, "/ar" if other == "ar" else "", path, "العربية" if other == "ar" else "English") if both else "",
        "foot": "".join('<a href="%s">%s</a>' % (esc(u), esc(t)) for u, t in foot)}
