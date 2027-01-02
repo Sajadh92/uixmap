@@ -119,7 +119,7 @@ def changes(lang):
         "".join('<a href="#new-%d"><b class="num" aria-hidden="true">%d</b><span>%s</span></a>' % (n + 1, n + 1, say(p["name"])) for n, p in enumerate(tops)))
     for k, v in enumerate(found):
         inner = "".join('<section%s>%s<ul>%s</ul></section>' % (' id="new-%d"' % (n + 1) if not k else "", "<h3>%s</h3>" % say(p["name"]) if p.get("name") else "", "".join("<li>%s</li>" % say(x) for x in p["list"])) for n, p in enumerate(v["parts"]))
-        body += '<article class="in version%s" id="v%s"><header><p class="num" dir="ltr">%s</p>%s</header><div><h2>%s</h2>%s</div></article>' % ("" if k else " now", v["version"], v["version"], when(v), say(v["title"]), '<div class="parts">%s</div>' % inner)
+        body += '<article class="in version%s" id="v%s"><header><p class="num" dir="ltr">%s</p>%s</header><div><h2>%s</h2>%s</div></article>' % ("" if k else " now", v["version"], v["version"], when(v), say(v["title"]), '<div class="parts">%s</div>%s' % (inner, "" if k else '<a class="btn btn-line" href="%s/upgrade/">%s</a>' % ("/ar" if lang == "ar" else "", w("Boards of 0.1? See what happens to them", "عندك لوحات من 0.1؟ شاهد ما يحدث لها"))))
     return w("What is new", "ما الجديد"), w("What changed in each version of UIX-Map, from the first one to today.", "ما تغير في كل نسخة من UIX-Map، من الأولى إلى اليوم."), body, ["paper.js"], ["changes.css"]
 
 
@@ -159,4 +159,17 @@ def reference(lang):
     return w("One whole project", "مشروع كامل"), w("An invented hospital that UIX-Map designed from the first question to the last board: open every board, or look at a picture of each kind.", "مستشفى مخترع صممته UIX-Map من أول سؤال إلى آخر لوحة: افتح كل لوحة، أو انظر إلى صورة من كل نوع."), body, ["paper.js"], ["changes.css"]
 
 
-PAGES = {"rules": rules, "reference": reference, "changes": changes}
+def upgrade(lang):
+    """For who has boards of the version before: what the step to this one does with them. The facts stand in plugins/uixmap/migrations."""
+    t, at = read(APP / "upgrade.json"), LANGS.index(lang)
+    say, own = lambda both: esc(both[at]), "/ar" if lang == "ar" else ""
+    items = lambda list: "".join("<li>%s</li>" % say(x) for x in list)
+    body = '<section class="in open"><h1>%s</h1><p>%s</p><div class="row"><a class="btn btn-line" href="%s/changes/">%s</a></div></section>' % (say(t["title"]), say(t["lead"]), own, "What is new in 0.2" if lang == "en" else "ما الجديد في 0.2")
+    body += '<div class="in"><ol class="paper tops" data-run="%s" data-depth="24">%s</ol></div>' % (" ".join(RUN[1:]), "".join('<li><b class="num" aria-hidden="true">%d</b><span>%s</span><small>%s</small></li>' % (n + 1, say(a), say(b)) for n, (a, b) in enumerate(t["steps"])))
+    body += '<section class="in part"><h2>%s</h2><div class="three">%s</div></section>' % (say(t["work"]), "".join('<section><h3>%s%s</h3><ul>%s</ul></section>' % (icon(i), say(g["name"]), items(g["list"])) for i, g in zip(("lock", "refresh-cw", "circle-check"), t["groups"])))
+    body += '<section class="in part"><h2>%s</h2><dl class="say">%s</dl></section>' % (say(t["choose"]), "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (say(a["say"]), say(a["then"])) for a in t["answers"]))
+    body += '<section class="in part asked"><div><h2>%s</h2><p>%s</p></div><ul>%s</ul></section>' % (say(t["asked"]), say(t["later"]), items(t["questions"]))
+    return t["title"][at], t["about"][at], body, ["paper.js"], ["changes.css"]
+
+
+PAGES = {"rules": rules, "reference": reference, "changes": changes, "upgrade": upgrade}
