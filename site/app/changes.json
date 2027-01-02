@@ -15,7 +15,8 @@
    {"name": ["Checked before you see it", "تُفحص قبل أن تراها"], "list": [
      ["A reviewer looks at real pictures of each board, in both languages and both themes, finds what is wrong and has it corrected. You choose how many rounds it may take.", "ينظر مراجع إلى صور حقيقية لكل لوحة، باللغتين وبالمظهرين، ويجد الخطأ ويُصحَّح. وأنت تختار عدد الجولات."],
      ["Claude lays each board beside one of a whole finished project, RiverCare, which ships with the plugin and can be opened on this site.", "يضع Claude كل لوحة بجانب لوحة من مشروع كامل اسمه RiverCare، يأتي مع الإضافة ويمكن فتحه على هذا الموقع."],
-     ["Every width of a board and of its design is measured, not only the usual sizes: text over text, empty sides, rows that break, controls under a bar.", "يُقاس كل عرض للوحة ولتصميمها، لا المقاسات المعتادة فقط: نص فوق نص، وجهات فارغة، وصفوف تنكسر، وأزرار تحت شريط."]]},
+     ["Every width of a board and of its design is measured, not only the usual sizes: text over text, empty sides, rows that break, controls under a bar.", "يُقاس كل عرض للوحة ولتصميمها، لا المقاسات المعتادة فقط: نص فوق نص، وجهات فارغة، وصفوف تنكسر، وأزرار تحت شريط."],
+     ["A look can carry an artistic idea, such as a pencil ring or a folded map. An art reviewer follows it through every part, size, theme and direction.", "يمكن للشكل أن يحمل فكرة فنية، مثل دائرة قلم أو خريطة مطوية. ويتبعها مراجع للفن في كل جزء ومقاس ومظهر واتجاه."]]},
    {"name": ["Deciding is easier", "القرار أسهل"], "list": [
      ["A plain yes is enough to approve, and one command takes the last yes back. A yes with a wish in it is not counted as a yes.", "تكفي كلمة موافقة بسيطة، ويلغي أمر واحد آخر موافقة. والموافقة التي معها طلب لا تُحسب موافقة."],
      ["The questions come on one page with a real proposal for each, and styles are chosen by picture. A mix is drawn before you choose it.", "تأتي الأسئلة في صفحة واحدة مع اقتراح حقيقي لكل سؤال، وتُختار الأشكال بالصورة. ويُرسم المزيج قبل أن تختاره."],
