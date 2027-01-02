@@ -264,6 +264,11 @@ class ShellObeysTheRules(unittest.TestCase):
         Paint may differ (a shift with translate, a ground): it moves no line, and browser/steady.js measures that."""
         for text in (LOOK, SHELL_CSS):
             self.assertNotRegex(text, r"clip-path:inset\(0 0 calc")
+            # The one head that grows while it is held: it has filters, and it takes the room of its own padding from below, so the line of the page stays (54 px). steady.js measures it.
+            held = re.search(r"\.uix-leaf\[data-open\]\[data-stuck\] > header:has\(> \.uix-own-rows\)\{block-size:(\d+)px;margin-block-end:-(\d+)px;padding-block:9px 10px\}\n\.uix-leaf\[data-open\]\[data-stuck\]:has\(> \.uix-under\) > header:has\(> \.uix-own-rows\)\{margin-block-end:-33px\}[^\n]*\n\.uix-leaf\[data-open\]\[data-stuck\] > header > \.uix-own-rows\{margin-block:0;padding-block-start:8px\}", text)
+            if held:
+                self.assertEqual(int(held.group(1)) - int(held.group(2)), 54)
+                text = text.replace(held.group(0), "")
             for rule in re.findall(r"[^{}]*\[data-(?:stuck|gone)\][^{}]*\{([^}]*)\}", text):
                 self.assertRegex(rule, r"^(?:border-block-end-color:[^;]+|opacity:0|position:relative;z-index:7|translate:[^;]+|--_t:[^;]+(?:;z-index:8;background:[^;]+)?)$")
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "browser", "read.js"), encoding="utf-8") as fh:

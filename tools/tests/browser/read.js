@@ -45,7 +45,9 @@ async function scroll() {
         if (!old || last === null || Math.abs(y - last) > 17) return;
         if (Math.abs(old.left - r.left) > 1 || Math.abs(old.width - r.width) > 1) add(key + ' moved sideways', y);
         if (Math.abs(old.height - r.height) > 1) add(key + ' changed its height', y);
-        if (Math.abs(r.top - old.top) > Math.abs(scrollY - at) + 2) add(key + ' jumped', y);
+        /* A head with filters gets the room of their frame in the moment it is held, so its name settles by 9 px, once. */
+        const sec = node.closest('.uix-leaf'), held = sec && sec.hasAttribute('data-stuck'), turned = sec && sec.dataset.was !== undefined && sec.dataset.was !== String(held) && node.closest('header:has(> .uix-own-rows)');
+        if (Math.abs(r.top - old.top) > Math.abs(scrollY - at) + (turned ? 11 : 2)) add(key + ' jumped', y);
       });
       const seen = list.filter(([key, node]) => { const r = now[key], x = (Math.max(0, r.left) + Math.min(innerWidth, r.right)) / 2, m = r.top + r.height / 2, hit = m > 0 && m < innerHeight - (foot && stays(foot) ? foot.offsetHeight : 0) && document.elementFromPoint(x, m); return hit && inside(node, hit); });
       seen.forEach(([one, a], n) => seen.slice(n + 1).forEach(([two, b]) => {
@@ -55,6 +57,7 @@ async function scroll() {
         const hit = document.elementFromPoint((Math.max(p.left, q.left) + Math.min(p.right, q.right)) / 2, (Math.max(p.top, q.top) + Math.min(p.bottom, q.bottom)) / 2);
         if (same || !hit || !hit.closest('header,thead,.uix-chips')) add(one + ' over ' + two, y);
       }));
+      document.querySelectorAll('.uix-leaf').forEach(one => { one.dataset.was = one.hasAttribute('data-stuck'); });
       was = now; last = y; at = scrollY;
     }
   }

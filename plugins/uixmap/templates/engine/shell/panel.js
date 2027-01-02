@@ -87,7 +87,7 @@
   /* A group is one box and never splits. Its name and what is approved in it stand in the border, as in the groups of the header. */
   function section(group, all) {
     var whole = all.filter(function (one) { return one.id === group.id; })[0].boards, need = asked(whole), done = need.filter(function (one) { return status(one) === 'approved'; }).length;
-    return el('section', { 'data-part': group.part }, [el('h3', {}, [el('span', { dir: 'auto', title: group.title, text: group.title }), el('small', { title: w('approved', { n: done, m: need.length }) }, [el('bdi', { dir: 'ltr', 'aria-hidden': 'true', text: done + '/' + need.length }), el('span', { class: 'uix-vh', text: w('approved', { n: done, m: need.length }) })])]),
+    return el('section', { 'data-part': group.part }, [el('h3', {}, [el('span', { dir: 'auto', title: group.title, text: group.title }), !need.length ? null : el('small', { title: w('approved', { n: done, m: need.length }) }, [icon('check'), el('bdi', { dir: 'ltr', 'aria-hidden': 'true', text: done + '/' + need.length }), el('span', { class: 'uix-vh', text: w('approved', { n: done, m: need.length }) })])]),
       el('div', {}, group.boards.map(row))]);
   }
   /* The boxes fill the columns in their order, and the columns are as short as they can be. */

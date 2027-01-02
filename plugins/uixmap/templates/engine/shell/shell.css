@@ -131,6 +131,8 @@
 .uix-cols h3{position:absolute;inset-block-start:0;inset-inline-start:9px;display:flex;gap:5px;align-items:baseline;max-inline-size:calc(100% - 18px);margin:0;padding:0 5px;transform:translateY(-50%);background:var(--wb-card);color:var(--_t);font-size:13.5px;font-weight:650;line-height:20px;white-space:nowrap}
 .uix-cols h3 > span{overflow:hidden;text-overflow:ellipsis}
 .uix-cols h3 small{flex:none;color:var(--wb-muted);font-size:12px;font-weight:400}
+.uix-cols h3 small .uix-ic{inline-size:11px;block-size:11px;margin-inline-end:3px;stroke-width:3;color:#15803d;vertical-align:-1px}
+:root[data-ui="dark"] .uix-cols h3 small .uix-ic{color:#7fdcaa}
 .uix-tail{white-space:nowrap}
 .uix-host .uix-row{display:grid;grid-template-columns:27px minmax(0,1fr);gap:0 8px;align-content:center;align-items:center;min-block-size:36px;padding:3px 5px;position:relative;border-radius:9px;color:var(--wb-fg);text-decoration:none}
 .uix-row > .uix-ring{grid-row:span 2}
@@ -151,7 +153,8 @@ div.uix-row > b{color:var(--wb-muted);font-weight:450}
 .uix-set{position:fixed;z-index:60;inset-block:0;right:0;display:flex;flex-direction:column;inline-size:min(400px,100vw);overflow-y:auto;overscroll-behavior:contain;visibility:hidden;border-inline:1px solid var(--wb-line);background:var(--wb-bg);box-shadow:0 0 50px var(--wb-shadow);transform:translateX(105%);transition:transform 220ms ease,visibility 220ms}
 /* A panel comes from the side where its button stands. look.from() writes the side. */
 .uix-set[data-from="left"]{right:auto;left:0;transform:translateX(-105%)}
-.uix-set[data-on]{visibility:visible;transform:none}
+/* The page behind it goes into the shade, still clear enough to see what a setting does. */
+.uix-set[data-on]{visibility:visible;transform:none;box-shadow:0 0 50px var(--wb-shadow),0 0 0 100vmax #120b3633}
 .uix-set > header{position:sticky;inset-block-start:0;z-index:4;display:grid;grid-template-columns:minmax(0,1fr) 40px;align-items:center;padding:16px 20px 12px;border-block-end:1px solid var(--wb-line);background:var(--wb-bg)}
 .uix-set h2{margin:0;font-size:20px;font-weight:700}
 .uix-set h3{margin:0 0 10px;font-size:16.5px;font-weight:650}

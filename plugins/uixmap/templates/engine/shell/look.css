@@ -231,6 +231,7 @@ h2 .uix-at:not(:empty)::before{margin-inline-start:8px}
 .uix-leaf:has(> header:hover,> .uix-under:hover):not([data-stuck]) > header:has(> .uix-own-rows){--_t:color-mix(in srgb,var(--wb-link) 8%,var(--wb-bg))}
 /* Held under the header, the line has room for the whole frame of a filter with its name, the same above and below (BD58). It lies over the page by that much and pushes nothing. */
 .uix-leaf[data-open][data-stuck] > header:has(> .uix-own-rows){block-size:77px;margin-block-end:-23px;padding-block:9px 10px}
+.uix-leaf[data-open][data-stuck]:has(> .uix-under) > header:has(> .uix-own-rows){margin-block-end:-33px}      /* the sentence below has 10 of its own, and two margins count once */
 .uix-leaf[data-open][data-stuck] > header > .uix-own-rows{margin-block:0;padding-block-start:8px}
 .uix-leaf > header > .uix-own-rows:has(> :nth-child(2)){max-inline-size:50%}
 .uix-leaf:has(> header > .uix-own-rows > :nth-child(2)) > .uix-under > [dir]{padding-inline-end:50%}
