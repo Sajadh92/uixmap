@@ -21,7 +21,7 @@
   --ok:#74e8a0;--ok-soft:#12502f;--warn:#ffd873;--warn-soft:#574008;--bad:#ff9aa6;--bad-ink:#3a0510;--bad-soft:#661a30;--info:#9fd2ff;--info-soft:#184a80;
   --focus:#ffcb1a;--scrim:rgb(6 10 30/.72);--art-1:#8a66ff;--art-2:#ff8a45;--art-3:#36c884;--art-4:#4838b6;--art-5:#ffdc6b;
   --sh-1:0 5px 0 #2a3a78;--sh-2:0 7px 0 #060b20;--sh-3:0 12px 0 #040817;
-  --sun-soft:#4d431f;--go:#2aa562;--lip:#0a1130;--lip-main:#6c49d1;--slot:#0f1a40;--sky:#2c5fc4;--sky-ink:#fff}
+  --sun-soft:#4d431f;--go:#2aa562;--lip:#40539a;--lip-main:#6c49d1;--slot:#0f1a40;--sky:#2c5fc4;--sky-ink:#fff}
 
 /* words */
 [data-style=play] :is(.h1,.h2){letter-spacing:0;line-height:1.22}
@@ -142,4 +142,8 @@
 /* the scroll bar: a plastic pill with a lip */
 [data-style=play]{--sb:18px;--sb-bed:var(--track);--sb-ink:var(--accent);--sb-hot:var(--second);--sb-gap:3px;--sb-in:inset 0 -7px 0 -1px rgb(0 0 0/.24)}
 [data-style=play][data-mode=dark] .item:is([aria-selected=true],.is-on) .ico{color:var(--sun-ink)}
+/* The idea, carried through to the parts where it was missing or cut. */
+[data-style=play] .cho-pic:not(:has(:checked)){box-shadow:0 4px 0 var(--line)}
+[data-style=play] .nav-pages [aria-current]{box-shadow:0 3px 0 var(--lip-main)}
+[data-style=play] .nav-bottom>[aria-current] .nav-pill{box-shadow:0 3px 0 var(--sun-lip)}
 }

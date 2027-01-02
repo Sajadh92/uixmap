@@ -249,6 +249,19 @@ class Gates(Case):
         self.add_review("uixmap-style-reviewer", findings=["- high | family | the menu has other corners | seen/a.png:1 | fix: use 12 px"], verdict="fail")
         self.assertEqual(self.result(1)["result"], "fail")
 
+    def test_ideas_of_the_look_ask_for_the_art_reviewer(self):
+        art = self.path("look/art.json")
+        self.add_review()
+        self.result(0)
+        uixlib.write_json(art, {"v": 1, "quiet": "People read it in a hurry."})
+        self.result(0)
+        uixlib.write_json(art, {"v": 1, "ideas": [{"id": "ring"}]})
+        self.assertTrue([one for one in self.result(1)["why"] if "uixmap-art-reviewer" in one])
+        self.add_review("uixmap-art-reviewer", findings=["- high | art | (ring) [shared] the ring is cut at the corner | seen/a.png:1 | fix: one line all around"], verdict="fail")
+        self.assertEqual(self.result(1)["result"], "fail")
+        self.add_review("uixmap-art-reviewer")
+        self.result(0)
+
     def test_a_voice_card_asks_for_a_reviewer_of_the_words(self):
         self.add_review()
         self.assertEqual(self.result(0)["result"], "pass")

@@ -110,17 +110,18 @@
       if (ratio >= 2 && Math.max.apply(null, sizes) > 12) out.push(line(w('ratio', { n: ratio.toFixed(1) })));
       return out.length ? el('div', { class: 'uix-stack' }, out) : '';
     };
+    /* A column of notes is worth its room when a third of the rows have one. Else a note stands under the place of its text. */
     var draw = function () {
       var now = chosen(), keys = {}, some = now.langs, stack = some.length > 3;
       now.boards.forEach(function (one) { one.rows.forEach(function (row) { keys[row.key] = true; }); });
-      var list = rows.filter(function (row) { return keys[row.key] || whole && !boardsOn.length; }), noted = list.some(function (row) { return notes(row, some); });
+      var list = rows.filter(function (row) { return keys[row.key] || whole && !boardsOn.length; }), told = list.filter(function (row) { return notes(row, some); }).length, noted = told * 3 >= list.length && told > 0;
       var heads = [w('code')].concat(stack ? [w('texts')] : some.map(function (lang) { return lang.label; }), [w('where')], noted ? [w('notes')] : []);
       var holes = 0, long = 0, left = list.filter(function (row) { return !keys[row.key]; }).length;
       list.forEach(function (row) { some.forEach(function (lang) { if (!row.values[lang.id]) holes += 1; }); long += tooLong(row, some).length; });
       var box = tools.table(w('texts'), heads, list.map(function (row) {
         var first = el('div', { class: 'uix-stack' }, [el('b', { class: 'uix-num', dir: 'ltr', text: row.code }), tools.code(row.key)]);
         var said = stack ? [el('dl', { class: 'uix-tongues' }, some.map(function (lang) { return el('div', {}, [el('dt', { text: lang.label }), el('dd', {}, [value(row, lang)])]); }))] : some.map(function (lang) { return value(row, lang); });
-        return [first].concat(said, [where(row)], noted ? [notes(row, some)] : []);
+        return [first].concat(said, [noted || !notes(row, some) ? where(row) : el('div', { class: 'uix-stack' }, [where(row), notes(row, some)])], noted ? [notes(row, some)] : []);
       }));
       box.classList.add('uix-texts');
       if (!stack) some.forEach(function (lang, at) { box.querySelectorAll('thead th')[at + 1].dir = lang.dir; });      /* the name of a language stands over its words */

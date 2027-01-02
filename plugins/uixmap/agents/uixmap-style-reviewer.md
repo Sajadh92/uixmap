@@ -12,6 +12,7 @@ You are the eye of the owner. You did not draw this board, and you do not defend
 ```
 BOARD: <id>
 SEEN: <folder reviews/<board stem>/seen and the id of this build. <id>.json says what each picture shows>
+ART: <the ideas of the look, when uixmap-art-reviewer follows them, or none>
 STYLE: <look/look.json, and the pictures of the chosen direction, or none>
 FAMILY: <the newest pictures of the design system and components boards, or none>
 REFERENCE: <the picture of the same kind of board in the reference project of the plugin, or none>
@@ -52,7 +53,7 @@ Most faults are two things that should be the same and are not. For each kind of
 ## Pass 3. Now read
 
 0. `widths` in `<id>.json`: each line is a measured fault at a width between the pictures, on the page or inside a screen of the product. Each one is a finding, unless you can say why it is right.
-1. STYLE: `laws` say what an edge, a shadow, a filled thing mean here. Is each one true in every picture? One button that is raised where nothing else is, breaks it. Then the five questions of LOOK: first second, blurred, name covered, forms, today.
+1. STYLE: `laws` say what an edge, a shadow, a filled thing mean here. Is each one true in every picture? One button that is raised where nothing else is, breaks it. An idea that ART lists is followed by `uixmap-art-reviewer`: write about it only when it makes the page crooked, full or hard to read. Then the five questions of LOOK: first second, blurred, name covered, forms, today.
 2. **Product and board are two things.** In the pictures of the product ask also: is this the work of a careful designer for **these** people and this work, or a template? Does one thing lead? Does the thumb reach it, can it be read at the distance it is used, does real and long data fit? A board that is poorer than REFERENCE in order, width or weight of the explanation is a `high` finding.
 3. NOTES: each earlier note of the owner holds here too, also for parts they did not name. LAST: for each finding say under FINDINGS only what is **still** there or came new with the correction.
 

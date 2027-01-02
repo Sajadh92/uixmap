@@ -627,13 +627,18 @@
       /* The filters of a section stand in the line of its title, never on it (BD58). */
       var head = row.closest('.uix-sec > header'), name = head && head.querySelector('h2 button,h2');
       if (name) { var a = name.getBoundingClientRect(), b = row.getBoundingClientRect(); if (a.left < b.right - 1 && b.left < a.right - 1) out.add('choice', row, 'stands on the title of its section'); }
+      /* Held under the header too: the frame with its name is whole, and has the same room above and below (BD58). */
+      if (head && head.parentElement.hasAttribute('data-stuck') && head.parentElement.hasAttribute('data-open')) {
+        var label = row.querySelector(':scope > em'), line = head.getBoundingClientRect(), up = (label || row).getBoundingClientRect().top - line.top, down = line.bottom - 2 - row.getBoundingClientRect().bottom;
+        if (up < 6 || down < 6 || Math.abs(up - down) > 4) out.add('head', row, 'held under the header it has ' + Math.round(up) + ' px above and ' + Math.round(down) + ' px below');
+      }
       if (all.length > 3 && !row.querySelector('.uix-way')) out.add('choice', row, 'no switch between one choice and several');
       if (Array.prototype.some.call(all, function (one) { return Math.abs(one.getBoundingClientRect().top - top) > 1; })) out.add('choice', row, 'the choices stand on more than one line');
       if (more && !row.querySelector('.uix-past:not([hidden])')) out.add('choice', row, 'choices are hidden and nothing says how many');
       /* What shows only after a choice keeps no room before it, and the row ends where its choices end (BD53). */
       var count = row.querySelector(':scope > p'), way = row.querySelector(':scope > .uix-way'), circle = row.querySelector('[data-past="after"]:not([hidden])');
       if (count && count.hasAttribute('data-off') && count.getBoundingClientRect().width) out.add('choice', count, 'keeps ' + Math.round(count.getBoundingClientRect().width) + ' px for something that is not shown');
-      if (way && way.getBoundingClientRect().width && Math.abs(run.scrollLeft) < 2 && !row.closest('header > .uix-own-rows,.uix-here')) {
+      if (way && way.getBoundingClientRect().width && Math.abs(run.scrollLeft) < 2) {
         var from = (circle || all[all.length - 1]).getBoundingClientRect(), to = (count && count.getBoundingClientRect().width ? count : way).getBoundingClientRect(), empty = Math.max(to.left - from.right, from.left - to.right);
         if (empty > 30) out.add('choice', row, Math.round(empty) + ' px stand empty before the end of the row');
       }

@@ -112,8 +112,8 @@
 .num-shown{font-size:52px;line-height:1.2}
 /* what is not lit still shows a little: the ghost of every 8 */
 .num-shown::before,.cal-count b::before,.ms-clock::before,.cd-number .h2>.num::before{content:"888,888,888"/"";position:absolute;inset-block-start:0;inset-inline-end:0;color:var(--gh);text-shadow:none;direction:ltr;white-space:nowrap;pointer-events:none}
-.num-shown::before{inset-block-start:4px;inset-inline-end:14px}.num-shown:dir(rtl)::before{inset-inline:14px auto}
-.cal-count b,.ms-clock,.cd-number .h2>.num{position:relative}.cal-count b::before{content:"88"/""}.ms-clock::before{content:"8:88"/"";inset:auto}.cd-number .h2{overflow:clip;text-align:end;font-size:52px;text-shadow:3px 3px 0 var(--gh)}.cd-number .h2:dir(rtl){text-align:start}.cd-number .h2:dir(rtl)>.num::before{inset-inline:0 auto}
+.num-shown::before{inset-block-start:4px;inset-inline-end:14px}.num-shown:dir(rtl)::before{inset:4px 14px auto auto}
+.cal-count b,.ms-clock,.cd-number .h2>.num{position:relative}.cal-count b::before{content:"88"/""}.ms-clock::before{content:"8:88"/"";inset:auto}.cd-number .h2{overflow:clip;text-align:end;font-size:52px;text-shadow:3px 3px 0 var(--gh)}.cd-number .h2:dir(rtl){text-align:start}.cd-number .h2:dir(rtl)>.num::before{inset:0 0 auto auto}
 .cal-count b{font-size:38px;font-weight:500;line-height:1;text-shadow:2px 2px 0 var(--gh)}.ms-clock{border:2px solid var(--frame);font-size:29px}
 /* prices and totals are read off a strip of glass */
 .cd-price,.sec-price,.tx-amount,.cd-big,.is-total,.ls-sum,.shp-end,.frm-total{border:2px solid var(--frame);border-radius:4px;padding:2px 10px!important;box-shadow:inset 0 3px 0 var(--gh)}
@@ -206,7 +206,7 @@
 .st-row>li+li::before,.st-way>li:not(:last-child)::before,.frm-steps>li+li::before{border-radius:0;background:repeating-linear-gradient(90deg,var(--line-strong) 0 4px,transparent 4px 8px)!important}.st-row>.is-done+li::before,.st-way>.is-done:not(:last-child)::before{background:repeating-linear-gradient(90deg,var(--on) 0 6px,transparent 6px 8px)!important}
 
 /* big blocks carry the marks of the unlit segments */
-.sec-call>.col,.mdl-hero,.sec-nums,.ld-open,.shp-points,.frm-side,.mdl-care,.sec-news,.nav-footer,.em-box{padding-block-end:46px;background-image:var(--math);background-position:0 calc(100% - 12px);background-repeat:repeat-x}
+.sec-call>.col,.mdl-hero,.sec-nums,.ld-open,.shp-points,.frm-side,.mdl-care,.sec-news,.nav-footer,.em-box{padding-block-end:46px;background-image:var(--math);background-position:0 calc(100% - 12px);background-repeat:round no-repeat}
 .sec-call,.cd-action,.mdl-hero,.sec-nums,.cd-ticket,.shp-points{border:3px solid var(--frame)}
 .cd-action,.sec-call,.shp-points,.frm-side,.cd-ticket{--accent:var(--g);--accent-ink:var(--p)}
 
@@ -230,4 +230,10 @@
 [data-style=calc] .cal-tiles button:disabled{border-style:dotted;background:none;color:var(--ink-3)}
 [data-style=calc] .cal-strip button{border-width:1px;padding-inline:0}[data-style=calc] .cal-strip span{font-size:11px;letter-spacing:0}[data-style=calc] .cal-strip [aria-checked=true]::before{display:none}
 [data-style=calc] .cal-day[aria-pressed=true]::before{inset-inline-start:1px}
+/* The idea, carried through to the parts where it was missing or cut. */
+[data-style=calc][data-mode=dark]{--math:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='18' shape-rendering='crispEdges'%3E%3Cpath fill='%23c9dcae' fill-opacity='.34' d='M12 1h4v6h6v4h-6v6h-4v-6H6V7h6zM37 7h16v4H37zM68 1h4v4h-4zM80 1h4v4h-4zM72 5h4v4h-4zM76 5h4v4h-4zM72 9h4v4h-4zM76 9h4v4h-4zM68 13h4v4h-4zM80 13h4v4h-4zM104 1h4v4h-4zM98 7h16v4H98zM104 13h4v4h-4z'/%3E%3C/svg%3E");}
+[data-style=calc][data-style=calc][data-style=calc] :is(.cal-day[aria-pressed=true],.nav-pages [aria-current],.num-seg [aria-pressed=true])::before{display:none}
+[data-style=calc][data-style=calc][data-style=calc] .cho-pic:has(:checked)::before{display:none}
+[data-style=calc] .btn[aria-pressed=true]:not(.btn--icon,.btn--ghost,.cd-like,.med-player .btn,.ppl-call .btn,.med-float .btn),[data-style=calc] .nav-bottom>[aria-current] .nav-pill{background:var(--on);color:var(--oi)}
+[data-style=calc] .badge--bad{background:#8c0f2b;color:#fff;border-color:#8c0f2b}[data-style=calc][data-mode=dark] .badge--bad{background:#f0a4ae;color:#3d0512;border-color:#f0a4ae}
 }

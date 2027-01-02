@@ -151,4 +151,6 @@
 [data-style=night]::-webkit-scrollbar-thumb:vertical,[data-style=night] ::-webkit-scrollbar-thumb:vertical{background-image:repeating-linear-gradient(0deg,var(--sunken) 0 2px,transparent 2px 9px)}[data-style=night]::-webkit-scrollbar-thumb:horizontal,[data-style=night] ::-webkit-scrollbar-thumb:horizontal{background-image:repeating-linear-gradient(90deg,var(--sunken) 0 2px,transparent 2px 9px)}
 [data-style=night] .med-player .btn[aria-pressed=true]:not([data-play]){background:var(--screen-ink);color:var(--screen)}
 [data-style=night][data-mode=dark] :is(.cd-stub .cd-code,.is-in){color:#06252c}
+/* The idea, carried through to the parts where it was missing or cut. */
+[data-style=night] .check{border-end-start-radius:7px}
 }

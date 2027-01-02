@@ -30,7 +30,7 @@
 /* the record itself: black vinyl, its grooves and one sheen across it; the cut-outs glow on it, and the records that play are pressed in blue */
 [data-style=vinyl][data-mode=dark]{
   --page:#0f0e14;--surface:#1c1a25;--raised:#272433;--sunken:#312d41;--ink:#f8f4ff;--ink-2:#cbc5de;--ink-3:#ada6c6;--line:#45405c;--line-strong:#938bb3;--track:#423d58;
-  --accent:#ffc640;--accent-ink:#1d1500;--accent-soft:#4b3b12;--accent-text:#ffd676;--second:#ff7a5c;--second-ink:#270600;
+  --accent:#ffc640;--accent-ink:#1d1500;--accent-soft:#614b0e;--accent-text:#ffd676;--second:#ff7a5c;--second-ink:#270600;
   --ok:#92e3a4;--ok-soft:#1b4a30;--warn:#ffbe85;--warn-soft:#573212;--bad:#ff9ab1;--bad-ink:#3b0414;--bad-soft:#601c36;--info:#a5c4ff;--info-soft:#22387c;
   --focus:#fff;--scrim:rgb(4 3 8/.74);--art-1:#4a66f5;--art-2:#ff7356;--art-3:#4db868;--art-4:#17142a;--art-5:#ffd05c;--screen:#08070c;--screen-ink:#f8f4ff;
   --cob:#2f4be0;--cor:#ff6d50;--gre:#46b264;--saf:#ffc640;--lil:#6f64a8;--crate:var(--lil);--stage:#1d2b86;--label:#ff6d50;--vin:#2239c0;--vin2:#6d86ff;--sheen:rgb(255 255 255/.55);--hole:#0f0e14;
@@ -204,4 +204,7 @@
 [data-style=vinyl]{--sb:17px;--sb-bed:var(--sunken);--sb-ink:var(--accent);--sb-hot:var(--second);--sb-gap:3px;--sb-r:9px 3px 10px 2px/26px 8px 34px 12px;--sb-tex:linear-gradient(94deg,#0000 68%,var(--cor) 69%)}
 [data-style=vinyl]::-webkit-scrollbar-thumb,[data-style=vinyl] ::-webkit-scrollbar-thumb{corner-shape:bevel}
 [data-style=vinyl]:not([data-mode=dark]) :is(.gal-view__prev,.gal-view__next){color:#17132f}
+/* The idea, carried through to the parts where it was missing or cut. */
+[data-style=vinyl] .tab-line>.tab:not([aria-selected=true]){--spine:var(--line-strong)}
+[data-style=vinyl] .bg-stamp{border:0;border-radius:3px 9px 4px 8px;corner-shape:bevel;background:var(--ok-soft)}
 }

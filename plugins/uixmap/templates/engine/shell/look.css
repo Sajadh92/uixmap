@@ -21,6 +21,11 @@
 .uix-ui [data-part="identity"]{--_a:#2b46e0;--_b:#5a22dc;--_t:var(--wb-identity)}
 .uix-ui [data-part="shared"]{--_a:#8a18ce;--_b:#b012a8;--_t:var(--wb-shared)}
 .uix-ui [data-part="pages"]{--_a:#c40f6f;--_b:#c23a08;--_t:var(--wb-pages)}
+/* On the dark page the same inks are a step deeper, so that the sheet does not glow before anything else. */
+:root[data-ui="dark"] .uix-ui [data-part="start"]{--_a:#0a618f;--_b:#0b4baf}
+:root[data-ui="dark"] .uix-ui [data-part="identity"]{--_a:#273dc5;--_b:#4f1fc2}
+:root[data-ui="dark"] .uix-ui [data-part="shared"]{--_a:#7816b5;--_b:#991194}
+:root[data-ui="dark"] .uix-ui [data-part="pages"]{--_a:#aa0f64;--_b:#a8330b}
 
 .uix-ui{margin:0;background:var(--wb-bg);color:var(--wb-fg);font:16px/1.65 "UIX Sans",system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;font-weight:400;
   accent-color:var(--wb-on);caret-color:var(--wb-focus);cursor:default}
@@ -60,12 +65,26 @@
 .uix-pb{stop-color:var(--_b)}
 .uix-pc{fill:var(--wb-card)}
 :root[data-ui="dark"] .uix-pc{fill:var(--wb-soft)}
-.uix-road{fill:none;stroke:#ffffff;stroke-width:7;opacity:.11}
+.uix-road{fill:none;stroke:#ffffff;stroke-width:12;opacity:.13}
+.uix-road[data-on="card"]{stroke:var(--_a);opacity:.09}
+:root[data-ui="dark"] .uix-road[data-on="card"]{stroke:#ffffff;opacity:.06}
 .uix-d0{stop-color:#000000;stop-opacity:.05}
 .uix-d1{stop-color:#000000;stop-opacity:.1}
 .uix-d2{stop-color:#000000;stop-opacity:.3}
 .uix-l1{stop-color:#ffffff;stop-opacity:.16}
 .uix-l2{stop-color:#ffffff;stop-opacity:0}
+/* A fold that goes through the words of the title is softer, and the side of the related board has the ink of the page as its shade. */
+.uix-d0e{stop-color:#000000;stop-opacity:.02}
+.uix-d1e{stop-color:#000000;stop-opacity:.02}
+.uix-d2e{stop-color:#000000;stop-opacity:.16}
+.uix-l1e{stop-color:#ffffff;stop-opacity:.07}
+.uix-d0k,.uix-d1k,.uix-l1k{stop-color:#2b2566;stop-opacity:.02}
+.uix-d2k{stop-color:#2b2566;stop-opacity:.12}
+.uix-bend{stroke:none}
+.uix-b0,.uix-b1{stop-color:#000000;stop-opacity:.2}
+.uix-b0{stop-opacity:0}
+.uix-b2,.uix-b3{stop-color:#ffffff;stop-opacity:.18}
+.uix-b3{stop-opacity:0}
 .uix-head h1,.uix-head p,.uix-head ul{margin:0;padding:0}
 .uix-ui{overflow-wrap:break-word}
 .uix-head h1{display:flex;align-items:flex-start;gap:12px;overflow-wrap:anywhere;font-size:30px;font-weight:700;line-height:1.25;text-wrap:balance}
@@ -81,7 +100,8 @@
 /* One middle line for the whole sheet: the title with its line and times, the figures with their words, and the related board each stand centred on it as one group (BD51). */
 .uix-head-t{flex:1 1 0;display:flex;flex-direction:column;justify-content:center;min-inline-size:0;padding-block:24px;padding-inline:24px 28px;background:linear-gradient(90deg,var(--_a),var(--_b))}
 .uix-head-t:dir(rtl){background:linear-gradient(270deg,var(--_a),var(--_b))}
-.uix-wave{position:absolute;inset:0;inline-size:100%;block-size:100%;fill:none;stroke:#ffffff;stroke-width:7;opacity:.12}
+.uix-wave{position:absolute;inset:0;inline-size:100%;block-size:100%;fill:none;stroke:#ffffff;stroke-width:15}
+.uix-wave > path{opacity:.14}
 /* Figures share one line and their words the next, which is as high as the longest words. So a long word moves no figure. */
 .uix-head-n{display:grid;grid-template-rows:1fr auto auto 1fr;grid-auto-flow:column;grid-auto-columns:142px;list-style:none}
 .uix-head-n li{display:grid;grid-row:1/-1;grid-template-rows:subgrid;align-content:center;padding-block:20px;padding-inline:18px 10px;background:var(--_b)}
@@ -209,6 +229,10 @@ h2 .uix-at:not(:empty)::before{margin-inline-start:8px}
 .uix-leaf:has(> .uix-under):not([data-stuck]) > header > .uix-own-rows{translate:0 calc(var(--_n,44px)/2 - 7px)}
 .uix-leaf:has(> .uix-under):not([data-stuck]) > header:has(> .uix-own-rows){--_t:transparent;z-index:8;background:linear-gradient(var(--_t),var(--_t)) 0 0/100% calc(100% - 10px) no-repeat}
 .uix-leaf:has(> header:hover,> .uix-under:hover):not([data-stuck]) > header:has(> .uix-own-rows){--_t:color-mix(in srgb,var(--wb-link) 8%,var(--wb-bg))}
+/* Held under the header, the line has room for the whole frame of a filter with its name, the same above and below (BD58). It lies over the page by that much and pushes nothing. */
+.uix-leaf[data-open][data-stuck] > header:has(> .uix-own-rows){block-size:77px;margin-block-end:-23px;padding-block:9px 10px}
+.uix-leaf[data-open][data-stuck]:has(> .uix-under) > header:has(> .uix-own-rows){margin-block-end:-33px}      /* the sentence below has 10 of its own, and two margins count once */
+.uix-leaf[data-open][data-stuck] > header > .uix-own-rows{margin-block:0;padding-block-start:8px}
 .uix-leaf > header > .uix-own-rows:has(> :nth-child(2)){max-inline-size:50%}
 .uix-leaf:has(> header > .uix-own-rows > :nth-child(2)) > .uix-under > [dir]{padding-inline-end:50%}
 @media (min-width:1000px){.uix-ui .uix-leaf > header .uix-chips button{min-block-size:32px}}
@@ -267,7 +291,7 @@ main h1:focus{outline:none}
 .uix-way .uix-ic{inline-size:18px;block-size:18px}
 .uix-chips .uix-ring{inline-size:16px;block-size:16px}
 .uix-chips :is([aria-pressed="true"],[aria-checked="true"]) small{opacity:1}
-.uix-chips small{font-size:13px;opacity:.78;font-variant-numeric:tabular-nums}
+.uix-chips small{font-size:13px;opacity:.9;font-variant-numeric:tabular-nums}
 .uix-chips p{display:flex;flex:none;gap:4px;align-items:center;margin:0;padding-inline-start:8px;color:var(--wb-muted);font-size:14px;white-space:nowrap}
 .uix-chips p > span{position:relative;padding-inline:4px}
 .uix-ui .uix-chips [data-clear]{justify-content:center;inline-size:36px;padding:0;color:var(--wb-link)}
@@ -350,7 +374,13 @@ main h1:focus{outline:none}
 .uix-said{display:block;white-space:pre-line}
 .uix-line[data-bad]{color:var(--wb-bad);font-size:14px;font-weight:500}
 .uix-stack .uix-go{white-space:nowrap}
-.uix-users summary{inline-size:fit-content;white-space:nowrap;color:var(--wb-link);cursor:pointer}
+:is(.uix-users,.uix-from) > summary{display:flex;gap:6px;align-items:center;inline-size:fit-content;list-style:none;cursor:pointer}
+:is(.uix-users,.uix-from) > summary::-webkit-details-marker{display:none}
+/* The arrow of everything that opens on a board, and not the one of the browser. */
+:is(.uix-users,.uix-from) > summary::after{content:"";flex:none;box-sizing:border-box;inline-size:8px;block-size:8px;margin-block-start:-4px;margin-inline:3px;border:solid currentColor;border-width:0 1.7px 1.7px 0;rotate:45deg;transition:rotate .18s}
+:is(.uix-users,.uix-from)[open] > summary::after{margin-block-start:4px;rotate:225deg}
+.uix-users summary{white-space:nowrap;color:var(--wb-link)}
+.uix-users summary:hover{text-decoration:underline;text-underline-offset:3px}
 .uix-users .uix-stack{margin-block-start:6px}
 .uix-tongues{display:grid;gap:7px;margin:0}
 .uix-tongues > div{display:grid;grid-template-columns:88px minmax(0,1fr);gap:0 12px}

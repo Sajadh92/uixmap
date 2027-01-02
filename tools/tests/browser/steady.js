@@ -58,6 +58,7 @@ const places = () => [...document.querySelectorAll('.uix-leaf')].map(one => { co
         is(at + ' a press on ' + part + ' turns the section, press ' + turn, was !== await opened());
       }
       await page.evaluate(() => scrollTo(0, 0));
+      await page.waitForTimeout(120);                       /* the head that was held lets go with the next frame */
       const shut = await page.evaluate(places);
       await page.locator('.uix-all').first().click();
       await page.waitForTimeout(300);

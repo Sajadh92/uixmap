@@ -100,7 +100,7 @@ Skip stage 1. Write `interfaces.json` from the user's own words, because most qu
 
 ## Missing helpers
 
-The plugin works alone. Without abofles, Better Design or a browser tool, use the plugin's own eleven agents and say what was not checked. Advise each helper once, on the questions page, or in chat for the browser tool. Never install or connect anything unless the user chose it.
+The plugin works alone. Without abofles, Better Design or a browser tool, use the plugin's own twelve agents and say what was not checked. Advise each helper once, on the questions page, or in chat for the browser tool. Never install or connect anything unless the user chose it.
 
 Agents are started by their plugin name, for example `uixmap:uixmap-reader`. On a surface with no agents, build one board at a time, put each on the project's one private page, and say which steps were skipped.
 

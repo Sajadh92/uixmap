@@ -139,9 +139,39 @@
   /* The points of one corner, from the end side of it to the other. put gets how far in from the side and how far from the top or bottom, in px. */
   function corner(wide, put, back) { var much = round(wide); for (var n = 0; n <= 5; n += 1) { var t = (back ? 5 - n : n) / 5; put(+(much * t * t).toFixed(2), +(much * (1 - t) * (1 - t)).toFixed(2)); } }
 
+  var creased = 0, SPACE = drawing('uix-ic', '0 0 1 1', 'M0 0').namespaceURI;
+  function make(name, given, to) { var node = document.createElementNS(SPACE, name); Object.keys(given).forEach(function (one) { node.setAttribute(one, given[one]); }); if (to) to.append(node); return node; }
+  /* A road stops before a word and goes on behind it, as on a printed map. words: what is read; at: the corner of the sheet. Gives back the mask for the roads. */
+  function quiet(defs, id, words, at) {
+    var blur = make('filter', { id: id + '-b', x: '-20%', y: '-20%', width: '140%', height: '140%' }, defs), mask = make('mask', { id: id + '-q', maskUnits: 'userSpaceOnUse', x: -40, y: -40, width: 9999, height: 9999 }, defs);
+    make('feGaussianBlur', { stdDeviation: 5 }, blur);
+    make('rect', { x: -40, y: -40, width: 9999, height: 9999, fill: '#fff' }, mask);
+    var holes = make('g', { filter: 'url(#' + id + '-b)' }, mask);
+    words.forEach(function (node) {
+      var range = document.createRange();
+      range.selectNodeContents(node);
+      (node.matches('.uix-pills') ? [node.getBoundingClientRect()] : Array.prototype.slice.call(range.getClientRects())).forEach(function (one) {
+        if (one.width > 1) make('rect', { x: (one.left - at.left - 11).toFixed(1), y: (one.top - at.top - 6).toFixed(1), width: (one.width + 22).toFixed(1), height: (one.height + 12).toFixed(1), rx: 8 }, holes);
+      });
+    });
+    return 'url(#' + id + '-q)';
+  }
+  /* Where two rows of a sheet meet, the paper bends as well: the upper row goes into the shade and the lower one comes into the light. line: the points of the fold. */
+  function bend(svg, defs, id, line) {
+    for (var n = 1; n < line.length; n += 1) {
+      var a = line[n - 1], b = line[n], wide = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, turn = b[0] < a[0] ? -1 : 1, x = (b[1] - a[1]) / wide * 14 * turn, y = -(b[0] - a[0]) / wide * 14 * turn;
+      [['uix-b1', 'uix-b0', 1], ['uix-b2', 'uix-b3', -1]].forEach(function (side, low) {
+        var name = id + '-f' + n + low, one = make('linearGradient', { id: name, gradientUnits: 'userSpaceOnUse', x1: a[0], y1: a[1], x2: a[0] + x * side[2], y2: a[1] + y * side[2] }, defs);
+        make('stop', { offset: 0, class: side[0] }, one);
+        make('stop', { offset: 1, class: side[1] }, one);
+        make('polygon', { class: 'uix-bend', fill: 'url(#' + name + ')', points: [a, b, [b[0], b[1] - 16 * side[2]], [a[0], a[1] - 16 * side[2]]].map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') }, svg);
+      });
+    }
+  }
+
   /* The head of a page is one sheet of the same map (BD51, LY52). Where two panels meet there is a fold, and it runs through every row, the title too. A row without panels is folded
      every STEP px. Paper, light and roads are one drawing behind the words, in the pixels of the sheet, so nothing can break between two panels. cells: the panels, the title first. */
-  var STEP = 230, EDGE = 8, creased = 0, SPACE = drawing('uix-ic', '0 0 1 1', 'M0 0').namespaceURI;
+  var STEP = 230, EDGE = 8;
   function crease(box, cells) {
     var was = '';
     function lay() {
@@ -171,27 +201,30 @@
       /* how far back the sheet is at x: 0 in front, 1 behind */
       var deep = function (x) { for (var n = 1; n < folds.length - 1 && x > folds[n]; n += 1); var part = Math.max(0, Math.min(1, (x - folds[n - 1]) / (folds[n] - folds[n - 1]))); return far(n - 1) ? 1 - part : part; };
       var line = function (row, n) { return row === 0 ? far(n) * EDGE : row === rows.length ? H - far(n) * EDGE : rows[row].top + (far(n) ? -EDGE : EDGE) * 0.6; };
-      var make = function (name, given, to) { var node = document.createElementNS(SPACE, name); Object.keys(given).forEach(function (one) { node.setAttribute(one, given[one]); }); if (to) to.append(node); return node; };
       var old = box.querySelector(':scope > .uix-creased'), id = old ? old.dataset.id : 'uix-creased-' + (creased += 1);
       var svg = make('svg', { class: 'uix-creased', 'aria-hidden': 'true', viewBox: '0 0 ' + W.toFixed(1) + ' ' + H.toFixed(1), 'data-id': id, 'data-folds': folds.slice(1, -1).map(side).join(' ') }), defs = make('defs', {}, svg);
       var blend = function (name, from, to, stops) { var one = make('linearGradient', { id: id + name, gradientUnits: 'userSpaceOnUse', x1: side(from), x2: side(to) }, defs); stops.forEach(function (stop) { make('stop', { offset: stop[0], class: stop[1] }, one); }); return 'url(#' + id + name + ')'; };
       var paint = blend('-c', 0, W, [[0, 'uix-pa'], [1, 'uix-pb']]), shade = [], sides = [];
-      for (var n = 1; n < folds.length; n += 1) shade.push([0, 1].map(function (dark) { return blend('-' + n + dark, folds[n - 1], folds[n], dark ? [[0, 'uix-d1'], [1, 'uix-d2']] : [[0, 'uix-l1'], [0.1, 'uix-l2'], [1, 'uix-d0']]); }));
+      for (var n = 1; n < folds.length; n += 1) shade.push(['', 'e', 'k'].map(function (soft) { return blend('-' + n + soft, folds[n - 1], folds[n], n % 2 ? [[0, 'uix-d1' + soft], [1, 'uix-d2' + soft]] : [[0, 'uix-l1' + soft], [0.1, 'uix-l2'], [1, 'uix-d0' + soft]]); }));
       rows.forEach(function (row, r) {
         for (var n = 1; n < folds.length; n += 1) {
           var mid = (folds[n - 1] + folds[n]) / 2, cell = row.cells.filter(function (one) { return mid > one.from && mid < one.to; })[0] || row.cells[0];
-          sides.push({ card: cell.node.matches('.uix-head-l'), shade: shade[n - 1][(n + r + 1) % 2], points: [[n - 1, r], [n, r], [n, r + 1], [n - 1, r + 1]].map(function (p) { return side(folds[p[0]]) + ',' + line(p[1], p[0]).toFixed(1); }).join(' ') });
+          sides.push({ card: cell.node.matches('.uix-head-l'), shade: shade[n - 1][cell.node.matches('.uix-head-l') ? 2 : cell.node === cells[0] ? 1 : 0], points: [[n - 1, r], [n, r], [n, r + 1], [n - 1, r + 1]].map(function (p) { return side(folds[p[0]]) + ',' + line(p[1], p[0]).toFixed(1); }).join(' ') });
         }
       });
       var put = function (one, given) { given.points = one.points; make('polygon', given, svg); };
       sides.forEach(function (one) { if (!one.card) put(one, { fill: paint, stroke: paint }); });
       var path = '', step, x;
-      for (var y = 30; y < H + 20; y += 44) for (x = -8, step = 0; x <= W + 8; x += 8, step += 1) path += (step ? 'L' : 'M') + side(x) + ' ' + (y + 9 * Math.cos(x * Math.PI / 210 + y / 60) + 26 * (deep(x) - 0.5)).toFixed(1);
-      var clip = make('clipPath', { id: id + '-k' }, defs);
+      for (var y = 26; y < H + 30; y += 76) for (x = -8, step = 0; x <= W + 8; x += 8, step += 1) path += (step ? 'L' : 'M') + side(x) + ' ' + (y + 9 * Math.cos(x * Math.PI / 210 + y / 60) + 26 * (deep(x) - 0.5)).toFixed(1);
+      var clip = make('clipPath', { id: id + '-k' }, defs), other = make('clipPath', { id: id + '-o' }, defs);
       sides.forEach(function (one) { if (!one.card) make('polygon', { points: one.points }, clip); });
-      make('path', { class: 'uix-road', d: path, 'clip-path': 'url(#' + id + '-k)' }, svg);
-      sides.forEach(function (one) { if (one.card) put(one, { class: 'uix-pc' }); });
-      sides.forEach(function (one) { put(one, { fill: one.shade, opacity: one.card ? 0.4 : 1 }); });
+      var mask = quiet(defs, id, Array.prototype.slice.call(box.querySelectorAll('h1,p,.uix-facts li,.uix-head-n :is(b,span),.uix-head-l > span')), all);
+      make('path', { class: 'uix-road', d: path, 'clip-path': 'url(#' + id + '-k)' }, make('g', { mask: mask }, svg));
+      /* The side of the related board has another ground, and it is the same paper: the roads go on over it. */
+      sides.forEach(function (one) { if (one.card) { put(one, { class: 'uix-pc' }); make('polygon', { points: one.points }, other); } });
+      make('path', { class: 'uix-road', 'data-on': 'card', d: path, 'clip-path': 'url(#' + id + '-o)' }, make('g', { mask: mask }, svg));
+      sides.forEach(function (one) { put(one, { fill: one.shade }); });
+      rows.slice(1).forEach(function (row, r) { bend(svg, defs, id + '-' + r, folds.map(function (x, n) { return [+side(x), line(r + 1, n)]; })); });
       var edge = function (r) {
         var out = [], end = folds.length - 1, low = r ? -1 : 1, at = function (x, y) { out.push(side(x) + 'px ' + y.toFixed(1) + 'px'); };
         folds.forEach(function (x, n) {
@@ -256,6 +289,7 @@
           part.style.setProperty('--_k', many);
           part.dataset.places = many;
           part.dataset.last = at === last;
+          part.toggleAttribute('data-on', place < row.length - 1);
           from += many;
         });
       });
@@ -285,7 +319,12 @@
       parts.forEach(function (part) {
         var mine = part.getBoundingClientRect(), svg = part.querySelector('.uix-wave');
         svg.setAttribute('viewBox', [mine.left - all.left, mine.top - all.top, mine.width, mine.height].map(function (n) { return n.toFixed(1); }).join(' '));
+        var id = box.dataset.id || (box.dataset.id = 'uix-map-' + (creased += 1)), mark = id + '-' + part.dataset.part;
+        svg.replaceChildren(svg.firstChild);
         svg.firstChild.setAttribute('d', path);
+        var defs = make('defs', {}, svg);
+        svg.firstChild.setAttribute('mask', quiet(defs, mark, Array.prototype.slice.call(part.querySelectorAll(':scope > :is(h2,p,.uix-pills)')), all));
+        if (!strip) tops.slice(1, -1).forEach(function (top, r) { var bends = []; for (var n = 0; n <= cols; n += 1) bends.push([rtl ? W - W * n / cols : W * n / cols, top + (n % 2 ? 20 : 0)]); bend(svg, defs, mark + r, bends); });
       });
     }
     function lay() {
@@ -389,11 +428,11 @@
   var ROOM = 40, CIRCLE = 48, pull = null;
   function fit(run) {
     var rail = run.parentElement, row = rail.parentElement, most = run.scrollWidth - run.clientWidth, at = Math.abs(run.scrollLeft), view = run.getBoundingClientRect(), rtl = getComputedStyle(run).direction === 'rtl';
-    var all = Array.prototype.filter.call(run.children, function (one) { return one.getBoundingClientRect().width; }), end = row.querySelector(':scope > p:not([data-off])'), given = Number(row.dataset.give) || 0;
+    var all = Array.prototype.filter.call(run.children, function (one) { return one.getBoundingClientRect().width; }), end = row.querySelector(':scope > p:not([data-off])'), inside = Boolean(row.closest('header > .uix-own-rows,.uix-here')), base = Number(row.dataset.base) || 0, given = (Number(row.dataset.give) || 0) - (inside && end ? base : 0);
     if (!all.length || !view.width) return { before: [], after: [] };
     /* What has nothing to say takes no room. At the end of a title's line the row grows from its fixed end, so there the count takes its room from the choices,
-       and the ones that were there stay under the hand. Elsewhere the row ends where its choices end. */
-    var inside = Boolean(row.closest('header > .uix-own-rows,.uix-here')), wide = view.width + (at < 2 ? given : 0);
+       and the ones that were there stay under the hand: the row keeps its start (base), and what is left over goes behind its end. */
+    var wide = view.width + (at < 2 ? given : 0);
     if (at < 2 && most <= given + 2) { most = 0; }
     var hidden = { before: [], after: [] }, more = { before: most > 2 && at > 1, after: most > 2 && at < most - 1 };
     all.forEach(function (one) {
@@ -418,13 +457,19 @@
       run.toggleAttribute('data-' + side, more[side]);
     });
     /* While the row rests at its start, it ends after a whole choice: a half word or half a mark looks broken. In movement the edge fades. */
-    var whole = at < 2 && hidden.after.length ? Math.round(wide - hidden.after[0]) : 0, give = at >= 2 ? given : inside ? 0 : Math.max(0, whole - CIRCLE), cut = whole ? whole - give + 'px' : '';
+    var whole = at < 2 && hidden.after.length ? Math.round(wide - hidden.after[0]) : 0, give = at >= 2 ? given : Math.max(0, whole - CIRCLE), cut = whole ? whole - give + 'px' : '';
     if (rail.style.getPropertyValue('--_cut') !== cut) { if (cut) rail.style.setProperty('--_cut', cut); else rail.style.removeProperty('--_cut'); }
     var first = all[0].getBoundingClientRect(), last = all[all.length - 1].getBoundingClientRect(), way = row.querySelector(':scope > .uix-way'), look = getComputedStyle(row);
     var rest = inside && end && way ? Math.ceil(Math.max(first.right, last.right) - Math.min(first.left, last.left) + way.getBoundingClientRect().width + parseFloat(getComputedStyle(way).marginInlineStart) +
       parseFloat(look.paddingInlineStart) + parseFloat(look.paddingInlineEnd) + parseFloat(look.borderInlineStartWidth) * 2) : 0;
-    var size = rest ? 'min(100%, ' + rest + 'px)' : give ? 'calc(100% - ' + give + 'px)' : '';
-    if (give !== given) { if (give) row.dataset.give = give; else delete row.dataset.give; }
+    if (!inside || !end) base = inside ? give : 0;
+    /* In a title's line the room is given back with margins, before all rows of that line and behind this one: the others may not grow into it. */
+    var gift = inside && end ? base + give : give, before = inside && base ? base + 'px' : '', behind = inside && end && give ? give + 'px' : '', lead = inside ? row.parentElement.firstElementChild : row;
+    var size = rest ? 'min(100%, ' + (rest - give) + 'px)' : give && !inside ? 'calc(100% - ' + give + 'px)' : '';
+    if (String(gift || '') !== (row.dataset.give || '')) { if (gift) row.dataset.give = gift; else delete row.dataset.give; }
+    if (String(base || '') !== (row.dataset.base || '')) { if (base) row.dataset.base = base; else delete row.dataset.base; }
+    if (row.style.marginInlineEnd !== behind) row.style.marginInlineEnd = behind;
+    if (inside && row === row.parentElement.lastElementChild && lead.style.marginInlineStart !== before) lead.style.marginInlineStart = before;
     if (row.dataset.size !== size) { row.dataset.size = size; row.style.maxInlineSize = size; }
     /* The count came and covers the very choice that was pressed: it comes into view. */
     if (rail.dataset.end !== String(Boolean(end))) {

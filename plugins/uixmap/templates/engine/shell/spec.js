@@ -26,7 +26,7 @@
       version: 'Version', date: 'Date', change: 'Change', device: 'Device', size: 'Size', touch: 'Smallest control', advice: 'Advised instead', words: 'Words of the user', onRecord: 'Approved by the owner',
       applied: 'applied', skipped: 'left out', na: 'does not apply here', ask: 'open question', approved: 'approved', proposed: 'waits for approval', inherited: 'comes from a base board', kept: 'kept by UIX-Map',
       design: 'design decision', screens: 'Screens', what_: 'Values', langs: 'Languages', themes: 'Themes', devices: 'Devices', roles: 'Roles', data: 'Data sets',
-      covered: 'Rules that match this board: {m}. Applied: {n}. From a base board: {b}. Kept by UIX-Map on every board: {e}. Left out with a reason: {s}. Do not apply here: {a}. Not decided yet: {k}.', report: 'Last build', api: 'Backend check', apiLead: 'What the server must give each element, and whether it does today.',
+      covered: 'Rules that match this board: {m}. Applied: {t}, of them decided on this board: {n}, from a base board: {b}, kept by UIX-Map itself: {e}. Left out with a reason: {s}. Do not apply here: {a}. Not decided yet: {k}.', report: 'Last build', api: 'Backend check', apiLead: 'What the server must give each element, and whether it does today.',
       screen: 'Screen', element: 'Element', endpoint: 'Endpoint', field: 'Field', needsBoards: 'Boards this one builds on', notApplicable: 'States that do not apply', file: 'Source folder', rulesOf: 'Rules',
       be_yes: 'ready', be_partial: 'partly there', be_missing: 'missing', be_later: 'later', be_changed: 'design changed', be_done: 'done now',
       gaps: 'What the backend lacks', gapsLead: 'Each gap has a number that never changes. The developers use the same number.', noGaps: 'Nothing is missing for this board.',
@@ -54,7 +54,7 @@
       version: 'النسخة', date: 'التاريخ', change: 'التغيير', device: 'الجهاز', size: 'القياس', touch: 'أصغر عنصر تحكم', advice: 'النصيحة البديلة', words: 'كلام المستخدم', onRecord: 'وافق عليها المالك',
       applied: 'مطبقة', skipped: 'متروكة', na: 'لا تنطبق هنا', ask: 'سؤال مفتوح', approved: 'معتمدة', proposed: 'تنتظر الاعتماد', inherited: 'من لوحة أساسية', kept: 'تلتزم بها UIX-Map',
       design: 'قرار تصميم', screens: 'الشاشات', what_: 'القيم', langs: 'اللغات', themes: 'المظاهر', devices: 'الأجهزة', roles: 'الأدوار', data: 'مجموعات البيانات',
-      covered: 'القواعد المطابقة لهذه اللوحة: {m}. المطبقة: {n}. من لوحة أساسية: {b}. تلتزم بها UIX-Map في كل لوحة: {e}. المتروكة بسبب: {s}. لا تنطبق هنا: {a}. لم تُحسم بعد: {k}.', report: 'آخر بناء', api: 'فحص الخادم', apiLead: 'ما الذي يجب أن يعطيه الخادم لكل عنصر، وهل يعطيه اليوم.',
+      covered: 'القواعد المطابقة لهذه اللوحة: {m}. المطبقة: {t}، منها بقرار هذه اللوحة: {n}، ومن لوحة أساسية: {b}، وتلتزم بها UIX-Map نفسها: {e}. المتروكة بسبب: {s}. لا تنطبق هنا: {a}. لم تُحسم بعد: {k}.', report: 'آخر بناء', api: 'فحص الخادم', apiLead: 'ما الذي يجب أن يعطيه الخادم لكل عنصر، وهل يعطيه اليوم.',
       screen: 'الشاشة', element: 'العنصر', endpoint: 'نقطة الاتصال', field: 'الحقل', needsBoards: 'اللوحات التي تعتمد عليها', notApplicable: 'حالات لا تنطبق', file: 'مجلد المصدر', rulesOf: 'القواعد',
       be_yes: 'موجود', be_partial: 'موجود جزئيا', be_missing: 'ناقص', be_later: 'لاحقا', be_changed: 'تغير التصميم', be_done: 'اكتمل',
       gaps: 'ما ينقص الخادم', gapsLead: 'لكل نقص رقم لا يتغير أبدا، والمطورون يستخدمون الرقم نفسه.', noGaps: 'لا شيء ناقص لهذه اللوحة.',
@@ -269,7 +269,7 @@
     if (!rules) return [];
     var out = [], sum = rules.coverage, rows = rules.method_rules || [];
     if (sum) {
-      out.push(el('p', { class: 'uix-quiet', text: w('covered').replace('{n}', sum.applied).replace('{m}', sum.matched).replace('{k}', sum.undecided)
+      out.push(el('p', { class: 'uix-quiet', text: w('covered').replace('{t}', (sum.applied || 0) + (sum.inherited || 0) + (sum.kept || 0)).replace('{n}', sum.applied || 0).replace('{m}', sum.matched).replace('{k}', sum.undecided)
         .replace('{b}', sum.inherited || 0).replace('{e}', sum.kept || 0).replace('{s}', sum.skipped || 0).replace('{a}', sum.na || 0) }));
     }
     if (!rows.length) return sum && sum.matched ? out : [];

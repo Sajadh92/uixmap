@@ -152,6 +152,48 @@ class Directions(LookCase):
         self.assertFalse(os.path.exists(self.project.path("dist", "look.html")))
 
 
+class Ideas(LookCase):
+    """look/art.json: the ideas that a look carries through."""
+    IDEA = {"id": "ring", "where": ["chips"], "never": ["labels"], **{key: "Words." for key in look.ART_KEYS}}
+
+    def art(self, data):
+        h.uixlib.write_json(self.project.path("look", "art.json"), data)
+        return sorted((f.check, f.level) for f in look.art(self.project)[1])
+
+    def test_nobody_wrote_it_is_a_warning(self):
+        self.assertEqual([(f.check, f.level) for f in look.art(self.project)[1]], [("L11", "warning")])
+
+    def test_a_quiet_look_says_why(self):
+        self.assertEqual(self.art({"v": 1, "quiet": "Read in a hurry."}), [])
+        self.assertEqual(self.art({"v": 1, "ideas": []}), [("L11", "error")])
+
+    def test_an_idea_answers_every_question(self):
+        self.assertEqual(self.art({"v": 1, "ideas": [self.IDEA]}), [])
+        for key in list(look.ART_KEYS) + ["where", "never", "id"]:
+            with self.subTest(key=key):
+                self.assertEqual(self.art({"v": 1, "ideas": [{k: v for k, v in self.IDEA.items() if k != key}]}), [("L12", "error")])
+
+    def test_five_are_noise_and_names_are_their_own(self):
+        self.assertEqual(self.art({"v": 1, "ideas": [dict(self.IDEA, id="i%d" % n) for n in range(5)]}), [("L11", "error")])
+        self.assertEqual(self.art({"v": 1, "ideas": [self.IDEA, self.IDEA]}), [("L12", "error")])
+
+    def test_the_command(self):
+        self.art({"v": 1, "ideas": [self.IDEA]})
+        code, out, err = self.look("art")
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("ring: Words.", out)
+        self.assertEqual(h.run("look", "art", "--style", "nothing")[0], 2)
+
+    def test_every_style_of_the_library_has_its_entry(self):
+        data = h.uixlib.read_json(os.path.join(h.PLUGIN, "data", "art.json"))
+        styles = h.uixlib.read_json(os.path.join(h.PLUGIN, "data", "library.json"))["styles"]
+        names = [one["id"] if isinstance(one, dict) else one for one in styles]
+        self.assertEqual(sorted(data["styles"]), sorted(names))
+        for name, ideas in list(data["styles"].items()) + [("uix-map", data["uix-map"])]:
+            with self.subTest(style=name):
+                self.assertEqual(self.art({"v": 1, "ideas": ideas} if ideas else {"v": 1, "quiet": "Order."}), [])
+
+
 class Choice(LookCase):
     def choose(self, words, name="garden", *more):
         return self.look("choose", "--direction", name, "--words", words, *more)[0]
