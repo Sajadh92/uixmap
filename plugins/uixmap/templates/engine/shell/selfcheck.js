@@ -518,6 +518,17 @@
       });
     });
   }
+  /* Cards of one group have the same inner room (LY50). */
+  function room(out) {
+    document.querySelectorAll('.uix-cards').forEach(function (group) {
+      var first = null;
+      Array.prototype.forEach.call(group.children, function (card) {
+        if (!card.matches('.uix-card') || !card.getBoundingClientRect().width) return;
+        var now = getComputedStyle(card).padding;
+        if (first === null) first = now; else if (now !== first) out.add('uneven', card, 'the room inside this card (' + now + ') is not that of the first of its group (' + first + ')');
+      });
+    });
+  }
   /* A fact has one place on every card of the page (LY50): as far from the start and the bottom of its card on a wide one as on a narrow one. */
   function seat(out) {
     var first = null, rtl = getComputedStyle(document.documentElement).direction === 'rtl';
@@ -697,6 +708,7 @@
     seams(out);
     apart(nodes, styleOf, out);
     seat(out);
+    room(out);
     holes(out);
     places(out);
     choices(out);
@@ -730,6 +742,22 @@
 
   /* ---------------------------------------------------------------- run */
 
+  /* A bar that is fixed at the bottom needs its own height free at the end of the page. Without it the last lines stay behind it, however far one scrolls. */
+  function under(nodes, styleOf, out) {
+    var fixed = function (node) { return chain(node).some(function (one) { return styleOf(one).position === 'fixed'; }); };
+    var bars = nodes.filter(function (node) {
+      var box = node.getBoundingClientRect();
+      return styleOf(node).position === 'fixed' && box.width > window.innerWidth / 2 && box.height < window.innerHeight / 2 && window.innerHeight - box.bottom < 40 && box.top > window.innerHeight / 2;
+    });
+    if (!bars.length) return;
+    var top = Math.min.apply(null, bars.map(function (one) { return one.getBoundingClientRect().top; })), left = document.scrollingElement.scrollHeight - window.innerHeight - window.scrollY, last = null;
+    nodes.forEach(function (node) {
+      if (!ownText(node) && !node.matches(CONTROLS) || fixed(node)) return;
+      var low = node.getBoundingClientRect().bottom - left;
+      if (!last || low > last.low) last = { node: node, low: low };
+    });
+    if (last && last.low > top + 4) out.add('cut', last.node, 'the bar at the bottom hides ' + Math.round(last.low - top) + ' px of it, also at the end of the scroll');
+  }
   function measure(ctx, board) {
     var issues = [], styles = new Map(), seen = new Set(), edges = pageBox();
     var out = { unmeasured: 0, add: function (kind, node, msg) { if (issues.length < MAX_ISSUES) issues.push({ kind: kind, sel: path(node), msg: msg }); } };
@@ -765,6 +793,7 @@
     });
     typing(drawn, ctx, out);
     sides(drawn, out);
+    if (!board) under(drawn, styleOf, out);
     var page = document.scrollingElement;
     if (page.scrollWidth > page.clientWidth + 1 && document.body.getAttribute('data-scroll-x') !== 'ok') {
       issues.push({ kind: 'scroll', sel: 'html', msg: 'the page scrolls sideways: ' + page.scrollWidth + ' px in ' + page.clientWidth });

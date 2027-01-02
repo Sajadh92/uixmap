@@ -156,7 +156,7 @@ class Plan(unittest.TestCase):
 
     def test_the_places_where_faults_hide_are_in_the_plan(self):
         plan = {one[0]: one for one in pictures.scenes(self.OFFERS)}
-        self.assertLessEqual({"top", "top-dark", "between", "phone", "menu", "settings", "view-compact", "view-table", "folded", "inside-1", "inside-2", "inside-between", "inside-phone", "end"}, set(plan))
+        self.assertLessEqual({"top", "top-dark", "between", "phone", "menu", "settings", "view-compact", "view-table", "folded", "folded-other", "inside-1", "inside-2", "inside-between", "inside-phone", "end"}, set(plan))
         self.assertEqual(plan["inside-1"][4][0][1], "a", "the longest table first")
         self.assertEqual({one[2] for one in plan.values()}, {0, 1}, "both languages of the boards")
         self.assertEqual({one[3] for one in plan.values()}, {"light", "dark"})

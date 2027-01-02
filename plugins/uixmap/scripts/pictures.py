@@ -253,7 +253,7 @@ def scenes(offers):
     """[(name, size, language 0 or 1, theme, what is done, what a reader meets there)] for the page itself."""
     longest = sorted(offers["parts"], key=lambda one: (-min(one["rows"], 40), -one["words"]))
     tables, texts = [one for one in longest if one["rows"] > 3][:2], sorted(offers["parts"], key=lambda one: -one["words"])
-    reading = (tables + [one for one in texts if one not in tables])[:3]
+    reading = (tables + [one for one in texts if one not in tables])[:5]
     out = [("top", WIDE, 0, "light", [], "the first second: header, head of the page and what follows"),
            ("top-dark", SMALL, 1, "dark", [], "the same on a small laptop, other language, dark"),
            ("between", BETWEEN, 0, "light", [], "a width between a phone and a laptop, like a side panel"),
@@ -265,6 +265,7 @@ def scenes(offers):
     out += [("view-" + view, WIDE, 0, "light", [("press", "#uix-view-" + view), ("down", 0.3)], "the same boards shown as: " + view) for view in offers["views"][1:]]
     if any(one["folds"] for one in offers["parts"]):
         out.append(("folded", WIDE, 0, "light", [("to", offers["parts"][0]["id"])], "every section folded: room, middle lines, counts"))
+        out.append(("folded-other", SMALL, 1, "dark", [("to", offers["parts"][0]["id"])], "the same in the other language, dark: on which side stands each arrow, can each line be read"))
     for number, one in enumerate(reading, 1):
         out.append(("inside-%d" % number, WIDE, number % 2, "light", [("into", one["id"], 0.4)], "the middle of the section \"%s\": what is still in sight, and is it clear which column is which" % one["title"]))
     if reading:
@@ -325,6 +326,8 @@ INSIDE = """async(from,to,step,touch)=>{const f=document.querySelector('#stage .
   for(let w=from;w<=to;w+=step){f.style.setProperty('width',w+'px','important');f.style.setProperty('max-width','none','important');await new Promise(go=>setTimeout(go,90));
     const d=f.contentDocument.documentElement;f.contentWindow.UIXCHECK.measure({device:{touch,touchMin:touch?44:24}},false).issues.forEach(o=>out.push([w,[o.kind,o.sel,o.msg].join(' | ')]));
     if(d.scrollWidth-d.clientWidth>1)out.push([w,'side | body | the design scrolls sideways'])}
+  if(touch){f.style.setProperty('width',from+80+'px','important');f.style.setProperty('height','640px','important');await new Promise(go=>setTimeout(go,120));
+    f.contentWindow.UIXCHECK.measure({device:{touch,touchMin:44}},false).issues.filter(o=>/the bar at the bottom/.test(o.msg)).forEach(o=>out.push([from+80,[o.kind,o.sel,'on a screen 640 px high '+o.msg].join(' | ')]))}
   f.setAttribute('style',was);return out}"""
 KIND = "()=>{const f=document.querySelector('#stage .dev');return f?[f.dataset.dev,f.querySelector('.shell').getBoundingClientRect().width>0,f.querySelector('iframe').clientWidth]:null}"
 
@@ -340,8 +343,9 @@ def ranges(found):
 def walk(page, url, where, langs, folder, short, offers):
     """Every width once. Returns (faults, pictures of the changes)."""
     faults, sheet = [], None
-    for lang in langs[:2]:
-        prepare(page, url, where, lang, "light", (WALK[1], 900))
+    # Two languages and two themes in two walks. One language walks twice.
+    for lang, theme in ((langs[0], "light"), (langs[-1] if len(langs) < 3 else langs[1], "dark")):
+        prepare(page, url, where, lang, theme, (WALK[1], 900))
         found, last, changes = [], None, []
         for width in range(WALK[1], WALK[0] - 1, -STEP):
             page.size((width, 900))
@@ -351,7 +355,7 @@ def walk(page, url, where, langs, folder, short, offers):
             if last is not None and now != last:
                 changes.append(width)
             last = now
-        faults += [dict(zip(("fault", "from", "to", "widths"), row), language=lang, where="page") for row in ranges(found)]
+        faults += [dict(zip(("fault", "from", "to", "widths"), row), language="%s %s" % (lang, theme), where="page") for row in ranges(found)]
         if sheet is None and changes:
             sheet = strips(page, url, where, lang, changes, folder, short)
     if not offers["fluid"] and offers["devices"]:
