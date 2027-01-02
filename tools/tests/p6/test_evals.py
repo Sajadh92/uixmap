@@ -1,4 +1,6 @@
-"""File checks of the eval cases. They are never run here: a run spends the owner's credit."""
+"""File checks of the eval cases. They are never run here: a run spends the owner's credit.
+
+They stand outside the plugin, which ships only what a user needs. To run them, copy tools/evals into a copy of the plugin."""
 import sys
 
 sys.dont_write_bytecode = True
@@ -11,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import p1_helpers as h
 
-EVALS = os.path.join(h.PLUGIN, "evals")
+EVALS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "evals")
 CASES = {"understand-first", "no-silent-approval", "questions-on-a-board", "issues-need-yes", "works-without-helpers",
          "dynamicwhere-in-full"}
 PRIVATE = re.compile(r"almoawin|jamkhana|sajad|practice_[ab]|/Users/", re.I)

@@ -2,7 +2,7 @@
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "uixmap",
   "displayName": "UIX-Map: UI/UX Design Boards",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Claude studies your product first, then designs it as boards that live in your repository as code: brand, design system, menus, pages, texts and flows. Start from an idea, a sketch on paper, a running product, its front-end code or a Figma file. Every board is one HTML file that opens without a network, in every language, theme, size and state you chose. A reviewer looks at real pictures of each board before you do, and nothing is approved without your yes. A project built with an older version is upgraded only when you say so, and one command takes it back.",
   "author": {
     "name": "Jamkhana LLC",
@@ -34,6 +34,7 @@
   ],
   "network": {
     "hosts": [
+      "uixmap.com",
       "fonts.googleapis.com",
       "fonts.gstatic.com"
     ]

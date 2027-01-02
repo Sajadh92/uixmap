@@ -1,9 +1,9 @@
-"""The reference project ships with the plugin, builds clean with the engine of today, and has a picture of every kind of board."""
+"""The reference project builds clean with the engine of today, and has a picture of every kind of board."""
 import importlib.util, json, os, re, subprocess, sys, tempfile, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PLUGIN = os.path.join(ROOT, "plugins", "uixmap")
-SOURCE = os.path.join(PLUGIN, "reference", "rivercare", "design")
+SOURCE = os.path.join(ROOT, "site", "reference", "rivercare", "design")
 
 
 def read(*path):
@@ -14,14 +14,20 @@ def read(*path):
 class Reference(unittest.TestCase):
     def test_every_picture_is_there_and_is_explained(self):
         names = [one["name"] for one in json.loads(read("tools", "reference.json"))["pictures"]]
-        self.assertEqual(sorted(name + ".webp" for name in names), sorted(os.listdir(os.path.join(PLUGIN, "reference", "pictures"))))
-        told = re.findall(r"^\| `([\w-]+)\.webp` \|", read("plugins", "uixmap", "skills", "uixmap", "references", "reference.md"), re.M)
+        for folder in (os.path.join(PLUGIN, "reference", "pictures"), os.path.join(ROOT, "site", "reference", "pictures")):
+            self.assertEqual(sorted(name + ".webp" for name in names), sorted(os.listdir(folder)))
+        told = re.findall(r"^\| ([a-z-]+) \|", read("plugins", "uixmap", "skills", "uixmap", "references", "reference.md"), re.M)
         self.assertEqual(names, told)
 
-    def test_only_the_source_is_shipped(self):
+    def test_the_plugin_holds_only_the_smaller_pictures(self):
+        self.assertEqual(os.listdir(os.path.join(PLUGIN, "reference")), ["pictures"])
+        size = lambda *path: sum(os.path.getsize(os.path.join(*path, n)) for n in os.listdir(os.path.join(*path)))
+        self.assertLess(size(PLUGIN, "reference", "pictures"), 1000 * 1024)
+
+    def test_only_the_source_is_kept(self):
         for folder in ("_engine", "dist", "reviews", ".dirty"):
             self.assertFalse(os.path.exists(os.path.join(SOURCE, folder)), folder)
-        for base, _, files in os.walk(os.path.join(PLUGIN, "reference")):
+        for base, _, files in os.walk(os.path.join(ROOT, "site", "reference")):
             for name in files:
                 with open(os.path.join(base, name), "rb") as fh:
                     text = fh.read()

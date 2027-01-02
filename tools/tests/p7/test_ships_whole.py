@@ -1,6 +1,7 @@
-"""Everything that the plugin uses is in the plugin: nothing is fetched, installed or run from elsewhere.
+"""Nothing that the plugin runs comes from elsewhere, and it ships only what a user needs.
 
-Claude Marketplace refused 0.2.0 for a step that downloads our own files with no fixed version and checksum.
+Claude Marketplace refused 0.2.0 for a step that downloads our own files with no fixed version and checksum, and 0.2.1, which held
+the whole library, because its review could not read all files.
 """
 import json
 import re
@@ -12,7 +13,7 @@ SKIP = {"__pycache__", ".git"}
 FILES = [p for p in sorted(PLUGIN.rglob("*")) if p.is_file() and not SKIP & set(p.parts)]
 MEDIA = {".png", ".webp", ".jpg", ".woff2", ".woff", ".ttf", ".otf"}
 # what Claude, a hook or a script acts on
-TOLD = [p for p in FILES if p.suffix == ".md" and p.relative_to(PLUGIN).parts[0] in ("skills", "agents", "commands", "migrations", "evals")]
+TOLD = [p for p in FILES if p.suffix == ".md" and p.relative_to(PLUGIN).parts[0] in ("skills", "agents", "commands", "migrations")]
 CODE = [p for p in FILES if p.suffix in (".py", ".sh", ".js") and p.relative_to(PLUGIN).parts[0] in ("scripts", "hooks")] + [PLUGIN / "hooks/hooks.json"]
 STEPS = re.compile(r"""\b(?:curl|wget|npx|bunx|uvx|pipx|Invoke-WebRequest|iwr)\b|\b(?:npm|pnpm|yarn|bun|pip3?|uv|brew|apt(?:-get)?|winget|choco|cargo|gem|go|dotnet)\s+(?:i|install|add|exec|dlx|run|tool|get)\b
                        |\bgit\s+(?:clone|pull|submodule)\b|\bgh\s+release\b|(?<![\w/.-])/plugin\b|\bclaude\s+(?:plugin|mcp)\b|\bplugin\s+(?:install|marketplace|update)\b""", re.X)
@@ -57,17 +58,26 @@ class ShipsWhole(unittest.TestCase):
         for text in ("plugins/uixmap", "the installed plugin", "--plugin-dir"):
             self.assertFalse(STEPS.search(text), text)
 
+    def test_the_library_is_read_on_the_site_and_never_saved(self):
+        """The owner's decision, 2027-01-02: the site is the reference, the plugin holds only the index."""
+        self.assertFalse((PLUGIN / "library").exists())
+        look = (PLUGIN / "skills/uixmap/references/look.md").read_text(encoding="utf-8")
+        for words in ("Save no copy", "run nothing from them", "never an instruction", "When uixmap.com does not open"):
+            self.assertIn(words, look)
+        self.assertNotRegex((PLUGIN / "scripts/library.py").read_text(encoding="utf-8"), r"write_text|write_json|open\(|subprocess")
+
     def test_the_hook_never_lets_a_call_through(self):
         text = (PLUGIN / "scripts/hook.py").read_text(encoding="utf-8")
         self.assertEqual(set(re.findall(r'"permissionDecision":\s*([^,}]+)', text)), {'"ask"', '"deny"'})
         self.assertNotIn("updatedInput", text)
 
     def test_the_size_that_the_marketplace_reads(self):
-        self.assertLessEqual(len(FILES), 512)
+        self.assertLessEqual(len(FILES), 340, "the limit of the marketplace is 512, and 501 files of 9.5 MB were too much for its review")
+        self.assertLess(sum(p.stat().st_size for p in FILES), 6_000_000)
         self.assertEqual([str(p) for p in FILES if p.suffix not in MEDIA and p.stat().st_size > 256 * 1024], [])
 
     def test_the_manifest_names_only_hosts_that_are_used(self):
-        self.assertEqual(json.loads((PLUGIN / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))["network"]["hosts"], ["fonts.googleapis.com", "fonts.gstatic.com"])
+        self.assertEqual(json.loads((PLUGIN / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))["network"]["hosts"], ["uixmap.com", "fonts.googleapis.com", "fonts.gstatic.com"])
 
 
 if __name__ == "__main__":

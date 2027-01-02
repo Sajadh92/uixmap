@@ -47,7 +47,7 @@ Or call a skill: `/uixmap:uixmap` (plan and continue), `/uixmap:uixmap-board` (o
 - {{recipes}} recipes for pages and parts, {{agents}} agents, {{skills}} skills.
 - Exports: CSS, Tailwind, Dart, Swift, Kotlin, JSON, and a board as PDF.
 - It changes only the design folder of the project and one small settings file.
-- The scripts collect nothing and make no network request. The component library is in the plugin.
+- The scripts collect nothing and make no network request. The plugin holds only the names of the library: Claude opens the parts that were chosen on this site and reads them here, which needs the internet.
 - Limits: the checks find many faults, not all. A person should still review the boards. Tested on macOS; Windows and Linux are not tested yet.
 
 ## The library
