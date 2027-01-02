@@ -1,0 +1,72 @@
+{
+  "v": 1,
+  "name": "facts",
+  "states": [
+    "default",
+    "loading"
+  ],
+  "variants": [],
+  "strings": [
+    "facts.label"
+  ],
+  "rules": [],
+  "a11y": {
+    "role": "list",
+    "name": {
+      "en": "\"label\", then each figure with its words",
+      "ar": "اسم المجموعة، وبعدها كل رقم وكلماته"
+    },
+    "keys": [],
+    "focus": {
+      "en": "does not take the focus",
+      "ar": "ما ياخذ التركيز"
+    },
+    "announces": {
+      "en": "nothing by itself",
+      "ar": "ماكو"
+    },
+    "touch": {
+      "en": "not a control",
+      "ar": "ما ينضغط"
+    },
+    "reduced": {
+      "en": "no movement",
+      "ar": "ماكو حركة"
+    },
+    "source": "apg:landmarks"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": [
+      "numbers"
+    ]
+  },
+  "sample": {
+    "items": [
+      {
+        "value": 11,
+        "label": "@er.in"
+      },
+      {
+        "value": 2,
+        "label": "@er.critical",
+        "hot": true
+      },
+      {
+        "value": "2:32",
+        "label": "@er.longest"
+      }
+    ]
+  },
+  "native": {
+    "web": {
+      "name": "dl",
+      "checked": null,
+      "ref": null
+    }
+  },
+  "titles": {
+    "en": "Figures now",
+    "ar": "أرقام هسه"
+  }
+}

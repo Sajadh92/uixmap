@@ -1,0 +1,97 @@
+/* A page to read: what was understood, what was decided, the rules. The rest comes from look.css and shell.css. */
+.uix-doc main{padding:18px 24px 8px}
+@media (max-width:640px){.uix-doc main{padding-inline:16px}}
+.uix-doc-row{display:grid;grid-template-columns:minmax(0,1fr);gap:0 28px;align-items:start}
+@media (min-width:1000px){.uix-doc-row{grid-template-columns:repeat(2,minmax(0,1fr))}.uix-doc-row > [data-wide]{grid-column:1/-1}}
+.uix-doc-row > .uix-sec{margin-block-end:26px}
+.uix-lines{margin:0;padding:4px 18px;border:1px solid var(--wb-line);border-radius:16px;background:var(--wb-card);list-style:none}
+.uix-lines li{padding:11px 0;line-height:1.75;overflow-wrap:break-word}
+.uix-lines li + li{border-block-start:1px solid var(--wb-line)}
+/* What is true stands at one side and where it comes from at the other, so a wide row is used whole. */
+.uix-lines{container-type:inline-size}
+@container (min-width:500px){.uix-lines li:has(> .uix-where){display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:4px 24px;align-items:baseline}}
+.uix-quote{display:block;color:var(--wb-muted);font-size:13.5px;line-height:1.7}
+.uix-quote small{font-size:12.5px;font-weight:600;white-space:nowrap}
+.uix-quote q{unicode-bidi:isolate;quotes:"\201c" "\201d"}
+:root[dir=rtl] .uix-quote q{quotes:"«" "»"}
+.uix-lines .uix-code,.uix-doc :is(td,th) .uix-code{display:block;color:var(--wb-muted);font-size:12.5px;line-height:1.7}
+:root[dir=rtl] .uix-doc :is(.uix-lines,td,th) .uix-code{text-align:right}
+.uix-doc .uix-in{font-size:.88em;unicode-bidi:isolate}
+.uix-doc :is(td,th) .uix-code:first-child{line-height:1.85}
+.uix-links{display:flex;flex-wrap:wrap;gap:2px 18px}
+@media (min-width:821px){.uix-doc td:has(> .uix-links){inline-size:45%}}
+.uix-doc :is(td,th) > a{display:inline-block;min-block-size:24px;min-inline-size:24px}
+/* Two columns of points that are read one after the other: down the first, then down the second, and each keeps its own spaces (LY49). */
+@media (min-width:1000px){[data-wide] > .uix-lines:has(> li + li){columns:2;column-gap:37px;column-rule:1px solid var(--wb-line)}[data-wide] > .uix-lines:has(> li + li) > li{break-inside:avoid;border:0}}
+.uix-doc iframe{display:block;inline-size:100%;block-size:min(900px,86vh);border:1px solid var(--wb-edge);border-radius:16px;background:var(--wb-card)}
+/* A drawing of the owner beside what was read in it, or beside what came out of it */
+.uix-beside{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+@media (min-width:900px){.uix-beside{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.uix-photo{position:sticky;inset-block-start:calc(var(--_bar,0px) + 14px)}}
+.uix-photo{margin:0;padding:10px;border:1px solid var(--wb-line);border-radius:16px;background:var(--wb-card)}
+.uix-photo > div{position:relative;display:grid;inline-size:fit-content;margin-inline:auto;direction:ltr}
+.uix-photo img{display:block;max-inline-size:100%;max-block-size:min(820px,80vh);border-radius:9px}
+.uix-photo b{position:absolute;box-sizing:border-box;border:2px solid #0b62f0;border-radius:6px;outline:1px solid #ffffff;color:#ffffff;font-size:13px;font-weight:700;line-height:18px;text-align:left}
+.uix-photo b{background:linear-gradient(#0b62f0,#0b62f0) 0 0/22px 20px no-repeat;padding-inline-start:5px}
+.uix-photo b[data-sure]{border-style:solid}
+.uix-photo b:not([data-sure]){border-style:dashed;border-color:#b0004f;background-image:linear-gradient(#b0004f,#b0004f)}
+.uix-photo b[data-on]{outline:4px solid #ffc703}
+.uix-read li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start}
+.uix-read li:hover{color:var(--wb-link)}
+.uix-read i{display:grid;place-items:center;block-size:24px;margin-block-start:3px;border-radius:7px;background:var(--wb-soft);font-size:13px;font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.uix-read p{margin:0;color:var(--wb-muted);font-size:14.5px}
+.uix-doc .uix-sec .uix-beside + .uix-table{margin-block-start:14px}
+.uix-doc .uix-ask{margin-block-start:4px;color:var(--wb-fg);font-weight:600}
+.uix-compare{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-block-end:18px}
+.uix-compare article{display:flex;flex-direction:column;min-inline-size:0;gap:6px;padding:12px;border:1px solid var(--wb-line);border-radius:16px;background:var(--wb-card)}
+.uix-compare article[data-taken]{border-color:var(--wb-link);box-shadow:0 0 0 1px var(--wb-link)}
+.uix-compare h3{display:flex;flex-wrap:wrap;gap:4px 10px;margin:0;font-size:17px}
+.uix-compare h3 em{color:var(--wb-link);font-size:14px;font-style:normal}
+.uix-compare p{margin:0;color:var(--wb-muted)}
+.uix-compare :is(.uix-photo,iframe){position:static;}
+.uix-compare .uix-photo{padding:0;border:0}
+@media (min-width:700px){.uix-compare[data-pairs]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.uix-compare[data-pairs] .uix-photo img{max-inline-size:100%;block-size:auto}
+.uix-code .uix-dot{display:inline-block;inline-size:1em;block-size:1em;margin-inline-end:6px;border:1px solid var(--wb-line);border-radius:4px;vertical-align:-.15em}
+@media (min-width:900px){.uix-compare[data-narrow]{grid-template-columns:repeat(3,minmax(0,1fr))}.uix-compare[data-narrow] iframe{block-size:min(780px,80vh)}}
+.uix-sec > iframe{background:#ffffff}
+.uix-from{font-size:13px;color:var(--wb-muted)}
+.uix-from summary{inline-size:fit-content;min-block-size:28px;padding-block:3px;cursor:pointer;text-decoration:underline;text-decoration-color:var(--wb-edge);text-underline-offset:3px}
+.uix-from summary:hover{color:var(--wb-link)}
+
+/* The page that offers the rules of the project: one list with one scroll, each rule changed where it stands, and one bar that is always whole. */
+.uix-offer > p{max-inline-size:150ch;margin:0 0 18px}
+.uix-offer .uix-sec{margin-block-end:26px}
+.uix-offer .uix-sec > header .uix-go{margin-inline-start:auto}
+.uix-offer ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;margin:0;padding:0;list-style:none}
+.uix-offer li{display:flex;flex-direction:column;min-inline-size:0;border:1px solid var(--wb-line);border-radius:14px;background:var(--wb-card)}
+.uix-offer li[hidden]{display:none}
+.uix-offer li:has(> label :checked){border-color:transparent;background:var(--wb-pick);box-shadow:inset 0 0 0 1.5px var(--wb-link)}
+.uix-offer li > label{display:flex;flex:1 1 auto;gap:12px;align-items:flex-start;padding:14px 16px 4px;cursor:pointer}
+.uix-offer li:has(> textarea:not([hidden])) > label{flex:none}
+.uix-offer input{flex:none;inline-size:20px;block-size:20px;margin:3px 0 0;accent-color:var(--wb-on)}
+.uix-offer li > label span{display:block;min-inline-size:0;overflow-wrap:break-word;line-height:1.65}
+.uix-offer li > label > span > b{display:block;font-size:16.5px}
+.uix-offer li span[hidden]{display:none}
+.uix-offer small{display:block;margin-block-start:3px;color:var(--wb-muted);font-size:14px}
+.uix-offer li > label small span{display:inline}
+.uix-offer small i{font-style:normal;font-weight:600}
+.uix-offer textarea{display:block;box-sizing:border-box;margin:8px 12px 2px;min-block-size:72px;padding:9px 12px;border:1px solid var(--wb-edge);border-radius:10px;background:var(--wb-bg);color:var(--wb-fg);font:inherit;font-size:14.5px;line-height:1.6;resize:none;overflow:hidden}
+.uix-offer textarea[hidden]{display:none}
+.uix-ui .uix-quiet-go{align-self:flex-start;min-block-size:34px;margin:0 38px 8px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--wb-link);font-size:14px;font-weight:600}
+.uix-offer li:has(> textarea:not([hidden])) .uix-quiet-go{margin-inline:12px}
+.uix-ui .uix-quiet-go:hover{background:var(--wb-soft)}
+.uix-offer-foot{position:sticky;z-index:8;inset-block-end:0;display:grid;gap:6px;margin-inline:-24px;padding:12px 24px;border-block-start:1px solid var(--wb-line);background:var(--wb-bg)}
+.uix-offer-foot > div{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.uix-offer-foot label{display:flex;gap:10px;align-items:center;min-block-size:42px;margin-inline-end:8px;font-weight:600;cursor:pointer}
+.uix-offer-foot input{margin:0}
+.uix-offer-foot p{margin:0;font-size:13.5px;line-height:1.5}
+.uix-offer-told:empty{display:none}
+.uix-ui .uix-main-go{display:inline-flex;gap:9px;align-items:center;justify-content:center;min-block-size:42px;padding:0 18px;border:1px solid var(--wb-on);border-radius:10px;background:var(--wb-on);color:var(--wb-on-fg);font-size:15px;font-weight:600;text-decoration:none}
+.uix-ui .uix-main-go:hover{filter:brightness(1.1)}
+.uix-main-go b{display:grid;place-items:center;box-sizing:border-box;min-inline-size:22px;block-size:22px;padding-inline:6px;border-radius:11px;background:var(--wb-on-fg);color:#2b46e0;font-size:13px}
+.uix-main-go b[hidden]{display:none}
+.uix-ui .uix-offer-foot .uix-go{min-block-size:42px;padding-inline:14px;font-size:14.5px}
+/* Nothing is chosen: both buttons are off, and look it. */
+.uix-ui .uix-offer-foot :is(.uix-main-go[data-off],.uix-go:disabled){border-color:var(--wb-line);background:none;color:var(--wb-muted);opacity:1;filter:none;cursor:not-allowed}
+@media (max-height:520px){.uix-offer-foot{position:static}}
+@media (max-width:640px){.uix-offer-foot{margin-inline:-16px;padding-inline:16px}.uix-offer-foot label{flex:1 1 100%;min-block-size:30px}.uix-offer-foot > div > :is(a,button){flex:1 1 auto;justify-content:center}}

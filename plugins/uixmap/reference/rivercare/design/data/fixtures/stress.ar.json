@@ -1,0 +1,677 @@
+{
+ "normal": {
+  "user": {
+   "name": "د. ريم حسن"
+  },
+  "users": {
+   "doctor": {
+    "name": "د. ريم حسن"
+   },
+   "nurse": {
+    "name": "علي سعد"
+   },
+   "desk": {
+    "name": "زهراء نبيل"
+   }
+  },
+  "items": [
+   {
+    "id": "p0",
+    "level": 1,
+    "name": "كرار مهدي",
+    "age": 58,
+    "why": "ألم صدر وتعرق",
+    "bed": "R1",
+    "wait": 12,
+    "pulse": 128,
+    "pressure": "88/54",
+    "oxygen": 89,
+    "temp": 37.1,
+    "doctor": "د. ريم",
+    "next": "تخطيط قلب ثاني",
+    "tone": "danger",
+    "allergy": "حساسية بنسلين",
+    "missing": 0,
+    "cover": "شركة الأمان"
+   },
+   {
+    "id": "p1",
+    "level": 1,
+    "name": "هدى سالم",
+    "age": 71,
+    "why": "ضيق نفس شديد",
+    "bed": "R2",
+    "wait": 31,
+    "pulse": 118,
+    "pressure": "96/60",
+    "oxygen": 86,
+    "temp": 38.4,
+    "doctor": "د. ريم",
+    "next": "تنبيب محتمل",
+    "tone": "danger",
+    "allergy": "",
+    "missing": 3,
+    "cover": "ضمان الدولة"
+   },
+   {
+    "id": "p2",
+    "level": 2,
+    "name": "زيد عباس",
+    "age": 24,
+    "why": "حادث سيارة، كسر بالساق",
+    "bed": "A3",
+    "wait": 44,
+    "pulse": 104,
+    "pressure": "112/70",
+    "oxygen": 97,
+    "temp": 36.9,
+    "doctor": "د. علي",
+    "next": "أشعة ساق",
+    "tone": "warning",
+    "allergy": "",
+    "missing": 1,
+    "cover": "نقدي"
+   },
+   {
+    "id": "p3",
+    "level": 2,
+    "name": "مريم جبار",
+    "age": 6,
+    "why": "حرارة وتشنج",
+    "bed": "A1",
+    "wait": 19,
+    "pulse": 142,
+    "pressure": "94/58",
+    "oxygen": 95,
+    "temp": 40.1,
+    "doctor": "د. نور",
+    "next": "خافض حرارة، متأخر 6 د",
+    "tone": "danger",
+    "allergy": "حساسية فول سوداني",
+    "missing": 3,
+    "cover": "ضمان الدولة"
+   },
+   {
+    "id": "p4",
+    "level": 2,
+    "name": "حيدر ناصر",
+    "age": 49,
+    "why": "ألم بطن حاد",
+    "bed": "A4",
+    "wait": 63,
+    "pulse": 99,
+    "pressure": "138/86",
+    "oxygen": 98,
+    "temp": 38.0,
+    "doctor": "د. علي",
+    "next": "نتيجة تحليل الدم",
+    "tone": "info",
+    "allergy": "",
+    "missing": 0,
+    "cover": "شركة الأمان"
+   },
+   {
+    "id": "p5",
+    "level": 3,
+    "name": "سارة كاظم",
+    "age": 33,
+    "why": "حامل، دوخة",
+    "bed": "A6",
+    "wait": 72,
+    "pulse": 92,
+    "pressure": "102/64",
+    "oxygen": 98,
+    "temp": 36.8,
+    "doctor": "د. نور",
+    "next": "سونار",
+    "tone": "warning",
+    "allergy": "",
+    "missing": 0,
+    "cover": "ضمان الدولة"
+   },
+   {
+    "id": "p6",
+    "level": 3,
+    "name": "عمر فاضل",
+    "age": 40,
+    "why": "جرح عميق باليد",
+    "bed": "A7",
+    "wait": 85,
+    "pulse": 84,
+    "pressure": "126/80",
+    "oxygen": 99,
+    "temp": 36.7,
+    "doctor": "د. علي",
+    "next": "خياطة",
+    "tone": "warning",
+    "allergy": "",
+    "missing": 1,
+    "cover": "نقدي"
+   },
+   {
+    "id": "p7",
+    "level": 3,
+    "name": "نرجس حميد",
+    "age": 66,
+    "why": "سكر 412",
+    "bed": "O2",
+    "wait": 96,
+    "pulse": 95,
+    "pressure": "148/90",
+    "oxygen": 96,
+    "temp": 37.0,
+    "doctor": "د. ريم",
+    "next": "إعادة قياس السكر",
+    "tone": "info",
+    "allergy": "حساسية سلفا",
+    "missing": 0,
+    "cover": "ضمان الدولة"
+   },
+   {
+    "id": "p8",
+    "level": 4,
+    "name": "باقر رعد",
+    "age": 19,
+    "why": "التواء كاحل",
+    "bed": "O5",
+    "wait": 118,
+    "pulse": 78,
+    "pressure": "122/76",
+    "oxygen": 99,
+    "temp": 36.6,
+    "doctor": "د. علي",
+    "next": "رباط وخروج",
+    "tone": "success",
+    "allergy": "",
+    "missing": 0,
+    "cover": "نقدي"
+   },
+   {
+    "id": "p9",
+    "level": 4,
+    "name": "إسراء وليد",
+    "age": 29,
+    "why": "التهاب بلعوم",
+    "bed": "",
+    "wait": 134,
+    "pulse": 82,
+    "pressure": "118/74",
+    "oxygen": 99,
+    "temp": 37.9,
+    "doctor": "",
+    "next": "أول كشف",
+    "tone": "neutral",
+    "allergy": "",
+    "missing": 1,
+    "cover": "ضمان الدولة"
+   },
+   {
+    "id": "p10",
+    "level": 5,
+    "name": "فاطمة أنور",
+    "age": 37,
+    "why": "تجديد وصفة",
+    "bed": "",
+    "wait": 152,
+    "pulse": 72,
+    "pressure": "116/72",
+    "oxygen": 99,
+    "temp": 36.6,
+    "doctor": "",
+    "next": "تحويل للعيادة",
+    "tone": "neutral",
+    "allergy": "",
+    "missing": 0,
+    "cover": "شركة الأمان"
+   }
+  ],
+  "claims": [
+   {
+    "id": "C-88412",
+    "name": "كرار مهدي",
+    "service": "دخول طوارئ وقسطرة",
+    "amount": 2840000,
+    "insurer": 2272000,
+    "age": 3,
+    "status": "ready",
+    "company": "شركة الأمان"
+   },
+   {
+    "id": "C-88409",
+    "name": "سارة كاظم",
+    "service": "سونار وتحاليل",
+    "amount": 185000,
+    "insurer": 148000,
+    "age": 3,
+    "status": "ready",
+    "company": "شركة الأمان"
+   },
+   {
+    "id": "C-88397",
+    "name": "حيدر ناصر",
+    "service": "زائدة، عملية",
+    "amount": 1960000,
+    "insurer": 1568000,
+    "age": 4,
+    "status": "paper",
+    "company": "شركة الأمان"
+   },
+   {
+    "id": "C-88390",
+    "name": "نرجس حميد",
+    "service": "رقود 4 ليالي",
+    "amount": 1240000,
+    "insurer": 992000,
+    "age": 6,
+    "status": "ready",
+    "company": "شركة الأمان"
+   },
+   {
+    "id": "C-88371",
+    "name": "عمر فاضل",
+    "service": "خياطة وأشعة",
+    "amount": 96000,
+    "insurer": 76800,
+    "age": 9,
+    "status": "rejected",
+    "company": "شركة الأمان"
+   },
+   {
+    "id": "C-88350",
+    "name": "هدى سالم",
+    "service": "عناية مركزة يومين",
+    "amount": 4120000,
+    "insurer": 3296000,
+    "age": 12,
+    "status": "sent",
+    "company": "الضمان الصحي"
+   },
+   {
+    "id": "C-88341",
+    "name": "باقر رعد",
+    "service": "أشعة ورباط",
+    "amount": 64000,
+    "insurer": 51200,
+    "age": 14,
+    "status": "paid",
+    "company": "الضمان الصحي"
+   },
+   {
+    "id": "C-88322",
+    "name": "إسراء وليد",
+    "service": "كشف وأدوية",
+    "amount": 42000,
+    "insurer": 33600,
+    "age": 21,
+    "status": "paid",
+    "company": "الضمان الصحي"
+   },
+   {
+    "id": "C-88301",
+    "name": "جواد كريم",
+    "service": "رنين ظهر",
+    "amount": 310000,
+    "insurer": 248000,
+    "age": 38,
+    "status": "rejected",
+    "company": "الضمان الصحي"
+   }
+  ],
+  "medicines": [
+   {
+    "name": "Ceftriaxone 1 g",
+    "form": "حقنة وريد",
+    "stock": 142,
+    "price": 4500
+   },
+   {
+    "name": "Ceftriaxone 500 mg",
+    "form": "حقنة عضل",
+    "stock": 36,
+    "price": 3000
+   },
+   {
+    "name": "Ceftazidime 1 g",
+    "form": "حقنة وريد",
+    "stock": 18,
+    "price": 7250
+   },
+   {
+    "name": "Cefotaxime 1 g",
+    "form": "حقنة وريد",
+    "stock": 0,
+    "price": 5000
+   },
+   {
+    "name": "Cefixime 400 mg",
+    "form": "كبسول",
+    "stock": 210,
+    "price": 1250
+   }
+  ],
+  "takes": [
+   {
+    "name": "Warfarin 5 mg",
+    "when": "مساءً"
+   },
+   {
+    "name": "Aspirin 300 mg",
+    "when": "مرة هسه"
+   },
+   {
+    "name": "Bisoprolol 2.5 mg",
+    "when": "صباحاً"
+   },
+   {
+    "name": "Insulin glargine 14 u",
+    "when": "ليلاً"
+   }
+  ],
+  "calls": [
+   {
+    "no": 118,
+    "room": "R3"
+   },
+   {
+    "no": 117,
+    "room": "A5"
+   },
+   {
+    "no": 115,
+    "room": "O2"
+   },
+   {
+    "no": 112,
+    "room": "A7"
+   }
+  ],
+  "waits": [
+   {
+    "level": 1,
+    "n": 0,
+    "wait": 0
+   },
+   {
+    "level": 2,
+    "n": 3,
+    "wait": 10
+   },
+   {
+    "level": 3,
+    "n": 3,
+    "wait": 45
+   },
+   {
+    "level": 4,
+    "n": 3,
+    "wait": 90
+   },
+   {
+    "level": 5,
+    "n": 1,
+    "wait": 120
+   }
+  ]
+ },
+ "long": {
+  "users": {
+   "doctor": {
+    "name": "د. عبدالرحمن عبدالمحسن المستنصري"
+   },
+   "nurse": {
+    "name": "علي سعد"
+   },
+   "desk": {
+    "name": "زهراء نبيل"
+   }
+  },
+  "items": [
+   {
+    "id": "p1",
+    "level": 1,
+    "name": "عبدالمحسن عبدالرضا عبدالأمير الموسوي الكاظمي",
+    "age": 71,
+    "why": "وكع من الدرج قبل ساعة، ألم بالظهر ينزل للساق اليسرى، وما يگدر يوكف عليها",
+    "bed": "R2",
+    "wait": 31,
+    "pulse": 118,
+    "pressure": "96/60",
+    "oxygen": 86,
+    "temp": 38.4,
+    "doctor": "د. ريم",
+    "next": "أشعة ظهر وحوض، وبعدها استشارة كسور",
+    "tone": "danger",
+    "allergy": "حساسية بنسلين وسلفا وفول سوداني",
+    "missing": 3,
+    "cover": "ضمان الدولة"
+   },
+   {
+    "id": "p0",
+    "level": 1,
+    "name": "كرار مهدي",
+    "age": 58,
+    "why": "ألم صدر وتعرق",
+    "bed": "R1",
+    "wait": 12,
+    "pulse": 128,
+    "pressure": "88/54",
+    "oxygen": 89,
+    "temp": 37.1,
+    "doctor": "د. ريم",
+    "next": "تخطيط قلب ثاني",
+    "tone": "danger",
+    "allergy": "حساسية بنسلين",
+    "missing": 0,
+    "cover": "شركة الأمان"
+   },
+   {
+    "id": "p3",
+    "level": 2,
+    "name": "مريم جبار",
+    "age": 6,
+    "why": "حرارة وتشنج",
+    "bed": "A1",
+    "wait": 19,
+    "pulse": 142,
+    "pressure": "94/58",
+    "oxygen": 95,
+    "temp": 40.1,
+    "doctor": "د. نور",
+    "next": "خافض حرارة، متأخر 6 د",
+    "tone": "danger",
+    "allergy": "حساسية فول سوداني",
+    "missing": 3,
+    "cover": "ضمان الدولة"
+   }
+  ],
+  "claims": [
+   {
+    "id": "C-88412",
+    "name": "عبدالمحسن عبدالرضا عبدالأمير الموسوي الكاظمي",
+    "service": "دخول طوارئ، قسطرة، عناية مركزة أربعة أيام، وأدوية الخروج",
+    "amount": 2840000,
+    "insurer": 2272000,
+    "age": 3,
+    "status": "ready",
+    "company": "شركة الأمان"
+   },
+   {
+    "id": "C-88409",
+    "name": "سارة كاظم",
+    "service": "سونار وتحاليل",
+    "amount": 185000,
+    "insurer": 148000,
+    "age": 3,
+    "status": "ready",
+    "company": "شركة الأمان"
+   },
+   {
+    "id": "C-88397",
+    "name": "حيدر ناصر",
+    "service": "زائدة، عملية",
+    "amount": 1960000,
+    "insurer": 1568000,
+    "age": 4,
+    "status": "paper",
+    "company": "شركة الأمان"
+   },
+   {
+    "id": "C-88390",
+    "name": "نرجس حميد",
+    "service": "رقود 4 ليالي",
+    "amount": 1240000,
+    "insurer": 992000,
+    "age": 6,
+    "status": "ready",
+    "company": "شركة الأمان"
+   }
+  ]
+ },
+ "big": {
+  "items": [
+   {
+    "id": "p1",
+    "level": 1,
+    "name": "هدى سالم",
+    "age": 71,
+    "why": "ضيق نفس شديد",
+    "bed": "R2",
+    "wait": 1440,
+    "pulse": 118,
+    "pressure": "96/60",
+    "oxygen": 86,
+    "temp": 38.4,
+    "doctor": "د. ريم",
+    "next": "تنبيب محتمل",
+    "tone": "danger",
+    "allergy": "",
+    "missing": 3,
+    "cover": "ضمان الدولة"
+   },
+   {
+    "id": "p7",
+    "level": 3,
+    "name": "نرجس حميد",
+    "age": 66,
+    "why": "سكر 412",
+    "bed": "O2",
+    "wait": 4325,
+    "pulse": 95,
+    "pressure": "148/90",
+    "oxygen": 96,
+    "temp": 37.0,
+    "doctor": "د. ريم",
+    "next": "إعادة قياس السكر",
+    "tone": "info",
+    "allergy": "حساسية سلفا",
+    "missing": 0,
+    "cover": "ضمان الدولة"
+   }
+  ],
+  "claims": [
+   {
+    "id": "C-88412",
+    "name": "كرار مهدي",
+    "service": "دخول طوارئ وقسطرة",
+    "amount": 1284000000,
+    "insurer": 1027200000,
+    "age": 412,
+    "status": "ready",
+    "company": "شركة الأمان"
+   },
+   {
+    "id": "C-88409",
+    "name": "سارة كاظم",
+    "service": "سونار وتحاليل",
+    "amount": 998750000,
+    "insurer": 799000000,
+    "age": 365,
+    "status": "ready",
+    "company": "شركة الأمان"
+   }
+  ]
+ },
+ "empty": {
+  "items": [],
+  "claims": [],
+  "calls": []
+ },
+ "one": {
+  "items": [
+   {
+    "id": "p0",
+    "level": 1,
+    "name": "كرار مهدي",
+    "age": 58,
+    "why": "ألم صدر وتعرق",
+    "bed": "R1",
+    "wait": 12,
+    "pulse": 128,
+    "pressure": "88/54",
+    "oxygen": 89,
+    "temp": 37.1,
+    "doctor": "د. ريم",
+    "next": "تخطيط قلب ثاني",
+    "tone": "danger",
+    "allergy": "حساسية بنسلين",
+    "missing": 0,
+    "cover": "شركة الأمان"
+   }
+  ],
+  "claims": [
+   {
+    "id": "C-88412",
+    "name": "كرار مهدي",
+    "service": "دخول طوارئ وقسطرة",
+    "amount": 2840000,
+    "insurer": 2272000,
+    "age": 3,
+    "status": "ready",
+    "company": "شركة الأمان"
+   }
+  ],
+  "calls": [
+   {
+    "no": 118,
+    "room": "R3"
+   }
+  ]
+ },
+ "many": {
+  "items": {
+   "$repeat": 120,
+   "item": {
+    "id": "p{i}",
+    "level": 3,
+    "name": "مريض {i}",
+    "age": 40,
+    "why": "جرح عميق باليد",
+    "bed": "A7",
+    "wait": 85,
+    "pulse": 84,
+    "pressure": "126/80",
+    "oxygen": 99,
+    "temp": 36.7,
+    "doctor": "د. علي",
+    "next": "خياطة",
+    "tone": "warning",
+    "allergy": "",
+    "missing": 1,
+    "cover": "نقدي"
+   }
+  },
+  "claims": {
+   "$repeat": 200,
+   "item": {
+    "id": "C-{i}",
+    "name": "مريض {i}",
+    "service": "سونار وتحاليل",
+    "amount": 185000,
+    "insurer": 148000,
+    "age": 3,
+    "status": "ready",
+    "company": "شركة الأمان"
+   }
+  }
+ }
+}

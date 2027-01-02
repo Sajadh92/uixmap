@@ -1,0 +1,93 @@
+{
+  "v": 1,
+  "approvals": [
+    {
+      "id": "understanding/staff",
+      "kind": "understanding",
+      "sha256": "adfd484fb5c44b63a06fbfe9e8f519382814fb59a2de196638c9fdff1bd156b1",
+      "said": {
+        "sha256": "5e9f732ce320ace3ea9282c0a6fe4cd78d098f3b789edd92d04e15c4a2709ab5",
+        "at": "2027-01-01T07:20:00Z",
+        "by": "reply"
+      },
+      "at": "2027-01-01T07:20:00Z",
+      "date": "2027-01-01"
+    },
+    {
+      "id": "understanding/hall",
+      "kind": "understanding",
+      "sha256": "9a645c858e918071096f5b167f40bd26409aea019768acbad5bf49b1855851b7",
+      "said": {
+        "sha256": "5e9f732ce320ace3ea9282c0a6fe4cd78d098f3b789edd92d04e15c4a2709ab5",
+        "at": "2027-01-01T07:20:00Z",
+        "by": "reply"
+      },
+      "at": "2027-01-01T07:20:00Z",
+      "date": "2027-01-01"
+    },
+    {
+      "id": "shared/01-logo",
+      "kind": "board",
+      "v": 2,
+      "sha256": "af28da43cb106a12858732851c45996f51bcc046a5c45dcba0f3baa76d52abb0",
+      "groups": {
+        "own": "4243f453944f6b73069b279b8ee87af4d12a848a503ce112a1799127c9a947bc",
+        "shared": "76e3b5df895465417156f1e1dbcc7b1b0e602504c98ec3d6a3add1d179b53c4a",
+        "tokens": "e7697739e25d6a3e937e237503307f8f59dfc4cced9b1d779c10ebbb63ebe934",
+        "engine": "af2f4a3025a7a4949d22175a39ee15673b475037a9e94d2aa2b5e9f651cf6b5c"
+      },
+      "needs": {},
+      "said": {
+        "sha256": "5e9f732ce320ace3ea9282c0a6fe4cd78d098f3b789edd92d04e15c4a2709ab5",
+        "at": "2027-01-01T07:20:00Z",
+        "by": "reply"
+      },
+      "at": "2027-01-01T07:20:00Z",
+      "date": "2027-01-01"
+    },
+    {
+      "id": "shared/02-design-system",
+      "kind": "board",
+      "v": 2,
+      "sha256": "1fc73c24bb39fbf7d9e0f8c70a8ad5d5031ffca8f6cb3195bf8e623111de9a09",
+      "groups": {
+        "own": "72eb91c154ebd8912b70964ffd8c12aa77e828eaa26b0dca141d0d1a311b6e35",
+        "shared": "54d8eedf0483c36fb8930057f8396af823b26e2fe06b47efdeff987a2e56fab8",
+        "tokens": "e0db78173e066dfc58f7537ac41ca7e64c458cddae8dcb59f41051ebe15f4e9a",
+        "engine": "af2f4a3025a7a4949d22175a39ee15673b475037a9e94d2aa2b5e9f651cf6b5c"
+      },
+      "needs": {
+        "shared/01-logo": "af28da43cb106a12858732851c45996f51bcc046a5c45dcba0f3baa76d52abb0"
+      },
+      "said": {
+        "sha256": "5e9f732ce320ace3ea9282c0a6fe4cd78d098f3b789edd92d04e15c4a2709ab5",
+        "at": "2027-01-01T07:20:00Z",
+        "by": "reply"
+      },
+      "at": "2027-01-01T07:20:00Z",
+      "date": "2027-01-01"
+    },
+    {
+      "id": "shared/06-components",
+      "kind": "board",
+      "v": 2,
+      "sha256": "7f8445f246b970576f389da93f9dbca500502ac15567d97b44e7d67a647af138",
+      "groups": {
+        "own": "819b2451ffe0419b7e3c6f46b58dfc6ac4a5a88f95bf5e8fec69565001a9f23a",
+        "shared": "2bf272985b73b2476cc34b4d779d3aa7a04fe0a4f9ee62033d3c838768515134",
+        "tokens": "e7697739e25d6a3e937e237503307f8f59dfc4cced9b1d779c10ebbb63ebe934",
+        "engine": "af2f4a3025a7a4949d22175a39ee15673b475037a9e94d2aa2b5e9f651cf6b5c"
+      },
+      "needs": {
+        "shared/02-design-system": "1fc73c24bb39fbf7d9e0f8c70a8ad5d5031ffca8f6cb3195bf8e623111de9a09"
+      },
+      "said": {
+        "sha256": "5e9f732ce320ace3ea9282c0a6fe4cd78d098f3b789edd92d04e15c4a2709ab5",
+        "at": "2027-01-01T07:20:00Z",
+        "by": "reply"
+      },
+      "at": "2027-01-01T07:20:00Z",
+      "date": "2027-01-01"
+    }
+  ]
+}

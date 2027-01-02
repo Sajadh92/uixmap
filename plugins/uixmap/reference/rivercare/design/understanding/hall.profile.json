@@ -1,0 +1,50 @@
+{
+ "v": 1,
+ "interface": "hall",
+ "facets": {
+  "pull": {
+   "tags": [
+    "errand"
+   ],
+   "evidence": "user: شوكت دوري"
+  },
+  "habit": {
+   "tags": [
+    "rare"
+   ],
+   "evidence": "user: مرة بزيارة وحدة"
+  },
+  "people": {
+   "tags": [],
+   "evidence": "user: محد يعدل من الشاشة"
+  },
+  "net": {
+   "tags": [
+    "weak"
+   ],
+   "evidence": "user: النت يروح بالطابق الأرضي"
+  }
+ },
+ "screens": [
+  {
+   "id": "queue",
+   "part": [
+    "list",
+    "status"
+   ],
+   "job": [
+    "track"
+   ],
+   "stakes": [
+    "undoable"
+   ],
+   "shape": [
+    "records"
+   ],
+   "volume": [
+    "few"
+   ],
+   "evidence": "user: رقم وغرفة بس"
+  }
+ ]
+}

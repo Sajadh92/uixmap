@@ -15,9 +15,10 @@ import p1_helpers as h
 import uixlib
 
 INDEX, SYSTEM, SAMPLE = "index.html", "shared--02-design-system.html", "app--10-sample.html"
+FOOT = {"https://uixmap.com/"}      # the footer names UIX-Map; nothing is loaded from there
 NEEDED = ["scripts/tokens.py", "scripts/colour.py", "scripts/scaffold.py", "scripts/check.py", "templates/project",
           "templates/engine/shell/host.js", "templates/engine/shell/frame.js", "templates/engine/shell/selfcheck.js",
-          "templates/engine/shell/spec.js", "templates/engine/templates/index/template.js",
+          "templates/engine/shell/spec.js", "templates/engine/shell/map.js",
           "templates/engine/templates/system/template.js"]
 
 
@@ -204,7 +205,7 @@ class AcceptanceTest(Demo):
             whole = page + self.data(name)["frameDoc"]
             for word in ("<link", "fetch(", "XMLHttpRequest", "import(", 'type="module"', "@import"):
                 self.assertNotIn(word, whole, name)
-            self.assertEqual(set(re.findall(r"https?://[\w.-]+[^\s\"'<>\\)]*", whole)) - {"http://www.w3.org/2000/svg"}, set())
+            self.assertEqual(set(re.findall(r"https?://[\w.-]+[^\s\"'<>\\)]*", whole)) - {"http://www.w3.org/2000/svg"} - FOOT - {"https://github.com/Sajadh92/uixmap/issues/new"}, set())
             for target in re.findall(r"""\b(?:src|href)=["']([^"']+)["']""", page.split('id="uix-data"')[0]):
                 self.assertRegex(target, r"^(#|[\w-]+\.html$)")
 
@@ -245,11 +246,12 @@ class AcceptanceTest(Demo):
         self.assertEqual([b["effective"] for b in self.build()["boards"].values() if b["status"] == "approved"], ["approved"] * 2)
         h.edit_json(self.path("boards/shared/02-design-system/board.json"), lambda b: b["summary"].append("One more line."))
         boards = self.build()["boards"]
-        self.assertEqual(boards["app/10-sample"]["stale"], {"reason": "base", "from": "shared/02-design-system"})
+        self.assertIsNone(boards["app/10-sample"]["stale"])        # a line on the components board changes no page
         self.assertEqual(boards["shared/02-design-system"]["stale"], {"reason": "own"})
-        self.assertEqual({b["effective"] for n, b in boards.items() if n != "shared/00-index"}, {"stale"})
         report = uixlib.read_json(self.path("dist/changes.json"))
-        self.assertEqual({s["id"] for s in report["stale"]}, {"shared/02-design-system", "app/10-sample"})
+        self.assertEqual({s["id"] for s in report["stale"]}, {"shared/02-design-system"})
+        h.edit_json(self.path("tokens/primitives.json"), lambda t: t["color"]["neutral"]["50"].update({"$value": "#f4f6f8"}))
+        self.assertEqual(self.build()["boards"]["app/10-sample"]["stale"], {"reason": "tokens"})    # but its colours do
 
     def test_draft_with_errors_builds_with_banner(self):                # A9
         h.edit_json(self.path("data/strings.ar.json"), lambda s: s.pop("list.title") and None)
@@ -263,7 +265,7 @@ class AcceptanceTest(Demo):
         self.assertIn("A demo project has nothing to approve", self.approve("understanding/app", "app is right", code=2))
         self.real_project()
         self.assertIn("refused", self.tool("build", code=4))
-        self.assertEqual([n for n in os.listdir(self.path("dist")) if n.endswith(".html")], [])
+        self.assertEqual([n for n in os.listdir(self.path("dist")) if n.endswith(".html") and n != "index.html" and not n.startswith("start--")], [])
         self.approve("understanding/app", "Yes, go on", code=2)
         for words in ("Yes, the app is right", "موافق على تطبيق تجريبي"):
             self.approve("understanding/app", words)

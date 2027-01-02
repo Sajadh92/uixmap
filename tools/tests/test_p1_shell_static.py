@@ -15,21 +15,21 @@ import uixlib
 
 ENGINE = os.path.join(h.PLUGIN, "templates", "engine")
 SHELL = os.path.join(ENGINE, "shell")
-KINDS = ("index", "system", "brand", "texts", "flows", "backend")
-SCRIPTS = ("shell/host.js", "shell/spec.js", "shell/frame.js", "shell/selfcheck.js") + tuple("templates/%s/template.js" % k for k in KINDS)
-STYLES = ("shell/shell.css",) + tuple("templates/%s/template.css" % k for k in KINDS)
+KINDS = ("system", "brand", "texts", "flows", "backend")
+HOST = ("shell/look.js", "shell/read.js", "shell/devices.js", "shell/host.js", "shell/texts.js", "shell/spec.js", "shell/panel.js", "shell/map.js")
+INSIDE = ("shell/frame.js", "shell/selfcheck.js", "shell/spot.js", "shell/pages.js")
+SCRIPTS = HOST + INSIDE + ("shell/offer.js",) + tuple("templates/%s/template.js" % k for k in KINDS)
+STYLES = ("shell/look.css", "shell/shell.css") + tuple("templates/%s/template.css" % k for k in KINDS)
 
 BOARD_PLACEHOLDERS = {"TITLE", "BARLANG", "BARDIR", "SHELL_CSS", "FILTERS", "DATA", "HOST_JS"}
 FRAME_PLACEHOLDERS = {"FRAME_CSS", "FONTS", "SPRITE", "FRAME_JS", "PARTS_JS"}
-BAR_ORDER = ["wb-title", "wb-name", "wb-meta", "c-lang", "c-theme", "c-dev", "c-scr", "c-st", "wb-axes", "c-rules",
-             "c-boards", "c-motion", "c-text", "c-vision", "wb-check", "wb-badge", "wb-copy", "wb-all", "wb-print",
-             "uix-banner", "uix-note", "stage", "spec", "uix-summary"]
-ROW_ORDER = ["scr", "st", "axes", "rules", "boards", "check"]
-GROUP_ORDER = ["lang", "theme", "dev", "scr", "st", "rules", "motion", "text", "vision"]
+PAGE_ORDER = ["uix-skip", "wb", "uix-top", "uix-ctl", "uix-rule", "uix-review", "uix-menu", "uix-big", "uix-pins", "uix-ways", "uix-main", "uix-banner", "uix-head",
+              "uix-note", "uix-desk", "uix-parts", "stage", "spec", "uix-foot", "uix-set", "uix-spot", "uix-say"]
+OWN_LINKS = re.compile(r"'https://uixmap\.com/'")
 BAR_KEYS = set("""grp.lang grp.theme grp.dev grp.scr grp.st grp.role grp.data grp.rules grp.motion grp.text grp.vision
 theme.system dev.all data.normal data.long data.big data.empty data.one data.many motion.full motion.reduce text.100
 text.200 vision.none vision.protan vision.deutan vision.tritan vision.achroma status.todo status.wip status.proposed
-status.approved status.stale status.retired stale.own stale.shared stale.tokens stale.engine stale.base stale.rule
+status.approved status.stale status.retired status.info stale.own stale.shared stale.tokens stale.engine stale.base stale.rule
 check.ok check.issues check.frames check.copy check.copied check.all check.unseen check.unmeasured check.select
 banner.draft nav.index nav.twin meta.demo step print print.unsigned sign.name sign.date font.withheld native.unchecked
 starter.unchanged""".split())
@@ -73,30 +73,36 @@ class Pages(unittest.TestCase):
             with self.subTest(file=rel):
                 self.assertEqual(set(), placeholders(read(rel)))
 
-    def test_bar_ids_rows_and_groups_are_in_order(self):
-        tags = Tags(self.board)
-        ids = [value for value in tags.values("id") if value != "uix-data"]
-        self.assertEqual(BAR_ORDER, ids)
-        self.assertEqual(ROW_ORDER, tags.values("data-row"))
-        self.assertEqual(GROUP_ORDER, tags.values("data-grp"))
+    def test_the_parts_of_the_page_are_in_order(self):
+        self.assertEqual(PAGE_ORDER, [value for value in Tags(self.board).values("id") if value != "uix-data"])
 
-    def test_the_boards_and_the_checks_share_one_line_that_never_grows(self):
-        last = self.board[self.board.index('class="wb-last"'):]
-        self.assertLess(last.index('id="c-boards"'), last.index('id="wb-check"'))
-        self.assertGreater(self.board.index('class="wb-last"'), self.board.index('id="c-rules"'))
-        nav = " ".join(re.findall(r"\.wb-(?:nav|list)\{([^}]*)\}", read("shell/shell.css")))
-        self.assertIn("overflow-x:auto", nav)
-        self.assertNotIn("flex-wrap:wrap", nav)
+    def test_every_control_stands_in_a_named_group_and_nothing_hides_in_a_list(self):
+        host = read("shell/host.js")
+        self.assertIn("role: 'group', 'data-grp': name", host)
+        self.assertIn("holder.setAttribute('aria-label', label)", host)
+        order = [host.index("group('uix-%s', %s" % one) for one in (("own", "'lang'"), ("own", "'theme'"), ("own", "'size'"), ("own", "'dev'"))]
+        self.assertEqual(order, sorted(order))
+        for one in ("'scr'", "'st'", "'ax-'", "'rules'"):
+            self.assertIn("group('uix-ctl', %s" % one, host)
+        body = host[host.index("  function controls("):host.index("  function ruleText(")]
+        self.assertNotIn("select", body, "the owner wants to see every choice of the design at once")
 
-    def test_page_and_bar_take_language_and_direction_from_the_build(self):
-        found = {tag: attrs for tag, attrs in Tags(self.board).tags if attrs.get("dir")}
-        self.assertEqual({"html", "div"}, set(found))
-        for attrs in found.values():
-            self.assertEqual(("__UIX_BARLANG__", "__UIX_BARDIR__"), (attrs["lang"], attrs["dir"]))
+    def test_page_takes_language_and_direction_from_the_build(self):
+        found = [(tag, attrs["lang"], attrs["dir"]) for tag, attrs in Tags(self.board).tags if attrs.get("dir")]
+        self.assertEqual([("html", "__UIX_BARLANG__", "__UIX_BARDIR__")], found)
 
-    def test_the_badge_is_announced(self):
-        check = [attrs for _, attrs in Tags(self.board).tags if attrs.get("id") == "wb-check"][0]
-        self.assertEqual(("status", "polite"), (check["role"], check["aria-live"]))
+    def test_news_is_announced(self):
+        say = [attrs for _, attrs in Tags(self.board).tags if attrs.get("id") == "uix-say"][0]
+        self.assertEqual(("status", "polite"), (say["role"], say["aria-live"]))
+        self.assertIn("out.add('stretched', node", read("shell/selfcheck.js"))
+        self.assertRegex(read("templates/brand/template.css"), r"t-brand-img\)\{[^}]*object-fit:contain")
+        self.assertIn("id: 'wb-check', role: 'status', 'aria-live': 'polite'", read("shell/host.js"))
+
+    def test_no_id_of_the_page_is_asked_for_and_missing(self):
+        text = "".join(read(rel) for rel in HOST)
+        known = set(PAGE_ORDER) | {"uix-data"} | set(re.findall(r"id: '([\w-]+)'", text))
+        asked = set(re.findall(r"(?:\$|getElementById)\('([\w-]+)'\)", text))
+        self.assertEqual(set(), {one for one in asked if one not in known and not one.startswith("c-")})
 
     def test_the_data_script_is_not_run(self):
         data = [attrs for tag, attrs in Tags(self.board).tags if tag == "script" and attrs.get("id") == "uix-data"]
@@ -121,6 +127,29 @@ class CheckAll(unittest.TestCase):
         done = subprocess.run([node, "-e", body + tail], stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
         self.assertEqual(done.returncode, 0, done.stderr)
         return json.loads(done.stdout)
+
+    def test_two_states_that_look_the_same_are_named(self):
+        said = self.run_node("alike", """
+          var looks = {}, one = function (state, look, data) { var r = { device: 'p', lang: 'en', theme: 'l', screen: 's', role: '', state: state, look: look, data: data, issues: [] };
+            alike(looks, r); return r.issues.map(function (i) { return i.msg; }); };
+          process.stdout.write(JSON.stringify([one('default', 'a', 'normal'), one('loading', 'a', 'normal'), one('error', 'b', 'normal'), one('empty', 'a', 'empty')]));""")
+        self.assertEqual(said, [[], ['the states "default" and "loading" look the same'], [], []])
+
+    def test_a_phone_gives_the_page_less_than_its_glass(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node is not installed")
+        code = "global.window = {};" + read("shell/devices.js") + """
+          var D = window.UIXDEVICES, phone = { id: 'phone-ios', label: 'iPhone', w: 402, h: 874 }, wide = Object.assign({}, phone, { w: 874, h: 402 });
+          var small = function (d, runs, keys) { var r = D.roomOf(d, runs, keys); return [r.w, r.h, r.top, r.end]; };
+          var bars = D.glass(phone, D.roomOf(phone, 'browser', true), false);
+          process.stdout.write(JSON.stringify([small(phone, 'browser'), small(phone, 'native'), small(wide, 'native'), small(phone, 'browser', true),
+            small({ id: 'phone-android', label: 'Android', w: 412, h: 915 }, 'browser'), small({ id: 'laptop', label: 'Laptop', group: 'desk', w: 1470, h: 956 }, 'browser'),
+            /NaN|undefined/.test(bars), D.glass({ id: 'tv', group: 'tv', w: 1, h: 1 }, { kind: 'tv' }, false)]));"""
+        done = subprocess.run([node, "-e", code], stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(json.loads(done.stdout), [[402, 728, 62, 84], [402, 778, 62, 34], [750, 382, 0, 20], [402, 476, 62, 336],
+                                                   [412, 795, 96, 24], [1470, 956, 0, 0], False, ""])
 
     def test_the_limit_never_cuts_a_language_a_theme_or_a_state(self):
         order = self.run_node("spread", """
@@ -169,8 +198,9 @@ class SelfContained(unittest.TestCase):
                 for word in ("fetch(", "XMLHttpRequest", "import(", "@import", 'type="module"', "<link", "src=", "WebSocket", "http:"):
                     self.assertNotIn(word, text)
                 self.assertIsNone(re.search(r"^\s*(import|export)\s", text, re.M))
-                self.assertIsNone(re.search(r"https://\w", text))
-                self.assertIsNone(re.search(r"url\((?!#|'?\s*#)", text))
+                text = text.replace("'https://github.com/Sajadh92/uixmap/issues/new'", "", 1) if rel == "shell/offer.js" else text    # a link the owner presses to offer a rule
+                self.assertIsNone(re.search(r"https://\w", OWN_LINKS.sub("", text)), "only the footer may name an address, and only uixmap.com")
+                self.assertIsNone(re.search(r"url\((?!#|'?\s*#|'data:image/)", text))
 
     def test_scripts_cannot_end_their_own_element(self):
         for rel in SCRIPTS:
@@ -194,6 +224,8 @@ class Styles(unittest.TestCase):
 
     def test_only_logical_sides(self):
         for where, _, declarations, _ in self.rules():
+            if ".uix-set" in where:
+                continue        # it opens from the side where its button stands, whatever the writing direction (NV36)
             for prop, value, _ in declarations:
                 with self.subTest(at=where, prop=prop):
                     self.assertIsNone(SIDES.search(prop))
@@ -207,7 +239,7 @@ class Styles(unittest.TestCase):
             for selector, _, _, _ in uixlib.css_rules(text):
                 for found in re.findall(r"\.([a-zA-Z][\w-]*)", selector):
                     with self.subTest(template=name, cls=found):
-                        self.assertTrue(found.startswith(("t-%s-" % name, "is-")))
+                        self.assertTrue(found.startswith(("t-%s-" % name, "is-", "uix-")))
 
     def test_templates_hold_no_literal_colour(self):
         for name in KINDS:
@@ -218,11 +250,12 @@ class Styles(unittest.TestCase):
 
     def test_template_classes_used_by_the_script_have_a_style(self):
         for name in KINDS:
-            css, js = read("templates/%s/template.css" % name), read("templates/%s/template.js" % name)
+            css, js = read("templates/%s/template.css" % name) + read("shell/look.css"), read("templates/%s/template.js" % name)
             used = set()
             for group in re.findall(r'class="([^"$]*)"', js):
                 used.update(group.split())
-            for one in sorted(used):
+            hooks = set(re.findall(r"querySelector(?:All)?\('\.([\w-]+)'", js))       # a name that only the script looks for
+            for one in sorted(used - hooks):
                 with self.subTest(template=name, cls=one):
                     self.assertIn("." + one, css)
 
@@ -233,7 +266,7 @@ class Styles(unittest.TestCase):
                 found.setdefault(prop, []).append((selector, value))
         for prop in ("scrollbar-color", "scrollbar-width", "accent-color", "caret-color", "color-scheme", "cursor"):
             self.assertIn(prop, found)
-        text = read("shell/shell.css")
+        text = read("shell/shell.css") + read("shell/look.css")
         for part in ("::selection", ":focus-visible", "::-webkit-scrollbar-thumb", "button:disabled"):
             self.assertIn(part, text)
 
@@ -249,21 +282,23 @@ class Styles(unittest.TestCase):
             import colour
         except ImportError:
             self.skipTest("colour.py is not written yet")
-        pairs = [("--wb-fg", "--wb-bg", 4.5), ("--wb-muted", "--wb-bg", 4.5), ("--wb-link", "--wb-bg", 4.5),
-                 ("--wb-on-fg", "--wb-on", 4.5), ("--wb-fg", "--wb-soft", 4.5), ("--wb-bg", "--wb-line", 3),
-                 ("--wb-line", "--wb-bg", 3), ("--wb-on", "--wb-bg", 3), ("--wb-focus", "--wb-bg", 3),
-                 ("--wb-ok", "--wb-bg", 4.5), ("--wb-bad", "--wb-bg", 4.5), ("--wb-warn", "--wb-bg", 3)]
-        pairs += [(front, back, low) for front, low in (("--wb-fg", 4.5), ("--wb-muted", 4.5), ("--wb-link", 4.5), ("--wb-focus", 3),
-                                                        ("--wb-bad", 4.5), ("--wb-ok", 4.5))
-                  for back in ("--uix-stage", "--uix-card")]
-        screen, paper = [dict(re.findall(r"(--[\w-]+):(#[0-9a-f]{6})\b", block))
-                         for block in re.findall(r"^\.uix-host(?:\[data-print\])?\{\n(.*?)^\}", read("shell/shell.css"), re.S | re.M)[:2]]
-        for look, names in (("screen", screen), ("paper", paper)):
+        pairs = [(front, back, low) for front, low in (("--wb-fg", 4.5), ("--wb-muted", 4.5), ("--wb-link", 4.5), ("--wb-focus", 3), ("--wb-edge", 3))
+                 for back in ("--wb-bg", "--wb-card", "--wb-soft")]
+        pairs += [("--wb-on-fg", "--wb-on", 4.5), ("--wb-on", "--wb-bg", 3)]
+        pairs += [("--wb-" + word, back, 4.5) for word in ("ok", "warn", "bad") for back in ("--wb-%s-bg" % word, "--wb-bg", "--wb-card")]
+        pairs += [("--wb-" + part, "--wb-bg", 4.5) for part in ("start", "identity", "shared", "pages")]
+        text = read("shell/look.css")
+        looks = {"light": re.search(r"^\.uix-ui\{\n(.*?)^\}", text, re.S | re.M).group(1),
+                 "dark": re.search(r'^:root\[data-ui="dark"\] \.uix-ui\{\n(.*?)^\}', text, re.S | re.M).group(1)}
+        for look, block in looks.items():
+            names = dict(re.findall(r"(--[\w-]+):(#[0-9a-f]{6})\b", block))
             for front, back, low in pairs:
-                if look == "paper" and back == "--wb-soft" or (front, back) == ("--wb-bg", "--wb-line") and look == "paper":
-                    continue            # hover and pressed looks of the bar, which is not on paper
                 with self.subTest(look=look, front=front, back=back):
                     self.assertGreaterEqual(colour.contrast(*[uixlib.rgba_from_hex(names[n]) for n in (front, back)]), low)
+        for part, start, end in re.findall(r'^\.uix-ui \[data-part="(\w+)"\]\{--_a:(#\w+);--_b:(#\w+)', text, re.M):
+            for one in (start, end):
+                with self.subTest(part=part, under=one):
+                    self.assertGreaterEqual(colour.contrast(uixlib.rgba_from_hex("#ffffff"), uixlib.rgba_from_hex(one)), 4.5)
 
 
 class Words(unittest.TestCase):
@@ -295,13 +330,13 @@ class Words(unittest.TestCase):
                 self.assertNotRegex(read(rel), "[\u2013\u2014]")
 
     def test_scripts_only_ask_for_bar_words_that_exist(self):
-        for key in re.findall(r"\bbar\('([\w.]+)'[,)]", read("shell/host.js")):
+        for key in re.findall(r"\bbar\('([\w.]+)'[,)]", "".join(read(rel) for rel in HOST)):
             with self.subTest(key=key):
                 self.assertIn(key, BAR_KEYS)
 
     @unittest.skipUnless(shutil.which("node"), "node is not on this machine")
     def test_built_in_dictionaries_have_the_same_keys(self):
-        for rel in ("shell/host.js", "shell/spec.js") + tuple("templates/%s/template.js" % k for k in KINDS):
+        for rel in ("shell/host.js", "shell/spec.js", "shell/panel.js", "shell/map.js", "shell/pages.js") + tuple("templates/%s/template.js" % k for k in KINDS):
             source = re.search(r"var WORDS = (\{.*?\n  \});", read(rel), re.S).group(1)
             # Plural forms differ per language, so a noun counts once and its variables are left out.
             script = ("const w=(%s);const p=/_(one|two|few|many|other)$/;"
@@ -316,12 +351,12 @@ class Words(unittest.TestCase):
     def test_counts_agree_with_their_noun(self):
         source = read("shell/host.js")
         script = """
-            const WORDS = (%s), data = {project: {barLang: process.argv[1]}, bar: JSON.parse(process.argv[2])};
-            const words = WORDS[data.project.barLang] || WORDS.en;
+            var tool = {}, darkQuery = {}, WORDS = (%s), data = {project: {barLang: process.argv[1]}, bar: JSON.parse(process.argv[2])};
+            var words = WORDS[data.project.barLang] || WORDS.en;
             %s
             process.stdout.write([1, 2, 3, 11, 0].map(n => amount('issues', n) + '|' + amount('frames', n)).join('/'));
             """ % (re.search(r"var WORDS = (\{.*?\n  \});", source, re.S).group(1),
-                   source[source.index("  function fill("):source.index("  function el(")])
+                   source[source.index("  function fill("):source.index("  function has(")])
         said = {}
         for lang, words in (("en", "en"), ("ar", "ar"), ("xx", "en")):
             bar = read("shell/bar.%s.json" % words)
@@ -344,10 +379,11 @@ class Scripts(unittest.TestCase):
                 done = subprocess.run(["node", "--check", os.path.join(ENGINE, *rel.split("/"))], stderr=subprocess.PIPE)
                 self.assertEqual(0, done.returncode, done.stderr.decode("utf-8"))
 
-    def test_storage_has_two_keys_and_never_throws(self):
+    def test_storage_has_three_keys_and_never_throws(self):
         text = read("shell/host.js")
         self.assertRegex(text, r"project: 'uixmap:' \+ data\.project\.id[,}\s]")
         self.assertRegex(text, r"board: 'uixmap:' \+ data\.project\.id \+ ':' \+ board\.id")
+        self.assertRegex(text, r"tool: 'uixmap:' \+ data\.project\.id \+ ':boards'")
         for found in re.finditer(r"(local|session)Storage\.", text):
             before = text[:found.start()]
             with self.subTest(at=before.count("\n") + 1):
@@ -360,7 +396,7 @@ class Scripts(unittest.TestCase):
             self.assertIn(".uix !== 1", read(rel))
 
     def test_public_names_of_the_contract_exist(self):
-        self.assertRegex(read("shell/host.js"), r"window\.UIXHOST = \{ S: S, set: set, render: render, report: report, data: data \}")
+        self.assertRegex(read("shell/host.js"), r"window\.UIXHOST = \{ S: S, set: set, render: render, report: report, get data\(\)")
         for name in ("component", "template", "page", "rule", "action"):
             self.assertIn("%s: register('%s')" % (name, name), read("shell/frame.js"))
         for name in KINDS:

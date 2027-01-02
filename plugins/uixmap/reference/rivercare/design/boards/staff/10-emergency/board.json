@@ -1,0 +1,250 @@
+{
+ "v": 1,
+ "id": "staff/10-emergency",
+ "step": 10,
+ "title": "الطوارئ",
+ "titles": {
+  "en": "Emergency"
+ },
+ "profile": {
+  "part": [
+   "table",
+   "filter"
+  ],
+  "job": [
+   "find",
+   "track"
+  ],
+  "stakes": [
+   "final"
+  ],
+  "shape": [
+   "records"
+  ],
+  "volume": [
+   "many"
+  ]
+ },
+ "screens": [
+  {
+   "id": "board",
+   "label": "لوحة القسم",
+   "labels": {
+    "en": "Department"
+   },
+   "page": "staff/emergency",
+   "states": [
+    {
+     "id": "default",
+     "label": "عادية",
+     "labels": {
+      "en": "Default"
+     }
+    },
+    {
+     "id": "critical",
+     "label": "نتيجة حرجة",
+     "labels": {
+      "en": "Critical result"
+     }
+    },
+    {
+     "id": "offline",
+     "label": "بدون نت",
+     "labels": {
+      "en": "Offline"
+     }
+    },
+    {
+     "id": "loading",
+     "label": "تحميل",
+     "labels": {
+      "en": "Loading"
+     }
+    },
+    {
+     "id": "empty",
+     "label": "فارغة",
+     "labels": {
+      "en": "Empty"
+     }
+    },
+    {
+     "id": "error",
+     "label": "خطأ",
+     "labels": {
+      "en": "Error"
+     }
+    }
+   ],
+   "notApplicable": {},
+   "roles": [
+    "doctor",
+    "nurse",
+    "desk"
+   ]
+  }
+ ],
+ "components": [
+  "alert",
+  "app-shell",
+  "badge",
+  "button",
+  "choice-chips",
+  "facts",
+  "level",
+  "patient-head",
+  "state-box",
+  "task-list",
+  "vitals"
+ ],
+ "rules": [
+  {
+   "id": "P-EMR-1",
+   "name": "الأحمر للخطر بس",
+   "text": "اللون الأحمر على قراءة برا الطبيعي، وعلى انتظار تجاوز حده. ماكو أحمر للزينة.",
+   "why": "إذا كلشي أحمر، الممرض يبطل ينتبه.",
+   "source": {
+    "type": "user",
+    "ref": "RiverCare مستشفى مخترع للمثال"
+   },
+   "scope": "board",
+   "try": "افتح الحالة العادية وعد القراءات الحمرة.",
+   "demo": "only-danger-red"
+  },
+  {
+   "id": "P-EMR-2",
+   "name": "الخطورة رقم ولون سوة",
+   "text": "كل مربع خطورة بيه رقم من 1 إلى 5 ويا لونه.",
+   "why": "واحد من كل 12 رجال ما يفرق الأحمر عن الأخضر.",
+   "source": {
+    "type": "user",
+    "ref": "RiverCare مستشفى مخترع للمثال"
+   },
+   "scope": "board",
+   "try": "بدل لون العرض لعمى الألوان من إعدادات البورد.",
+   "demo": "level-number"
+  },
+  {
+   "id": "P-EMR-3",
+   "name": "الأخطر فوك دائما",
+   "text": "الترتيب حسب الخطورة، وبعدها الأطول انتظار.",
+   "why": "العين تبدي من فوك، والقرار بثانية.",
+   "source": {
+    "type": "user",
+    "ref": "RiverCare مستشفى مخترع للمثال"
+   },
+   "scope": "board",
+   "try": "اختار البيانات الهواي وشوف الترتيب.",
+   "demo": null
+  }
+ ],
+ "motion": [
+  {
+   "what": "المريض المختار",
+   "trigger": "ضغطة على السطر",
+   "duration": "{motion.duration.fast}",
+   "easing": "{motion.easing.out}",
+   "reduced": "اللون يتبدل مرة وحدة"
+  },
+  {
+   "what": "تنبيه النتيجة الحرجة",
+   "trigger": "توصل نتيجة من المختبر",
+   "duration": "{motion.duration.normal}",
+   "easing": "{motion.easing.out}",
+   "reduced": "يطلع مكانه بلا حركة"
+  }
+ ],
+ "elements": [
+  {
+   "screen": "board",
+   "element": "patients",
+   "endpoint": "GET /api/emergency/patients",
+   "field": "items[]",
+   "backend": "yes"
+  },
+  {
+   "screen": "board",
+   "element": "levels",
+   "endpoint": "GET /api/emergency/patients",
+   "field": "items[].level",
+   "backend": "yes"
+  },
+  {
+   "screen": "board",
+   "element": "panel",
+   "endpoint": "GET /api/patients/{id}",
+   "field": "gap:patient-tasks",
+   "backend": "partial"
+  }
+ ],
+ "summary": [
+  "شاشة وحدة لثلاث أدوار: الطبيب يشوف الخطوة الجاية، الممرض يشوف الموعد، والاستقبال يشوف نواقص الملف.",
+  "بالهاتف كل مريض كارت، وبالحاسبة جدول ووياه ملف المريض المختار.",
+  "ست حالات، وبيها الشغل بدون نت."
+ ],
+ "log": [
+  {
+   "version": 1,
+   "date": "2027-01-01",
+   "text": "أول نسخة."
+  }
+ ],
+ "seen": null,
+ "data": [
+  "normal",
+  "long",
+  "big",
+  "empty",
+  "one",
+  "many"
+ ],
+ "axes": [
+  {
+   "id": "view",
+   "label": "العرض",
+   "labels": {
+    "en": "View"
+   },
+   "values": [
+    {
+     "id": "list",
+     "label": "قائمة",
+     "labels": {
+      "en": "List"
+     }
+    },
+    {
+     "id": "beds",
+     "label": "أسرّة",
+     "labels": {
+      "en": "Beds"
+     }
+    }
+   ]
+  },
+  {
+   "id": "api",
+   "label": "الواجهة البرمجية",
+   "labels": {
+    "en": "API"
+   },
+   "values": [
+    {
+     "id": "ideal",
+     "label": "كاملة",
+     "labels": {
+      "en": "Ideal"
+     }
+    },
+    {
+     "id": "today",
+     "label": "اليوم",
+     "labels": {
+      "en": "API today"
+     }
+    }
+   ]
+  }
+ ]
+}

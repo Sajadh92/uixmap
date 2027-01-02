@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""The Claude Code hooks of uixmap: hook.py pre | post | stop | session | cost, with the hook JSON on stdin.
+"""The Claude Code hooks of UIX-Map: hook.py pre | post | stop | session | prompt | cost, with the hook JSON on stdin.
 
-Hooks warn, mark boards dirty and ask. They never write boards.json, never use the network and never run
-code from the project. They fail open: outside a uixmap project, and on any error, the answer is exit 0
+Hooks warn, mark boards dirty and ask. They keep what the owner was shown and answered (owner.py), so that a plain yes is
+enough and no window has to ask again. They never write boards.json, never use the network and never run
+code from the project. They fail open: outside a UIX-Map project, and on any error, the answer is exit 0
 with no output. Python 3.9 standard library only.
 """
 import sys
@@ -16,7 +17,6 @@ import os
 import re
 import shlex
 import subprocess
-import tempfile
 import time
 
 GENERATED = ("dist/", "_engine/", "tokens/tokens.css", "tokens/tokens.lock.json")
@@ -61,6 +61,10 @@ CODE_WRITES = re.compile(r"""\.write|write_|writeFile|appendFile|\bdump\(|unlink
                          \bopen\([^()\n]{0,300},\s*(?:mode\s*=\s*)?["'][rb]?[wax+]""", re.X)
 SETS_APPROVED = re.compile(r"""\bstatus\\?["']?\s*\]?\s*(?::|\|?=(?!=))\s*\\?["']?approved\b""")
 SETS_VARIABLE = re.compile(r"""\bstatus["']?\s*\]?\s*\|?=(?!=)\s*\$""")
+
+CLEARS = re.compile(r"\bowner\.py[\"']?\s+(?:-\S+\s+(?:[^-\s]\S*\s+)?)*[\"']?clear\b")
+LONGEST = 100000                    # letters of a command that is read word by word
+NAMES_FOLDER = re.compile(r"""(?:--project[=\s]+|(?:^|[;&|(\n])\s*cd\s+)("[^"\n]*"|'[^'\n]*'|[^\s;&|()]+)""")
 
 uixlib = None                       # imported in main(), after the fast exit
 
@@ -192,12 +196,32 @@ def mark_dirty(project, board_ids, session_id):
 # ---------------------------------------------------------------- pre
 
 def on_pre(data, project):
+    if data.get("tool_name") == "AskUserQuestion":
+        import owner
+        if not data.get("agent_id"):
+            owner.shown_now(project, data.get("session_id"))
+        return None
+    if _touches_log(project, data):
+        return _decide("deny", "This is the record of what the owner answered. Only the hooks of UIX-Map write it. owner.py said tells "
+                       "whether the last reply approves the list, and owner.py clear deletes it when the owner asks for that.")
     if data.get("tool_name") == "Bash":
         command = _table(data.get("tool_input")).get("command")
-        return _before_command(project, command, data.get("cwd")) if isinstance(command, str) else None
+        if not isinstance(command, str):
+            return None
+        answer = _before_command(project, command, data.get("cwd"), data.get("session_id"))
+        if answer:
+            return answer
+        try:
+            row = _source_in(project, command, data.get("cwd") or project.root) if len(command) <= LONGEST else None
+        except Exception:               # a command that cannot be read is no reason to stop the work
+            row = None
+        return _source_note(row) if row else None
     rel = _design_path(project, data)
     if rel is None:
-        return None
+        given = _table(data.get("tool_input"))
+        path = given.get("file_path") or given.get("notebook_path")
+        row = _of_source(_sources(project), os.path.join(data.get("cwd") or project.root, path)) if isinstance(path, str) and path else None
+        return _source_note(row) if row else None
     if rel.startswith(GENERATED[:2]) or rel in GENERATED[2:]:
         return _decide("ask", "This file is generated. Edit the source in %s/ and build again."
                        % os.path.basename(project.design))
@@ -220,19 +244,38 @@ def on_pre(data, project):
     return None
 
 
+def _touches_log(project, data):
+    """A Write, Edit or shell command that names the log of owner.py."""
+    import owner
+    given, log = _table(data.get("tool_input")), owner.log_path(project)
+    path = given.get("file_path") or given.get("notebook_path")
+    if isinstance(path, str) and path:
+        full = os.path.realpath(os.path.join(data.get("cwd") or project.root, os.path.expanduser(path)))
+        return os.path.normcase(os.path.dirname(full)) == os.path.normcase(os.path.realpath(os.path.dirname(log)))
+    command = given.get("command")
+    return isinstance(command, str) and bool(re.search(r"uixmap[/\\]+owner-|\bowner-[\w*?\[\]-]*\.jsonl|\.claude[/\\]+(?:uixmap)(?![\w-])|\bowner\s*\.\s*(?:add|add_reply|shown_now)\s*\(", command))
+
+
 def _ask(notes):
     text = "\n".join(dict.fromkeys(notes))
     return _decide("ask", text if len(text) <= MAX_CHARS else text[:MAX_CHARS] + "...")
 
 
-def _before_command(project, command, cwd):
+def _before_command(project, command, cwd, session=None):
+    if CLEARS.search(command):
+        return _ask(["This deletes the record of what the owner answered in this project, from this computer. Allow it only if they asked for that."])
     if not COMMAND_HINT.search(command):
         return None
+    if len(command) > LONGEST:              # reading it would take longer than a hook has, and then nobody would ask
+        return _ask([_unsure_note(command[:2000])])
     try:
-        notes, opens = _approvals_in(project, command, cwd or project.root)
+        denied = []
+        notes, opens = _approvals_in(project, command, cwd or project.root, session, denied)
     except Exception:               # a hook that breaks says nothing, and here that would be a yes
         sure = not HIDDEN_VERB.search(command) and not ISSUE_COMMAND.search(command)
         return None if sure else _ask([_unsure_note(command)])
+    if denied:
+        return _decide("deny", "\n".join(dict.fromkeys(denied)))
     answer = _before_issues(project, command, cwd or project.root) if opens else None
     if answer and answer["hookSpecificOutput"]["permissionDecision"] == "deny":
         return answer
@@ -262,6 +305,12 @@ def _said(words, names=(), need_yes=True, broken=None):
         wrong = consent.problem(words, names, need_yes) if broken is None else consent.exception_problem(words, broken)
         more = " Careful: %s." % wrong if wrong else ""
     return 'The sentence given as the user\'s own: "%s".%s' % (words, more)
+
+
+def _last_words(project, session):
+    import owner
+    rows, at = owner.last(project, session)
+    return None if at is None else rows[at].get("text")
 
 
 def _approve_note(project, id, words):
@@ -549,6 +598,16 @@ def _replaces_with_approved(words):
 
 def _written(command, words, places):
     """The project files of _Places that this command writes, moves or removes."""
+    targets = _targets(command, words, places)
+    if words and INTERPRETER.match(_base(words[0]).lower()):
+        code = " ".join(words[1:]) + "\n" + command.body
+        if CODE_WRITES.search(code):
+            targets += re.findall(r"[^\s'\"`(),;=]*\b(?:approvals|waivers|boards|issues)\.json\b", code, re.I)
+    return {name for name in map(places.name, targets) if name}
+
+
+def _targets(command, words, places):
+    """The words of a command that name what it writes, moves or removes."""
     program = _base(words[0]).lower() if words else ""
     args = [w for w in words[1:] if not w.startswith("-")]
     targets = list(command.out)
@@ -563,11 +622,72 @@ def _written(command, words, places):
         targets += args[1:]
     if program == "dd":
         targets += [w[3:] for w in args if w.startswith("of=")]
-    if program and INTERPRETER.match(program):
-        code = " ".join(words[1:]) + "\n" + command.body
-        if CODE_WRITES.search(code):
-            targets += re.findall(r"[^\s'\"`(),;=]*\b(?:approvals|waivers|boards|issues)\.json\b", code, re.I)
-    return {name for name in map(places.name, targets) if name}
+    return targets
+
+
+# ---------------------------------------------------------------- what a migration only reads
+
+def _sources(project):
+    """[(title, kind, real path)] of the work that migrate.py reads."""
+    out, top = [], project.path("migration")
+    for name in sorted(os.listdir(top)) if os.path.isdir(top) else []:
+        data = _json(project, "migration/%s/source.json" % name)
+        if isinstance(data.get("place"), str) and data["place"]:
+            out.append((str(data.get("title") or name), data.get("kind"), os.path.realpath(os.path.join(project.root, data["place"]))))
+    return out
+
+
+def _of_source(sources, path):
+    """The source that holds this file, or whose folder the path holds."""
+    full = os.path.normcase(os.path.realpath(path))
+    for row in sources:
+        place = os.path.normcase(row[2])
+        if full == place or full.startswith(place.rstrip(os.sep) + os.sep) or place.startswith(full.rstrip(os.sep) + os.sep):
+            return row
+    return None
+
+
+def _source_note(row):
+    """The original is never changed. The code of a living product is, by its own work, so that is a note and no question."""
+    if row[1] in ("boards", "pictures"):
+        return _decide("ask", "This changes \"%s\", the original that a migration only reads. The new boards are made from it and compared with it. "
+                       "Allow it only if you want the original itself changed." % row[0])
+    return _context("PreToolUse", "Note: this belongs to \"%s\", which the migration only reads. Change it only when the owner asked for a change of the product itself, "
+                    "never to make the new boards fit." % row[0])
+
+
+def _source_in(project, command, cwd):
+    """The first source that a shell command writes to, or None."""
+    sources = _sources(project)
+    if not sources:
+        return None
+    places = _Places(project, cwd)
+
+    def look(text, depth):
+        for one in _shell(text)[0]:
+            words = _program(one.words)
+            program = _base(words[0]).lower() if words else ""
+            if program == "cd":
+                places.move(next((w for w in words[1:] if not w.startswith("-")), None))
+                continue
+            flag = next((n for n, w in enumerate(words) if n and re.match(r"-\w*c$", w)), None) if program in SHELLS else None
+            if flag and flag + 1 < len(words) and depth < MAX_DEPTH:
+                hit = look(words[flag + 1], depth + 1)
+                if hit:
+                    return hit
+            for word in _targets(one, words, places):
+                if places.cwd is None and not os.path.isabs(word) or not word or re.match(r"s([^\w\s]).*\1", word):
+                    continue
+                hit = _of_source(sources, os.path.join(places.cwd or "", os.path.expanduser(word.split("*")[0]) or "."))
+                if hit:
+                    return hit
+            code = " ".join(words[1:]) + "\n" + one.body
+            if program and INTERPRETER.match(program) and CODE_WRITES.search(code):
+                for row in sources:
+                    if row[2] in code or os.path.relpath(row[2], os.path.realpath(project.root)).replace(os.sep, "/") in code:
+                        return row
+        return None
+    return look(command, 0)
 
 
 def _first_words(args):
@@ -627,7 +747,51 @@ def _code_approves(code):
         CODE_APPROVES.search(code) or CODE_STARTS.search(code) and CODE_WORDS.search(code)))
 
 
-def _approvals_in(project, text, cwd):
+def _on_record(project, kind, args, words, session):
+    """(settled, why denied): whether the reply that the log holds already decides this command.
+
+    A clear yes to what was shown needs no window. A clear no stops the command. A reply that cannot be read surely goes to
+    the window, once, and the log remembers that it was asked. Without a log everything goes to the window, as before 0.2.
+    """
+    import owner
+    if owner.last(project, session)[1] is None:
+        return False, None
+    if words is not None and owner.spoke(project, words, session)[0] != owner.YES:
+        return False, "These are not the words of a reply of the owner. Leave --words out: their reply is on record."
+    if kind in ("look", "waiver", "rule"):
+        return True, None               # the script reads the reply itself and refuses what is no yes
+    if kind == "issues":
+        data = _json(project, ISSUES)
+        wanted = {"issues:%s" % data.get("list"): issues_hash(data)}
+        found = owner.verdict(project, wanted, session)
+        return (True, None) if found.state in (owner.YES, owner.UNLISTED) else _window(project, found, wanted, session)
+    if "--shown" in args:
+        found, items = owner.standing(project, session)
+        return _window(project, found, [i["id"] for i in items], session)
+    id = _option(args, "--id")
+    if not id:
+        return False, None
+    import own
+    if own.version(project) or own.half(project):
+        return False, None              # what it is now, only the engine in the project can say, and a hook runs no code out of a project
+    try:
+        sha = owner.item_of(project, id)["sha"]
+    except Exception:
+        return True, None               # the script says what is wrong with it
+    return _window(project, owner.verdict(project, {id: sha}, session), [id], session)
+
+
+def _window(project, found, ids, session):
+    import owner
+    if found.state == owner.YES and not found.asked:
+        return True, None
+    if found.state in (owner.YES, owner.DOUBT):     # every time: nobody tells the hook that the owner closed the last window with a no
+        owner.add(project, "asked", session, ids=list(ids))
+        return False, None
+    return False, "Nothing is approved: %s." % found.why
+
+
+def _approvals_in(project, text, cwd, session=None, denied=None):
     """(what a shell command approves, one note for each thing; whether it opens an issue).
 
     A guard against an approval that nobody was asked about, for the usual ways to write one. It is not a
@@ -643,7 +807,18 @@ def _approvals_in(project, text, cwd):
         if "--help" in args or "-h" in args:
             return                      # argparse shows the help, or stops with an error; nothing is stored
         words = _option(args, "--words")
-        if kind == "board":
+        settled, why = _on_record(project, kind, args, words, session)
+        if why and denied is not None and not (words and re.search(r"[$`]", words)):
+            denied.append(why)
+        if settled:
+            return
+        if words is None:
+            words = _last_words(project, session)
+        if kind == "board" and "--shown" in args:
+            import owner
+            names = ", ".join(_thing(project, i["id"]) for i in owner.standing(project, session)[1])
+            notes.append("This records the user's approval of the list: %s. Their reply: \"%s\". Allow it only if that reply was a yes." % (names, words))
+        elif kind == "board":
             notes.append(_approve_note(project, _option(args, "--id"), words))
         elif kind == "look":
             notes.append(_look_note(_option(args, "--direction"), [w for w in args if re.fullmatch(r"(?:--mix=)?[a-z]+=[\w-]+", w)], words))
@@ -789,7 +964,32 @@ def _before_issues(project, command, cwd):
 
 # ---------------------------------------------------------------- post
 
+def _answers(data):
+    """The answers of a card of questions, one text for each question."""
+    for place in (data.get("tool_response"), data.get("tool_input")):
+        found = _table(place).get("answers")
+        if isinstance(found, dict) and found:
+            return [", ".join(map(str, a)) if isinstance(a, list) else str(a) for a in found.values()]
+    return []
+
+
+def on_prompt(data, project):
+    """The owner wrote something. A list that was pinned and never shown is dropped: this reply is not about it."""
+    import owner
+    owner.take_pin(project, data.get("session_id"))
+    text = owner.own_words(data)
+    if text and not data.get("agent_id"):
+        owner.add_reply(project, data.get("session_id"), text)
+
+
 def on_post(data, project):
+    if data.get("tool_name") == "AskUserQuestion":
+        import owner
+        answers = _answers(data)
+        if answers and not data.get("agent_id"):
+            asks = " ".join(str(q.get("question") or "") for q in _rows(_table(data.get("tool_input")).get("questions")))[:300]
+            owner.add_reply(project, data.get("session_id"), "\n".join(answers), by="card", asks=asks, **({"many": True} if len(answers) > 1 else {}))
+        return None
     session, links = data.get("session_id"), []
     if data.get("tool_name") == "Bash":
         # A board that is already marked stays with the session that marked it: another session's open
@@ -802,7 +1002,7 @@ def on_post(data, project):
             links = mark_dirty(project, boards_for_path(project, rel), session)
     if not links:
         return None
-    return _context("PostToolUse", "uixmap does not write through links, so these changes are not marked: %s. Replace "
+    return _context("PostToolUse", "UIX-Map does not write through links, so these changes are not marked: %s. Replace "
                     "the link with a real file or folder." % _names(links))
 
 
@@ -852,7 +1052,8 @@ def _changed(project, ids):
 
 def _state_file(project):
     """Where the last message of this project is kept, outside the project."""
-    folder = os.environ.get("CLAUDE_PLUGIN_DATA") or os.path.join(tempfile.gettempdir(), "uixmap")
+    import owner
+    folder = os.environ.get("CLAUDE_PLUGIN_DATA") or os.path.dirname(owner.log_path(project))
     name = os.path.normcase(os.path.realpath(project.design))
     return os.path.join(folder, "stop-%s.txt" % uixlib.sha256_bytes(name.encode("utf-8", "surrogatepass"))[:16])
 
@@ -910,6 +1111,9 @@ def _cut(lines):
 
 
 def on_stop(data, project):
+    if data.get("hook_event_name") != "SubagentStop":
+        import owner
+        owner.shown_now(project, data.get("session_id"))
     if data.get("stop_hook_active"):
         return None
     event = data.get("hook_event_name") if data.get("hook_event_name") in ("Stop", "SubagentStop") else "Stop"
@@ -927,10 +1131,13 @@ def on_stop(data, project):
     def tell_once(text):
         return None if _times_told(project, text) else _context(event, text)
 
-    pinned = _json(project, "_engine/engine.lock.json").get("engine")
-    if pinned and pinned != uixlib.ENGINE_VERSION:
-        return tell_once("Engine in the project is %s, plugin is %s. Not built. Ask the user before scaffold.py engine "
-                         "--upgrade." % (pinned, uixlib.ENGINE_VERSION))
+    import own
+    pinned = own.version(project)
+    if pinned or own.half(project):
+        asked = own.first(project)
+        # The hook runs no code out of a project. Claude does it with a command the owner can see.
+        return tell_once(asked or "%s changed. This project stays on UIX-Map %s by the owner's choice: run build.py build, which hands "
+                         "over to the engine in the project, before you say that the boards are ready." % (_names(mine), pinned))
     try:
         import build
         result = build.run_build(project, boards=mine)
@@ -968,7 +1175,7 @@ def _effective(project, board, built, approvals):
     if word != "approved" or not built or built.get("effective") == "approved":
         return word, None
     reason = stale.get("reason") if isinstance(stale, dict) else stale
-    entry = uixlib.approval(project, approvals, board["id"], built.get("hash"))
+    entry = uixlib.approval(project, approvals, board["id"], built.get("hash"), built.get("groups"))
     if entry and reason != "rule":
         then = _table(entry.get("needs"))
         if all(then.get(name) == sha for name, sha in _table(built.get("needs")).items()):
@@ -996,13 +1203,13 @@ def _board_lines(project):
             dirty.append(name)
     lines = []
     if waiting:
-        lines.append("uixmap: %d %s for approval: %s." % (len(waiting), "board waits" if len(waiting) == 1 else
+        lines.append("UIX-Map: %d %s for approval: %s." % (len(waiting), "board waits" if len(waiting) == 1 else
                                                           "boards wait", _names(waiting)))
     if review:
-        lines.append("uixmap: %d %s review: %s." % (len(review), "board needs" if len(review) == 1 else "boards need",
+        lines.append("UIX-Map: %d %s review: %s." % (len(review), "board needs" if len(review) == 1 else "boards need",
                                                     _names(review)))
     if dirty:
-        lines.append("uixmap: %d %s unbuilt changes: %s." % (len(dirty), "board has" if len(dirty) == 1 else
+        lines.append("UIX-Map: %d %s unbuilt changes: %s." % (len(dirty), "board has" if len(dirty) == 1 else
                                                              "boards have", _names(dirty)))
     return lines
 
@@ -1016,12 +1223,25 @@ def _understanding_lines(project):
     data = json.loads(done.stdout.decode("utf-8"))
     rows = data.get("interfaces", data) if isinstance(data, dict) else {}
     waiting = [name for name, word in rows.items() if word in ("unapproved", "changed")]
-    return ["uixmap: the understanding of %s waits for approval." % _names(waiting)] if waiting else []
+    return ["UIX-Map: the understanding of %s waits for approval." % _names(waiting)] if waiting else []
+
+
+def _version_lines(project):
+    import own
+    asked, choice = own.first(project), own.stays(project)
+    return [asked] if asked else ["UIX-Map: this project stays on version %s by the owner's choice. The scripts of the plugin hand over to the engine in the "
+                                  "project. Do not offer the upgrade again unless the owner asks. Guide: references/upgrade.md" % choice["on"]] if choice else []
+
+
+def _open_upgrade(project):
+    """An upgrade whose step 2 or 3 is not done: a new session would take the project for finished."""
+    data = uixlib.upgrade_of(project)
+    return ["UIX-Map: the upgrade of this project is not finished. upgrade.py list says what is left. Guide: references/upgrade.md"] if data and data.get("open") else []
 
 
 def on_session(data, project):
     lines = []
-    for part in (_board_lines, _understanding_lines):
+    for part in (_version_lines, _open_upgrade, _board_lines, _understanding_lines):
         with contextlib.suppress(Exception):    # one part that fails must not hide the other
             lines += part(project)
     return "\n".join(lines[:MAX_SESSION_LINES]) or None
@@ -1030,14 +1250,55 @@ def on_session(data, project):
 # ---------------------------------------------------------------- cost
 
 def on_cost(data, project):
-    """One line in costs/ledger.jsonl for the uixmap agent that stopped. It never blocks and says nothing."""
+    """One line in costs/ledger.jsonl for the UIX-Map agent that stopped. It never blocks and says nothing."""
     import gates
     gates.cost_event(data, project)
 
 
 # ---------------------------------------------------------------- main
 
-EVENTS = {"pre": on_pre, "post": on_post, "stop": on_stop, "session": on_session, "cost": on_cost}
+EVENTS = {"pre": on_pre, "post": on_post, "stop": on_stop, "session": on_session, "prompt": on_prompt, "cost": on_cost}
+
+
+def _above(folder):
+    """The project that holds this folder, or None."""
+    here = os.path.abspath(folder)
+    for _ in range(40):
+        if os.path.isfile(os.path.join(here, ".uixmap.json")):
+            return here
+        here, last = os.path.dirname(here), here
+        if here == last:
+            return None
+    return None
+
+
+def _folder(data):
+    """The project that this event is about, or None: the one that the command or the file names, the one Claude was opened in, or the
+    only one right below. A guard that looked at the first of these alone said nothing when Claude was opened one folder above."""
+    top, cwd, given = os.environ.get("CLAUDE_PROJECT_DIR") or "", str(data.get("cwd") or ""), data.get("tool_input")
+    given = given if isinstance(given, dict) else {}
+    command, path = given.get("command"), given.get("file_path") or given.get("notebook_path")
+    named = [word.strip("\"'") for word in NAMES_FOLDER.findall(command[:LONGEST])] if isinstance(command, str) else []
+    named += [os.path.dirname(path)] if isinstance(path, str) and path else []
+    for one in named[:20]:
+        found = _above(os.path.join(cwd or top, os.path.expanduser(one)))
+        if found:
+            return found
+    for one in (top, cwd):
+        found = _above(one) if one else None
+        if found:
+            return found
+    top = top or cwd
+    if not top or os.path.realpath(top) in (os.path.realpath(os.path.expanduser("~")), os.path.realpath(os.sep)):
+        return None                     # a whole home folder is not looked through
+    below = []
+    with contextlib.suppress(OSError):
+        for n, one in enumerate(os.scandir(top)):
+            if n > 300 or len(below) > 1:
+                break
+            if not one.name.startswith(".") and one.is_dir(follow_symlinks=False) and os.path.isfile(os.path.join(one.path, ".uixmap.json")):
+                below.append(one.path)
+    return below[0] if len(below) == 1 else None
 
 
 def main(argv=None):
@@ -1055,8 +1316,8 @@ def main(argv=None):
         data = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
         if not isinstance(data, dict):
             return 0
-        folder = os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or ""
-        if not folder or not os.path.isfile(os.path.join(folder, ".uixmap.json")):
+        folder = _folder(data)
+        if not folder:
             return 0
         import uixlib as library
         uixlib = library

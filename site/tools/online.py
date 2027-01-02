@@ -54,10 +54,15 @@ def fonts(out, wanted):
     return len(own)
 
 
+# The boards of the reference project draw themselves with their own scripts, each in one file. They load nothing from elsewhere.
+BOARDS = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
+
 def write(out, page, site, wanted, more=()):
     count = fonts(out, wanted)
-    # Only the scripts of the page may run: each one is named by its hash.
-    scripts = " ".join("'sha256-%s'" % base64.b64encode(hashlib.sha256(s.encode("utf-8")).digest()).decode() for s in re.findall(r"<script>(.*?)</script>", page, re.S))
+    # Only the scripts of our pages may run: each one is named by its hash.
+    texts = [page] + [(out / path.strip("/") / "index.html").read_text(encoding="utf-8") for path in more]
+    scripts = " ".join("'sha256-%s'" % base64.b64encode(hashlib.sha256(s.encode("utf-8")).digest()).decode() for s in dict.fromkeys(s for text in texts for s in re.findall(r"<script>(.*?)</script>", text, re.S)))
     policy = "default-src 'none'; script-src %s; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" % scripts
     # The fonts keep a day, not a year: for a minute after a deploy Cloudflare still answers from the old version, and a
     # new font is then a 404 that this rule covers too. A browser would keep that 404 as long as it keeps the font.
@@ -75,12 +80,15 @@ def write(out, page, site, wanted, more=()):
   Cache-Control: public, max-age=86400
 /library/*
   Access-Control-Allow-Origin: *
+/reference/boards/*
+  ! Content-Security-Policy
+  Content-Security-Policy: %s
 /llms.txt
   Content-Type: text/plain; charset=utf-8
-""" % policy, encoding="utf-8")
-    (out / "404.html").write_text("""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Not found | uixmap</title>
+""" % (policy, BOARDS), encoding="utf-8")
+    (out / "404.html").write_text("""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Not found | UIX-Map</title>
 <style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;font:18px/1.6 system-ui,sans-serif;background:light-dark(#fbfaff,#0b0720);color:light-dark(#160f3d,#f3f0ff)}h1,p{margin:0}h1{font-size:30px;line-height:1.3}a{color:inherit;font-weight:700;padding:12px;display:inline-block}</style>
-<img src="/icon.png" width="112" height="112" alt="uixmap"><h1>This page is not on the map</h1><p lang="ar" dir="rtl">هذه الصفحة غير موجودة</p><a href="/">uixmap.com</a></html>
+<img src="/icon.png" width="112" height="112" alt="UIX-Map"><h1>This page is not on the map</h1><p lang="ar" dir="rtl">هذه الصفحة غير موجودة</p><a href="/">uixmap.com</a></html>
 """, encoding="utf-8")
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">%s</urlset>\n' % "".join("<url><loc>%s%s</loc></url>" % (site, path) for path in ["/", *more]), encoding="utf-8")
     (out / "robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n" % site, encoding="utf-8")

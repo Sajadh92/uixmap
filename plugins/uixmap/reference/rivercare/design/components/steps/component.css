@@ -1,0 +1,23 @@
+.c-steps{min-inline-size:0}
+.c-steps-list{margin:0;padding:0;list-style:none}
+.c-steps-item{display:flex;align-items:center;gap:var(--space-3)}
+.c-steps-dot{display:grid;flex:none;place-items:center;inline-size:var(--space-8);block-size:var(--space-8);border:var(--border-thick) solid var(--border-main);border-radius:var(--radius-full);color:var(--text-muted);font-weight:var(--type-weight-bold)}
+.c-steps-dot svg{inline-size:var(--space-4);block-size:var(--space-4);stroke-width:3}
+.is-done.c-steps-item .c-steps-dot{border-color:var(--action-bg);background-color:var(--action-bg);color:var(--action-text)}
+.is-now.c-steps-item .c-steps-dot{border-color:var(--action-bg);color:var(--text-main)}
+.is-stop.c-steps-item .c-steps-dot{border-color:var(--status-danger-solid);background-color:var(--status-danger-solid);color:var(--status-danger-on)}
+.c-steps-words{min-inline-size:0;color:var(--text-muted);font-weight:var(--type-weight-medium);overflow-wrap:anywhere}
+.is-now.c-steps-item .c-steps-words{color:var(--text-main);font-weight:var(--type-weight-bold)}
+.c-steps-note{display:block;color:var(--text-muted);font-size:var(--type-size-sm);font-weight:var(--type-weight-regular)}
+.c-steps-hidden{position:absolute;inline-size:var(--border-thin);block-size:var(--border-thin);overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.c-steps-side .c-steps-now{display:none}
+.c-steps-side .c-steps-list{display:grid;gap:var(--space-1)}
+.c-steps-side .c-steps-item{padding:var(--space-2);border-radius:var(--radius-md)}
+.c-steps-side .is-now.c-steps-item{background-color:var(--bg-surface)}
+.c-steps-now{margin:0 0 var(--space-2);color:var(--text-muted)}
+.c-steps-now b{color:var(--text-main)}
+.c-steps-line .c-steps-list{display:flex;gap:var(--space-1)}
+.c-steps-line .c-steps-item{flex:1;block-size:var(--space-2);border-radius:var(--radius-full);background-color:var(--border-soft)}
+.c-steps-line .is-done.c-steps-item,.c-steps-line .is-now.c-steps-item{background-color:var(--action-bg)}
+.c-steps-line .is-stop.c-steps-item{background-color:var(--status-danger-solid)}
+.c-steps-line .c-steps-dot,.c-steps-line .c-steps-words{position:absolute;inline-size:var(--border-thin);block-size:var(--border-thin);overflow:hidden;clip-path:inset(50%);white-space:nowrap}

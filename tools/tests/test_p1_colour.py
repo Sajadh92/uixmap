@@ -138,8 +138,24 @@ class ColourTest(unittest.TestCase):
 
     def test_a_good_brand_is_used_as_it_is(self):
         found = colour.action(colour.scale("#3d6bd6", self.d), "#ffffff", self.d)
-        self.assertEqual(found, {"step": "600", "on": "fixed.white", "same_as_brand": True})
+        self.assertEqual(found, {"step": "600", "on": "fixed.white", "edge": "600", "same_as_brand": True})
         self.assertFalse(colour.action(colour.scale("#fffde7", self.d), "#ffffff", self.d)["same_as_brand"])
+
+    def test_a_light_brand_stays_on_the_button_with_an_edge(self):
+        ramps = self.ramps("#f2cd00")
+        for way, same in (("brand", True), ("deep", False)):
+            found = colour.action(ramps["brand"], "#ffffff", self.d, button=way)
+            fill, edge = ramps["brand"][found["step"]], ramps["brand"][found["edge"]]
+            self.assertEqual(found["same_as_brand"], same)
+            self.assertEqual(fill == "#f2cd00", same)
+            self.assertGreaterEqual(colour.contrast(edge, "#ffffff"), 3)
+            self.assertEqual(found["edge"] == found["step"], not same)
+        kinds = [("day", "light"), ("night", "dark")]
+        rows = colour.buttons(ramps, kinds, self.d)
+        self.assertEqual([row["theme"] for row in rows], ["day"])
+        self.assertEqual(rows[0]["brand"]["bg"], "#f2cd00")
+        self.assertGreaterEqual(colour.contrast(rows[0]["brand"]["text"], "#f2cd00"), 4.5)
+        self.assertEqual(colour.buttons(self.ramps("#3d6bd6"), kinds, self.d), [])
 
     def test_impossible_target_is_an_error_with_names(self):
         flat = {step: "#8a8a8a" for step in colour.STEPS}

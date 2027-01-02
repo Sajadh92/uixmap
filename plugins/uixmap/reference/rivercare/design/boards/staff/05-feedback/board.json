@@ -1,0 +1,26 @@
+{
+ "v": 1,
+ "id": "staff/05-feedback",
+ "step": 5,
+ "title": "الرسائل والتنبيهات",
+ "titles": {
+  "en": "Messages and alerts"
+ },
+ "profile": {
+  "part": [],
+  "job": [],
+  "stakes": [],
+  "shape": [],
+  "volume": []
+ },
+ "screens": [],
+ "components": [],
+ "rules": [],
+ "motion": [],
+ "elements": [],
+ "summary": [
+  "كل رسالة يشوفها الكادر، ومنو بيها تقطع شغله."
+ ],
+ "log": [],
+ "seen": null
+}

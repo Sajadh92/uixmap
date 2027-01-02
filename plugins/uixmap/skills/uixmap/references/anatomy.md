@@ -2,27 +2,22 @@
 
 What every board has, in which order, and which file each part comes from. Read it before you brief the designer.
 
-## The review bar
+## The page around the design
 
-The bar at the top is not part of the design. It stays dark in every theme, so nobody mistakes it for the product. Its rows, in order:
+The page is not part of the design. It has its own colours, the same on every project, so nobody mistakes it for the product. The logo and the name of the project stand on the index. It reads in Arabic or English, light or dark, as the reader chooses, and keeps that choice on every board. From the top:
 
-1. The title: step, name, screens, version, approval, last change. Then Language, Theme and Device.
-2. Screen, when the board has more than one.
-3. State: the states of the chosen screen.
-4. Role, data and the board's own axes, from general to special.
-5. Rules that can be shown live on the frames.
-6. Boards: links to the other boards, the index, and the twin.
+1. **The top line**, which stays in view: two boxes stand first, at one place and one width on every page, the index and the first pages included (BD45). One says which board this is: back to the map of all boards, the number in the colour of its status, and the name, which opens the menu of all boards. On the index it holds the logo and name of the project. The other opens the board settings, from the side where it stands. After them comes what every board has: device, size, and the language and look of the design. Both lines of choices start at the same edge. The menu puts each part of the project in one box: the number in a circle shows the status, and the filter above names the circles. The language and look of the page itself are in the board settings.
+2. **The head:** title, one line, the status in words with its time, the figures of the board, and the board that comes next.
+3. **The choices for the design**, all visible, none in a list. Device, size, language and theme are on every board, so they stand in the top line. Below them stands only what changes from board to board: screen, state, role, data, the board's own axes, and the rules that can be shown on the frames. The order is one (BD46): what every board has, what is fixed on this board, the screen or step, then what changes with it. Nothing moves when a choice is pressed (BD47). A group with one choice is hidden. A choice that changes nothing in any state must not be there (AC52): "Check all" reports it. They stay in view while the page scrolls.
+4. **The project note:** what follows the brand and what is fixed.
+5. **The stage:** live frames at real size, scaled to fit. The model of each device is chosen above it, and one press makes it fill the whole window: zoom, drag, turn, another device, the board before and after, and the points of the text beside it. The choices stay as they were. "Back" or Esc leaves it.
+6. **The full text**, from `text.<lang>.md`, with filters for its sections. "See it on the screen" chooses the screen, state, role and data, goes there, and draws a border around exactly that part.
+7. **The records:** the parts of the next table.
+8. **The foot:** "Powered by UIX-Map" with links to the site and the library. It says which plugin made the board.
 
-A group with one choice is hidden. Index, Logo, Texts and Flows show only the title, Language and Theme, because they are not drawn on devices.
+The tools of the reviewer are there only with `?review=1` in the address: `gates.md`, section 2. The index has no design and no approval of its own. When the project has rules of its own, the index offers them to the library of UIX-Map: the owner chooses, reads and sends them on GitHub. Never send them for the owner. It shows every board on a map, by its part: start, identity, shared parts, pages.
 
-## The body
-
-1. The project note: what follows the brand and what is fixed.
-2. The stage: live frames at real size, scaled to fit.
-3. The spec, below the stage.
-4. The summary for the owner.
-
-## The 14 parts of the spec
+## The records under the full text
 
 | # | Part | Comes from |
 |---|---|---|
@@ -41,7 +36,11 @@ A group with one choice is hidden. Index, Logo, Texts and Flows show only the ti
 | 13 | Exceptions | `rules/waivers.json` |
 | 14 | Change log | `log` in `board.json` |
 
-An empty part says that it is empty. It is never filled with general advice.
+An empty part is not drawn: one line at the end names what nobody wrote. It is never filled with general advice.
+
+## The full text
+
+`text.<lang>.md` in the board folder. Its form, how deep it goes and its test: `full-text.md`.
 
 ## How a rule is written
 

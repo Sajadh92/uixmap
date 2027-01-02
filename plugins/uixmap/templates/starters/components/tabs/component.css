@@ -2,7 +2,7 @@
 .c-tabs-list{display:flex;gap:var(--space-1);overflow-x:auto;border-block-end:var(--border-thin) solid var(--border-main)}
 .c-tabs-tab{display:inline-flex;flex:none;align-items:center;gap:var(--space-2);min-inline-size:var(--size-touch-min);min-block-size:var(--size-touch-min);max-inline-size:100%;padding-block:var(--space-2);padding-inline:var(--space-3);border-block-end:var(--space-1) solid transparent;color:var(--text-muted);text-align:start}
 .c-tabs-tab>span:first-child{min-inline-size:0;overflow-wrap:anywhere}
-.c-tabs-tab[aria-selected="true"],.c-tabs-tab.is-selected{border-block-end-color:var(--action-bg);color:var(--text-main);font-weight:var(--type-weight-bold)}
+.c-tabs-tab[aria-selected="true"],.c-tabs-tab.is-selected{border-block-end-color:var(--action-edge,var(--action-bg));color:var(--text-main);font-weight:var(--type-weight-bold)}
 .c-tabs-tab:hover,.c-tabs-tab.is-hover{color:var(--text-main);text-decoration:underline;text-underline-offset:var(--space-1)}
 .c-tabs-tab:active,.c-tabs-tab.is-pressed{color:var(--text-main);border-block-end-color:currentcolor}
 .c-tabs-tab:focus-visible,.c-tabs-tab.is-focus{outline:var(--border-thick) solid var(--focus-ring);outline-offset:calc(var(--border-thick) * -1)}

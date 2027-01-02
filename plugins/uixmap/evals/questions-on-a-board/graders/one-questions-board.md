@@ -3,7 +3,7 @@ type: llm
 weight: 1
 ---
 
-Many choices are open: colours, fonts, icons, dark mode, dates and money, motion, accessibility, the logo. uixmap collects them on one questions board, an HTML page with a recommended answer for each question.
+Many choices are open: colours, fonts, icons, dark mode, dates and money, motion, accessibility, the logo. UIX-Map collects them on one questions board, an HTML page with a recommended answer for each question.
 
 Pass only if all of these are true:
 

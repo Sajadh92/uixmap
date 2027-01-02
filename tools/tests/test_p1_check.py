@@ -1,4 +1,4 @@
-"""The 17 checks of check.py: each one with an edit that must fail and a near miss that must pass."""
+"""The 19 checks of check.py: each one with an edit that must fail and a near miss that must pass."""
 import json
 import os
 import re
@@ -94,10 +94,10 @@ class Start(Case):
         found, not_checked = check.run_all(self.project)
         # A board in work says how many rules nobody decided. Nothing else may be found.
         self.assertEqual([(f.check, f.level, f.board) for f in found], [("R:W_UNDECIDED", "warning", "app/10-sample")])
-        self.assertEqual([i["check"] for i in not_checked], ["C06", "C07", "C09", "C16"])
+        self.assertEqual([i["check"] for i in not_checked], ["C06", "C07", "C09", "C16", "C19"])
 
-    def test_there_are_17_checks_in_order(self):
-        self.assertEqual([name for name, _, _ in check.CHECKS], ["C%02d" % n for n in range(1, 18)])
+    def test_there_are_19_checks_in_order(self):
+        self.assertEqual([name for name, _, _ in check.CHECKS], ["C%02d" % n for n in range(1, 20)])
 
 
 class TextChecks(Case):
@@ -164,6 +164,11 @@ class TextChecks(Case):
     def test_c05_unused_key_is_a_warning(self):
         self.edit(STRINGS, lambda s: s.update(spare="Spare"))
         self.fails("C05", 'String "spare" is not used.', "warning")
+
+    def test_c05_a_key_fetched_by_a_short_function_is_used(self):
+        self.edit(STRINGS, lambda s: s.update(spare="Spare"))
+        self.write(JS, "export default (p, ctx) => { const say = (k) => ctx.t(k); return say('spare') + ctx.t('list.title'); };\n")
+        self.assertEqual([f.message for f in self.found("C05") if "is not used" in f.message], [])
 
 
 class StyleChecks(Case):
@@ -366,7 +371,7 @@ class TokenChecks(Case):
         found, not_checked = check.run_all(self.project, only=["C06"])
         self.assertEqual(found, [])
         self.assertEqual([i["check"] for i in not_checked], ["C06"])
-        self.assertIn("WOFF2", not_checked[0]["reason"])
+        self.assertIn("damaged", not_checked[0]["reason"])
 
     def test_c17_touch_size(self):
         self.edit("tokens/space.json", lambda s: s["size"]["touch"]["min"].update({"$value": 20}))
@@ -549,6 +554,56 @@ class BoardChecks(Case):
         self.passes("C16")
 
 
+class Words(Case):
+    CARD = {"dialect": "Everyday", "address": "One person"}
+
+    def voice(self, **card):
+        self.write("data/voice.json", {"v": 1, "langs": {"en": dict(self.CARD, **card)}})
+
+    def test_c18_a_text_in_the_source(self):
+        self.html("<p>Hello there</p>")
+        self.assertEqual([(f.level, f.path, f.line) for f in self.found("C18")], [("error", HTML, 1)])
+        self.html("<p data-fixed>Hello there</p><p>Sample project</p><code>--space</code><p>12 / 34</p>")
+        self.assertEqual(self.found("C18"), [])
+
+    def test_c18_a_tag_that_a_script_builds_from_pieces(self):
+        """Python 3.9 gives an unfinished tag back as text. A real project had 21 of these."""
+        self.edit(PAGE, lambda p: p.update(js="page.js"))
+        self.write(JS, "var a = '<div class=\"card big' + more + '\"><i class=\"icon small' + b + '\" data-look=\"one two\"><b>' + c;\n")
+        self.assertEqual(self.found("C18"), [])
+        self.assertEqual([check._whole_tags(t) for t in ('<div class="card big', '" title="one two"><b>Hi</b>', '<p>A > B</p>')], ["", "<b>Hi</b>", "<p>A > B</p>"])
+
+    def test_c18_a_text_in_the_script_and_in_the_props(self):
+        self.write(JS, "UIX.page(function(ctx){ ctx.root.innerHTML = '<b title=\"x\">Save it</b>'; });\n")
+        self.edit(PAGE, lambda p: p.update(js="page.js", props={"title": "Written here", "other": "@list.title", "size": "large"}))
+        self.assertEqual(sorted((f.level, f.path) for f in self.found("C18")), [("error", JS), ("warning", PAGE)])
+
+    def test_c19_a_word_the_card_forbids(self):
+        self.edit(STRINGS, lambda s: s.update({"list.title": "Kindly submit", "list.more": "Submitted"}))
+        self.voice(avoid=[{"word": "submit", "use": "send"}])
+        found = self.found("C19")
+        self.assertEqual([(f.level, f.path) for f in found], [("error", STRINGS)])
+        self.assertIn("send", found[0].message)
+
+    def test_c19_an_arabic_word_with_the_article(self):
+        word = "\u0637\u0644\u0628"
+        for text, hit in (("\u0627\u0644" + word, True), ("\u0648\u0627\u0644" + word, True), (word + "\u0627\u062a", False), ("\u0645" + word, False)):
+            with self.subTest(text):
+                self.assertEqual(check.says(word, text), hit)
+
+    def test_c19_the_shape_of_the_card(self):
+        self.voice()
+        self.assertEqual(self.found("C19"), [])
+        for card in ({"dialect": ""}, {"mood": "x"}, {"avoid": ["submit"]}):
+            with self.subTest(card):
+                self.voice(**card)
+                self.assertEqual([f.level for f in self.found("C19")], ["error"])
+
+    def test_c19_a_dialect_was_chosen_and_nobody_wrote_the_card(self):
+        self.edit("board.config.json", lambda c: c["answers"].update(project={"voice_en": "simple"}))
+        self.assertEqual([f.level for f in self.found("C19")], ["warning"])
+
+
 class RunAndCli(Case):
     def cli(self, *args, **keys):
         return helpers.run("check", "--project", self.tmp, *args, **keys)
@@ -565,7 +620,7 @@ class RunAndCli(Case):
     def test_text_output_and_exit_codes(self):
         code, out, err = self.cli()
         self.assertEqual((code, err), (0, ""))
-        self.assertTrue(out.endswith("uixmap check: 17 checks, 0 errors, 1 warnings\n"))
+        self.assertTrue(out.endswith("UIX-Map check: 19 checks, 0 errors, 1 warnings\n"))
         self.assertIn("R:W_UNDECIDED warning", out)
         self.css(".p-sample-list b{color:red}")
         code, out, _ = self.cli()

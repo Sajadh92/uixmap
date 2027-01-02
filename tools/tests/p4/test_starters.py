@@ -213,7 +213,7 @@ def parts_page():
             if name == "app-header" and number % 2:
                 props["heading"] = False
             shown.append('<div class="p-parts-one">%s</div>' % tag(name, props, number))
-        out.append('<section class="p-parts-set"><h2 class="p-parts-name">%s</h2>\n%s\n</section>' % (name, "\n".join(shown)))
+        out.append('<section class="p-parts-set"><h2 data-fixed class="p-parts-name">%s</h2>\n%s\n</section>' % (name, "\n".join(shown)))
     live = [
         '<uix-c name="button" label="@x.delete" act="c-dialog-open" controls="x-live-dialog" popup="dialog"></uix-c>',
         '<uix-c name="button" label="@x.edit" act="c-sheet-open" controls="x-live-sheet" popup="dialog"></uix-c>',

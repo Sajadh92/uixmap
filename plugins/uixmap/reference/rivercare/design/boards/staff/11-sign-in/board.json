@@ -1,0 +1,26 @@
+{
+ "v": 1,
+ "id": "staff/11-sign-in",
+ "step": 11,
+ "title": "الدخول بالبطاقة",
+ "titles": {
+  "en": "Sign in with the badge"
+ },
+ "profile": {
+  "part": [],
+  "job": [],
+  "stakes": [],
+  "shape": [],
+  "volume": []
+ },
+ "screens": [],
+ "components": [],
+ "rules": [],
+ "motion": [],
+ "elements": [],
+ "summary": [
+  "الممرض يدخل بلمسة بطاقة حتى ويا الكفوف."
+ ],
+ "log": [],
+ "seen": null
+}

@@ -1,0 +1,26 @@
+{
+ "v": 1,
+ "id": "staff/03-header",
+ "step": 3,
+ "title": "رأس الصفحة والتنقل",
+ "titles": {
+  "en": "Header and navigation"
+ },
+ "profile": {
+  "part": [],
+  "job": [],
+  "stakes": [],
+  "shape": [],
+  "volume": []
+ },
+ "screens": [],
+ "components": [],
+ "rules": [],
+ "motion": [],
+ "elements": [],
+ "summary": [
+  "الشي اللي يبقى بمكانه من تتبدل الصفحات."
+ ],
+ "log": [],
+ "seen": null
+}

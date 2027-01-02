@@ -3,8 +3,8 @@
   "devices": [
     {"id": "phone-ios", "label": "iPhone", "w": 402, "h": 874, "touch": true, "touchMin": 44, "group": "hand"},
     {"id": "phone-android", "label": "Android", "w": 412, "h": 915, "touch": true, "touchMin": 48, "group": "hand"},
-    {"id": "tablet", "label": "Tablet", "w": 834, "h": 1210, "touch": true, "touchMin": 44, "group": "hand"},
-    {"id": "laptop", "label": "Laptop", "w": 1470, "h": 956, "touch": false, "touchMin": 24, "group": "desk"},
-    {"id": "tv", "label": "TV", "w": 1920, "h": 1080, "touch": false, "touchMin": 24, "group": "tv"}
+    {"id": "tablet", "label": "Tablet", "labels": {"ar": "لوحي"}, "w": 834, "h": 1210, "touch": true, "touchMin": 44, "group": "hand"},
+    {"id": "laptop", "label": "Laptop", "labels": {"ar": "حاسوب"}, "w": 1470, "h": 956, "touch": false, "touchMin": 24, "group": "desk"},
+    {"id": "tv", "label": "TV", "labels": {"ar": "تلفاز"}, "w": 1920, "h": 1080, "touch": false, "touchMin": 24, "group": "tv"}
   ]
 }

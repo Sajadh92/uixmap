@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""uixmap understanding: evidence, reading reports, understanding files, approval status.
+"""UIX-Map understanding: evidence, reading reports, understanding files, approval status.
 
 Agents read the project and write the reports; this script only checks what they wrote.
 It never takes a meaning out of a project file, and it never writes approvals.json.
@@ -20,6 +20,7 @@ import functools
 import hashlib
 import json
 import os
+import posixpath
 import random
 import re
 import time
@@ -207,7 +208,7 @@ def find_project(project=None, design=None):
         found = _read_marker(folder)
         if found:
             return Project(folder, found)
-    raise UserError("no .uixmap.json here or above %s; this is not a uixmap project yet "
+    raise UserError("no .uixmap.json here or above %s; this is not a UIX-Map project yet "
                     "(start it with scaffold.py init)" % os.path.abspath(start))
 
 
@@ -265,7 +266,7 @@ def bad_tags(vocabulary, facet, tags):
 FILE_LINE_RE = re.compile(r"^(.+):(\d+)(?:-(\d+))?$")
 FORM_RE = re.compile(r"^(user|answer|image|figma|web|config|claude):\s*(.*)$", re.S)
 # "check" finds its own two messages by these words.
-LEFT_OPEN = "the user left it open (auto)"
+LEFT_OPEN = "the user left our proposal as it was"
 NOT_BESIDE = "claude: stands only beside"
 
 
@@ -274,11 +275,25 @@ def is_secret(path):
     return any(fnmatch.fnmatchcase(name, pattern) for pattern in SECRET_PATTERNS)
 
 
+def source_folders(project):
+    """The folders outside the project that its owner allowed for reading: "sources" of .uixmap.json, such as ["../backend"]."""
+    try:
+        given = read_json(os.path.join(project.root, ".uixmap.json")).get("sources")
+    except (OSError, UserError, AttributeError):
+        return []
+    return [posixpath.normpath(one.replace("\\", "/")) for one in given if isinstance(one, str) and one.strip()] if isinstance(given, list) else []
+
+
 def project_file(project, rel):
-    """(absolute path, None) of a path inside the project, or (None, problem)."""
+    """(absolute path, None) of a path inside the project or inside one of its allowed folders, or (None, problem)."""
     rel = rel.replace("\\", "/").strip()
-    if not rel or rel.startswith("/") or re.match(r"^[A-Za-z]:", rel) or ".." in rel.split("/"):
-        return None, "\"%s\" must be a path inside the project, written from the project root" % rel
+    if not rel or rel.startswith("/") or re.match(r"^[A-Za-z]:", rel):
+        return None, "\"%s\" must be a path written from the project root" % rel
+    if ".." in rel.split("/"):
+        rel = posixpath.normpath(rel)
+        if rel.startswith("..") and not any(rel == one or rel.startswith(one + "/") for one in source_folders(project)):
+            return None, ("\"%s\" is outside the project. When the owner allows that folder for reading, add it once: "
+                          "scaffold.py source <folder>" % rel)
     path = os.path.join(project.root, *rel.split("/"))
     if not os.path.exists(path):
         return None, "%s does not exist" % rel
@@ -321,7 +336,7 @@ class Evidence:
         return self._lines[path]
 
     def _answers(self):
-        """{question id: True when the user left it open with "auto"}. The newest board of a set decides."""
+        """{question id: True when the user left our proposal as it was, or "auto" on an old page}. The newest board of a set decides."""
         if self._answered is None:
             newest = {}
             folder = os.path.join(self.project.design, "understanding", "answers")
@@ -333,7 +348,8 @@ class Evidence:
                         if isinstance(entry, dict) and entry.get("status") not in ("unanswered", "not_asked", None):
                             place = (key, str(data.get("set")))
                             if rev >= newest.get(place, (0, None))[0]:
-                                newest[place] = (rev, entry.get("options") == ["auto"])
+                                left = entry.get("options") == ["auto"] or key.startswith("T-") and entry.get("status") == "accepted"
+                                newest[place] = (rev, left)
             self._answered = {}
             for (key, _), (_, left) in newest.items():
                 self._answered[key] = left and self._answered.get(key, True)
@@ -385,7 +401,7 @@ class Evidence:
                          "\"answer:%s; <path>:<line>\". The project holds none: \"answer:%s; claude: <reason>\", which means "
                          "chosen by Claude, not confirmed" % (left[0], LEFT_OPEN, left[0], left[0]))
         if not set(left) & set(asked) and any(form and form.group(1) == "claude" for form in forms):
-            found.append("%s %s, and only when the user left that one open (auto)"
+            found.append("%s %s, and only when the user left the proposal there as it was"
                          % (NOT_BESIDE, " or ".join("answer:" + qid for qid in asked) or "a question T-<facet>@<interface>, not here"))
         return [problem for problem in found if problem]
 
@@ -593,7 +609,7 @@ def _engine():
     try:
         import uixlib
     except ImportError:
-        raise UserError("scripts/uixlib.py is missing; install the uixmap plugin again")
+        raise UserError("scripts/uixlib.py is missing; install the UIX-Map plugin again")
     return uixlib
 
 

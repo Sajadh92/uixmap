@@ -6,10 +6,13 @@ import sys
 
 sys.dont_write_bytecode = True
 
+import atexit
 import html.parser
 import json
 import os
+import shutil
 import subprocess
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PLUGIN = os.path.join(ROOT, "plugins", "uixmap")
@@ -17,12 +20,14 @@ NOW = "2026-01-01T00:00:00Z"
 
 os.environ["UIXMAP_NOW"] = NOW
 os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
+os.environ["CLAUDE_CONFIG_DIR"] = tempfile.mkdtemp(prefix="uix claude ")      # no test writes into the folder of the user
+atexit.register(shutil.rmtree, os.environ["CLAUDE_CONFIG_DIR"], True)
 if os.path.join(PLUGIN, "scripts") not in sys.path:
     sys.path.insert(0, os.path.join(PLUGIN, "scripts"))
 
 import uixlib
 
-_OUTSIDE_ENV = ("CLAUDE_PLUGIN_ROOT", "CLAUDE_PLUGIN_DATA", "CLAUDE_PROJECT_DIR", "UIXMAP_ASSETS", "UIXMAP_SCRIPTS")
+_OUTSIDE_ENV = ("CLAUDE_PLUGIN_ROOT", "CLAUDE_PLUGIN_DATA", "CLAUDE_PROJECT_DIR", "CLAUDE_CODE_SESSION_ID", "UIXMAP_ASSETS", "UIXMAP_SCRIPTS")
 
 
 def script(name):
@@ -250,6 +255,12 @@ def read_data(html_path):
     return json.loads("".join(parser.text))
 
 
+def edit_text(path, fn):
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    uixlib.write_text(path, fn(text))
+
+
 def edit_json(path, fn):
     """Change a JSON file: fn(obj) edits it in place, or returns the new object."""
     obj = uixlib.read_json(path)
@@ -289,12 +300,14 @@ def stand_in_assets(tmp):
             "<body>__UIX_SPRITE__<script>__UIX_FRAME_JS__</script>\n"
             "<script>__UIX_PARTS_JS__</script></body></html>\n",
         "shell/shell.css": ".uix-host{margin:0}\n",
+        "shell/look.css": ".uix-ui{margin:0}\n",
+        "shell/font.css": "",
         "shell/filters.svg": '<svg xmlns="http://www.w3.org/2000/svg" hidden></svg>\n',
         "shell/bar.en.json": '{"step":"Step"}\n',
         "shell/bar.ar.json": '{"step":"خطوة"}\n'}
-    for name in ("host", "spec", "frame", "selfcheck"):
+    for name in ("host", "big", "spec", "texts", "frame", "selfcheck", "look", "read", "devices", "panel", "map", "spot", "pages"):
         files["shell/%s.js" % name] = "/* stand-in %s */\n" % name
-    for name in ("index", "system", "brand", "texts", "flows", "backend"):
+    for name in ("system", "brand", "texts", "flows", "backend"):
         files["templates/%s/template.js" % name] = "/* stand-in %s */\n" % name
         files["templates/%s/template.css" % name] = ".t-%s-page{margin:0}\n" % name
     for rel, text in files.items():

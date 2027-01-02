@@ -1,14 +1,18 @@
-# uixmap: UI/UX Design Boards
+# UIX-Map: UI/UX Design Boards
 
 > A free, MIT-licensed plugin for Claude Code. It studies a product first, asks what it does not know, then designs every page as a board: one HTML file that lives in the project and opens without a network. Independent project, not made or endorsed by Anthropic.
 
 Latest version: {{version}}. Made by Jamkhana LLC (https://jamkhana.com).
 
 ## Links
-- [Website]({{site}}/): what uixmap does, its rules, and the component library
+- [Website]({{site}}/): what UIX-Map does, and the component library
+- [Every rule]({{site}}/rules/): all design rules by subject, each with its number, strength and reason (Arabic: {{site}}/ar/rules/)
+- [What is new]({{site}}/changes/): every version and what it changed
 - [Source on GitHub]({{github}}): the plugin, the library, issues, how to contribute
 {{market}}
+- [From 0.1 to 0.2]({{site}}/upgrade/): what an upgrade does with older boards, and how to stay or go back
 - [Every component]({{site}}/components/): the whole library as one plain page
+- [One whole project]({{site}}/reference/): an invented hospital designed with UIX-Map, every board to open, and a picture of each kind
 - [Privacy]({{site}}/privacy/) and [Terms]({{site}}/terms/)
 - [How to take part]({{github}}/blob/main/CONTRIBUTING.md): the conditions for a new style, and for a new component, which must be there for every style
 
@@ -19,7 +23,7 @@ In Claude Code:
 {{install}}
 ```
 
-It needs Claude Code and Python 3.9 or newer. No account and no key.
+Restart Claude Code or the Claude app after the install: an open session does not see the plugin. It needs Claude Code and Python 3.9 or newer. No account and no key.
 
 ## Use it
 Write what you want in your own words, in the folder of the project:
@@ -31,11 +35,11 @@ Or call a skill: `/uixmap:uixmap` (plan and continue), `/uixmap:uixmap-board` (o
 
 ## How it works
 1. Understand: agents read the project, or ask when there is no code yet. Each fact names its file and line.
-2. The person approves the facts. No design starts before that.
+2. The person approves the facts. No design starts before that. One screen is drawn right after it as a first draft.
 3. Ask: the open questions come on one page, each with a proposal and its reason.
-4. Choose the look: at least three looks are drawn on one real screen of the product.
-5. Build: the logo and the design system first, then menus, then pages. Each board shows every language, theme, size and state that was chosen.
-6. Check: scripts measure contrast, missing texts and sizes. A second agent reviews the board against its rules.
+4. Choose the look: at least three looks are drawn on one real screen of the product. A mix is drawn before it is chosen.
+5. Build: the logo and the design system first, then menus, then pages. A part that a page needs is drawn on the components board first. Each board shows every language, theme, size and state that was chosen.
+6. Check: scripts measure contrast, missing texts and sizes. One agent reviews the board against its rules, another judges only how it looks.
 7. The person approves each board. If it changes later, the approval no longer counts.
 
 ## Key facts
@@ -65,7 +69,7 @@ To use one component: load base.css, its group and one style, and put `data-styl
 {{groups}}
 
 ## Also by Jamkhana LLC
-Two more free plugins from the same maker. Each works alone; uixmap does not need them.
+Two more free plugins from the same maker. Each works alone; UIX-Map does not need them.
 - [Abo Fles](https://abofles.com): picks the model and effort for every Claude Code subagent, and prints a receipt in real tokens and dollars
 - [DynamicWhere.ex](https://doc.dynamicwhere.com): a .NET library that turns a JSON filter into an EF Core query, with a plugin that holds its reference
 

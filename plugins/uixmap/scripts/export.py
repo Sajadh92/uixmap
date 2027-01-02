@@ -371,7 +371,7 @@ def main(argv=None):
     except Failed as err:
         code, message = 1, str(err)
     except (UsageError, uixlib.NoProject, uixlib.BadJson, OSError, ValueError, KeyError, TypeError) as err:
-        code, message = 2, "uixmap export: %s" % err
+        code, message = 2, "UIX-Map export: %s" % err
     else:
         print(json.dumps(shown, ensure_ascii=False) if args.json else "\n".join(lines))
         return 0

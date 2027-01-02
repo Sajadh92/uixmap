@@ -1,0 +1,19 @@
+name: Rules from your project
+description: Offer a rule that helped your product, or a change to one of ours.
+title: "Rule: "
+labels: [rule]
+body:
+  - type: markdown
+    attributes:
+      value: "This form is for writing by hand. Your boards can write the text for you: press the number of project rules at the top of their index. This issue is public: write no name of your product, its screens, its texts or its data. We read every proposal and decide. No rule enters the library by itself."
+  - type: textarea
+    id: rules
+    attributes: {label: "The rules", description: "For each one: the rule in one or two sentences, why it helps, where it fits and where it does not. For a change, the code of our rule, such as BD45."}
+    validations: {required: true}
+  - type: checkboxes
+    id: mine
+    attributes:
+      label: Yours
+      options:
+        - {label: "The words are mine or our team's, not copied from a paid source.", required: true}
+        - {label: "I give them under the MIT license, and they name no private detail.", required: true}

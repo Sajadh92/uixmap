@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "level": "light",
+  "duration": {
+    "fast": {"$value": 120, "$why": "example; set per project"},
+    "normal": {"$value": 240},
+    "slow": {"$value": 420}
+  },
+  "easing": {
+    "out": {"$value": [0.2, 0, 0, 1]},
+    "inout": {"$value": [0.4, 0, 0.2, 1]}
+  },
+  "distance": {
+    "sm": {"$value": 4}, "md": {"$value": 12}
+  },
+  "stagger": {"$value": 30}
+}

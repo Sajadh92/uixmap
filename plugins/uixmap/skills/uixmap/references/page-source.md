@@ -86,12 +86,12 @@ On `<uix-c>`:
 - **Both directions.** Logical properties: `margin-inline-start`, not `margin-left`.
 - **Controls.** `select`, `textarea`, `dialog`, `details`, `progress`, and inputs for a date, time, file, colour, range, tick box or radio exist only inside a component.
 - **Motion** stands under `:root:not([data-motion="reduce"])`. The root also has `data-touch`, `data-device`, `data-state` and `data-role`.
-- **Texts** are in `data/strings.<lang>.json`, one flat list: `"orders.title": "Orders"`. Every key in every language. A designer sends them as a REQUEST `strings`.
+- **Texts** are in `data/strings.<lang>.json`, one flat list: `"orders.title": "Orders"`. Every key in every language. A designer writes them in `texts.json` beside its board, `{"orders.title": {"en": "Orders", "ar": "..."}}`, and names it in a REQUEST `strings`.
 - **Data** is in `data/fixtures/stress.<lang>.json`. The other sets are laid over `normal`. `{"$repeat":1000,"item":{"name":"Item {i}"}}` makes a long list. Our own names, never real ones.
-- **Devices** are in `data/viewports.json`. The interface names its own in `devices`. A frame has the real width, so `@media (min-width:640px)` works in it.
+- **Devices** are in `data/viewports.json`. The interface names its own in `devices`. A frame has the real width, so `@media (min-width:640px)` works in it. On a phone and a tablet the board draws the status bar, the island, the browser bars and the home line around it, and the page gets the room between them. With `"behind":true` in `interfaces.json` the page gets the whole glass and keeps its words and controls free with `var(--safe-top)`, `var(--safe-end)`, `var(--safe-left)` and `var(--safe-right)`. The keyboard button above a device shows what is left while someone types.
 - **Meant to be so:** `data-truncate="ok"` on a text that is cut on purpose, `data-scroll-x="ok"` on a box that scrolls sideways.
 
-**What the self-check measures in each frame:** the area of a control (`touchMin` of the device, 24 with a pointer; a link inside a sentence is free), text that is cut or leaves the page, contrast (4.5, or 3 for large text), sideways scroll, and a control with no name. It cannot measure text on a picture or a gradient, or a control that is out of view: the report counts these as not measured.
+**What the self-check measures in each frame:** the area of a control (`touchMin` of the device, 24 with a pointer; a link inside a sentence is free), text that is cut or leaves the page, contrast (4.5, or 3 for large text), sideways scroll, and a control with no name. The boards that the engine draws are measured for more: `gates.md`, section 2. It cannot measure text on a picture or a gradient, or a control that is out of view: the report counts these as not measured.
 
 **A gallery of parts** is one page with several screens, for example `actions`, `fields`, `messages`. Several pages with the same rows are reported as copies by check C03.
 
@@ -105,7 +105,7 @@ It is built and checked by the tests of the plugin. Try it in an empty folder:
 
 ```
 scaffold.py init --project . --demo --langs en
-scaffold.py board --id app/20-returns --title "Returns" --needs shared/02-design-system --add
+scaffold.py board --id app/20-returns --title "Returns" --purpose "What came back, and why" --needs shared/02-design-system --add
 ```
 
 `--add` writes the entry into `boards.json`. Now write these files. `board.json` exists already: change only these keys.

@@ -1,0 +1,26 @@
+{
+ "v": 1,
+ "id": "staff/22-lab-results",
+ "step": 22,
+ "title": "نتائج المختبر",
+ "titles": {
+  "en": "Lab results"
+ },
+ "profile": {
+  "part": [],
+  "job": [],
+  "stakes": [],
+  "shape": [],
+  "volume": []
+ },
+ "screens": [],
+ "components": [],
+ "rules": [],
+ "motion": [],
+ "elements": [],
+ "summary": [
+  "نتيجة اليوم بصف نتايج المريض القديمة."
+ ],
+ "log": [],
+ "seen": null
+}

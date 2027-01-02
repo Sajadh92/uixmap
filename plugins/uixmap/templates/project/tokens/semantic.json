@@ -29,6 +29,9 @@
         },
         "text": {
           "$value": "{color.fixed.white}"
+        },
+        "edge": {
+          "$value": "{color.brand.600}"
         }
       },
       "status": {
@@ -134,6 +137,9 @@
         },
         "text": {
           "$value": "{color.fixed.white}"
+        },
+        "edge": {
+          "$value": "{color.brand.600}"
         }
       },
       "status": {
@@ -256,16 +262,16 @@
       "use": "button label"
     },
     {
-      "fg": "action.bg",
+      "fg": "action.edge",
       "bg": "bg.page",
       "min": 3,
-      "use": "button against page"
+      "use": "edge of a button against page"
     },
     {
-      "fg": "action.bg",
+      "fg": "action.edge",
       "bg": "bg.surface",
       "min": 3,
-      "use": "button on a card"
+      "use": "edge of a button on a card"
     },
     {
       "fg": "border.main",

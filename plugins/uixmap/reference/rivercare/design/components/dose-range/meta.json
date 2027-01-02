@@ -1,0 +1,62 @@
+{
+  "v": 1,
+  "name": "dose-range",
+  "states": [
+    "default"
+  ],
+  "variants": [],
+  "strings": [
+    "dose.over",
+    "dose.fits"
+  ],
+  "rules": [],
+  "a11y": {
+    "role": "figure",
+    "name": {
+      "en": "the dose, then whether it fits in words",
+      "ar": "الجرعة، وبعدها تناسب أو لا، بكلمات"
+    },
+    "keys": [],
+    "focus": {
+      "en": "does not take the focus",
+      "ar": "ما ياخذ التركيز"
+    },
+    "announces": {
+      "en": "nothing by itself",
+      "ar": "ماكو"
+    },
+    "touch": {
+      "en": "not a control",
+      "ar": "ما ينضغط"
+    },
+    "reduced": {
+      "en": "no movement",
+      "ar": "ماكو حركة"
+    },
+    "source": "apg:landmarks"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": [
+      "numbers"
+    ]
+  },
+  "sample": {
+    "value": 2,
+    "low": 1,
+    "high": 4,
+    "top": 6,
+    "label": "@rx.f.dose"
+  },
+  "native": {
+    "web": {
+      "name": "figure",
+      "checked": null,
+      "ref": null
+    }
+  },
+  "titles": {
+    "en": "Safe range of a dose",
+    "ar": "مدى الجرعة الآمن"
+  }
+}

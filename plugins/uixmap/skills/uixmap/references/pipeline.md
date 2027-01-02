@@ -14,7 +14,7 @@ One project can have several interfaces, for example a customer app and an admin
 
 - **Who:** one map reader, then several readers in parallel, then one coverage agent.
 - **Steps:** `reading.md`.
-- **Stop 0:** the map reader is one agent. Say that you start it. When its plan is back, tell the user how many readers will work, on which parts, and that reading costs tokens. Wait for the user's go.
+- **Stop 0:** the map reader is one agent. Say that you start it. When its plan is back, tell the user how many readers will work, on which parts, and that reading costs tokens. In the same message ask where the boards should open, Chrome on this computer or one private page in Claude, and save it (`share.md`). Wait for the user's go.
 - **Saved:** `understanding/reading/`: `map.md`, one report per reader, `coverage.md`, `snapshot.json`.
 - **You do not read the project's code.** You read the reports.
 
@@ -23,20 +23,21 @@ One project can have several interfaces, for example a customer app and an admin
 - **Who:** `uixmap-analyst`, once for each interface.
 - **Steps:** `understanding.md`.
 - **Saved:** `interfaces.json`, `understanding/<interface>.md` in the user's language, `understanding/<interface>.profile.json`.
-- **Stop 1:** the user reads the file and approves it with a sentence that has a clear yes and names the interface, by id or by display name. `build.py approve` saves the sentence. Without it no board of that interface can be built.
+- **Show it on the index.** `build.py build` works from the first day and needs no approval for the index: it holds one page for each understanding, one for the choices and one for the rules. `build.py open`.
+- **Stop 1:** the user reads the page and says yes, in any wording, to the list of `owner.py show`. `build.py approve --shown` saves it. Without it no board of that interface can be built.
 
 ## Stage 3. Questions
 
-- **Who:** you and the user. The analyst writes the proposals.
+- **Who:** you and the user. The analyst writes the proposals, and the stylist one first draft (`look.md`, "The first draft").
 - **Steps:** `questions.md`, then `config.md`.
 - **Saved:** `understanding/questions.json`, `dist/questions.html`, the pasted text, the parsed answers, `board.config.json`.
 - **Wait** for the paste. The paste answers questions. It approves nothing.
 
 ## Stage 4. Backend and opportunities
 
-- **Who:** a reader for what is still unread in the API, the analyst, and `uixmap-opportunity` when `project.query` is `dynamicwhere` or `contract`, or when the backend is C#.
+- **Who:** a reader for what is still unread in the API, and `uixmap-backend`. Its mode `map` runs when `project.query` is `dynamicwhere` or `contract`, or when the backend is C#.
 - **Steps:** `backend.md` and `dynamicwhere.md`.
-- **Order:** the opportunity map first, then the analyst with `MODE: backend`, then the script:
+- **Order:** the opportunity map first, then the same agent with `MODE: link`, then the script:
 
 ```
 backend.py compile
@@ -46,13 +47,14 @@ backend.py check
 - **Result:** for each element on each screen: which endpoint and field serves it, or what is missing. And the opportunity map: every feature of the query package, useful or not, where and why.
 - **Saved:** `backend/`.
 - **No API code but an openapi file:** agents read the file in full and link it to the screens. **Nothing at all:** design from the understanding and mark every link to the backend as a proposal. The script then writes a contract of the proposed endpoints.
+- **Then the parts.** The analyst with `MODE: parts` writes `parts.json`: everything that the screens need, what the library has and what is new. Steps: `parts.md`. Check it with `baseboards.py parts`.
 - No stop. The results are shown at stop 2.
 
 ## Stage 5. Summary
 
 - **Who:** you. The user decides.
 - **Steps:** `tree.md`.
-- **Show, in this order:** the settings in a few lines, interfaces and roles, screens with one line each, the board tree with what needs what, **boards the user did not think of** with the reason for each, the opportunity map, gaps in the backend, the work and its cost.
+- **Show, in this order:** the settings in a few lines, interfaces and roles, screens with one line each, the board tree with what needs what, **boards the user did not think of** with the reason for each, the opportunity map, gaps in the backend, **the parts** in numbers with each new one and its reason, the work and its cost.
 - Build the tree from the screens and tasks of this product. Do not force list and form boards on a product that has no records.
 - **Base boards of an interface:** index, logo, design system, header, menu, messages and states, components. The logo board is built even when a logo exists: it explains the logo as it is, shows it in every place the product needs it, and says for each place: ready, needs a version, or does not fit.
 - **Saved:** `boards.json`.
@@ -69,8 +71,9 @@ backend.py check
 
 ## Stage 7. Base boards
 
-- **Who:** `uixmap-designer`, one board at a time, in the order of `needs`.
+- **Who:** `uixmap-stylist` for the design system, header, menu, messages and components, `uixmap-designer` for the logo and the rest. One board at a time, in the order of `needs`.
 - **Steps:** skill `uixmap-board`.
+- **The voice card comes before the first texts:** `uixmap-writer` with `MODE: card`, from the answers `L1` to `L5`: `texts.md`, section 4.
 - **The look comes first.** After the logo board and before the design system, `uixmap-stylist` draws at least three directions on one real screen, and the user chooses: `look.md`. A design system without a chosen look only looks correct.
 - **Stop after each board.** Later boards inherit from these, so a mistake here is copied everywhere.
 - **Saved:** `look/`, `tokens/`, `components/`, `templates/`, `shell/`, `boards/shared/`, `dist/`.
@@ -80,7 +83,8 @@ backend.py check
 | Note | What to do |
 |---|---|
 | The warning fill is only 1.9:1 against the page | Normal: a yellow that still looks like a warning is light. Never let the fill alone carry the message. Give it an icon and text, and a border with `border.main`. For words use `status.warning.text` on `status.warning.bg`. Do not darken it until it is brown |
-| The button uses another step of the brand colour | The brand colour with its label is too weak to read. Show the user both colours side by side and say why. The exact colour stays for the logo and for large areas. If the user wants it on the button, try a dark label in `tokens/semantic.json`. Check C07 measures it. If it still fails, it is an exception |
+| The button keeps the brand colour, with an edge | A light brand colour stays on the button with a dark label, and `action.edge` draws its shape. Board 02 shows this and the darker button side by side: ask the user once. For the darker one run `tokens.py derive --brand "#rrggbb" --force --button deep` |
+| The button uses another step of the brand colour | The brand colour cannot carry a label here, or it disappears on a dark page. Show the user both colours and say why. The exact colour stays for the logo and for large areas |
 | Two colours look alike | Never tell them apart by colour alone |
 | There is no stress data for a language | Write `data/fixtures/stress.<lang>.json` with the same sets |
 
@@ -94,7 +98,7 @@ backend.py check
 
 ## Stage 9. Checks and reviewers
 
-- **Who:** `check.py`, the self-check inside each board, `uixmap-reviewer`, and helpers if present.
+- **Who:** `check.py`, the self-check inside each board, `uixmap-reviewer` for the content, `uixmap-style-reviewer` for the pictures of `pictures.py` (rounds: `gates.md`), `uixmap-language-reviewer` for the words, `uixmap-art-reviewer` for the ideas of a look that has some (`art.md`), and helpers if present.
 - **Steps:** `gates.md`.
 - **Pass** means no error from `check.py` and no open critical or high finding.
 - **Stops when something fails.** Show what failed. Never call a skipped check a pass: write "not checked" and the reason.
@@ -121,19 +125,29 @@ gates.py cost report
 | Stop | After | What opens it |
 |---|---|---|
 | 0 | The map | The user says go |
-| 1 | The understanding file | A sentence with a clear yes, naming each interface, saved with `build.py approve` |
+| 1 | The understanding file | A plain yes to the list of `owner.py show`, saved with `build.py approve --shown` |
 | Paste | The questions board | The pasted text |
 | 2 | The summary | The user accepts or changes the tree |
 | 3 | Matched rules | The user settles the conflicts |
-| Look | The drawn directions | A sentence that names a direction, saved with `look.py choose` |
-| Board | Each base board, each batch of pages | A sentence with a clear yes, naming each board, saved with `build.py approve` |
-| Issues | The list of gaps | A clear yes that holds the number of this list |
+| Sketch | The reading of a drawing, then the two drawings | A plain yes, then the drawing they take |
+| Move | The list of what a finished design holds, then one trial board beside its original | A plain yes to each |
+| Look | The drawn directions | A reply that names a direction, saved with `look.py choose` |
+| Board | Each base board, each batch of pages | The same, for the boards and new rules on the list |
+| Issues | The list of gaps | A plain yes to this list, asked alone |
 
 If the user said "do not ask me", choose the proposed option at stops 0, 2 and 3, write the choice down and go on. At the look, go on with the strongest direction and say why, without `look.py choose`. Stop 1, the board approvals and the issues still wait for the user's own words. If work must go on while an approval is open, do other work that does not need it: read another interface, prepare its questions, or check finished boards.
 
 ## User notes, at any time
 
-A correction, a taste, a fact about the business: save the exact words with `rules.py note add` before you judge them. If the note is right, fits this product and holds in more than one place, it becomes a project rule and the user sees its wording. The steps are in `project-rules.md`.
+A correction, a taste, a fact about the business: save the exact words with `rules.py note add` before you judge them. A note about UIX-Map itself goes to `rules.py note add --about uixmap`. If the note is right, fits this product and holds in more than one place, it becomes a project rule and the user sees its wording. The steps are in `project-rules.md`.
+
+## A sketch of the owner, at any time
+
+A photo of a drawing on paper, or any rough picture of a screen, is an idea to improve: read it, let the owner confirm the reading, draw it twice, let them choose. The steps are in `sketches.md`. A picture of a finished design is not a sketch.
+
+## A finished design comes in
+
+Boards made elsewhere, a product that runs, its code alone, a Figma file or pictures: `migration.md`. The stages stay, and three things change. The list of what was found is shown with the understanding, the look is kept in place of three new ones, and each board is compared with its original before the owner sees it.
 
 ## Only trying it out
 
@@ -151,10 +165,10 @@ What it means:
 | Missing | What happens |
 |---|---|
 | Python | Stop. Explain how to install it. There is no other way in this version |
-| abofles | The plugin's seven agents do all the work. Lost: choosing a model for each task, special reviewers, a cost receipt. The result file is the same |
+| abofles | The plugin's twelve agents do all the work. Lost: choosing a model for each task, special reviewers, a cost receipt. The result file is the same |
 | Better Design | The plugin's own method and checks are enough. Lost: outside design system examples and outside checks. The result file is the same, with the line "not checked" |
 | Browser tool | The reviewer reads the board's code and does not see it drawn. The board says "nobody has recorded a check yet" until a person looks at this build and the check is saved |
-| Agents | One board as an artifact, and a list of what was skipped |
+| Agents | One board at a time, on the one private page of the project, and a list of what was skipped |
 
 Advise each helper once. Do not repeat it.
 
@@ -165,4 +179,4 @@ Advise each helper once. Do not repeat it.
 | The project's code | `understanding.py changed`, read only those files, update the understanding if a fact changed, and get a new approval for it |
 | An answer | Skill `uixmap-settings` |
 | An approved base board | The boards that need it go to review. Show them again |
-| The plugin's engine | Show the two versions and ask before `scaffold.py engine --upgrade`. All boards are rebuilt, and approved ones go to review |
+| The plugin's engine | `upgrade.md`: three steps in one work. `upgrade.py run` is only the first; the content and the look at every page come after it |

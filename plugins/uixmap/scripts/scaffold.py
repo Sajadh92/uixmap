@@ -1,4 +1,4 @@
-"""Make a uixmap project, install the engine copy in it, and add boards, profiles, texts and icons to it.
+"""Make a UIX-Map project, install the engine copy in it, and add boards, profiles, texts and icons to it.
 
 A new project is made in a temp folder first and moved into place at the end. The other commands check
 everything before the first write. So a failed command leaves nothing behind.
@@ -21,7 +21,8 @@ import tokens
 import uixlib
 from understanding import SCREEN_FACETS, UserError, bad_tags, load_tags, write_lock
 
-ENGINE_SCRIPTS = ("uixlib", "colour", "tokens", "build", "check", "glyphs", "rules")
+ENGINE_SCRIPTS = ("uixlib", "colour", "tokens", "build", "check", "glyphs", "rules", "share", "spoken", "start", "texts", "understanding")
+PICTURES = "styles/"      # pictures of the questions page, which only the plugin itself makes
 KINDS = ("index", "system", "brand", "texts", "flows", "backend", "screens")
 THEMES = {"light": "Light", "dark": "Dark", "dim": "Dim"}
 LANGS = {"en": "English", "ar": "العربية", "ckb": "کوردی", "kmr": "Kurdî", "fa": "فارسی", "he": "עברית", "ur": "اردو",
@@ -56,10 +57,12 @@ def _files(base):
                 yield os.path.relpath(path, base).replace(os.sep, "/")
 
 
-def _copy_tree(source, target):
-    """Copy the bytes of every file of source into target. Returns the relative paths."""
+def _copy_tree(source, target, without=None):
+    """Copy the bytes of every file of source into target, but not the folder `without`. Returns the relative paths."""
     done = []
     for rel in _files(source):
+        if without and rel.startswith(without):
+            continue
         path = os.path.join(target, *rel.split("/"))
         os.makedirs(os.path.dirname(path), exist_ok=True)
         shutil.copyfile(os.path.join(source, *rel.split("/")), path)
@@ -223,9 +226,9 @@ def init(folder, root="design", id=None, name=None, langs=None, themes=None, bra
     target = os.path.join(folder, *root.split("/"))
     marker = os.path.join(folder, uixlib.MARKER)
     if os.path.exists(marker) or os.path.isfile(os.path.join(target, "board.config.json")):
-        raise Refused("Already a uixmap project.")
+        raise Refused("Already a UIX-Map project.")
     if os.path.lexists(target):
-        raise Refused("Folder \"%s\" exists and is not a uixmap project. Pick another name with --root." % root)
+        raise Refused("Folder \"%s\" exists and is not a UIX-Map project. Pick another name with --root." % root)
 
     stage = tempfile.mkdtemp(prefix=".uixmap-", dir=folder)
     try:
@@ -263,6 +266,29 @@ def init(folder, root="design", id=None, name=None, langs=None, themes=None, bra
     return [uixlib.MARKER] + written
 
 
+def add_source(project, folder):
+    """Allow a folder outside the project for reading, as evidence may come from another repository. (path, True when new)."""
+    full = os.path.abspath(os.path.join(project.root, os.path.expanduser(folder)))
+    if not os.path.isdir(full):
+        raise UsageError("%s is not a folder." % folder)
+    real, root = os.path.realpath(full), os.path.realpath(project.root)
+    if real == root or real.startswith(root + os.sep):
+        raise UsageError("%s is inside the project, so it can be read already." % folder)
+    if root.startswith(real.rstrip(os.sep) + os.sep):
+        raise UsageError("%s holds the project itself and everything beside it. Name the one folder that is needed." % folder)
+    try:
+        rel = os.path.relpath(full, project.root).replace(os.sep, "/")
+    except ValueError:                  # another drive of Windows
+        raise UsageError("%s is on another drive, so no path leads there from the project." % folder) from None
+    path = os.path.join(project.root, uixlib.MARKER)
+    marker = uixlib.read_json(path)
+    have = marker.get("sources") if isinstance(marker.get("sources"), list) else []
+    if rel in have:
+        return rel, False
+    uixlib.write_json(path, dict(marker, sources=have + [rel]))
+    return rel, True
+
+
 # ---------------------------------------------------------------- engine
 
 def installed_version(project):
@@ -279,12 +305,15 @@ def installed_version(project):
 def install_engine(project, upgrade=False):
     """Copy the engine into _engine/. Returns the written paths, relative to the design folder.
 
-    The same version is written again, which repairs edited files. Another version needs upgrade.
+    The same version is written again, which repairs edited files. Another version is refused, because pages and approvals
+    hang on it: only upgrade.py, which keeps a copy first, passes upgrade.
     """
     old = installed_version(project)
-    if old is not None and old != uixlib.ENGINE_VERSION and not upgrade:
-        raise Refused("The project has engine %s, the plugin has engine %s. Use --upgrade to replace it."
-                      % (old or "(unknown version)", uixlib.ENGINE_VERSION))
+    if not upgrade:
+        import own
+        if own.version(project) or own.half(project):
+            raise Refused("The project was built with %s, the plugin has engine %s. Nothing was replaced. An upgrade keeps a copy and the approvals: "
+                          "upgrade.py try, then ask the owner" % (own.called(own.version(project) or own.UNKNOWN), uixlib.ENGINE_VERSION))
     stage = tempfile.mkdtemp(prefix=".engine-", dir=project.design)
     try:
         new = os.path.join(stage, "new")
@@ -293,7 +322,7 @@ def install_engine(project, upgrade=False):
             source = os.path.join(_HERE, name + ".py")
             if os.path.isfile(source):
                 shutil.copyfile(source, os.path.join(new, name + ".py"))
-        _copy_tree(uixlib.data_dir(), os.path.join(new, "data"))
+        _copy_tree(uixlib.data_dir(), os.path.join(new, "data"), without=PICTURES)
         _copy_tree(uixlib.assets_dir(), os.path.join(new, "assets"))
         files = {rel: uixlib.sha256_file(os.path.join(new, *rel.split("/"))) for rel in _files(new)}
         uixlib.write_json(os.path.join(new, "engine.lock.json"),
@@ -408,6 +437,36 @@ def _board_file(entry, profile=None):
             "summary": [], "log": [], "seen": None}
 
 
+def _said(project, row):
+    """What the map says about a board before it is drawn: its purpose, and both in the other languages.
+
+    An engine from before 0.2.0 knows the titles only, so there a purpose is neither asked for nor written."""
+    import own
+    old = not own.knows_purpose(project)
+    if old:
+        row = {"purpose": "-", "titles": row.get("titles")}
+    if not isinstance(row.get("purpose"), str) or not row["purpose"].strip():
+        raise UsageError("\"%s\" has no purpose. Write one line that tells the owner what this board is for: \"purpose\"." % row.get("id"))
+    out = {"purpose": " ".join(row["purpose"].split())}
+    for key in ("titles", "purposes"):
+        more = row.get(key) or {}
+        if not isinstance(more, dict) or not all(isinstance(text, str) and text.strip() for text in more.values()):
+            raise UsageError("\"%s\" must be an object: {\"<language>\": \"<text>\"}." % key)
+        out[key] = more
+    return {key: value for key, value in out.items() if value and not (old and key == "purpose")}
+
+
+def _unsaid(project, entries):
+    """A note for every language of the project in which the map cannot name a new board."""
+    import own
+    if not own.knows_purpose(project):
+        return ["note: the engine of this project is older and has no \"purpose\" for a board. None was written."] if entries else []
+    langs = [row.get("id") for row in _rows(project, "board.config.json", "langs")[1]][1:]
+    gaps = {lang: [e["id"] for e in entries if not all(e.get(key, {}).get(lang) for key in ("titles", "purposes"))] for lang in langs}
+    return ["note: no title or purpose in \"%s\" for %s. Add \"titles\" and \"purposes\" in boards.json." % (lang, ", ".join(ids))
+            for lang, ids in gaps.items() if ids]
+
+
 def new_board(project, id, title, kind="screens", needs=(), profile=None):
     """Write boards/<id>/board.json for a new board. boards.json is not edited. Returns the written paths."""
     return _save(project, {_board_rel(id): _board_file(board_entry(project, id, title, kind, needs), profile)})
@@ -430,21 +489,21 @@ def _place(boards, entry):
 def add_boards(project, rows):
     """Make every board of a list, or none: board.json of each one, and their entries in boards.json. Returns (paths, entries).
 
-    A row has "id" and "title", and may have "kind", "needs" (boards that are there or stand earlier in the list) and
-    "profile". A board.json that is there already is kept. The caller holds the write lock from the first look at
+    A row has "id", "title" and "purpose", and may have "titles", "purposes", "kind", "needs" (boards that are there or
+    stand earlier in the list) and "profile". The index is there from the start, so its row is passed over. A board.json that is there already is kept. The caller holds the write lock from the first look at
     boards.json, or a board of another process gets lost.
     """
     if not isinstance(rows, list) or not rows:
-        raise UsageError("Give a JSON list of boards, for example [{\"id\": \"app/10-orders\", \"title\": \"Orders\"}].")
+        raise UsageError("Give a JSON list of boards, for example [{\"id\": \"app/10-orders\", \"title\": \"Orders\", \"purpose\": \"Every order of today, and what to do next\"}].")
     data, boards = _rows(project, "boards.json", "boards")
     files, entries = {}, []
     for at, row in enumerate(rows, 1):
         try:
             if not isinstance(row, dict):
-                raise UsageError("A board is an object with \"id\" and \"title\".")
-            extra = sorted(set(row) - {"id", "title", "kind", "needs", "profile"})
+                raise UsageError("A board is an object with \"id\", \"title\" and \"purpose\".")
+            extra = sorted(set(row) - {"id", "title", "titles", "purpose", "purposes", "kind", "needs", "profile"})
             if extra:
-                raise UsageError("Unknown key \"%s\". A board has: id, title, kind, needs, profile." % extra[0])
+                raise UsageError("Unknown key \"%s\". A board has: id, title, titles, purpose, purposes, kind, needs, profile." % extra[0])
             for key in ("id", "title"):
                 if not isinstance(row.get(key), str):
                     raise UsageError("\"%s\" must be a text." % key)
@@ -453,9 +512,12 @@ def add_boards(project, rows):
                 raise UsageError("\"needs\" must be a list of board ids.")
             if not isinstance(kind, str):
                 raise UsageError("\"kind\" must be a text.")
+            if kind == "index" and any(one.get("id") == id and one.get("kind") == kind for one in boards):
+                continue
             ready = _has_board(project, id)
             entry = board_entry(project, id, row["title"], kind, needs, ready, boards)
             profile = read_profile(project, row["profile"]) if "profile" in row else None
+            entry.update(_said(project, row))
             if not ready:
                 files[_board_rel(id)] = _board_file(entry, profile)
             elif profile:
@@ -492,6 +554,12 @@ def add_texts(project, data, replace=False):
     langs = [row.get("id") for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
     if not langs or not all(isinstance(lang, str) and re.fullmatch(r"[A-Za-z0-9-]+", lang) for lang in langs):
         raise UsageError("board.config.json: \"langs\" must be a list of entries with an \"id\".")
+    if set(data) <= set(langs) and all(isinstance(texts, dict) for texts in data.values()):     # {language: {key: text}}
+        turned = {}
+        for lang, texts in data.items():
+            for key, text in texts.items():
+                turned.setdefault(key, {})[lang] = text
+        data = turned
     files = {}
     for lang in langs:
         rel = "data/strings.%s.json" % lang
@@ -744,11 +812,25 @@ def _open_facets(profile):
     return ["unknown: %s" % ", ".join(names)] if names else []
 
 
+def _pairs(given):
+    """{"ar": "text"} of --title-in ar="text"."""
+    out = {}
+    for one in given or []:
+        lang, mark, text = one.partition("=")
+        if not mark or not lang.strip():
+            raise UsageError("Write the language before the text, for example ar=\"...\".")
+        out[lang.strip()] = text.strip()
+    return out
+
+
 def _change(project, args, given):
     if args.command == "engine":
-        written = install_engine(project, args.upgrade)
+        written = install_engine(project)
         return {"wrote": written, "engine": uixlib.ENGINE_VERSION}, \
             ["engine %s: %d files in _engine/" % (uixlib.ENGINE_VERSION, len(written))]
+    if args.command == "source":
+        rel, new = add_source(project, args.folder)
+        return {"source": rel, "added": new}, ["%s %s. Evidence from it is written as %s/<file>:<line>" % (rel, "can be read now" if new else "was allowed already", rel)]
     if args.command == "texts":
         result = add_texts(project, given, args.replace)
         return result, _counted(result)
@@ -757,24 +839,27 @@ def _change(project, args, given):
         return result, _counted(result)
     if args.command == "boards":
         written, entries = add_boards(project, given)
-        return {"wrote": written, "entries": entries}, ["wrote " + rel for rel in written]
+        return {"wrote": written, "entries": entries}, ["wrote " + rel for rel in written] + _unsaid(project, entries)
     if args.command == "profile":
         written, profile = set_profile(project, args.board, given)
         return {"wrote": written, "profile": profile}, (["wrote " + rel for rel in written] or ["nothing to change"]) + _open_facets(profile)
     needs = [n.strip() for n in args.needs.split(",") if n.strip()]
-    row = dict({"id": args.id, "title": args.title, "kind": args.kind, "needs": needs}, **({"profile": given} if args.source_file else {}))
+    row = dict({"id": args.id, "title": args.title, "kind": args.kind, "needs": needs, "purpose": args.purpose,
+                "titles": _pairs(args.title_in), "purposes": _pairs(args.purpose_in)}, **({"profile": given} if args.source_file else {}))
     if args.add:
-        written, (entry,) = add_boards(project, [row])
-        return {"wrote": written, "entry": entry}, ["wrote " + rel for rel in written] + (_open_facets(given) if args.source_file else [])
+        written, entries = add_boards(project, [row])
+        return {"wrote": written, "entry": (entries or [None])[0]}, (["wrote " + rel for rel in written] if entries else ["the index is there already"]) \
+            + _unsaid(project, entries) + (_open_facets(given) if args.source_file else [])
     profile = read_profile(project, given) if args.source_file else None
     entry = board_entry(project, args.id, args.title, args.kind, needs)
+    entry.update(_said(project, row))
     written = new_board(project, args.id, args.title, args.kind, needs, profile)
     return {"wrote": written, "entry": entry}, ["wrote " + written[0]] + (_open_facets(profile) if profile else []) \
         + ["Add this to boards.json:", json.dumps(entry, ensure_ascii=False)]
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="scaffold.py", description="Start a uixmap project, its engine and its boards.")
+    parser = argparse.ArgumentParser(prog="scaffold.py", description="Start a UIX-Map project, its engine and its boards.")
     commands = parser.add_subparsers(dest="command", required=True)
     make = commands.add_parser("init", help="make a new project")
     make.add_argument("--root", default="design", help="name of the design folder (default: design)")
@@ -785,23 +870,28 @@ def main(argv=None):
     make.add_argument("--brand", help="brand colour as #rrggbb")
     make.add_argument("--demo", action="store_true", help="add the sample boards")
     engine = commands.add_parser("engine", help="install or repair the engine copy in _engine/")
-    engine.add_argument("--upgrade", action="store_true", help="replace another engine version")
+    engine.add_argument("--upgrade", action="store_true", help="not any more: upgrade.py brings a project to another version")
     board = commands.add_parser("board", help="start a new board")
     board.add_argument("--id", required=True, help="<interface>/<NN-slug>")
     board.add_argument("--title", required=True)
+    board.add_argument("--purpose", help="one line for the owner: what this board is for")
+    board.add_argument("--title-in", action="append", metavar="LANG=TEXT", help="the title in another language of the project; can be repeated")
+    board.add_argument("--purpose-in", action="append", metavar="LANG=TEXT", help="the purpose in another language; can be repeated")
     board.add_argument("--kind", default="screens", help=", ".join(KINDS))
     board.add_argument("--needs", default="", help="board ids, separated by commas")
     board.add_argument("--add", action="store_true", help="write the entry into boards.json too (without it, the entry is only printed)")
     board.add_argument("--profile", dest="source_file", metavar="FILE|-", help="the profile as JSON: {facet: [tags] or \"unknown\"}")
     boards = commands.add_parser("boards", help="start many boards in one call, all or none, with their entries in boards.json")
     boards.add_argument("--from", dest="source_file", metavar="FILE|-", required=True,
-                        help="a JSON list; each board has id, title, and if needed kind, needs, profile")
+                        help="a JSON list; each board has id, title, purpose, and if needed titles, purposes, kind, needs, profile")
     profile = commands.add_parser("profile", help="change the profile of a board that exists")
     profile.add_argument("--board", required=True, metavar="ID")
     profile.add_argument("--from", dest="source_file", metavar="FILE|-", required=True,
                          help="JSON: {facet: [tags] or \"unknown\"}; a facet that is not named keeps its answer")
     texts = commands.add_parser("texts", help="add texts in every language of the project")
-    texts.add_argument("--from", dest="source_file", metavar="FILE|-", required=True, help="JSON: {key: {language: text}}")
+    texts.add_argument("--from", dest="source_file", metavar="FILE|-", required=True, help="JSON: {key: {language: text}}, or {language: {key: text}}")
+    source = commands.add_parser("source", help="allow a folder outside the project for reading, for example the backend in another repository")
+    source.add_argument("folder", help="its path, from the project root or absolute")
     icon = commands.add_parser("icon", help="add icons to brand/icons/sprite.svg, with their source and licence")
     icon.add_argument("--from", dest="source_file", metavar="FILE|-",
                       help="many icons: a JSON list; each icon has id, mirror, svg (the drawing itself), source, licence")
@@ -812,7 +902,7 @@ def main(argv=None):
     icon.add_argument("--licence", help="the licence, as you read it at the source")
     for sub in (texts, icon):
         sub.add_argument("--replace", action="store_true", help="change what is there already")
-    for sub in (make, engine, board, boards, profile, texts, icon):
+    for sub in (make, engine, board, boards, profile, texts, source, icon):
         sub.add_argument("--project", default=".", help="folder of the project (default: this folder)")
         sub.add_argument("--json", action="store_true", help="print one JSON object")
     args = parser.parse_args(argv)

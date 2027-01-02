@@ -469,8 +469,10 @@ class SpecAndTrace(Base):
         matched = out["counts"]["before_inherit"]
         trace = self.ok("trace")
         row = [c for c in trace["coverage"] if c["board"] == ORDERS][0]
+        kept = out["counts"]["kept"]
+        self.assertGreater(kept, 0)
         self.assertEqual((row["matched"], row["applied"], row["skipped"], row["undecided"], row["percent"]),
-                         (matched, 3, 1, matched - 4, 400 // matched))
+                         (matched, 3, 1, matched - 4 - kept, 100 * (4 + kept) // matched))
         coverage = self.ok("spec", "--board", ORDERS)["coverage"]
         self.assertEqual(coverage, {k: v for k, v in row.items() if k != "board"})
 
@@ -498,7 +500,8 @@ class SpecAndTrace(Base):
         self.assertEqual([(r["id"], r["text"]) for r in spec["owner_rules"]], [(rule, "Only here.")])
         rows = {r["id"]: r for r in spec["method_rules"]}
         self.assertTrue(rows["CL4"]["inherited"])
-        self.assertFalse(rows["CL4"].get("ar"))
+        self.assertTrue(rows["CL4"]["ar"])      # the page shows the words of every rule, not only its id
+        self.assertEqual((rows["BD1"]["inherited"], rows["BD1"]["as"]), (True, "kept"))
         self.assertFalse(rows["DT8"]["inherited"])
         self.assertTrue(rows["DT8"]["ar"])
         self.assertTrue(rows["DT8"]["official"][0]["url"])

@@ -24,6 +24,7 @@ REFS = os.path.join(SKILLS, "uixmap", "references")
 NAMES = ("tree", "anatomy", "gates", "components", "page-source", "board-source")
 EDITED = {"board": os.path.join(SKILLS, "uixmap-board", "SKILL.md"),
           "designer": os.path.join(h.PLUGIN, "agents", "uixmap-designer.md"),
+          "stylist": os.path.join(h.PLUGIN, "agents", "uixmap-stylist.md"),
           "reviewer": os.path.join(h.PLUGIN, "agents", "uixmap-reviewer.md")}
 SECTORS = re.compile(r"\b(shops?|stores?|e-?commerce|restaurants?|clinics?|hospitals?|banks?|schools?|hotels?|dashboards?|crm|erp)\b", re.I)
 
@@ -76,7 +77,7 @@ class DocsTest(unittest.TestCase):
     def test_every_finding_is_explained(self):
         source = read(h.script("baseboards"))
         codes = sorted(set(re.findall(r'"(B\d\d)"', source)))
-        self.assertEqual(codes, ["B%02d" % n for n in range(1, 16)])
+        self.assertEqual(codes, ["B%02d" % n for n in range(1, 21)])
         self.assertEqual(re.findall(r"^\| (B\d\d) \|", docs()["gates"], re.M), codes)
 
     def test_words_of_cover_files_match_the_script(self):
@@ -91,7 +92,7 @@ class DocsTest(unittest.TestCase):
     def test_named_references_exist(self):
         for name, text in docs().items():
             for ref in re.findall(r"`(?:\.\./uixmap/)?(?:references/)?([a-z-]+\.md)`", text):
-                if ref not in ("project-rules.md", "opportunities.md") or name == "board":
+                if not ref.startswith("uixmap-") and (ref not in ("project-rules.md", "opportunities.md") or name == "board"):
                     self.assertTrue(os.path.isfile(os.path.join(REFS, ref)), "%s: %s" % (name, ref))
 
     def test_edits_of_the_board_skill_and_the_agents(self):
@@ -99,8 +100,8 @@ class DocsTest(unittest.TestCase):
         self.assertLess(text["board"].index("init --board"), text["board"].index("uixmap:uixmap-designer"))
         self.assertGreater(text["board"].index("`check --board"), text["board"].index("## 6. Build and check"))
         self.assertIn("cover.json", text["designer"])
-        self.assertRegex(text["designer"], r"(?i)starter[^.]*\.[^.]*\. Redesign it")
-        self.assertIn("B01 to B15", text["reviewer"])
+        self.assertRegex(text["stylist"], r"(?i)starter[^.]*\.[^.]*\. Redesign it")
+        self.assertIn("B01 to B20", text["reviewer"])
 
 
 class PageSourceTest(unittest.TestCase):

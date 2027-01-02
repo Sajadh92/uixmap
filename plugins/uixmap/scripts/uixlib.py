@@ -1,4 +1,4 @@
-"""Shared base of the uixmap engine: project lookup, files, hashes, CSS and JS scanning, approvals.
+"""Shared base of the UIX-Map engine: project lookup, files, hashes, CSS and JS scanning, approvals.
 
 Python 3.9 standard library only. The other scripts import their common parts from here.
 """
@@ -18,7 +18,7 @@ import time
 import unicodedata
 from typing import NamedTuple
 
-ENGINE_VERSION = "0.1.0"
+ENGINE_VERSION = "0.2.0"
 STATUS_WORDS = ("todo", "wip", "proposed", "approved", "stale", "retired")
 BACKEND_WORDS = ("yes", "partial", "missing", "later", "changed", "done")
 STRESS_WORDS = ("normal", "long", "big", "empty", "one", "many")
@@ -28,7 +28,7 @@ MARKER = ".uixmap.json"
 LOCK_SECONDS = 120
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _WRITTEN_TOP = ("dist", ".dirty")       # folders in which scripts also delete files
-_SKIP_TOP = {"dist", "_engine", ".dirty", "vendor", "brand", "understanding", "backend", "look"}
+_SKIP_TOP = {"dist", "_engine", ".dirty", "vendor", "brand", "understanding", "backend", "look", "sketches", "migration", "reviews", "preview", "sources"}
 
 
 class NoProject(Exception):
@@ -52,7 +52,7 @@ class UnsafePath(BadJson, ValueError):
     """
 
     def __init__(self, path):
-        super().__init__(path, 1, "This is a link. uixmap does not write through links. "
+        super().__init__(path, 1, "This is a link. UIX-Map does not write through links. "
                                   "Replace it with a real file or folder.")
 
 
@@ -185,6 +185,41 @@ def data_dir():
     """Engine data: the pinned copy beside this file, else the plugin data folder."""
     pinned = os.path.join(_HERE, "data")
     return pinned if os.path.isdir(pinned) else os.path.join(os.path.dirname(_HERE), "data")
+
+
+# ---------------------------------------------------------------- the chosen look
+
+def _directions(data):
+    given = data.get("directions") if isinstance(data, dict) else None
+    return [d for d in given if isinstance(d, dict) and isinstance(d.get("id"), str) and d["id"].strip()] if isinstance(given, list) else []
+
+
+def look_seal(data, wanted, mix, page):
+    """The choice holds for what was shown: the direction, those a part is taken from, and the page that draws them."""
+    names = {wanted} | {v for v in (mix if isinstance(mix, dict) else {}).values() if isinstance(v, str)}
+    shown = [[d for d in _directions(data) if d["id"] in names], page]
+    return sha256_bytes(json.dumps(shown, ensure_ascii=False, sort_keys=True).encode("utf-8"))[:16]
+
+
+ART = "look/art.json"
+
+
+def art_ideas(project):
+    """The ideas that the look of this project must carry through (look/art.json), or [] when it is quiet or nobody wrote them."""
+    try:
+        data = read_json(project.path(*ART.split("/")))
+    except (OSError, BadJson):
+        return []
+    ideas = data.get("ideas") if isinstance(data, dict) else None
+    return [one for one in ideas if isinstance(one, dict)] if isinstance(ideas, list) else []
+
+
+def look_chosen(data, page):
+    """The direction of look/look.json that the owner chose, or None when there is none or it changed since."""
+    choice = data.get("choice") if isinstance(data, dict) else None
+    choice = choice if isinstance(choice, dict) else {}
+    one = next((d for d in _directions(data) if d["id"] == choice.get("direction")), None)
+    return one if one and choice.get("sha") == look_seal(data, one["id"], choice.get("mix"), page) else None
 
 
 # ---------------------------------------------------------------- files and hashes
@@ -482,6 +517,44 @@ class Finding(NamedTuple):
     line: int       # 0 when there is no line
     message: str
     board: str = ""     # "" = shared
+
+
+# Boards that draw no part of the product. A fault in its tokens or parts is a fault of the boards that show them.
+NO_PARTS, PARTS = ("brand", "texts", "flows"), ("tokens/", "components/", "templates/", "pages/")
+
+
+def concerns(finding, board):
+    """True when a finding counts for this board: its own ones, and the shared ones that it shows."""
+    if finding.board:
+        return finding.board == board["id"]
+    return not (board.get("kind") in NO_PARTS and finding.path.startswith(PARTS))
+
+
+UPGRADE = "upgrade.json"        # written by upgrade.py: what only the new version asks for
+
+
+def upgrade_of(project):
+    try:
+        data = read_json(project.path(UPGRADE))
+    except (FileNotFoundError, BadJson):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def for_later(project, findings):
+    """The same findings, where an error that came with a new version of UIX-Map, and not with the work, is a warning.
+
+    Each one counts once: the same mistake made again is an error.
+    """
+    waiting = [(r.get("check"), r.get("path"), r.get("message")) for r in upgrade_of(project).get("later") or [] if isinstance(r, dict)]
+    out = []
+    for f in findings:
+        key = (f.check, f.path, f.message)
+        if f.level == "error" and key in waiting:
+            waiting.remove(key)
+            f = f._replace(level="warning")
+        out.append(f)
+    return out
 
 
 def format_finding(f):
@@ -870,17 +943,43 @@ def names_for(project, id):
     return list(dict.fromkeys(names))
 
 
-def approval(project, approvals, id, current_sha):
+def consented(approved):
+    """True when a record holds what a yes leaves behind: the owner's words (before 0.2), or the mark of their reply."""
+    if not isinstance(approved, dict):
+        return False
+    words, said = approved.get("words"), approved.get("said")
+    known = isinstance(said, dict) and re.fullmatch(r"[0-9a-f]{64}", str(said.get("sha256") or "")) and said.get("at")
+    return bool(approved.get("date") and (known or isinstance(words, str) and words.strip()))
+
+
+def changed_group(entry, sha, groups):
+    """The first group of files that is not what was approved, or None. The tool around the design does not count.
+
+    An entry from before 0.2 has the whole engine in "engine", with the bar and the pages of UIX-Map itself, so there that
+    group cannot tell whether the design changed. A new version of UIX-Map is no reason to ask for every approval again.
+    """
+    if entry.get("sha256") == sha:
+        return None
+    then, now = entry.get("groups"), groups
+    if not isinstance(then, dict) or not isinstance(now, dict):
+        return "own"
+    names = ("engine", "tokens", "shared", "own") if entry.get("v") == 2 else ("tokens", "shared", "own")
+    return next((name for name in names if then.get(name) != now.get(name)), None)
+
+
+def approval(project, approvals, id, current_sha, groups=None):
     """The valid approval of this id, or None.
 
     approvals: the content of approvals.json, or its list. Only the newest (last) entry of the id
-    counts. It is valid when its sha256 is the current one and its words name the id.
+    counts. It is valid when it is for the current content, and holds a yes that was about this id.
     """
     rows = approvals.get("approvals") if isinstance(approvals, dict) else approvals
     mine = [r for r in rows or [] if isinstance(r, dict) and r.get("id") == id]
-    if not mine or not current_sha or mine[-1].get("sha256") != current_sha:
+    if not mine or not current_sha or changed_group(mine[-1], current_sha, groups):
         return None
     words = mine[-1].get("words")
+    if isinstance(mine[-1].get("said"), dict):
+        return mine[-1] if consented(mine[-1]) else None
     if not isinstance(words, str):
         return None
     sentence = _plain(words)
@@ -900,6 +999,102 @@ def understanding_hash(project, interface):
 
 
 # ---------------------------------------------------------------- time
+
+# ---------------------------------------------------------------- the written text of a board
+
+TEXT_FACTS = ("why", "figures", "never", "everyone", "server", "try")
+
+
+def show_target(text):
+    """"submit on list/empty, role=owner" -> {"part", "screen", "state", "device", "ax"}: what "See it on the screen" opens."""
+    first, _, rest = text.partition(",")
+    part, _, place = first.partition(" on ")
+    screen, _, state = place.strip().partition("/")
+    show = {"part": part.strip(), "screen": screen.strip(), "state": state.strip()}
+    for pair in rest.split(","):
+        key, _, value = (one.strip() for one in pair.partition("="))
+        if key == "device":
+            show["device"] = value
+        elif key and value:
+            show.setdefault("ax", {})[key] = value
+    return {key: value for key, value in show.items() if value}
+
+
+def read_board_text(text):
+    """(the parts of a text.<lang>.md, [(line, fault)]).
+
+    {"intro", "sections": [{"id", "title", "line", "items"}]}. An item is a point {"code", "title", "text", "facts", "source",
+    "show"} or a table {"table": [[heads], [cells], ...]}. The words before the first ## are the line of the page head.
+    """
+    out, faults, section, point, table = {"intro": "", "sections": []}, [], None, None, None
+    for number, raw in enumerate(text.splitlines(), 1):
+        line = raw.strip()
+        if not line.startswith("|"):
+            table = None
+        if not line or line.startswith("<!--"):
+            if point and not line:
+                point["_open"] = False
+            continue
+        if line.startswith("### "):
+            if not section:
+                faults.append((number, "a point stands before the first section (## CODE | Title | line)"))
+                continue
+            point = {"code": "%s%d" % (section["code"], section["count"] + 1), "title": line[4:].strip(), "text": [], "facts": [],
+                     "source": "", "_open": False}
+            section["count"] += 1
+            section["items"].append(point)
+        elif line.startswith("## "):
+            words = [one.strip() for one in line[3:].split("|")]
+            if len(words) < 2 or not re.fullmatch(r"[A-Z][A-Z0-9]{0,5}", words[0]) or not words[1]:
+                faults.append((number, "a section is written ## CODE | Title | one line, with a code of 1 to 6 capital letters"))
+                words = ["X", words[-1]]
+            if words[0] in [one["code"] for one in out["sections"]]:
+                faults.append((number, "the code %s is there twice" % words[0]))
+            section = {"code": words[0], "id": words[0].lower(), "title": words[1], "line": words[2] if len(words) > 2 else "", "items": [], "count": 0}
+            out["sections"].append(section)
+            point = None
+        elif line.startswith("|"):
+            if not section:
+                faults.append((number, "a table stands before the first section"))
+                continue
+            cells = [one.strip().replace("\\|", "|") for one in re.split(r"(?<!\\)\|", line.strip("|"))]
+            if all(re.fullmatch(r":?-+:?", one) for one in cells):
+                continue
+            if table is None:
+                table, point = [], None
+                section["items"].append({"table": table})
+            elif len(cells) != len(table[0]):
+                faults.append((number, "this row has %d cells and the table has %d" % (len(cells), len(table[0]))))
+                cells = (cells + [""] * len(table[0]))[:len(table[0])]
+            table.append(cells)
+        elif not section:
+            out["intro"] = (out["intro"] + " " + line).strip()
+        elif not point:
+            faults.append((number, "this line belongs to no point. Start a point with ###"))
+        else:
+            fact = re.match(r"- ([a-z]+):\s*(.*)", line)
+            if fact and fact[1] in TEXT_FACTS:
+                point["facts"].append([fact[1], fact[2]])
+            elif fact and fact[1] == "source":
+                point["source"] = fact[2]
+            elif fact and fact[1] == "show":
+                point["show"] = show_target(fact[2])
+            elif fact:
+                faults.append((number, '"%s:" is not one of: %s, source, show' % (fact[1], ", ".join(TEXT_FACTS))))
+            elif raw[:1] in " \t" and point["facts"] and not point["_open"]:
+                point["facts"][-1][1] += " " + line
+            elif point["_open"]:
+                point["text"][-1] += " " + line
+            else:
+                point["text"].append(line)
+                point["_open"] = True
+    for part in out["sections"]:
+        part["count"] = len(part["items"])
+        for item in part["items"]:
+            item.pop("_open", None)
+        del part["count"]
+    return out, faults
+
 
 def now_iso():
     """UTC time as "2026-01-01T00:00:00Z". Env UIXMAP_NOW comes first, so tests are stable."""

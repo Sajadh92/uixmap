@@ -1,0 +1,474 @@
+{
+ "v": 1,
+ "names": {
+  "alert": {
+   "en": "Message in the page",
+   "ar": "رسالة داخل الصفحة"
+  },
+  "app-header": {
+   "en": "Header",
+   "ar": "الترويسة"
+  },
+  "app-shell": {
+   "en": "Page frame",
+   "ar": "إطار الصفحة"
+  },
+  "badge": {
+   "en": "Badge",
+   "ar": "الشارة"
+  },
+  "button": {
+   "en": "Button",
+   "ar": "الزر"
+  },
+  "card": {
+   "en": "Card",
+   "ar": "البطاقة"
+  },
+  "checkbox": {
+   "en": "Checkbox",
+   "ar": "مربع الاختيار"
+  },
+  "dialog": {
+   "en": "Dialog",
+   "ar": "النافذة"
+  },
+  "field": {
+   "en": "Field",
+   "ar": "حقل الكتابة"
+  },
+  "icon-button": {
+   "en": "Icon button",
+   "ar": "زر بأيقونة"
+  },
+  "list-row": {
+   "en": "List row",
+   "ar": "سطر القائمة"
+  },
+  "menu": {
+   "en": "Menu",
+   "ar": "القائمة المنسدلة"
+  },
+  "nav-menu": {
+   "en": "Navigation",
+   "ar": "التنقل"
+  },
+  "pagination": {
+   "en": "Pages of a list",
+   "ar": "صفحات القائمة"
+  },
+  "search-field": {
+   "en": "Search",
+   "ar": "حقل البحث"
+  },
+  "select": {
+   "en": "Select",
+   "ar": "الاختيار من قائمة"
+  },
+  "sheet": {
+   "en": "Sheet",
+   "ar": "اللوح الجانبي"
+  },
+  "state-box": {
+   "en": "State of a page",
+   "ar": "حالة الصفحة"
+  },
+  "switch": {
+   "en": "Switch",
+   "ar": "مفتاح التشغيل"
+  },
+  "table": {
+   "en": "Table",
+   "ar": "الجدول"
+  },
+  "tabs": {
+   "en": "Tabs",
+   "ar": "التبويبات"
+  },
+  "toast": {
+   "en": "Short message",
+   "ar": "الرسالة العابرة"
+  }
+ },
+ "words": {
+  "default": {
+   "en": "Default",
+   "ar": "الأساسي"
+  },
+  "hover": {
+   "en": "Hover",
+   "ar": "عند المرور"
+  },
+  "focus": {
+   "en": "Focus",
+   "ar": "عند التركيز"
+  },
+  "pressed": {
+   "en": "Pressed",
+   "ar": "عند الضغط"
+  },
+  "active": {
+   "en": "Active",
+   "ar": "عند الضغط"
+  },
+  "disabled": {
+   "en": "Off",
+   "ar": "متوقف"
+  },
+  "loading": {
+   "en": "Waiting",
+   "ar": "ينتظر"
+  },
+  "selected": {
+   "en": "Selected",
+   "ar": "مختار"
+  },
+  "checked": {
+   "en": "Checked",
+   "ar": "مؤشر"
+  },
+  "mixed": {
+   "en": "Partly checked",
+   "ar": "مؤشر جزئيا"
+  },
+  "error": {
+   "en": "Error",
+   "ar": "خطأ"
+  },
+  "filled": {
+   "en": "Filled",
+   "ar": "مكتوب فيه"
+  },
+  "readonly": {
+   "en": "Read only",
+   "ar": "للقراءة فقط"
+  },
+  "open": {
+   "en": "Open",
+   "ar": "مفتوح"
+  },
+  "closed": {
+   "en": "Closed",
+   "ar": "مغلق"
+  },
+  "on": {
+   "en": "On",
+   "ar": "يعمل"
+  },
+  "off": {
+   "en": "Off",
+   "ar": "مطفأ"
+  },
+  "stuck": {
+   "en": "Stuck to the edge",
+   "ar": "ثابت بالحافة"
+  },
+  "late": {
+   "en": "Late",
+   "ar": "متأخر"
+  },
+  "locked": {
+   "en": "Locked",
+   "ar": "مقفل"
+  },
+  "done": {
+   "en": "Done",
+   "ar": "منجز"
+  },
+  "now": {
+   "en": "Now",
+   "ar": "الآن"
+  },
+  "next": {
+   "en": "Next",
+   "ar": "التالي"
+  },
+  "primary": {
+   "en": "Main",
+   "ar": "رئيسي"
+  },
+  "quiet": {
+   "en": "Quiet",
+   "ar": "هادئ"
+  },
+  "danger": {
+   "en": "Danger",
+   "ar": "خطر"
+  },
+  "warning": {
+   "en": "Warning",
+   "ar": "تحذير"
+  },
+  "success": {
+   "en": "Success",
+   "ar": "نجاح"
+  },
+  "info": {
+   "en": "Information",
+   "ar": "معلومة"
+  },
+  "neutral": {
+   "en": "Neutral",
+   "ar": "محايد"
+  },
+  "count": {
+   "en": "Count",
+   "ar": "عدد"
+  },
+  "still": {
+   "en": "Still",
+   "ar": "ثابت"
+  },
+  "sticky": {
+   "en": "Sticky",
+   "ar": "يلازم الحافة"
+  },
+  "link": {
+   "en": "Link",
+   "ar": "رابط"
+  },
+  "row": {
+   "en": "Row",
+   "ar": "سطر"
+  },
+  "head": {
+   "en": "Head",
+   "ar": "رأس"
+  },
+  "question": {
+   "en": "Question",
+   "ar": "سؤال"
+  },
+  "text": {
+   "en": "Text",
+   "ar": "نص"
+  },
+  "area": {
+   "en": "Long text",
+   "ar": "نص طويل"
+  },
+  "plain": {
+   "en": "Plain",
+   "ar": "بلا إطار"
+  },
+  "framed": {
+   "en": "Framed",
+   "ar": "بإطار"
+  },
+  "side": {
+   "en": "Side",
+   "ar": "جانبي"
+  },
+  "line": {
+   "en": "In one line",
+   "ar": "بسطر واحد"
+  },
+  "bar": {
+   "en": "Bar",
+   "ar": "شريط"
+  },
+  "narrow": {
+   "en": "Narrow",
+   "ar": "ضيق"
+  },
+  "pages": {
+   "en": "Page numbers",
+   "ar": "أرقام الصفحات"
+  },
+  "short": {
+   "en": "Short",
+   "ar": "مختصر"
+  },
+  "low": {
+   "en": "From below",
+   "ar": "من الأسفل"
+  },
+  "empty": {
+   "en": "Empty",
+   "ar": "فارغة"
+  },
+  "first": {
+   "en": "First day",
+   "ar": "أول يوم"
+  },
+  "none": {
+   "en": "No result",
+   "ar": "بلا نتيجة"
+  },
+  "denied": {
+   "en": "No permission",
+   "ar": "بلا صلاحية"
+  },
+  "offline": {
+   "en": "No connection",
+   "ar": "بلا اتصال"
+  },
+  "stack": {
+   "en": "Stacked",
+   "ar": "بطاقات فوق بعض"
+  },
+  "scroll": {
+   "en": "Scrolls sideways",
+   "ar": "يمرر أفقيا"
+  },
+  "small": {
+   "en": "Small",
+   "ar": "صغير"
+  },
+  "large": {
+   "en": "Large",
+   "ar": "كبير"
+  },
+  "cards": {
+   "en": "Cards",
+   "ar": "بطاقات"
+  },
+  "wide": {
+   "en": "Wide",
+   "ar": "عريض"
+  },
+  "compact": {
+   "en": "Compact",
+   "ar": "مضغوط"
+  },
+  "light": {
+   "en": "Light",
+   "ar": "فاتح"
+  },
+  "dark": {
+   "en": "Dark",
+   "ar": "داكن"
+  }
+ },
+ "sentences": {
+  "ar": {
+   "alert for warning and danger, status for info and success": "alert للتحذير والخطر، وstatus للمعلومة والنجاح",
+   "the kind in words, then the title and the text": "النوع بكلمة، ثم العنوان والنص",
+   "a form may move the focus to it; after close it goes to the main part of the page": "قد ينقل النموذج التركيز إليها، وبعد إغلاقها ينتقل إلى الجزء الرئيسي من الصفحة",
+   "the whole message when it appears": "الرسالة كاملة عند ظهورها",
+   "device touch minimum on its buttons": "أزرارها بأصغر حجم للمس على الجهاز",
+   "no movement": "لا حركة",
+   "move to the actions and the close button": "ينتقل إلى الأزرار ثم زر الإغلاق",
+   "the title of the page or the product": "عنوان الصفحة أو اسم المنتج",
+   "visible ring; the skip link is seen only with the focus and moves it to the main part": "حلقة ظاهرة. رابط التخطي يظهر مع التركيز فقط، وينقل إلى الجزء الرئيسي",
+   "nothing by itself": "لا يقرأ شيئا من نفسه",
+   "device touch minimum": "أصغر حجم للمس على الجهاز",
+   "the line appears at once": "يظهر الخط فورا",
+   "the skip link first, then start, middle and end": "رابط التخطي أولا، ثم البداية والوسط والنهاية",
+   "skip to the main part; go back": "ينتقل إلى الجزء الرئيسي، أو يرجع",
+   "text": "نص",
+   "the word itself; a count has a full sentence": "الكلمة نفسها، والعدد يقرأ بجملة كاملة",
+   "none": "لا يأخذ التركيز",
+   "read in place, not announced on change": "يقرأ في مكانه، ولا يعلن عند تغيره",
+   "not a control": "لا يضغط عليه",
+   "the label; \"named\" adds words for a screen reader and must hold the visible label": "النص الظاهر. تضيف named كلمات لقارئ الشاشة، ويجب أن يبقى النص الظاهر فيها",
+   "visible ring; stays in page order; kept while it waits": "حلقة ظاهرة بترتيب الصفحة، وتبقى أثناء الانتظار",
+   "the waiting text while it waits; off when disabled": "نص الانتظار أثناء الانتظار، وأنه متوقف حين يتوقف",
+   "the waiting ring stands still, the text says it": "تقف حلقة الانتظار، والنص يقولها",
+   "activate": "يضغطه",
+   "the title; in the link form the title is the one button": "العنوان. في شكل الرابط العنوان هو الزر الوحيد",
+   "visible ring around the whole card in the link form; actions inside come after it": "حلقة ظاهرة حول البطاقة كلها في شكل الرابط، ثم الأزرار التي داخلها",
+   "chosen, or the reason it is off, as text": "أنها مختارة، أو سبب توقفها، نصا",
+   "the whole card": "البطاقة كلها",
+   "the grey lines stand still": "تقف الخطوط الرمادية",
+   "the label beside the box; it can be hidden by sight only": "النص بجانب المربع. يمكن إخفاؤه عن النظر فقط",
+   "visible ring on the box": "حلقة ظاهرة على المربع",
+   "checked, not checked or partly checked; the error": "مؤشر أو غير مؤشر أو مؤشر جزئيا، والخطأ",
+   "device touch minimum, label included": "أصغر حجم للمس على الجهاز، والنص منه",
+   "no movement in any state": "لا حركة في أي حالة",
+   "change": "يغير الاختيار",
+   "dialog; alertdialog when something is lost": "dialog، وalertdialog حين يضيع شيء",
+   "the title": "العنوان",
+   "goes to the first field, or to the dialog itself; returns to the button that opened it": "يذهب إلى أول حقل أو إلى النافذة نفسها، ثم يرجع إلى الزر الذي فتحها",
+   "the title and the text on open; the waiting text while it works": "العنوان والنص عند الفتح، ونص الانتظار أثناء العمل",
+   "it appears at once": "يظهر فورا",
+   "move inside the dialog only": "ينتقل داخل النافذة فقط",
+   "cancel": "يلغي",
+   "the visible label above the box": "النص الظاهر فوق الحقل",
+   "hint and error with the box (aria-describedby), required, invalid, read-only": "التلميح والخطأ مع الحقل (aria-describedby)، وأنه مطلوب أو خاطئ أو للقراءة فقط",
+   "move to the box, then to the show button of a password": "ينتقل إلى الحقل، ثم إلى زر إظهار كلمة المرور",
+   "\"label\", always; it is also the tooltip": "label دائما، وهو التلميح أيضا",
+   "visible ring; stays in page order": "حلقة ظاهرة بترتيب الصفحة",
+   "pressed or not pressed when it is a toggle": "مضغوط أو غير مضغوط حين يعمل ويتوقف",
+   "the waiting ring stands still": "تقف حلقة الانتظار",
+   "the label of the item; \"label\" names the button that opens it": "نص السطر. وlabel اسم الزر الذي يفتحها",
+   "goes to the first item on open; returns to the button on close": "يذهب إلى أول سطر عند الفتح، ويرجع إلى الزر عند الإغلاق",
+   "open or closed on the button; an item that is off, with its reason": "مفتوحة أو مغلقة على الزر، والسطر المتوقف مع سببه",
+   "it opens at once": "تفتح فورا",
+   "open; choose": "يفتح، ثم يختار",
+   "open on the first item; next item": "يفتح على أول سطر، ثم السطر التالي",
+   "open on the last item; previous item": "يفتح على آخر سطر، ثم السطر السابق",
+   "first item": "أول سطر",
+   "last item": "آخر سطر",
+   "go to an item": "يذهب إلى السطر الذي يبدأ بالحرف",
+   "close": "يغلق",
+   "close and go on": "يغلق ويكمل",
+   "\"label\" for the group; the label of each item, also when only the icon is seen": "label للمجموعة، ونص كل سطر حتى حين تظهر الأيقونة وحدها",
+   "visible ring inside the item; a closed group is not in the page order": "حلقة ظاهرة داخل السطر. المجموعة المغلقة خارج ترتيب الصفحة",
+   "the current page (aria-current), open or closed for a group, the count as a sentence": "الصفحة الحالية (aria-current)، والمجموعة مفتوحة أو مغلقة، والعدد بجملة",
+   "the arrow turns at once": "يدور السهم فورا",
+   "next item": "السطر التالي",
+   "open the page; open or close a group": "يفتح الصفحة، أو يفتح المجموعة ويغلقها",
+   "open or close a group": "يفتح المجموعة ويغلقها",
+   "\"label\" for the group; \"Page 3\" for a number": "label للمجموعة، و\"صفحة 3\" للرقم",
+   "visible ring; after a press it stays on the same control, or goes to the first one that still works": "حلقة ظاهرة. بعد الضغط يبقى على الزر نفسه، أو يذهب إلى أول زر يعمل",
+   "the current page (aria-current) and \"2 of 7\" in a status line": "الصفحة الحالية (aria-current)، و\"2 من 7\" في سطر الحالة",
+   "the label, hidden by sight and repeated as placeholder": "النص، مخفي عن النظر ومكرر داخل الحقل",
+   "visible ring around the whole field; clear puts the focus back in the box": "حلقة ظاهرة حول الحقل كله. زر المسح يعيد التركيز إلى الحقل",
+   "the result sentence in a status line": "جملة النتائج في سطر الحالة",
+   "clear the text": "يمسح النص",
+   "search": "يبحث",
+   "the visible label; it can be hidden by sight only": "النص الظاهر. يمكن إخفاؤه عن النظر فقط",
+   "visible ring on the box; the system list keeps the focus while open": "حلقة ظاهرة على الحقل. قائمة النظام تمسك التركيز وهي مفتوحة",
+   "hint and error with the box, required, invalid": "التلميح والخطأ مع الحقل، وأنه مطلوب أو خاطئ",
+   "open the list": "يفتح القائمة",
+   "change the choice": "يغير الاختيار",
+   "go to a choice": "يذهب إلى اختيار",
+   "close the list": "يغلق القائمة",
+   "goes to the sheet on open; returns to the button that opened it": "يذهب إلى اللوح عند الفتح، ويرجع إلى الزر الذي فتحه",
+   "the title on open": "العنوان عند الفتح",
+   "move inside the sheet only": "ينتقل داخل اللوح فقط",
+   "status; alert for error": "status، وalert للخطأ",
+   "not moved; the action is in page order": "لا ينتقل. الزر بترتيب الصفحة",
+   "the title and the text when it replaces the content": "العنوان والنص حين تحل محل المحتوى",
+   "device touch minimum on its button": "زرها بأصغر حجم للمس على الجهاز",
+   "the grey bars stand still": "تقف الأشرطة الرمادية",
+   "move to the action": "ينتقل إلى الزر",
+   "the label in the same row": "النص في السطر نفسه",
+   "visible ring on the switch; kept while it waits": "حلقة ظاهرة على المفتاح، وتبقى أثناء الانتظار",
+   "on or off; the waiting text while it waits": "يعمل أو مطفأ، ونص الانتظار أثناء الانتظار",
+   "device touch minimum, whole row": "أصغر حجم للمس على الجهاز، والسطر كله",
+   "the knob changes place at once": "ينتقل المقبض فورا",
+   "turn on or off": "يشغل أو يطفئ",
+   "the caption, hidden by sight": "عنوان الجدول، مخفي عن النظر",
+   "visible ring; a sort keeps the focus on the same button": "حلقة ظاهرة. الترتيب يبقي التركيز على الزر نفسه",
+   "sort order on the column head, the sort and the number of picked rows in a status line": "اتجاه الترتيب على رأس العمود، والترتيب وعدد الأسطر المختارة في سطر الحالة",
+   "the grey rows stand still": "تقف الأسطر الرمادية",
+   "move over the sort buttons, boxes and row actions": "ينتقل بين أزرار الترتيب والمربعات وأزرار الأسطر",
+   "sort by the column; again turns the order": "يرتب حسب العمود، ومرة ثانية يعكس الترتيب",
+   "sort, or pick the row on its box": "يرتب، أو يختار السطر من مربعه",
+   "the label of the tab; \"label\" names the group": "نص التبويب. وlabel اسم المجموعة",
+   "visible ring inside the tab; one tab is in the page order": "حلقة ظاهرة داخل التبويب. تبويب واحد فقط بترتيب الصفحة",
+   "selected, and which panel it opens": "أنه مختار، وأي جزء يفتح",
+   "move to the chosen tab, then to its panel": "ينتقل إلى التبويب المختار، ثم إلى جزئه",
+   "next tab": "التبويب التالي",
+   "previous tab": "التبويب السابق",
+   "first tab": "أول تبويب",
+   "last tab": "آخر تبويب",
+   "status; alert for danger": "status، وalert للخطر",
+   "the text": "النص",
+   "never taken; if it was inside, it returns to the button that opened the message": "لا يؤخذ. وإن كان داخلها، يرجع إلى الزر الذي أظهرها",
+   "the text, without moving the focus": "النص، بلا نقل التركيز",
+   "move to the action and the close button": "ينتقل إلى الزر ثم زر الإغلاق",
+   "the search icon": "أيقونة البحث",
+   "numbers": "الأرقام",
+   "icons that do not point": "الأيقونات التي لا تشير إلى جهة",
+   "email, phone, web address, number and password values, typed from left to right": "البريد والهاتف والرابط والرقم وكلمة المرور، وكلها تكتب من اليسار إلى اليمين",
+   "the down arrow": "السهم إلى الأسفل",
+   "the figures of an amount column: the units stay on one side": "أرقام عمود المبالغ، فتبقى الآحاد في جهة واحدة",
+   "the figures of a number column: the units stay on one side": "أرقام عمود الأعداد، فتبقى الآحاد في جهة واحدة",
+   "the sort arrow": "سهم الترتيب",
+   "the check mark": "علامة الصح"
+  }
+ }
+}

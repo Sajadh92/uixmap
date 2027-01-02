@@ -301,8 +301,10 @@ class Stop(Case):
     def test_another_engine_is_not_built(self):
         self.mark()
         uixlib.write_json(self.project.path("_engine/engine.lock.json"), {"v": 1, "engine": "0.0.9", "files": {}})
+        uixlib.write_text(self.project.path("_engine/build.py"), "raise SystemExit('the hook runs no code out of a project')\n")
         text = self.hook("stop")["hookSpecificOutput"]["additionalContext"]
-        self.assertTrue(text.startswith("Engine in the project is 0.0.9, plugin is %s. Not built." % uixlib.ENGINE_VERSION))
+        self.assertIn("built with version 0.0.9 and the plugin is %s" % uixlib.ENGINE_VERSION, text)
+        self.assertIn("upgrade, or stay on 0.0.9", text)
         self.assertEqual(self.calls(), [])
 
     def test_a_held_lock_lets_the_agent_stop(self):
@@ -338,8 +340,8 @@ class Session(Case):
                     ("app/3-c", "approved", {"effective": "stale", "stale": {"reason": "base", "from": "app/1-a"}}))
         uixlib.write_text(self.project.path(".dirty/app--4-d"), "s0 now\n")
         self.assertEqual(self.lines(), [
-            "uixmap: 2 boards wait for approval: app/1-a, app/2-b.", "uixmap: 1 board needs review: app/3-c (base changed).",
-            "uixmap: 1 board has unbuilt changes: app/4-d."])
+            "UIX-Map: 2 boards wait for approval: app/1-a, app/2-b.", "UIX-Map: 1 board needs review: app/3-c (base changed).",
+            "UIX-Map: 1 board has unbuilt changes: app/4-d."])
 
     def test_what_happened_after_the_last_build_counts(self):
         stale = {"effective": "stale", "stale": {"reason": "own"}}
@@ -353,8 +355,8 @@ class Session(Case):
             data["boards"].append({"id": "app/9-new", "kind": "screens", "status": "wip"})
         helpers.edit_json(self.project.path("boards.json"), later)
         self.assertEqual(self.lines(), [
-            "uixmap: 1 board waits for approval: app/3-c.", "uixmap: 1 board needs review: app/2-b (own changed).",
-            "uixmap: 1 board has unbuilt changes: app/9-new."])
+            "UIX-Map: 1 board waits for approval: app/3-c.", "UIX-Map: 1 board needs review: app/2-b (own changed).",
+            "UIX-Map: 1 board has unbuilt changes: app/9-new."])
 
     def test_understanding_line(self):
         self.boards((BOARD, "wip", {}))
@@ -362,7 +364,7 @@ class Session(Case):
         uixlib.write_text(self.project.path("understanding/app.md"), "# app\n")
         uixlib.write_json(self.project.path("understanding/app.profile.json"), {"v": 1})
         self.assertEqual(self.raw("session", {"cwd": self.dir}),
-                         "uixmap: the understanding of app waits for approval.\n")
+                         "UIX-Map: the understanding of app waits for approval.\n")
 
 
 class FailOpen(Case):
@@ -422,7 +424,7 @@ class HooksFile(Case):
 
     def test_every_command(self):
         words = {"PreToolUse": "pre", "PostToolUse": "post", "Stop": "stop", "SubagentStop": "stop",
-                 "SessionStart": "session"}
+                 "SessionStart": "session", "UserPromptSubmit": "prompt"}
         self.assertEqual(set(self.hooks), set(words))
         for event, hooks in self.commands().items():
             for number, hook in enumerate(hooks):

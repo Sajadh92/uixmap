@@ -14,7 +14,7 @@ Do this before you design a board, in this order.
 
 1. **Match.** `rules.py match --interface merchant --board merchant/20-orders`
    One line per rule: id, level, text, and `via`, the tags that brought it in.
-2. **Inherited ids.** Rules under `inherited` already live in a base board as a token or a component. Use that token or component. Do not apply the rule again and do not load its text.
+2. **Inherited ids.** Rules under `inherited` already live in a base board as a token or a component. Use that token or component. Do not apply the rule again and do not load its text. The ids under `kept` are the work of the plugin itself on every board: nobody decides them.
 3. **Reasons.** `rules.py show --board merchant/20-orders --brief --out <design>/reviews/merchant--20-orders/rules.json`
    One file for the designer: each rule under `in` and `project` with its level, `x`, text, reason, and example when it has one. 80 rules are about 40 KB. Add recipe keys to the same command. `--out` takes only a `.json` file in that folder.
 4. **Show.** `rules.py show DT8 FM54`
@@ -45,13 +45,18 @@ A tag match is a hint, not a decision. **The designer decides**, rule by rule, w
 - **Needed but in `out`:** pull it back with a reason. It is shown on the board.
   `rules.py decide --board merchant/20-orders --rule DT32 --status applied --pulled --reason "Counting takes four seconds here"`
 
-A rule with an `x` field cannot be skipped this way. See section 6.
+- **It speaks of something that is not on this board** (a time limit where nothing has one): say so. It needs a reason, no exception, and is never counted as applied.
+  `rules.py decide --board merchant/20-orders --rule AX37 --status na --reason "Nothing here has a time limit"`
+
+A rule with an `x` field cannot be skipped this way. See section 6. `na` is refused for a safety rule whose part is drawn on the board.
+
+A rule is matched by its parts: one about tables comes only where there is a table, and the logo, texts and flows boards get a short list. So `part` in the profile must say what is really on the board. `W_PART_SEEN` names what the source draws and the profile does not say: add it.
 
 ### How many, and which first
 
 Every rule under `in` needs a decision: about 80 on a page board, more on a form. The user hears this number at stop 2 (`tree.md`). A rule with no decision was not looked at, and the board shows it as open. Go in this order:
 
-1. **With `x`** (`core`, `guard`, `wcag`): about 40 on every board. These are safety and the base of the method. All of them are decided before the board is `proposed`.
+1. **With `x`** (`core`, `guard`, `wcag`): about 30 to 40 on a page, fewer than 20 on the logo, texts and flows boards. These are safety and the base of the method. All of them are decided before the board is `proposed`.
 2. **`project`**: the rules of this product.
 3. **`level` `recommended`**, then **`optional`**.
 
@@ -70,7 +75,7 @@ The designer writes `decisions.json` in the board folder. It is a list:
  {"rule": "DT32", "status": "applied", "pulled": true, "reason": "Counting takes four seconds here"}]
 ```
 
-`rules.py decide --board merchant/20-orders --from design/boards/merchant/20-orders/decisions.json` stores them in `rules/lock.json`. The board reads that file, never `decisions.json`. `skipped`, `ask` and `pulled` need a reason. If one entry is wrong, nothing is stored, and the error lists every wrong entry. Correct them and run it again. Then build.
+`rules.py decide --board merchant/20-orders --from design/boards/merchant/20-orders/decisions.json` stores them in `rules/lock.json`. The board reads that file, never `decisions.json`. `skipped`, `na`, `ask` and `pulled` need a reason. If one entry is wrong, nothing is stored, and the error lists every wrong entry. Correct them and run it again. Then build.
 
 Every number in a rule `example` or a recipe `numbers` is an example. Choose the number that fits this product and write your reason. Only limits from a standard, such as contrast, are fixed.
 
@@ -100,7 +105,7 @@ Every number in a rule `example` or a recipe `numbers` is an example. Choose the
 1. Write one clear sentence a designer can check by looking at the board.
 2. Write `why` from this product: who is hurt, or what goes wrong, without the rule.
 3. Give the source. `file` with file and line, `page` with a board or page id, or `user` with a note id such as `N-3`.
-4. Pick the smallest true scope: `board`, `kind`, `interface`, `project`. Widen it when a second place proves it.
+4. Pick the smallest true scope: `board`, `kind`, `interface`, `project`. Widen it when a second place proves it. In `text`, say where the rule does not fit when a reader could take it too far.
 5. Tag it. `about.part` is what the rule talks about. Use `when` only for a condition that must hold, and explain each one in `tag_why`. Tags bring the rule to the right board later, even with a thousand rules.
 6. Put numbers in `example`, not in `text`, unless the number is the rule.
 
@@ -120,15 +125,17 @@ No tag fits? Look for the nearest one again. If it really is missing, declare a 
 
 ### Approval
 
-Show the new rule with its board, in the words you saved. It is not approved until the user says so. Then store the user's own sentence and its date:
+Show the new rule with its board, in the words you saved. `owner.py show --ids <board>` puts it on the list by itself, and one yes with `build.py approve --shown` approves the board and its rules together, so that a rule never sends its own board back to review.
 
-`rules.py rule set-status --id P-INV-12 --status approved --words "yes, lock them" --date 2026-12-24`
+A rule without a board: `owner.py show --ids rule:P-INV-12`, then the same command, or `rules.py rule set-status --id P-INV-12 --status approved`.
 
-Never write, shorten, translate or guess these words. Silence, or a yes to something else, is not an approval.
+Never write words for the user. Silence, or a yes to something else, is not an approval.
 
 When a rule stops being true: `rules.py rule set-status --id P-INV-12 --status retired --reason "..."`. Never delete it from the file.
 
 ## 5. Turn a user note into a result
+
+First: is it about their design, or about UIX-Map itself (its bar, its questions, its pages, its speed)? A note about UIX-Map is saved at once with `rules.py note add --about uixmap --words "<the user's words>"`. It goes to `uixmap-notes.json`, never into the rules of their design. Tell the user its number. When they ask for the notes, `rules.py note list --about uixmap` gives all of them.
 
 Save the exact words first, before you judge them:
 
@@ -136,7 +143,7 @@ Save the exact words first, before you judge them:
 
 Then ask three things:
 
-1. Is it about this one screen, or is it true in more places?
+1. Is it about this one screen, or is it true in more places? Go through the other boards: where would it help, and where would it do harm?
 2. Does it clash with a rule? Run `match`, then `show` the rules that are close.
 3. Does it fit this product? Read the understanding file again.
 
@@ -146,7 +153,7 @@ Then ask three things:
 | One change, one time | Make the change. No rule | `note resolve --id N-3 --outcome once --explain "<what changed, where>"` |
 | It clashes or does not fit | Say why in one or two sentences and offer another way. If the user still wants it, record the decision (section 6), then do it | `note resolve --id N-3 --outcome against-advice --ref W-2 --explain "..."` |
 
-A user is often right about their own work. Check the note against the product, not against the library. When the note shows that the understanding file is wrong, fix that file first, because other rules came from it.
+A user is often right about their own work. Check the note against the product, not against the library. They give the idea and seldom every detail: complete it, cut it or join it to a rule that is there, so that it fits the others, and never copy the sentence as a rule. When the note shows that the understanding file is wrong, fix that file first, because other rules came from it.
 
 `rules.py note list --open` shows notes with no result. Do not hand over a board while its notes are open.
 
@@ -155,17 +162,17 @@ A user is often right about their own work. Check the note against the product, 
 Some library rules carry `x`: `core`, `guard` (safety), or `wcag` (level A or AA). A project rule, a deadline or your own taste cannot switch them off. Only the user can, and the board always shows it.
 
 1. Tell the user what breaks, who is hurt, and what you advise instead.
-2. If the user still wants it, ask for one sentence that plainly accepts it: "I accept the exception to CL4", "أوافق على استثناء CL4", or "Break CL4 here". With several rules it names each one, or says "both exceptions" or "all exceptions". Refused: a yes alone, a yes to the rule ("I approve CL4" approves the rule itself), an exception to something that is not this rule, words that somebody else asked for, and any no, condition or doubt. The refusal shows a sentence that works. Show it to the user, and never write it for them. Then record it with the date:
-   `rules.py waiver add --kind break --rules CL4 --scope board --where merchant/20-orders --reason "..." --advice "..." --words "<the user's words>" --date 2026-12-24 --note N-3`
+2. If the user still wants it, pin it: `owner.py show --ids exception:CL4@merchant/20-orders`. Several rules at once: `exception:CL4+CL6@merchant/20-orders`; for the whole project `@project`. Show in plain words what is given up, and stop. A plain yes to that is enough, and so is a reply that accepts the exception in its own words. A no, a condition or a doubt is not. Then record it:
+   `rules.py waiver add --kind break --rules CL4 --scope board --where merchant/20-orders --reason "..." --advice "..." --note N-3`
 3. Use the id it returns:
    `rules.py decide --board merchant/20-orders --rule CL4 --status skipped --reason "..." --waiver W-2`
    A project rule that overrides such a rule needs the same id in its `waiver` field.
 
+An exception to one finding of `check.py`, such as one colour pair of C05: pin `exception:C05:<target>@project`, then `rules.py waiver add --check C05 --target "<what the finding names>" --reason "..."`. It opens that check for that target only.
+
 Keep the scope as small as the user's decision. A waiver for one board opens nothing on another board.
 
-When the user insists on something that breaks no `x` rule, such as a weak logo, use `--kind against-advice`. It opens nothing. It only keeps the decision visible.
-
-When it is no longer needed: `rules.py waiver close --id W-2 --reason "..."`. Then apply the rule again on its boards.
+When the user insists on something that breaks no `x` rule, such as a weak logo, use `--kind against-advice`. It opens nothing. It only keeps the decision visible. When it is no longer needed: `rules.py waiver close --id W-2 --reason "..."`. Then apply the rule again on its boards.
 
 Exit code 3 means the safety gate refused. Do not look for a way around it, and do not edit `lock.json` or `waivers.json` by hand: `check` finds it. Go back to step 1.
 
@@ -182,17 +189,11 @@ Exit code 3 means the safety gate refused. Do not look for a way around it, and 
 | Need | Command |
 |---|---|
 | Rules of a board | `rules.py match --interface merchant --board merchant/20-orders` |
-| Rules of a whole interface | `rules.py match --interface merchant` |
 | Try another answer | `rules.py match --interface merchant --board merchant/20-orders --set volume=huge` |
 | Full detail | `rules.py show DT8 P-INV-12` |
 | The reasons of all rules of a board | `rules.py show --board merchant/20-orders --brief --out <design>/reviews/merchant--20-orders/rules.json` |
 | Where products disagree | `rules.py conflicts --interface merchant --board merchant/20-orders` |
-| Record a decision | `rules.py decide --board merchant/20-orders --rule DT9 --status applied` |
-| Record many | `rules.py decide --board merchant/20-orders --from decisions.json` |
 | Next free id | `rules.py rule next-id --topic INV` |
-| Add a rule | `rules.py rule add --file rule.json` |
-| Approve or retire a rule | `rules.py rule set-status --id P-INV-12 --status approved --words "..." --date 2026-12-24` |
-| Save a note | `rules.py note add --words "..." --date 2026-12-24 --board merchant/20-orders` |
+| Save a note about UIX-Map itself | `rules.py note add --about uixmap --words "..."` |
 | Exceptions of a board | `rules.py waiver list --board merchant/20-orders` |
-| Data for the board | `rules.py spec --board merchant/20-orders` |
-| Where a rule is used | `rules.py trace --rule DT8` |
+| What the rules gave the project | `rules.py totals` |

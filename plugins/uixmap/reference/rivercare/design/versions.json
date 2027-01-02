@@ -1,0 +1,107 @@
+{
+  "v": 1,
+  "boards": {
+    "hall/10-queue": {
+      "version": 1,
+      "design": "d3241bb53aa733ef",
+      "shown": false,
+      "made": "2027-01-01T07:20:00Z"
+    },
+    "hall/20-pharmacy": {
+      "version": 1,
+      "design": "9290fe6c2484d83d",
+      "shown": false,
+      "made": "2027-01-01T07:20:00Z"
+    },
+    "shared/01-logo": {
+      "version": 1,
+      "design": "1fd0ef1677f81655",
+      "shown": true,
+      "made": "2027-01-01T07:20:00Z"
+    },
+    "shared/02-design-system": {
+      "version": 1,
+      "design": "79a64ff43e3e6000",
+      "shown": true,
+      "made": "2027-01-01T07:20:00Z"
+    },
+    "shared/06-components": {
+      "version": 1,
+      "design": "b2380c81f325c200",
+      "shown": true,
+      "made": "2027-01-01T07:20:00Z"
+    },
+    "shared/90-backend": {
+      "version": 1,
+      "design": "2837af1bc9bf57b3",
+      "shown": false,
+      "made": "2027-01-01T07:20:00Z"
+    },
+    "staff/03-header": {
+      "version": 1,
+      "design": "dfc0e4a1ce880d28",
+      "shown": false,
+      "made": "2027-01-01T07:20:00Z"
+    },
+    "staff/05-feedback": {
+      "version": 1,
+      "design": "264fd08d7c080bac",
+      "shown": false,
+      "made": "2027-01-01T07:20:00Z"
+    },
+    "staff/07-texts": {
+      "version": 1,
+      "design": "1fc90bb82059e5ae",
+      "shown": false,
+      "made": "2027-01-01T07:20:00Z"
+    },
+    "staff/08-flows": {
+      "version": 1,
+      "design": "e5a46d2ddfef39e3",
+      "shown": false,
+      "made": "2027-01-01T07:20:00Z"
+    },
+    "staff/10-emergency": {
+      "version": 1,
+      "design": "159f5cdad602f060",
+      "shown": true,
+      "made": "2027-01-01T07:20:00Z"
+    },
+    "staff/11-sign-in": {
+      "version": 1,
+      "design": "632884444546ec38",
+      "shown": false,
+      "made": "2027-01-01T07:20:00Z"
+    },
+    "staff/20-medicine-order": {
+      "version": 1,
+      "design": "c0fe21222fc09c26",
+      "shown": false,
+      "made": "2027-01-01T07:20:00Z"
+    },
+    "staff/21-wards": {
+      "version": 1,
+      "design": "225002f4bd116b31",
+      "shown": false,
+      "made": "2027-01-01T07:20:00Z"
+    },
+    "staff/22-lab-results": {
+      "version": 1,
+      "design": "0283cc9237a6138b",
+      "shown": false,
+      "made": "2027-01-01T07:20:00Z"
+    },
+    "staff/30-claims": {
+      "version": 1,
+      "design": "420eafc97a2bbb2a",
+      "shown": false,
+      "made": "2027-01-01T07:20:00Z"
+    },
+    "staff/31-reports": {
+      "version": 1,
+      "design": "b2003eaa051092a7",
+      "shown": false,
+      "made": "2027-01-01T07:20:00Z"
+    }
+  }
+}

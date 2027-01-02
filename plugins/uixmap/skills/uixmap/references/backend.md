@@ -8,8 +8,8 @@ Agents read and write lines. `backend.py` numbers, checks and renders them. You 
 
 | File | Who writes it |
 |---|---|
-| `api-map.lines.md`, `screens.lines.md`, `gaps.lines.md` | `uixmap-analyst`, mode `backend` |
-| `opportunities.md`, `dynamicwhere-contract.md` | `uixmap-opportunity` |
+| `api-map.lines.md`, `screens.lines.md`, `gaps.lines.md` | `uixmap-backend`, mode `link` |
+| `opportunities.md`, `dynamicwhere-contract.md` | `uixmap-backend`, modes `map` and `contract` |
 | `api-map.json`, `gaps.json`, `matrix.json`, `GAPS.md` | `backend.py` |
 | `CONTRACT.md` | `backend.py contract`, only when there is no backend |
 | `issues.json`, `issue-bodies/`, `issues.log.json` | `backend.py issues ...` |
@@ -28,7 +28,7 @@ A file that was read in part is not read. Send a reader for the rest before the 
 
 ## 3. The three lines files
 
-First send `uixmap:uixmap-opportunity` when `dynamicwhere.md` asks for it. Then send `uixmap:uixmap-analyst` with `MODE: backend`. One agent for all interfaces, because the files are shared.
+First send `uixmap:uixmap-backend` with `MODE: map` when `dynamicwhere.md` asks for it. Then send it again with `MODE: link`. One agent for all interfaces, because the files are shared.
 
 Fields are divided by ` | `. The number of fields is fixed, and an empty one is `-`. Evidence has the forms of `reading.md`.
 
@@ -123,8 +123,8 @@ An issue is seen by other people and cannot be taken back quietly. An answer on 
 1. `backend.py issues draft` writes one draft for each open gap that has no issue.
 2. Ask the user which repository. It may be another one than this project. Save it: `backend.py issues repo --name <owner>/<name> --said "<the user's words>"`.
 3. Look for similar issues, reading only: `gh issue list --repo <owner>/<name> --search "<words>"`. Save each hit: `backend.py issues similar --id G3 --url <url>`.
-4. Show the full list with `backend.py issues status`: every title, the similar issues, the repository, how many, and "list <n>". Say that the user's sentence must hold the number of the list. **Stop.**
-5. The user's sentence comes: `backend.py issues approve --words "<the sentence, unchanged>"`. "Continue", "do not ask me" and a yes for an older list are refused. Do not look for a way around it, and never add the number yourself.
+4. Show the full list with `backend.py issues status`: every title, the similar issues, the repository, how many, and "list <n>". Pin it with `owner.py show --ids issues`. It is asked alone, with nothing else in the message. **Stop.**
+5. After a plain yes: `backend.py issues approve`. "Continue", "do not ask me" and a yes for an older list are refused. Do not look for a way around it. Only where no hook ran it needs `--words` with a sentence of the user that holds the number of the list.
 6. `backend.py issues commands` prints one command for each draft. Exit code 3 means that the yes does not hold any more: show the list again.
 7. Run them one by one. After each one: `backend.py issues record --id G3 --url <url>`. The address then stands in `GAPS.md` and on the boards.
 

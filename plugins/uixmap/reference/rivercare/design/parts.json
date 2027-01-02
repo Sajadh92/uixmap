@@ -1,0 +1,325 @@
+{
+ "v": 1,
+ "parts": [
+  {
+   "id": "app-shell",
+   "group": "Frame",
+   "from": "library",
+   "library": "nav-rail",
+   "why": "",
+   "screens": [
+    "staff/emergency",
+    "staff/order",
+    "staff/claims"
+   ],
+   "states": [
+    "default"
+   ]
+  },
+  {
+   "id": "icon-button",
+   "group": "Act",
+   "from": "library",
+   "library": "button-icon-only",
+   "why": "",
+   "screens": [
+    "staff/emergency",
+    "staff/order",
+    "staff/claims"
+   ],
+   "states": [
+    "default",
+    "hover",
+    "focus",
+    "pressed",
+    "disabled",
+    "loading"
+   ]
+  },
+  {
+   "id": "button",
+   "group": "Act",
+   "from": "library",
+   "library": "button-kinds",
+   "why": "",
+   "screens": [
+    "staff/emergency",
+    "staff/order",
+    "staff/claims"
+   ],
+   "states": [
+    "default",
+    "hover",
+    "focus",
+    "pressed",
+    "disabled",
+    "loading"
+   ]
+  },
+  {
+   "id": "choice-chips",
+   "group": "Act",
+   "from": "library",
+   "library": "choice-chips-many",
+   "why": "",
+   "screens": [
+    "staff/emergency",
+    "staff/claims"
+   ],
+   "states": [
+    "default",
+    "hover",
+    "focus",
+    "pressed",
+    "disabled"
+   ]
+  },
+  {
+   "id": "checkbox",
+   "group": "Act",
+   "from": "library",
+   "library": "choice-check",
+   "why": "",
+   "screens": [
+    "staff/claims"
+   ],
+   "states": [
+    "default",
+    "hover",
+    "focus",
+    "pressed",
+    "checked",
+    "mixed",
+    "error",
+    "disabled"
+   ]
+  },
+  {
+   "id": "field",
+   "group": "Write",
+   "from": "library",
+   "library": "form-section",
+   "why": "",
+   "screens": [
+    "staff/order"
+   ],
+   "states": [
+    "default",
+    "hover",
+    "focus",
+    "filled",
+    "error",
+    "readonly",
+    "disabled"
+   ]
+  },
+  {
+   "id": "select",
+   "group": "Write",
+   "from": "library",
+   "library": "select-native",
+   "why": "",
+   "screens": [
+    "staff/order"
+   ],
+   "states": [
+    "default",
+    "hover",
+    "focus",
+    "pressed",
+    "filled",
+    "error",
+    "readonly",
+    "disabled"
+   ]
+  },
+  {
+   "id": "search-field",
+   "group": "Write",
+   "from": "library",
+   "library": "search-field",
+   "why": "",
+   "screens": [
+    "staff/order"
+   ],
+   "states": [
+    "default",
+    "hover",
+    "focus",
+    "filled",
+    "loading",
+    "disabled"
+   ]
+  },
+  {
+   "id": "steps",
+   "group": "Move",
+   "from": "library",
+   "library": "steps-down",
+   "why": "",
+   "screens": [
+    "staff/order"
+   ],
+   "states": [
+    "default"
+   ]
+  },
+  {
+   "id": "pagination",
+   "group": "Move",
+   "from": "library",
+   "library": "nav-pages",
+   "why": "",
+   "screens": [
+    "staff/claims"
+   ],
+   "states": [
+    "default",
+    "hover",
+    "focus",
+    "pressed",
+    "loading",
+    "disabled"
+   ]
+  },
+  {
+   "id": "facts",
+   "group": "Read",
+   "from": "library",
+   "library": "num-count",
+   "why": "",
+   "screens": [
+    "staff/emergency",
+    "staff/claims"
+   ],
+   "states": [
+    "default",
+    "loading"
+   ]
+  },
+  {
+   "id": "badge",
+   "group": "Read",
+   "from": "library",
+   "library": "badge-status",
+   "why": "",
+   "screens": [
+    "staff/emergency",
+    "staff/order",
+    "staff/claims"
+   ],
+   "states": [
+    "default"
+   ]
+  },
+  {
+   "id": "task-list",
+   "group": "Read",
+   "from": "library",
+   "library": "list-actions",
+   "why": "",
+   "screens": [
+    "staff/emergency"
+   ],
+   "states": [
+    "default"
+   ]
+  },
+  {
+   "id": "alert",
+   "group": "Answer",
+   "from": "library",
+   "library": "message-warning",
+   "why": "",
+   "screens": [
+    "staff/emergency",
+    "staff/order",
+    "staff/claims",
+    "hall/queue"
+   ],
+   "states": [
+    "default"
+   ]
+  },
+  {
+   "id": "toast",
+   "group": "Answer",
+   "from": "library",
+   "library": "message-toast",
+   "why": "",
+   "screens": [
+    "staff/order"
+   ],
+   "states": [
+    "default",
+    "open"
+   ]
+  },
+  {
+   "id": "state-box",
+   "group": "Answer",
+   "from": "library",
+   "library": "empty-first",
+   "why": "",
+   "screens": [
+    "staff/emergency",
+    "staff/order",
+    "staff/claims"
+   ],
+   "states": [
+    "default"
+   ]
+  },
+  {
+   "id": "level",
+   "group": "Hospital",
+   "from": "new",
+   "why": "المكتبة بيها شارة أولوية بكلمة، وماكو مربع برقم ثابت ينعرف من شكله على هاتف وعلى حايط.",
+   "screens": [
+    "staff/emergency",
+    "staff/order",
+    "hall/queue"
+   ],
+   "states": [
+    "default"
+   ]
+  },
+  {
+   "id": "vitals",
+   "group": "Hospital",
+   "from": "new",
+   "why": "ماكو بالمكتبة جزء يعرض أربع قراءات بترتيب ثابت ويعرف شنو برا الطبيعي.",
+   "screens": [
+    "staff/emergency"
+   ],
+   "states": [
+    "default"
+   ]
+  },
+  {
+   "id": "patient-head",
+   "group": "Hospital",
+   "from": "new",
+   "why": "بطاقة الشخص بالمكتبة ما بيها مكان للخطورة ولا للحساسية اللي توقف الدواء.",
+   "screens": [
+    "staff/emergency",
+    "staff/order"
+   ],
+   "states": [
+    "default"
+   ]
+  },
+  {
+   "id": "dose-range",
+   "group": "Hospital",
+   "from": "new",
+   "why": "المزلاج بالمكتبة يختار رقم، وهذا يگول إذا الرقم آمن.",
+   "screens": [
+    "staff/order"
+   ],
+   "states": [
+    "default"
+   ]
+  }
+ ]
+}

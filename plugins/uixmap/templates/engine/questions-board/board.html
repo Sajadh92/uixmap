@@ -1,246 +1,101 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-ui="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<title>uixmap</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>UIX-Map</title>
 <style id="uxq-tokens">/*__UXQ_TOKENS__*/</style>
 <style>
-/* Alias block: the only place that names project tokens or holds a hex value. */
-:root{color-scheme:light;
---q-bg:var(--bg-page,#f4f7fd);--q-surface:var(--bg-surface,#fff);--q-text:var(--text-main,#0c1530);--q-muted:var(--text-muted,#4d5876);
---q-line:var(--border-main,#6f7ca3);--q-action:var(--action-bg,#0f3c94);--q-on-action:var(--action-text,#fff);
---q-focus:var(--focus-ring,#b92a10);--q-link:var(--link-text,#1a55c4);
---q-warn:var(--status-warning-text,var(--text-main,#7d4600));--q-warn-bg:var(--status-warning-bg,var(--bg-surface,#fff3dc))}
-@media (prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;
---q-bg:var(--bg-page,#0a1024);--q-surface:var(--bg-surface,#121b38);--q-text:var(--text-main,#e9eeff);--q-muted:var(--text-muted,#a9b5d6);
---q-line:var(--border-main,#7383b8);--q-action:var(--action-bg,#a4c1ff);--q-on-action:var(--action-text,#0a1024);
---q-focus:var(--focus-ring,#ff8468);--q-link:var(--link-text,#a4c1ff);
---q-warn:var(--status-warning-text,var(--text-main,#ffcf7d));--q-warn-bg:var(--status-warning-bg,var(--bg-surface,#33270f))}}
-:root[data-theme="dark"]{color-scheme:dark;
---q-bg:var(--bg-page,#0a1024);--q-surface:var(--bg-surface,#121b38);--q-text:var(--text-main,#e9eeff);--q-muted:var(--text-muted,#a9b5d6);
---q-line:var(--border-main,#7383b8);--q-action:var(--action-bg,#a4c1ff);--q-on-action:var(--action-text,#0a1024);
---q-focus:var(--focus-ring,#ff8468);--q-link:var(--link-text,#a4c1ff);
---q-warn:var(--status-warning-text,var(--text-main,#ffcf7d));--q-warn-bg:var(--status-warning-bg,var(--bg-surface,#33270f))}
-:root{--q-hair:color-mix(in srgb,var(--q-line) 38%,transparent);--q-tint:color-mix(in srgb,var(--q-action) 9%,var(--q-surface))}
-
-*,*::before,*::after{box-sizing:border-box}
-html{scrollbar-color:var(--q-line) transparent;scrollbar-width:thin;scroll-padding-block:16px 96px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;background:var(--q-bg);color:var(--q-text);font:1rem/1.6 system-ui,-apple-system,"Segoe UI","SF Arabic","Noto Sans Arabic",Tahoma,sans-serif;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
-:lang(ar) body,:lang(ckb) body,:lang(fa) body,:lang(ur) body{line-height:1.75}
-h1,h2,h3,p,ul,ol,fieldset,legend{margin:0;padding:0}
-ul,ol{list-style:none}
-fieldset{border:0;min-inline-size:0}
-button,input,textarea{font:inherit;color:inherit}
-button,label.opt{cursor:pointer}
-[hidden]{display:none!important}
-::selection{background:var(--q-action);color:var(--q-on-action)}
-:focus{outline:none}
-:focus-visible{outline:3px solid var(--q-focus);outline-offset:2px}
-h2:focus-visible{outline:none}
-textarea{caret-color:var(--q-link);scrollbar-color:var(--q-line) transparent;scrollbar-width:thin}
-::placeholder{color:var(--q-muted);opacity:1}
-svg{inline-size:1.15em;block-size:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-[dir="rtl"] .flip{transform:scaleX(-1)}
-.sr{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.wrap{max-inline-size:1080px;margin-inline:auto;padding-inline:24px}
-.quiet{color:var(--q-muted);font-size:.9375rem}
-
-/* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-block-size:44px;padding:8px 18px;border:1px solid var(--q-line);border-radius:10px;background:var(--q-surface);font-weight:600;text-align:center}
-.btn:hover{border-color:var(--q-link);color:var(--q-link)}
-.btn:active{background:var(--q-tint)}
-.btn.main{background:var(--q-action);border-color:var(--q-action);color:var(--q-on-action)}
-.btn.main:hover{box-shadow:inset 0 0 0 2px var(--q-on-action)}
-.btn.main:active{box-shadow:inset 0 0 0 3px var(--q-on-action)}
-.txt{display:inline-flex;align-items:center;gap:6px;min-block-size:44px;padding:4px 8px;margin-inline:-8px;border:0;border-radius:8px;background:none;color:var(--q-link);font-size:.9375rem;font-weight:600;text-align:start}
-.txt:hover{text-decoration:underline;text-underline-offset:4px}
-.txt:active{background:var(--q-tint)}
-
-/* top */
-.top{display:flex;align-items:center;gap:16px;padding-block:24px 16px}
-.top>div{flex:1;min-inline-size:0}
-h1{font-size:1.375rem;line-height:1.35;font-weight:700}
-.top .btn{font-weight:500;font-size:.9375rem;padding-inline:14px}
-.notice{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;margin-block-end:16px;border-radius:10px;background:var(--q-warn-bg);color:var(--q-warn);font-size:.9375rem}
-.notice svg{margin-block-start:.25em}
-
-/* steps */
-.steps ol{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
-.step{display:block;inline-size:100%;block-size:100%;padding:10px 4px 8px;border:0;border-block-start:4px solid var(--q-hair);background:none;text-align:start;border-radius:0 0 8px 8px}
-.step b{display:block;font-size:.9375rem;font-weight:600;line-height:1.4}
-.step span{display:flex;align-items:center;gap:5px;font-size:.8125rem;color:var(--q-muted)}
-.step:hover b{color:var(--q-link)}
-.step.done{border-color:color-mix(in srgb,var(--q-action) 55%,var(--q-surface))}
-.step[aria-current="step"]{border-color:var(--q-action);background:var(--q-tint);padding-inline:10px}
-.step[aria-current="step"] b{font-weight:700}
-.mini{display:none}
-
-/* body */
-.body{display:grid;grid-template-columns:minmax(0,1fr) 232px;gap:40px;align-items:start;padding-block:32px 40px}
-.body.wide{grid-template-columns:minmax(0,1fr)}
-main{grid-column:1;grid-row:1;min-inline-size:0}
-.jump{grid-column:2;grid-row:1;position:sticky;inset-block-start:16px;max-block-size:calc(100vh - 120px);overflow:auto;padding:4px;scrollbar-color:var(--q-line) transparent;scrollbar-width:thin}
-.jump h2{font-size:.875rem;font-weight:600;color:var(--q-muted);margin-block-end:4px;padding-inline:8px}
-.jump .grp{font-size:.8125rem;color:var(--q-muted);padding:10px 8px 0}
-.jump button{display:flex;gap:8px;align-items:flex-start;inline-size:100%;min-block-size:40px;padding:8px;border:0;border-radius:8px;background:none;text-align:start;font-size:.9375rem;line-height:1.5}
-.jump button:hover{background:var(--q-tint);color:var(--q-link)}
-.jump svg{margin-block-start:.2em;color:var(--q-muted)}
-.jump .open svg{color:var(--q-warn)}
-main>header{margin-block-end:20px}
-main h2{font-size:1.75rem;line-height:1.3;font-weight:700}
-.group{margin-block-start:36px}
-.group:first-child{margin-block-start:0}
-.group>h3{font-size:1.1875rem;line-height:1.4}
-.group>.quiet{margin-block-end:12px}
-
-/* question */
-.card{background:var(--q-surface);border:1px solid var(--q-hair);border-radius:14px;padding:22px 24px 12px;margin-block-end:16px;scroll-margin-block:16px 96px}
-.card legend{display:block;inline-size:100%;font-size:1.125rem;font-weight:700;line-height:1.45}
-.card legend h3,.card legend h4{display:inline;font:inherit;margin:0}
-.code{font-size:.8125rem;font-weight:500;color:var(--q-muted);margin-inline-start:8px;unicode-bidi:isolate}
-.why{margin-block-start:4px}
-.why b{font-weight:600}
-.meta{color:var(--q-muted);font-size:.875rem;margin-block-start:4px}
-.meta code{font:.9em/1.5 ui-monospace,Menlo,Consolas,monospace;direction:ltr;unicode-bidi:isolate}
-.side{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;margin-block-start:8px;padding-inline-start:12px;border-inline-start:3px solid var(--q-hair);font-size:.9375rem}
-.hintline{color:var(--q-muted);font-size:.875rem;margin-block:14px 6px}
-.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px}
-.opt{display:flex;gap:12px;align-items:flex-start;min-block-size:48px;padding:11px 14px;border:1px solid var(--q-hair);border-radius:10px;background:var(--q-surface)}
-.opt:hover{border-color:var(--q-link)}
-.opt:has(input:checked){border-color:var(--q-action);background:var(--q-tint);box-shadow:inset 0 0 0 1px var(--q-action)}
-.opt:has(input:focus-visible){outline:3px solid var(--q-focus);outline-offset:2px}
-.opt input:focus-visible{outline:none}
-.opt>span{min-inline-size:0;flex:1;line-height:1.5}
-.opt .lab{margin-inline-end:6px}
-.opt:has(input:checked) .lab{font-weight:600}
-.opt small{display:block;font-size:.875rem;color:var(--q-muted)}
-.pill{display:inline-block;padding:0 8px;border:1px solid currentColor;border-radius:99px;font-size:.75rem;line-height:1.6;font-weight:600;color:var(--q-link);margin-inline-end:4px;white-space:nowrap}
-.pill.now,.pill.out{color:var(--q-muted)}
-.opt input{appearance:none;-webkit-appearance:none;flex:none;inline-size:20px;block-size:20px;margin:2px 0 0;border:2px solid var(--q-line);background:var(--q-surface);display:grid;place-items:center;cursor:pointer}
-.opt input[type="radio"]{border-radius:50%}
-.opt input[type="checkbox"]{border-radius:6px}
-.opt input::before{content:"";opacity:0;background:var(--q-on-action)}
-.opt input[type="radio"]::before{inline-size:8px;block-size:8px;border-radius:50%}
-.opt input[type="checkbox"]::before{inline-size:12px;block-size:12px;clip-path:polygon(14% 47%,3% 59%,38% 92%,98% 22%,86% 11%,37% 68%)}
-.opt input:checked{background:var(--q-action);border-color:var(--q-action)}
-.opt input:checked::before{opacity:1}
-.own .opt{border-style:dashed;background:none;box-shadow:none;color:var(--q-muted)}
-.own .opt:has(input:checked){border-color:var(--q-line);background:none;box-shadow:none}
-.own .opt input:checked{background:var(--q-muted);border-color:var(--q-muted)}
-.own .opt input::before{background:var(--q-surface)}
-.write{margin-block-start:14px}
-.write label,.boxlab{display:block;font-size:.9375rem;font-weight:600;margin-block-end:6px}
-textarea{display:block;inline-size:100%;min-block-size:48px;padding:11px 14px;border:1px solid var(--q-line);border-radius:10px;background:var(--q-surface);resize:none;overflow:auto;max-block-size:320px;field-sizing:content;cursor:text}
-textarea:hover{border-color:var(--q-link)}
-textarea:focus-visible{outline-offset:0;border-color:var(--q-focus)}
-.own textarea{border-color:var(--q-action);box-shadow:inset 0 0 0 1px var(--q-action)}
-.foot{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;min-block-size:44px;margin-block-start:8px}
-.state{display:inline-flex;align-items:flex-start;gap:6px;font-size:.9375rem;color:var(--q-muted)}
-.state svg{margin-block-start:.25em}
-.state.open{color:var(--q-warn);font-weight:600}
-.state.user,.state.text{color:var(--q-text)}
-.rest{margin-block-start:28px;padding-block-start:20px;border-block-start:1px solid var(--q-hair)}
-.rest .quiet{margin-block-start:6px;max-inline-size:62ch}
-
-/* summary */
-.panel{padding:16px 20px;margin-block-end:20px;border-radius:14px;background:var(--q-warn-bg);color:var(--q-warn)}
-.panel h3{font-size:1.0625rem;display:flex;gap:8px;align-items:flex-start}
-.panel h3 svg{margin-block-start:.25em}
-.panel ul{display:flex;flex-wrap:wrap;gap:4px 20px}
-.panel .txt{color:inherit;text-decoration:underline;text-underline-offset:4px}
-.panel.good{background:var(--q-tint);color:var(--q-text)}
-.panel.good h3{font-weight:600}
-.panel li.full{flex-basis:100%}
-.sum{margin-block-end:28px}
-.sum>h3{font-size:1.0625rem;padding-block-end:6px;border-block-end:1px solid var(--q-hair)}
-.row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr) auto;gap:2px 20px;align-items:center;padding-block:8px;border-block-end:1px solid var(--q-hair)}
-.row .ans b{font-weight:600}
-.row .ans .words{white-space:pre-line}
-.row .state{display:flex;font-size:.875rem;font-weight:400}
-.row .txt{margin:0}
-.out{margin-block-start:32px}
-.out textarea{font:.875rem/1.7 ui-monospace,Menlo,Consolas,"SF Arabic","Noto Sans Arabic",Tahoma,monospace;unicode-bidi:plaintext;field-sizing:fixed;block-size:240px;resize:vertical;max-block-size:none;margin-block-start:10px}
-.tools{margin-block-start:12px}
-
-/* bottom bar */
-.bar{position:sticky;inset-block-end:0;z-index:2;background:var(--q-surface);border-block-start:1px solid var(--q-hair)}
-.bar .wrap{display:flex;align-items:center;gap:12px;padding-block:12px;padding-block-end:max(12px,env(safe-area-inset-bottom))}
-#say{flex:1;min-inline-size:0;font-size:.9375rem;line-height:1.45}
-#say:empty::before{content:""}
-.bar .btn.main{min-inline-size:148px}
-
-@media (max-width:939px){
-.body{grid-template-columns:minmax(0,1fr);gap:20px;padding-block-start:20px}
-.jump{grid-column:1;grid-row:1;position:static;max-block-size:none;padding:0}
-main{grid-row:2}
-.jump h2{padding:0}
-.jump ul{display:flex;flex-wrap:wrap;gap:0 8px}
-.jump .grp{flex-basis:100%;padding:6px 0 0}
-.jump li{max-inline-size:100%}
-.jump button{min-block-size:44px;align-items:center}
-.jump svg{margin:0}
-}
-@media (max-width:699px){
-.wrap{padding-inline:16px}
-.top{padding-block:16px 8px;align-items:flex-start}
-h1{font-size:1.125rem}
-main h2{font-size:1.5rem}
-.mini{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;inline-size:100%;min-block-size:48px;padding:8px 0;border:0;background:none;text-align:start;font-weight:600}
-.mini i{grid-column:1/-1;block-size:6px;border-radius:9px;background:var(--q-hair);overflow:hidden}
-.mini u{display:block;block-size:100%;border-radius:9px;background:var(--q-action)}
-.mini[aria-expanded="true"] svg{transform:rotate(180deg)}
-.steps ol,.jump{display:none}
-.map .steps ol{display:grid;grid-auto-flow:row;gap:0;margin-block-start:8px}
-.map .jump{display:block}
-.map .jump ul{display:block}
-.step{display:flex;justify-content:space-between;align-items:center;gap:12px;min-block-size:48px;padding:6px 12px;border:0;border-block-end:1px solid var(--q-hair);border-radius:0}
-.step[aria-current="step"]{padding-inline:12px;box-shadow:inset 0 0 0 1px var(--q-action);border-radius:8px}
-.step span{flex:none}
-.card{padding:18px 16px 8px}
-.row{grid-template-columns:minmax(0,1fr) auto}
-.row .ans{grid-column:1;grid-row:2}
-.row .txt{grid-column:2;grid-row:1/3}
-.bar .wrap{flex-wrap:wrap;gap:8px 12px;padding-block-start:10px}
-#say{order:-1;flex-basis:100%}
-#say:empty{display:none}
-.bar .btn{flex:1}
-.bar .btn.main{flex:2;min-inline-size:0}
-}
-@media (max-width:420px){.top .btn .tx{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}.top .btn{inline-size:44px;padding:0}}
-@media (prefers-reduced-motion:no-preference){
-.btn,.opt,.opt input,.step,textarea{transition:background-color .15s,border-color .15s,box-shadow .15s}
-.mini u{transition:inline-size .25s}
-}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-@media (forced-colors:active){.opt input{appearance:auto;-webkit-appearance:auto}.opt:has(input:checked){border-width:3px}.step[aria-current="step"]{border-block-start-width:8px}}
+/* Only what the questions need. The colours, the bar, the head and the chips come from the look of UIX-Map above. */
+.qz{padding-block-end:72px}
+.qz .wb .uix-chips{flex:1;margin:0;padding:6px}
+.qz .wb .uix-ctl{padding-block:3px 10px}
+.qz-main{padding:18px 16px 8px}
+.qz-main > section{margin:0 0 30px;scroll-margin-block-start:calc(var(--_bar,0px) + 14px)}
+.qz-main > section > header{margin:0 0 10px}
+.qz-main h2{margin:0;font-size:21px;font-weight:700;line-height:1.35}
+.qz-main > section > header p{margin:0;color:var(--wb-muted);font-size:15px}
+.qz-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media (min-width:1000px){.qz-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.qz-grid > [data-wide]{grid-column:1/-1}}
+.qz-card{display:flex;flex-direction:column;gap:14px;min-inline-size:0;padding:14px 18px 12px;border:1px solid var(--wb-line);border-radius:16px;background:var(--wb-card);scroll-margin-block:calc(var(--_bar,0px) + 14px) 80px}
+.qz-card > header{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.qz-card h3{margin:0;font-size:17.5px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.qz-card > header small{color:var(--wb-muted);font-size:13.5px}
+.qz-card > header .uix-code{margin-inline-start:auto;color:var(--wb-muted)}
+.qz-row{display:flex;flex:1;flex-direction:column;gap:10px;min-inline-size:0;margin:0;padding:0;border:0}
+.qz-row + .qz-row{padding-block-start:14px;border-block-start:1px dashed var(--wb-edge)}
+.qz-row > legend{float:inline-start;inline-size:100%;margin:0;padding:0;color:var(--wb-link);font-size:15px;font-weight:700;line-height:1.5}
+.qz-row > legend.uix-vh{inline-size:1px}
+.qz-row p{margin:0}
+.qz-why{color:var(--wb-muted);font-size:14.5px;line-height:1.65}
+.qz-why b{color:var(--wb-fg);font-weight:600}
+.qz-why .uix-code{display:inline-block}
+.qz-opts{display:grid;gap:8px}
+.qz-opts:not([data-w]){grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))}
+.qz-opt{position:relative;display:grid;grid-template-columns:20px minmax(0,1fr);gap:0 9px;align-content:start;padding:9px 11px;border:1px solid var(--wb-edge);border-radius:11px;background:var(--wb-card);line-height:1.4;cursor:pointer}
+.qz-opt:hover{border-color:var(--wb-link);background:var(--wb-soft)}
+.qz-opt:active{background:var(--wb-line)}
+.qz-opt:has(input:checked){border-color:var(--wb-on);background:var(--wb-soft);box-shadow:inset 0 0 0 1px var(--wb-on)}
+.qz-opt:has(input:focus-visible){outline:2px solid var(--wb-focus);outline-offset:2px}
+.qz .qz-opt input{appearance:none;inline-size:18px;block-size:18px;margin:2px 0 0;border:1.5px solid var(--wb-edge);border-radius:5px;background:var(--wb-card);cursor:pointer;outline:none}
+.qz .qz-opt input[type="radio"]{border-radius:50%}
+.qz .qz-opt input:checked{border-color:var(--wb-on);background:var(--wb-on)}
+.qz .qz-opt input:checked::after{content:"";display:block;inline-size:5px;block-size:9px;margin:1.5px auto 0;border:solid var(--wb-on-fg);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.qz-opt b{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.qz-opt small{display:block;color:var(--wb-muted);font-size:13.5px;line-height:1.5}
+.qz-opt b{margin-inline-end:7px}
+.qz-opt q{display:grid;gap:3px;margin-block:6px 2px;padding-inline-start:10px;border-inline-start:2px solid var(--wb-edge);font-size:14.5px;line-height:1.6;quotes:none}
+.qz-opt em{display:inline-block;margin-inline-end:7px;color:var(--wb-link);font-size:12.5px;font-style:normal;font-weight:600}
+.qz-opt em[data-out]{color:var(--wb-warn)}
+.qz-opt[data-pic]{padding:7px 7px 10px}
+.qz-opt[data-pic] > img{grid-column:1/-1;display:block;inline-size:100%;block-size:auto;margin-block-end:8px;border-radius:7px;background:var(--wb-soft)}
+.qz-opt[data-pic] > :is(input,span){margin-inline-start:4px}
+.qz-row h4{margin:6px 0 -2px;font-size:14.5px;font-weight:650}
+.qz-row[data-own] .qz-opt{opacity:.55}
+.qz-foot{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-block-start:auto}
+.qz-words{display:flex;flex:1 1 260px;gap:9px;align-items:center;min-inline-size:0;color:var(--wb-muted);font-size:14px}
+.qz textarea{flex:1;inline-size:100%;min-inline-size:0;min-block-size:38px;margin:0;padding:7px 11px;border:1px solid var(--wb-edge);border-radius:9px;background:var(--wb-card);color:var(--wb-fg);font:inherit;font-size:15px;line-height:1.5;resize:none;field-sizing:content;cursor:text}
+.qz textarea::placeholder{color:var(--wb-muted);opacity:1}
+.qz textarea:hover{border-color:var(--wb-link)}
+.qz textarea:focus{border-color:var(--wb-focus);outline:1px solid var(--wb-focus);outline-offset:0}
+.qz-row[data-own] textarea{border-color:var(--wb-on)}
+.qz-words[data-only]{flex-basis:100%}
+.qz-words[data-only] textarea{min-block-size:92px}
+.qz .qz-t{min-block-size:32px;padding:0 4px;color:var(--wb-link);font-size:14px;font-weight:600}
+.qz .qz-t:hover{text-decoration:underline;text-underline-offset:4px}
+.qz .qz-t:active{color:var(--wb-fg)}
+.uix-st[data-st="user"]{background:var(--wb-ok-bg);color:var(--wb-ok)}
+.uix-st[data-st="open"]{background:var(--wb-warn-bg);color:var(--wb-warn)}
+.qz-side{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:7px 12px;border-radius:9px;background:var(--wb-soft);font-size:14.5px;overflow-wrap:anywhere}
+.qz-list{margin:0;padding:0;list-style:none}
+.qz-problem{margin:0 0 12px;padding:12px 18px;border:1px solid var(--wb-line);border-radius:14px;background:var(--wb-warn-bg);color:var(--wb-fg)}
+.qz-problem[data-l="conflict"]{background:var(--wb-bad-bg)}
+.qz-problem[data-l="good"]{background:var(--wb-ok-bg)}
+.qz-problem h3{margin:0 0 2px;font-size:16.5px}
+.qz-problem p{margin:0}
+.qz-problem ul{display:flex;flex-wrap:wrap;gap:2px 16px;margin:0;padding:0;list-style:none}
+.qz-out textarea{display:block;block-size:150px;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;overflow:auto;resize:vertical;field-sizing:fixed;unicode-bidi:plaintext}
+.qz-bar{position:fixed;z-index:30;inset-inline:0;inset-block-end:0;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;padding:9px 16px;border-block-start:1px solid var(--wb-line);background:var(--wb-bg);box-shadow:0 -6px 18px var(--wb-shadow)}
+.qz-bar p{flex:1 1 200px;margin:0;font-size:15px}
+.qz .qz-copy{min-block-size:42px;padding:0 20px;border-radius:10px;background:var(--wb-on);color:var(--wb-on-fg);font-weight:650}
+.qz .qz-copy:hover{background:color-mix(in srgb,var(--wb-on),#000000 14%)}
+.qz .qz-copy:active{background:color-mix(in srgb,var(--wb-on),#000000 26%)}
+@media (max-width:640px){.qz-card{padding-inline:14px}.qz-opts:not([data-w]){grid-template-columns:repeat(2,minmax(0,1fr))}.qz-words:not([data-only]) > span{flex:1 0 100%}.qz-words{flex-wrap:wrap;gap:3px}}
+@media (pointer:coarse){.qz .qz-t{min-block-size:44px}.qz-opt{min-block-size:48px}}
+@media (prefers-reduced-motion:no-preference){.qz-opt{transition:background-color .12s,border-color .12s}}
+@media (forced-colors:active){.qz-opt:has(input:checked){outline:2px solid Highlight}}
+@media print{.qz-bar,.qz .wb{display:none}}
 </style>
 </head>
-<body>
-<noscript><p class="wrap">This board needs JavaScript. / <span lang="ar" dir="rtl">تحتاج هذه اللوحة إلى جافاسكربت.</span></p></noscript>
-<div id="app" hidden>
-<header class="wrap">
-<div class="top"><div><h1 id="title"></h1><p class="quiet" id="progress"></p></div><button type="button" class="btn" id="theme"></button></div>
-<p class="notice" id="off" hidden></p>
-<nav class="steps" id="steps"><button type="button" class="mini" id="mini" aria-expanded="false" aria-controls="steplist"></button><ol id="steplist"></ol></nav>
-</header>
-<div class="wrap body" id="body"><nav class="jump" id="jump"></nav><main id="main"></main></div>
-<div class="bar"><div class="wrap"><button type="button" class="btn" id="back"></button><p id="say" role="status"></p><button type="button" class="btn main" id="next"></button></div></div>
-</div>
-<template id="icons">
-<svg data-i="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7"/></svg>
-<svg data-i="open" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.1"/></svg>
-<svg data-i="idea" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="3.6 3.47"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
-<svg data-i="pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z"/></svg>
-<svg data-i="file" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>
-<svg data-i="go" class="flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-<svg data-i="back" class="flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-<svg data-i="down" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-<svg data-i="copy" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>
-<svg data-i="theme" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/></svg>
-</template>
+<body class="uix-ui uix-host qz">
+<noscript><p>This page needs JavaScript. / <span lang="ar" dir="rtl">تحتاج هذه الصفحة إلى جافاسكربت.</span></p></noscript>
+<header class="wb" id="wb"><div class="uix-top" id="top"></div><div class="uix-ctl" id="ctl"></div></header>
+<main class="qz-main" id="main"></main>
+<footer class="uix-foot" id="foot"></footer>
+<div class="qz-bar" id="bar"><p id="say" role="status"></p><button type="button" class="qz-copy" id="copy"></button></div>
 <script type="application/json" id="uxq-data">/*__UXQ_DATA__*/</script>
+<script>/*__UXQ_LOOK__*/</script>
 <script>
 /*UXQ-PURE-START*/
 /* No DOM and no globals except TextEncoder. Same rules as scripts/questions.py: change both together. */
@@ -291,12 +146,14 @@ var UXQ = (function () {
     if (!e) {
       if (row.per.detected) return { mark: "!", keys: rec.slice(), text: "" };
       if (row.per.preselect && !outside(row.q, rec)) return { mark: "+", keys: rec.slice(), text: "" };
+      /* An answer that we wrote for a question about words. The owner reads it, and corrects it. */
+      if (row.per.text && !row.per.current) return { mark: "~", keys: [], text: normalize(row.per.text) };
       return { mark: "?", keys: [], text: "" };
     }
     var text = normalize(e.t), keys = e.o || [];
     if (text && takesText(row.q)) return { mark: "~", keys: [], text: text };
     if (keys.length && e.by !== "accept") return { mark: "=", keys: keys.slice(), text: "" };
-    /* "Accept" may only ever stand for our own proposal, and never for something outside the project. */
+    /* Our own proposal, on the page since an earlier visit. It never stands for something outside the project. */
     if (keys.length && same(keys, rec) && !outside(row.q, keys)) return { mark: "+", keys: keys.slice(), text: "" };
     return { mark: "?", keys: [], text: "" };
   }
@@ -329,7 +186,7 @@ var UXQ = (function () {
     var seen = Object.create(null);
     list.forEach(function (row) {
       var a = answer(row, state), auto = a.keys.length === 1 && a.keys[0] === "auto";
-      seen[row.id] = { keys: auto ? (row.per.auto || a.keys) : a.keys, answered: a.mark !== "?" };
+      seen[row.id] = { keys: auto ? (row.per.auto || row.per.recommended) : a.keys, answered: a.mark !== "?" };
     });
     return seen;
   }
@@ -348,22 +205,6 @@ var UXQ = (function () {
       shown = now;
     }
     return shown;
-  }
-
-  /* A new state: open questions take the proposal. Outside things, and answers saved earlier, stay as they are. */
-  function acceptRest(data, state) {
-    var next = { a: Object.assign({}, state.a) }, list = rows(data), again = true;
-    while (again) {
-      again = false;
-      var shown = visible(data, next);
-      list.forEach(function (row) {
-        var rec = row.per.recommended;
-        if (!shown[row.id] || outside(row.q, rec) || row.per.current || answer(row, next).mark !== "?") return;
-        next.a[row.id] = { o: rec.slice(), t: "", by: "accept" };
-        again = true;
-      });
-    }
-    return next;
   }
 
   /* [{level, text, ids}] of the conflict rules that are true now. */
@@ -418,7 +259,7 @@ var UXQ = (function () {
 
   function storageKey(data) { return "uixmap:" + data.project + ":questions:" + data.set + ":" + data.rev; }
 
-  return { evalCond: evalCond, visible: visible, answerOf: answerOf, acceptRest: acceptRest, normalize: normalize, checksum: checksum,
+  return { evalCond: evalCond, visible: visible, answerOf: answerOf, normalize: normalize, checksum: checksum,
     serialize: serialize, storageKey: storageKey, rows: rows, answer: answer, conflicts: conflicts, labels: labels, same: same,
     outside: outside, takesText: takesText };
 })();
@@ -429,51 +270,33 @@ var UXQ = (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); }, root = document.documentElement, data = null;
   try { data = JSON.parse($("uxq-data").textContent); } catch (e) { /* shown below */ }
-  $("app").hidden = false;
   if (!data || !data.questions || !data.questions.length) {
-    $("app").textContent = data && data.ui && data.ui.broken || "This board has no questions in it. Build it again.";
+    $("main").textContent = data && data.ui && data.ui.broken || "This page has no questions in it. Build it again.";
+    $("bar").hidden = true;
     return;
   }
 
   /* ---- small helpers: every text goes in as a text node, so nothing from the data can become markup ---- */
+  var look = window.UIXLOOK, el = look.el;
   function t(key, values) {
     return String(data.ui && data.ui[key] || key).replace(/\{(\w+)\}/g, function (all, k) { return values && k in values ? values[k] : all; });
   }
-  function h(tag, props) {
-    var el = document.createElement(tag);
-    Object.keys(props || {}).forEach(function (k) {
-      var v = props[k];
-      if (v == null || v === false) return;
-      if (k === "on") Object.keys(v).forEach(function (n) { el.addEventListener(n, v[n]); });
-      else if (k === "class") el.className = v;
-      else el.setAttribute(k, v === true ? "" : v);
-    });
-    fill(el, Array.prototype.slice.call(arguments, 2));
-    return el;
+  function words(text, tag) { return el(tag || "span", { dir: "auto", text: text }); }
+  function button(cls, text, click, label) {
+    var b = el("button", { type: "button", "class": cls, "aria-label": label, text: text });
+    b.addEventListener("click", click);
+    return b;
   }
-  function fill(el, kids) {
-    el.textContent = "";
-    kids.forEach(function (kid) { if (kid != null && kid !== "") el.append(kid); });
-  }
-  function icon(name) { return $("icons").content.querySelector('[data-i="' + name + '"]').cloneNode(true); }
-  function button(cls, kids, click, label) {
-    var el = h("button", { type: "button", "class": cls, "aria-label": label, on: { click: click } });
-    fill(el, kids);
-    return el;
-  }
-  function setText(el, text) { if (el.textContent !== text) el.textContent = text; }
+  function setText(node, text) { if (node.textContent !== text) node.textContent = text; }
 
   /* ---- state ---- */
   var rows = UXQ.rows(data), byId = Object.create(null), storeOk = true, KEY = UXQ.storageKey(data);
-  var THEME_KEY = "uixmap:" + data.project + ":questions:theme";
+  var BOARDS_KEY = "uixmap:" + data.project + ":boards";      /* the look of the boards is one choice for every page */
   rows.forEach(function (r) { byId[r.id] = r; });
   function read(key) { try { return localStorage.getItem(key); } catch (e) { storeOk = false; return null; } }
-  function write(key, value) {
-    try { localStorage.setItem(key, value); storeOk = true; } catch (e) { storeOk = false; }
-    $("off").hidden = storeOk;
-  }
+  function write(key, value) { try { localStorage.setItem(key, value); storeOk = true; } catch (e) { storeOk = false; } }
   /* What was saved is checked again: storage of file pages is shared by every file. */
-  var st = { a: {}, step: null, opened: [] };
+  var st = { a: {}, opened: [] };
   try {
     var saved = JSON.parse(read(KEY)) || {};
     Object.keys(saved.a || {}).forEach(function (id) {
@@ -482,65 +305,61 @@ var UXQ = (function () {
       st.a[id] = { o: row.q.options.map(function (o) { return o.key; }).filter(function (k) { return e.o.indexOf(k) >= 0; }),
         t: typeof e.t === "string" ? e.t : "", by: e.by === "accept" ? "accept" : "user" };
     });
-    st.step = saved.step || null;
     st.opened = (Array.isArray(saved.opened) ? saved.opened : []).filter(function (id) { return byId[id]; });
   } catch (e) { /* nothing usable was saved */ }
   function save() { write(KEY, JSON.stringify(st)); }
 
-  var shown = {}, cards = Object.create(null), groups = Object.create(null), undo = null, LAST = "*summary";
+  var shown = {}, parts = Object.create(null), cards = Object.create(null), many = data.interfaces.length > 1;
   function place(row) {
     var x = data.interfaces.filter(function (y) { return y.id === row.i; })[0];
     return x ? x.name : row.i;
   }
-  function named(row) { return row.q.title + (row.q.per_interface && data.interfaces.length > 1 ? " \u00b7 " + place(row) : ""); }
+  function named(row) { return row.q.title + (row.q.per_interface && many ? " \u00b7 " + place(row) : ""); }
   function ans(row) { return UXQ.answer(row, st); }
   function isNow(row, key) { return !!row.per.current && (row.per.current.options || []).indexOf(key) >= 0; }
-  /* On a settings board an untouched question keeps the answer it has. */
+  /* On a settings page an untouched question keeps the answer it has. */
   function kept(row) {
     var a = ans(row);
     return !!row.per.current && (a.mark === "?" || (a.mark === "+" && a.keys.every(function (k) { return isNow(row, k); })));
   }
   function open(row) { return ans(row).mark === "?" && !kept(row); }
-  /* A question found in the project is asked only after the user wants to change it. */
+  function mine(row) { return !!st.a[row.id] && (st.a[row.id].by === "user" || !!st.a[row.id].t.trim()); }
+  /* A question found in the project is asked only after the owner wants to change it. */
   function asked(row) { return shown[row.id] && (row.q.ask !== false || st.opened.indexOf(row.id) >= 0 || !!st.a[row.id]); }
-  function inRound(id) {
-    var mine = rows.filter(function (r) { return r.q.round === id && asked(r); }), order = ["*"].concat(data.interfaces.map(function (x) { return x.id; }));
-    return order.reduce(function (all, name) { return all.concat(mine.filter(function (r) { return r.i === name; })); }, []);
+  function status(row) {
+    if (kept(row)) return ["keeps_current", ""];
+    var mark = ans(row).mark;
+    return mark === "~" && !st.a[row.id] ? ["text_ours", ""]
+      : { "=": ["by_user", "user"], "+": ["by_proposal", ""], "!": ["detected", ""], "~": ["text_short", "user"], "?": ["unanswered", "open"] }[mark];
   }
-  function steps() {
-    return data.rounds.filter(function (r) { return inRound(r.id).length; })
-      .map(function (r) { return { id: r.id, title: r.title, note: r.note }; }).concat({ id: LAST, title: t("title_summary") });
-  }
-  function at(list) {
-    var i = list.findIndex(function (s) { return s.id === st.step; });
-    return i < 0 ? 0 : i;
-  }
-  function say(text, action) {
-    fill($("say"), [text].concat(action ? [" ", action] : []));
-  }
-
-  var LOOK = { "=": ["check", "by_user", "user"], "+": ["idea", "by_proposal", ""], "!": ["file", "detected", ""], "~": ["pen", "text_short", "text"], "?": ["open", "unanswered", "open"] };
-  function look(row) { return kept(row) ? ["check", "keeps_current", ""] : LOOK[ans(row).mark]; }
+  /* The line beside "Copy". With nothing new to say it tells how things stand. */
+  var standing = "";
+  function say(text, action) { $("say").replaceChildren(text || standing, action ? " " : "", action || ""); }
 
   /* ---- answers ---- */
   function keysShown(row) { var e = st.a[row.id]; return e ? e.o : ans(row).keys; }
-  function changed(row, quiet) { undo = null; if (!quiet) say(""); save(); refresh(); if (row) sync(row); }
   function choose(row, input) {
-    var keys = keysShown(row), key = input.value, alone = ["auto", "none"], old = st.a[row.id];
+    var keys = keysShown(row), key = input.value, alone = ["auto", "none"], old = st.a[row.id], most = row.q.max;
     if (input.type === "radio") keys = [key];
     else if (!input.checked) keys = keys.filter(function (k) { return k !== key; });
     else if (alone.indexOf(key) >= 0) keys = [key];
-    else keys = keys.filter(function (k) { return alone.indexOf(k) < 0; }).concat(key);
+    else {
+      /* The first press on a question about taste starts from the owner's taste, not from ours. */
+      if (row.q.max && ans(row).mark === "+") keys = [];
+      keys = keys.filter(function (k) { return alone.indexOf(k) < 0; });
+      if (most && keys.length >= most) { input.checked = false; say(t("max_reached", { n: most })); return; }
+      keys = keys.concat(key);
+    }
     keys = row.q.options.map(function (o) { return o.key; }).filter(function (k) { return keys.indexOf(k) >= 0; });
     st.a[row.id] = { o: keys, t: old ? old.t : "", by: "user" };
-    changed(row);
+    changed();
   }
   function type(row, text) {
     var old = st.a[row.id], was = ans(row).mark;
     st.a[row.id] = { o: keysShown(row).slice(), t: text, by: old ? old.by : "accept" };
     /* An emptied box over an untouched proposal is the proposal again. */
-    if (!text.trim() && st.a[row.id].by === "accept" && (row.per.preselect || row.per.detected || !st.a[row.id].o.length)) delete st.a[row.id];
-    changed(row, was === "~" && ans(row).mark === "~");
+    if (!text.trim() && st.a[row.id].by === "accept" && !row.per.text) delete st.a[row.id];
+    changed(was === "~" && ans(row).mark === "~");
     if (was !== "~" && ans(row).mark === "~" && row.q.kind !== "text") say(t("text_wins"));
   }
   function setAll(row) {
@@ -551,9 +370,7 @@ var UXQ = (function () {
       if (!e && ans(r).mark !== a.mark && a.keys.length) st.a[r.id] = { o: a.keys.slice(), t: "", by: "user" };
     });
     changed();
-    rows.forEach(function (r) { if (r.q === row.q) sync(r); });
     say(t("same_done"));
-    focusCard(row.id, true);
   }
   function differs(row) {
     var peers = rows.filter(function (r) { return r.q === row.q && asked(r); }), a = ans(row);
@@ -561,299 +378,251 @@ var UXQ = (function () {
     return peers.some(function (r) { var b = ans(r); return b.text !== a.text || !UXQ.same(a.keys, b.keys); });
   }
 
-  /* ---- one question ---- */
+  /* ---- one answer: the choices, the reason, the owner's own words ---- */
   function effect(e) {
-    var parts = [];
-    if (e.review && (e.review.length || e.review > 0)) parts.push(t("effect_review", { n: e.review.length || e.review }));
-    if (e.rebuild === "all") parts.push(t("effect_rebuild"));
-    if (e.rebuild === "interface") parts.push(t("effect_rebuild_one"));
-    if (e.blocks && e.blocks.length) parts.push(t("effect_blocks", { n: e.blocks.length }));
-    return h("p", { "class": "meta" }, h("b", {}, t("effect_label") + ": "), (parts.length ? parts : [t("effect_none")]).join(data.dir === "rtl" ? "\u060c " : ", ") + ".");
+    var out = [];
+    if (e.review && (e.review.length || e.review > 0)) out.push(t("effect_review", { n: e.review.length || e.review }));
+    if (e.rebuild === "all") out.push(t("effect_rebuild"));
+    if (e.rebuild === "interface") out.push(t("effect_rebuild_one"));
+    if (e.blocks && e.blocks.length) out.push(t("effect_blocks", { n: e.blocks.length }));
+    return el("p", { "class": "qz-why" }, [el("b", { text: t("effect_label") + ": " }), (out.length ? out : [t("effect_none")]).join(data.dir === "rtl" ? "\u060c " : ", ") + "."]);
   }
   function option(row, o) {
-    var q = row.q, per = row.per, hints = [];
-    if (o.hint) hints.push(o.hint);
-    if (o.key === "auto") hints.push(UXQ.same(per.auto, ["auto"]) ? t("auto_open") : t("auto_means", { a: UXQ.labels(data, q, per.auto) }));
-    if (o.external) hints.push(t("external_note"));
-    return h("label", { "class": "opt" },
-      h("input", { type: q.kind === "one" ? "radio" : "checkbox", name: "q-" + row.id, value: o.key }),
-      h("span", {}, h("bdi", { "class": "lab" }, o.label), " ",
-        per.recommended.indexOf(o.key) >= 0 && !isNow(row, o.key) ? h("span", { "class": "pill" }, t("recommended")) : null, " ",
-        isNow(row, o.key) ? h("span", { "class": "pill now" }, t("current")) : null, " ",
-        o.external ? h("span", { "class": "pill out" }, t("external")) : null,
-        hints.map(function (x) { return h("small", {}, h("bdi", {}, x)); }).reduce(function (f, x) { f.append(x); return f; }, document.createDocumentFragment())));
+    var picture = o.picture && (data.pictures || {})[o.picture], now = isNow(row, o.key);
+    return el("label", { "class": "qz-opt", "data-pic": !!picture }, [
+      picture ? el("img", { srcset: picture + " 1x", alt: "", width: "440", height: "275", loading: "lazy" }) : null,
+      el("input", { type: row.q.kind === "one" ? "radio" : "checkbox", name: "q-" + row.id, value: o.key }),
+      el("span", {}, [words(o.label, "b"),
+        now ? el("em", { text: t("current") }) : row.per.recommended.indexOf(o.key) >= 0 ? el("em", { text: t("recommended") }) : null,
+        o.external ? el("em", { "data-out": true, text: t("external") }) : null,
+        o.said ? el("q", { lang: row.q.said_lang, dir: "auto" }, o.said.map(function (line) { return el("span", { dir: "auto", text: line }); })) : null, o.hint ? words(o.hint, "small") : null, o.external ? el("small", { text: t("external_note") }) : null])]);
   }
-  function card(row) {
-    var q = row.q, per = row.per, n = "c" + rows.indexOf(row), many = data.interfaces.length > 1 && q.per_interface, only = q.kind === "text", hint = q.text && q.text.placeholder;
-    var c = { grow: function () {} };
-    c.state = h("span", { "class": "state" });
-    c.reset = button("txt", [], function () { delete st.a[row.id]; changed(row); focusCard(row.id, true); });
-    c.all = button("txt", [t("same_for_all")], function () { setAll(row); });
+  function part(row, single) {
+    var q = row.q, per = row.per, n = "c" + rows.indexOf(row), only = q.kind === "text", hint = q.text && q.text.placeholder, from = per.imported;
+    var p = { row: row, state: el("span", { "class": "uix-st" }), boxes: [] };
+    p.reset = button("qz-t", "", function () { delete st.a[row.id]; changed(); focusRow(row.id, true); });
+    p.all = button("qz-t", t("same_for_all"), function () { setAll(row); });
     if (UXQ.takesText(q)) {
-      c.box = h("textarea", { id: n + "t", rows: only ? 3 : 1, placeholder: hint === t("text_label") ? null : hint,
-        on: { input: function () { type(row, c.box.value); c.grow(); } } });
-      if (!(window.CSS && CSS.supports && CSS.supports("field-sizing", "content"))) c.grow = function () {
-        c.box.style.blockSize = "auto"; c.box.style.blockSize = c.box.scrollHeight + 2 + "px";
-      };
+      p.box = el("textarea", { id: n + "t", rows: only ? 3 : 1, placeholder: hint === t("text_label") ? null : hint, "aria-describedby": n + "w" });
+      p.box.addEventListener("input", function () { type(row, p.box.value); });
+      p.words = el("label", { "class": "qz-words", "data-only": only }, [el("span", { "class": only ? "uix-vh" : null, text: t(only ? "text_label_only" : "text_label") }), p.box]);
     }
-    var write = c.box && h("div", { "class": "write" }, h("label", { "for": n + "t" }, t(only ? "text_label_only" : "text_label")), c.box);
-    c.opts = h("div", { "class": "opts", on: { change: function (e) { choose(row, e.target); } } });
-    q.options.filter(function (o) { return o.key !== "auto"; }).concat(q.options.filter(function (o) { return o.key === "auto"; }))
-      .forEach(function (o) { c.opts.append(option(row, o)); });
-    var from = per.imported;
-    c.use = from && from.text && c.box ? button("txt", [t("use_this")], function () {
-      c.box.value = from.text; type(row, from.text); c.grow(); c.box.focus();
-    }, t("use_this") + ": " + from.text) : null;
-    c.el = h("section", { "class": "card", id: n },
-      h("fieldset", { "aria-describedby": n + "w" },
-        h("legend", {}, h(many ? "h4" : "h3", {}, h("bdi", {}, q.title), many ? h("span", { "class": "sr" }, " \u00b7 " + place(row)) : null),
-          h("span", { "class": "code" }, q.code)),
-        h("p", { "class": "why", id: n + "w" }, h("b", {}, t("why") + ": "), h("bdi", {}, per.why)),
-        per.evidence ? h("p", { "class": "meta" }, t("source") + ": ", h("code", {}, per.evidence)) : null,
-        q.external ? h("p", { "class": "meta" }, t("external_note")) : null,
-        per.effect ? effect(per.effect) : null,
-        per.current && per.current.text ? h("p", { "class": "side" }, h("span", {}, t("current") + ": ", h("bdi", {}, per.current.text))) : null,
-        from ? h("div", { "class": "side" }, h("span", {}, t("imported", { name: from.from }), from.text ? ": " : "", from.text ? h("bdi", {}, from.text) : null), c.use) : null,
-        only ? write : h("p", { "class": "hintline" }, t(q.kind === "many" ? "pick_many" : "pick_one")),
-        only ? h("div", { "class": "hintline" }) : null,
-        c.opts, only ? null : write),
-      h("div", { "class": "foot" }, c.state, c.reset, c.all));
-    return c;
+    function group(list, big) {
+      var box = el("div", { "class": "qz-opts", "data-even": big ? 260 : list[0].picture ? (window.innerWidth < 640 ? 130 : 200) : window.innerWidth < 640 ? 130 : 170 }, list.map(function (o) { return option(row, o); }));
+      box.addEventListener("change", function (e) { choose(row, e.target); });
+      p.boxes.push(box);
+      return box;
+    }
+    var fit = (per.candidates || []).map(function (k) { return q.options.filter(function (o) { return o.key === k; })[0]; }).filter(Boolean);
+    var rest = q.options.filter(function (o) { return fit.indexOf(o) < 0; });
+    p.use = from && from.text && p.box ? button("qz-t", t("use_this"), function () { p.box.value = from.text; type(row, from.text); p.box.focus(); }, t("use_this") + ": " + from.text) : null;
+    p.el = el("fieldset", { "class": "qz-row", "aria-describedby": n + "w" }, [
+      el("legend", { "class": single ? "uix-vh" : null, dir: "auto", text: single ? named(row) : place(row) }),
+      per.current && per.current.text ? el("p", { "class": "qz-side" }, [el("b", { text: t("current") }), words(per.current.text)]) : null,
+      from ? el("div", { "class": "qz-side" }, [el("b", { text: t("imported", { name: from.from }) }), from.text ? words(from.text) : null, p.use]) : null,
+      fit.length ? el("h4", { text: t("fits") }) : null, fit.length ? group(fit, !!fit[0].picture) : null,
+      fit.length && rest.length ? el("h4", { text: t("others") }) : null, rest.length ? group(rest) : null,
+      el("p", { "class": "qz-why", id: n + "w" }, [el("b", { text: t("why") + ": " }), words(per.why), per.evidence ? " " + t("source") + ": " : null, per.evidence ? el("code", { "class": "uix-code", text: per.evidence }) : null]),
+      per.effect ? effect(per.effect) : null,
+      el("div", { "class": "qz-foot" }, [p.words, p.state, p.reset, p.all])]);
+    return p;
+  }
+  function card(q) {
+    var list = rows.filter(function (r) { return r.q === q; }), wide = list.length > 2 || q.options.some(function (o) { return o.picture; });
+    var hint = q.kind === "text" ? "" : q.max ? t("pick_max", { n: q.max }) : t(q.kind === "many" ? "pick_many" : "pick_one");
+    list.forEach(function (row) { parts[row.id] = part(row, list.length < 2); });
+    return el("article", { "class": "qz-card", id: "q-" + q.code, "data-wide": wide, "data-full": wide }, [
+      el("header", {}, [words(q.title, "h3"), hint ? el("small", { text: hint }) : null, el("span", { "class": "uix-code", text: q.code })])
+    ].concat(list.map(function (row) { return parts[row.id].el; })));
   }
   function sync(row) {
-    var c = cards[row.id];
-    if (!c) return;
-    var keys = keysShown(row), a = ans(row), e = st.a[row.id], view = look(row);
-    c.opts.querySelectorAll("input").forEach(function (i) { i.checked = keys.indexOf(i.value) >= 0; });
-    if (c.box && c.box.value !== (e ? e.t : "")) { c.box.value = e ? e.t : ""; c.grow(); }
+    var p = parts[row.id], keys = keysShown(row), a = ans(row), e = st.a[row.id], view = status(row), text = e ? e.t : row.per.text && !row.per.current ? row.per.text : "";
+    p.el.hidden = !asked(row);
+    p.boxes.forEach(function (box) { box.querySelectorAll("input").forEach(function (i) { i.checked = keys.indexOf(i.value) >= 0; }); });
+    if (p.box && p.box.value !== text) p.box.value = text;
     /* An empty box follows the page, so its placeholder starts where the language starts. */
-    if (c.box) c.box.dir = c.box.value ? "auto" : data.dir;
-    c.el.classList.toggle("own", a.mark === "~" && row.q.kind !== "text");
-    var text = t(a.mark === "~" && row.q.kind !== "text" ? "text_wins" : view[1]);
-    if (c.state.textContent !== text) { fill(c.state, [icon(view[0]), h("span", {}, text)]); c.state.className = "state " + view[2]; }
-    var back = !!e && (e.by === "user" || !!e.t);
-    c.reset.hidden = !back;
-    setText(c.reset, t(row.per.current ? "reset_current" : row.per.preselect || row.per.detected ? "reset_one" : "clear_one"));
-    c.all.hidden = !differs(row);
-    if (c.use) c.use.hidden = !!(e && e.t.trim());
+    if (p.box) p.box.dir = p.box.value ? "auto" : data.dir;
+    p.el.toggleAttribute("data-own", a.mark === "~" && row.q.kind !== "text");
+    setText(p.state, t(view[0]));
+    p.state.setAttribute("data-st", view[1]);
+    p.reset.hidden = !mine(row);
+    setText(p.reset, t(row.per.current ? "reset_current" : row.per.preselect || row.per.detected || row.per.text ? "reset_one" : "clear_one"));
+    p.all.hidden = !differs(row);
+    if (p.use) p.use.hidden = !!(e && e.t.trim());
   }
-  function focusCard(id, quiet) {
-    var c = cards[id];
-    if (!c) return;
-    if (!quiet) c.el.scrollIntoView({ block: "start" });
-    var target = c.opts.querySelector("input:checked") || (byId[id].q.kind === "text" && c.box) || c.opts.querySelector("input");
-    target.focus({ preventScroll: !quiet });
+  function focusRow(id, quiet) {
+    var p = parts[id], at = p.el.closest("article");
+    if (at.hidden || at.parentNode.parentNode.hidden) { chosen.length = 0; filters.redraw(); }
+    if (!quiet) at.scrollIntoView({ block: "start" });
+    (p.el.querySelector("input:checked") || (byId[id].q.kind === "text" && p.box) || p.el.querySelector("input,textarea")).focus({ preventScroll: true });
   }
 
-  /* ---- the page ---- */
-  function arrange(parent, nodes) {
-    Array.prototype.slice.call(parent.children).forEach(function (n) { if (nodes.indexOf(n) < 0) n.remove(); });
-    nodes.forEach(function (n, i) { if (parent.children[i] !== n) parent.insertBefore(n, parent.children[i] || null); });
-  }
-  function drawSteps(list, now) {
-    var left = 0, total = 0;
-    arrange($("steplist"), list.map(function (s, i) {
-      var li = $("steplist").querySelector('[data-step="' + CSS.escape(s.id) + '"]');
-      if (!li) {
-        li = h("li", { "data-step": s.id }, button("step", [h("b", {}, s.title), h("span", {})], function () { go(s.id); }));
-      }
-      var mine = s.id === LAST ? [] : inRound(s.id), n = mine.filter(open).length, b = li.firstChild, note = b.lastChild;
-      left += n; total += mine.length;
-      if (s.id === LAST) n = left;
-      var text = n ? t("left_n", { n: n }) : t("complete");
-      if (note.textContent !== text) fill(note, n ? [text] : [icon("check"), text]);
-      b.classList.toggle("done", !n);
-      if (i === now) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
-      return li;
-    }));
-    setText($("progress"), t("progress", { n: total - left, total: total }));
-    var bar = h("u"); bar.style.inlineSize = (now + 1) / list.length * 100 + "%";
-    var tick = $("mini").querySelector("u");
-    if (tick) { tick.style.inlineSize = bar.style.inlineSize; setText($("mini").firstChild, t("step_of", { n: now + 1, total: list.length }) + ": " + list[now].title); }
-    else fill($("mini"), [h("span", {}, t("step_of", { n: now + 1, total: list.length }) + ": " + list[now].title), icon("down"), h("i", {}, bar)]);
-  }
-  function drawJump(mine) {
-    var list = h("ul"), last = "*";
-    mine.forEach(function (row) {
-      if (row.i !== last && data.interfaces.length > 1) list.append(h("li", { "class": "grp" }, place(row)));
-      last = row.i;
-      var view = look(row);
-      list.append(h("li", {}, button(view[2] === "open" ? "open" : "", [icon(view[0]), h("bdi", {}, row.q.title), h("span", { "class": "sr" }, ", " + t(view[1]))],
-        function () { closeMap(); focusCard(row.id); })));
+  /* ---- filters: a part of the page, or only what is open or changed ---- */
+  var chosen = [], filters = null, passing = {};
+  function byStatus(row) { return chosen.indexOf("*left") >= 0 && open(row) || chosen.indexOf("*mine") >= 0 && mine(row); }
+  function filter() {
+    var some = chosen.some(function (c) { return c.charAt(0) === "*"; }), round = chosen.some(function (c) { return c.charAt(0) !== "*"; });
+    data.questions.forEach(function (q) {
+      passing[q.code] = (!round || chosen.indexOf(q.round) >= 0) && (!some || rows.some(function (r) { return r.q === q && asked(r) && byStatus(r); }));
     });
-    var had = $("jump").contains(document.activeElement);
-    if (!had) fill($("jump"), [h("h2", {}, t("jump")), list]);
+    return arrange();
   }
-  /* Called after every change: shows and hides questions without touching the one in use. */
-  function refresh() {
-    shown = UXQ.visible(data, st);
-    var list = steps(), now = at(list), step = list[now];
-    drawSteps(list, now);
-    if (step.id === LAST) return;
-    var mine = inRound(step.id), box = $("groups"), fresh = [], blocks = [];
-    mine.forEach(function (row) { if (!cards[row.id]) { cards[row.id] = card(row); fresh.push(row); } });
-    mine.forEach(function (row) {
-      var g = groups[row.i];
-      if (!g) {
-        g = groups[row.i] = h("section", { "class": "group" });
-        if (row.i !== "*" && data.interfaces.length > 1) g.append(h("h3", {}, h("bdi", {}, place(row))), h("p", { "class": "quiet" }, t("interface_note")));
-        g.append(h("div"));
-      }
-      if (blocks.indexOf(g) < 0) blocks.push(g);
+  function arrange() {
+    var n = 0, total = 0;
+    data.questions.forEach(function (q) {
+      var there = rows.some(function (r) { return r.q === q && asked(r); }), on = there && passing[q.code];
+      cards[q.code].hidden = !on;
+      total += there; n += on;
     });
-    arrange(box, blocks);
-    blocks.forEach(function (g) {
-      arrange(g.lastChild, mine.filter(function (r) { return groups[r.i] === g; }).map(function (r) { return cards[r.id].el; }));
-    });
-    rows.forEach(function (row) { if (cards[row.id] && mine.indexOf(row) < 0) delete cards[row.id]; });
-    mine.forEach(sync);
-    fresh.forEach(function (row) { cards[row.id].grow(); });
-    drawJump(mine);
-    var rest = rows.some(function (r) { return asked(r) && open(r) && !UXQ.outside(r.q, r.per.recommended); });
-    setText($("rest"), t(rest ? "accept_rest" : "to_summary"));
-    $("restnote").hidden = !rest;
-    if (box.dataset.ready && fresh.length) say(t("appeared", { name: fresh.map(named).join(", ") }));
-    box.dataset.ready = "1";
-    label(list, now);
-  }
-  function label(list, now) {
-    $("back").hidden = !now;
-    var last = now === list.length - 1, next = last ? null : list[now + 1];
-    fill($("next"), last ? [icon("copy"), t("copy")] : [next.id === LAST ? t("to_summary") : t("next"), icon("go")]);
-  }
-  function closeMap() { document.body.classList.remove("map"); $("mini").setAttribute("aria-expanded", "false"); }
-  function go(id, question) {
-    st.step = id; undo = null; save(); closeMap(); say(""); draw();
-    if (question) focusCard(question);
-    else { window.scrollTo(0, 0); $("head").focus({ preventScroll: true }); }
-  }
-  function change(row) {
-    if (row.q.ask === false && st.opened.indexOf(row.id) < 0) st.opened.push(row.id);
-    shown = UXQ.visible(data, st);
-    go(row.q.round, row.id);
-  }
-  function draw() {
-    shown = UXQ.visible(data, st);
-    var list = steps(), now = at(list), step = list[now];
-    st.step = step.id;
-    cards = Object.create(null); groups = Object.create(null);
-    fill($("main"), [h("header", {}, h("h2", { id: "head", tabindex: "-1" }, h("bdi", {}, step.title)), step.note ? h("p", { "class": "quiet" }, h("bdi", {}, step.note)) : null)]);
-    $("body").classList.toggle("wide", step.id === LAST);
-    $("jump").hidden = step.id === LAST;
-    if (step.id === LAST) { summary(); drawSteps(list, now); label(list, now); return; }
-    $("main").append(h("div", { id: "groups" }), h("div", { "class": "rest" },
-      h("button", { type: "button", "class": "btn", id: "rest", on: { click: function () {
-        st.a = UXQ.acceptRest(data, st).a; go(LAST);
-      } } }), h("p", { "class": "quiet", id: "restnote" }, t("accept_note"))));
-    refresh();
-  }
-
-  /* ---- summary ---- */
-  function link(row) {
-    return button("txt", [h("bdi", {}, named(row))], function () { change(row); });
-  }
-  function summary() {
-    var main = $("main"), all = rows.filter(function (r) { return shown[r.id]; }), missing = all.filter(open), found = UXQ.conflicts(data, st);
-    ["conflict", "warn"].forEach(function (level) {
-      var mine = found.filter(function (f) { return f.level === level; });
-      if (mine.length) main.append(h("section", { "class": "panel" }, h("h3", {}, icon("open"), t(level + "_title")),
-        mine.map(function (f) {
-          var ul = h("ul", {}, h("li", { "class": "full" }, h("bdi", {}, f.text)));
-          f.ids.forEach(function (id) { ul.append(h("li", {}, link(byId[id]))); });
-          return ul;
-        }).reduce(function (f, x) { f.append(x); return f; }, document.createDocumentFragment())));
-    });
-    if (missing.length) {
-      var ul = h("ul");
-      missing.forEach(function (row) { ul.append(h("li", {}, link(row))); });
-      main.append(h("section", { "class": "panel" }, h("h3", {}, icon("open"), t("missing_title", { n: missing.length })), h("p", {}, t("missing_note")), ul));
-    } else if (!found.length) main.append(h("section", { "class": "panel good" }, h("h3", {}, icon("check"), t("ready"))));
-    data.rounds.forEach(function (round) {
-      var mine = all.filter(function (r) { return r.q.round === round.id; });
-      if (!mine.length) return;
-      var ul = h("ul");
-      mine.forEach(function (row) {
-        var a = ans(row), view = look(row), e = st.a[row.id];
-        var text = a.mark === "~" ? e.t.trim() : a.keys.length ? UXQ.labels(data, row.q, a.keys)
-          : kept(row) ? row.per.current.text || UXQ.labels(data, row.q, row.per.current.options || []) : "";
-        ul.append(h("li", { "class": "row" },
-          h("span", {}, h("bdi", {}, named(row)), h("span", { "class": "code" }, row.q.code)),
-          h("div", { "class": "ans" }, text ? h("b", {}, h("bdi", { "class": a.mark === "~" ? "words" : null }, text)) : null,
-            h("span", { "class": "state " + (view[2] === "open" ? "open" : "") }, icon(view[0]), h("span", {}, t(a.mark === "+" && !kept(row) ? "by_proposal_short" : view[1]),
-              a.mark === "!" && row.per.evidence ? ": " : "", a.mark === "!" && row.per.evidence ? h("bdi", {}, row.per.evidence) : null))),
-          button("txt", [t("change")], function () { change(row); }, t("change") + ": " + named(row))));
+    data.rounds.forEach(function (r) {
+      var box = $("r-" + r.id);
+      if (!box) return;
+      var live = Array.prototype.slice.call(box.querySelectorAll("article:not([hidden])")), side = 0;
+      box.hidden = !live.length;
+      /* Two beside each other. One that is left alone takes the whole line, so no side stays empty. */
+      live.forEach(function (one, i) {
+        var full = one.hasAttribute("data-full"), next = live[i + 1];
+        if (!full) side = side % 2 + 1;
+        one.toggleAttribute("data-wide", full || side === 1 && (!next || next.hasAttribute("data-full")));
+        if (one.hasAttribute("data-wide")) side = 0;
       });
-      main.append(h("section", { "class": "sum" }, h("h3", {}, h("bdi", {}, round.title)), ul));
     });
-    main.append(h("div", { "class": "tools" }, button("btn", [t("reset")], resetAll)),
-      h("section", { "class": "out" }, h("label", { "class": "boxlab", "for": "out" }, t("copy_text")), h("p", { "class": "quiet" }, t("copy_note")),
-        h("textarea", { id: "out", readonly: true, spellcheck: "false" })));
+    $("none").hidden = n > 0;
+    return [n, total];
+  }
+  function count(id, n) {
+    var chip = filters.querySelector('[data-id="' + id + '"]');
+    if (chip) { setText(chip.querySelector("small"), String(n)); chip.hidden = !n && chosen.indexOf(id) < 0; }
+  }
+
+  /* ---- the end of the page: only what needs a look, and the text ---- */
+  function links(ids) {
+    return el("ul", {}, ids.map(function (id) { return el("li", {}, [button("qz-t", named(byId[id]), function () { show(byId[id]); })]); }));
+  }
+  function show(row) {
+    if (!asked(row)) { st.opened.push(row.id); save(); refresh(); }
+    focusRow(row.id);
+  }
+  function finish(missing) {
+    var found = UXQ.conflicts(data, st), out = [];
+    ["conflict", "warn"].forEach(function (level) {
+      found.filter(function (f) { return f.level === level; }).forEach(function (f) {
+        out.push(el("div", { "class": "qz-problem", "data-l": level }, [el("h3", { text: t(level + "_title") }), words(f.text, "p"), links(f.ids)]));
+      });
+    });
+    if (missing.length) out.push(el("div", { "class": "qz-problem" }, [el("h3", { text: t("missing_title", { n: missing.length }) }), el("p", { text: t("missing_note") }), links(missing.map(function (r) { return r.id; }))]));
+    if (!out.length) out.push(el("div", { "class": "qz-problem", "data-l": "good" }, [el("p", { text: t("ready") })]));
+    $("problems").replaceChildren.apply($("problems"), out);
     $("out").value = UXQ.serialize(data, st);
   }
+  function detected() {
+    var list = rows.filter(function (r) { return shown[r.id] && !asked(r); });
+    $("found").hidden = !list.length;
+    $("foundrows").replaceChildren.apply($("foundrows"), list.map(function (row) {
+      return el("tr", {}, [el("th", { scope: "row" }, [words(named(row))]), el("td", {}, [words(UXQ.labels(data, row.q, ans(row).keys), "b")]),
+        el("td", {}, [el("code", { "class": "uix-code", text: row.per.evidence })]), el("td", {}, [button("qz-t", t("change"), function () { show(row); }, t("change") + ": " + named(row))])]);
+    }));
+  }
+
+  /* Called after every change: shows and hides questions without touching the one in use. */
+  var before = null;
+  function refresh(quiet) {
+    shown = UXQ.visible(data, st);
+    var live = rows.filter(asked), missing = live.filter(open), own = rows.filter(function (r) { return shown[r.id] && mine(r); });
+    rows.forEach(sync);
+    arrange();
+    detected();
+    finish(missing);
+    count("*left", missing.length);
+    count("*mine", own.length);
+    [live.length, own.length, missing.length].forEach(function (n, i) { setText($("head").querySelectorAll(".uix-head-n b")[i], String(n)); });
+    standing = missing.length ? t("missing_title", { n: missing.length }) : t("ready");
+    if (!quiet) say("");
+    if (before) {
+      var fresh = live.filter(function (r) { return before.indexOf(r.id) < 0; });
+      if (fresh.length) say(t("appeared", { name: fresh.map(named).join(", ") }));
+    }
+    before = live.map(function (r) { return r.id; });
+  }
+  function changed(quiet) { save(); refresh(quiet); if (!storeOk) say(t("storage_off")); }
   function resetAll() {
-    undo = { a: st.a, opened: st.opened };
-    st.a = {}; st.opened = []; save(); draw();
-    var b = button("txt", [t("undo")], function () {
-      if (undo) { st.a = undo.a; st.opened = undo.opened; undo = null; }
-      save(); draw(); say(t("undone")); $("head").focus({ preventScroll: true });
-    });
+    var undo = { a: st.a, opened: st.opened };
+    st.a = {}; st.opened = []; before = null; changed();
+    var b = button("qz-t", t("undo"), function () { st.a = undo.a; st.opened = undo.opened; before = null; changed(); say(t("undone")); });
     say(t("reset_done"), b);
     b.focus();
   }
+
+  /* ---- copy ---- */
   var flash = 0;
   function done() {
-    say(t("copied"));
-    fill($("next"), [icon("check"), t("copied_short")]);
+    say(t("copied")); setText($("copy"), t("copied_short"));
     clearTimeout(flash);
-    flash = setTimeout(function () { var l = steps(); label(l, at(l)); }, 2500);
+    flash = setTimeout(function () { setText($("copy"), t("copy")); }, 2500);
   }
   function byHand() {
     var box = $("out"), ok = false;
-    if (!box) return;
     box.focus(); box.setSelectionRange(0, box.value.length);
     try { ok = document.execCommand("copy"); } catch (e) { /* the text stays selected */ }
-    if (ok) { done(); $("next").focus(); } else { box.scrollIntoView({ block: "center" }); say(t("copy_failed")); }
+    if (ok) { done(); $("copy").focus(); } else { box.scrollIntoView({ block: "center" }); say(t("copy_failed")); }
   }
-  function copy() {
-    try { navigator.clipboard.writeText($("out").value).then(done, byHand); } catch (e) { byHand(); }
-  }
+  function copy() { try { navigator.clipboard.writeText($("out").value).then(done, byHand); } catch (e) { byHand(); } }
 
-  /* ---- theme: the system one, until the user picks another ---- */
-  var css = $("uxq-tokens").textContent, own = [], m, find = /:root\[data-theme=["']?([\w-]+)["']?\]/g;
-  while ((m = find.exec(css))) if (own.indexOf(m[1]) < 0) own.push(m[1]);
-  var themes = own.length ? (/prefers-color-scheme/.test(css) ? ["system"] : []).concat(own) : ["system", "light", "dark"];
-  var theme = read(THEME_KEY);
-  if (themes.indexOf(theme) < 0) theme = themes[0];
-  function setTheme() {
-    if (theme === "system") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", theme);
-    var name = data.ui && data.ui["theme_" + theme] || theme, text = t("theme", { name: name });
-    fill($("theme"), [icon("theme"), h("span", { "class": "tx" }, text)]);
+  /* ---- the page ---- */
+  var shared = {}, theme;
+  try { shared = JSON.parse(read(BOARDS_KEY)) || {}; } catch (e) { shared = {}; }
+  theme = shared.theme;
+  if (["light", "dark"].indexOf(theme) < 0) theme = window.matchMedia && matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light";
+  function themes() {
+    var seg = el("div", { "class": "seg" }, ["light", "dark"].map(function (name) {
+      return button("", t("theme_" + name), function () { theme = shared.theme = name; write(BOARDS_KEY, JSON.stringify(shared)); paint(); });
+    }));
+    function paint() {
+      root.setAttribute("data-ui", theme);
+      Array.prototype.forEach.call(seg.children, function (b, i) { b.setAttribute("aria-pressed", String(["light", "dark"][i] === theme)); });
+    }
+    paint();
+    return el("div", { "class": "grp uix-look", role: "group", "aria-label": t("theme") }, [el("span", { text: t("theme") }), seg]);
   }
-
-  /* ---- start ---- */
-  root.lang = data.lang; root.dir = data.dir;
-  document.title = data.title;
-  fill($("title"), [h("bdi", {}, data.title)]);
-  $("steps").setAttribute("aria-label", t("steps"));
-  $("jump").setAttribute("aria-label", t("jump"));
-  fill($("off"), [icon("open"), t("storage_off")]);
-  fill($("back"), [icon("back"), t("back")]);
-  $("theme").hidden = themes.length < 2;
-  $("theme").addEventListener("click", function () {
-    theme = themes[(themes.indexOf(theme) + 1) % themes.length]; setTheme(); write(THEME_KEY, theme);
-  });
-  $("mini").addEventListener("click", function () {
-    var on = document.body.classList.toggle("map");
-    $("mini").setAttribute("aria-expanded", String(on));
-  });
-  $("back").addEventListener("click", function () { var l = steps(); go(l[Math.max(at(l) - 1, 0)].id); });
-  $("next").addEventListener("click", function () {
-    var l = steps(), n = at(l);
-    if (n === l.length - 1) copy(); else go(l[n + 1].id);
-  });
-  setTheme();
-  draw();
+  function page() {
+    root.lang = data.lang; root.dir = data.dir;
+    document.title = data.title;
+    $("top").replaceChildren(look.lead({ wide: data.wide || "", title: data.title.split(" · ")[0], mark: null, back: data.home ? [data.home, t("home")] : null, gear: themes() }));
+    var used = data.rounds.filter(function (r) { return data.questions.some(function (q) { return q.round === r.id; }); });
+    $("main").replaceChildren.apply($("main"), [
+      el("div", { id: "head" }, [look.head({ part: "start", title: data.title, line: t(rows.filter(open).length * 2 > rows.length ? "lead_open" : "lead"), figures: [[0, t("f_questions")], [0, t("f_changed")], [0, t("f_left")]] })])
+    ].concat(used.map(function (r) {
+      return el("section", { id: "r-" + r.id }, [el("header", {}, [words(r.title, "h2"), r.note ? words(r.note, "p") : null]),
+        el("div", { "class": "qz-grid" }, data.questions.filter(function (q) { return q.round === r.id; }).map(function (q) { return (cards[q.code] = card(q)); }))]);
+    }), [
+      el("p", { "class": "uix-none", id: "none", hidden: true, text: t("nothing") }),
+      el("section", { id: "found" }, [el("header", {}, [el("h2", { text: t("detected") }), el("p", { text: t("detected_note") })]),
+        el("div", { "class": "uix-table" }, [el("table", {}, [el("tbody", { id: "foundrows" })])])]),
+      el("section", { "class": "qz-out" }, [el("header", {}, [el("h2", { text: t("finish") })]), el("div", { id: "problems" }),
+        el("label", { "for": "out" }, [el("b", { text: t("copy_text") })]), el("p", { "class": "uix-quiet", text: t("copy_note") }),
+        el("textarea", { id: "out", readonly: true, spellcheck: "false" }), button("qz-t", t("reset"), resetAll)])
+    ]));
+    filters = look.chips(used.map(function (r) { return { id: r.id, label: r.title }; }).concat({ id: "*mine", label: t("only_changed"), n: 0 }, { id: "*left", label: t("only_left"), n: 0 }),
+      { all: t("all"), clear: t("clear"), name: t("filters"), count: function (n, all) { return t("shown", { n: n, total: all }); } }, chosen,
+      function () { shown = UXQ.visible(data, st); var now = filter(); window.scrollTo(0, 0); return now; });
+    $("ctl").replaceChildren(filters);
+    $("foot").replaceChildren(el("p", {}, [el("i", { "class": "uix-mapmark", "aria-hidden": "true" }), t("powered") + " ", el("a", { href: "https://uixmap.com/", target: "_blank", rel: "noopener", dir: "ltr", text: "UIX-Map" })]));
+    setText($("copy"), t("copy"));
+    $("copy").addEventListener("click", copy);
+  }
+  /* The bar stays in sight only where it leaves enough room for the questions. */
+  function stick() {
+    var high = $("wb").getBoundingClientRect().height, on = window.innerWidth > 1000 && high < window.innerHeight * 0.26;
+    $("wb").toggleAttribute("data-stick", on);
+    root.style.setProperty("--_bar", (on ? Math.round(high) : 0) + "px");
+  }
+  page();
   save();
+  refresh();
+  look.layAll(document);
+  stick();
+  window.addEventListener("resize", stick);
+  if (!storeOk) say(t("storage_off"));
 })();
 </script>
 </body>

@@ -1,0 +1,24 @@
+.c-pagination{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.c-pagination-list{display:none;flex-wrap:wrap;margin:0;padding:0;list-style:none}
+.c-pagination-now{margin:0;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.c-pagination-page{display:inline-grid;place-items:center;min-inline-size:var(--size-touch-min);min-block-size:var(--size-touch-min);padding-inline:var(--space-2);border:var(--border-thin) solid transparent;border-radius:var(--radius-md);color:var(--link-text)}
+.c-pagination-gap{display:grid;place-items:center;min-inline-size:var(--space-6);min-block-size:var(--size-touch-min);color:var(--text-muted)}
+.c-pagination-before,.c-pagination-after{display:grid}
+.c-pagination-before{transform:scaleX(-1)}
+[dir="rtl"] .c-pagination-before{transform:none}
+[dir="rtl"] .c-pagination-after{transform:scaleX(-1)}
+.c-pagination-page[aria-current="page"]{background-color:var(--action-bg);color:var(--action-text);font-weight:var(--type-weight-bold)}
+.c-pagination-page:hover,.c-pagination-page.is-hover{border-color:var(--action-bg)}
+.c-pagination-page:active,.c-pagination-page.is-pressed{outline:var(--border-thin) solid currentcolor;outline-offset:calc(var(--space-1) * -1)}
+.c-pagination-page:focus-visible,.c-pagination-page.is-focus{outline:var(--border-thick) solid var(--focus-ring);outline-offset:var(--border-thick)}
+.c-pagination-page:disabled{background-color:transparent;border:var(--border-thin) dashed var(--border-main);color:var(--text-muted);text-decoration:none;outline:none;cursor:not-allowed}
+.c-pagination.is-loading .c-pagination-page{cursor:progress}
+:root[data-touch="false"] :is(.c-pagination-page,.c-pagination-gap){min-inline-size:var(--space-8);min-block-size:var(--space-8)}
+@media (min-width:640px){
+.c-pagination:not(.c-pagination-short){justify-content:flex-start}
+.c-pagination:not(.c-pagination-short) .c-pagination-list{display:flex}
+.c-pagination:not(.c-pagination-short) .c-pagination-now{order:1}
+}
+@media (prefers-reduced-motion:no-preference){
+:root:not([data-motion="reduce"]) .c-pagination-page{transition:border-color var(--motion-duration-fast) var(--motion-easing-out)}
+}

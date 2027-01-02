@@ -1,0 +1,26 @@
+{
+ "v": 1,
+ "id": "hall/20-pharmacy",
+ "step": 20,
+ "title": "شاشة الصيدلية",
+ "titles": {
+  "en": "Pharmacy screen"
+ },
+ "profile": {
+  "part": [],
+  "job": [],
+  "stakes": [],
+  "shape": [],
+  "volume": []
+ },
+ "screens": [],
+ "components": [],
+ "rules": [],
+ "motion": [],
+ "elements": [],
+ "summary": [
+  "يا دواء صار جاهز، ومن يا شباك ينأخذ."
+ ],
+ "log": [],
+ "seen": null
+}

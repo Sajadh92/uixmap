@@ -59,7 +59,7 @@ class Dashboard(unittest.TestCase):
     def test_every_board_builds(self):
         code, out, err = self.built
         self.assertEqual(code, 0, out + err)
-        made = sorted(n for n in os.listdir(self.project.path("dist")) if n.endswith(".html"))
+        made = sorted(n for n in os.listdir(self.project.path("dist")) if n.endswith(".html") and not n.startswith("start--"))
         self.assertEqual(made, sorted(os.path.basename(self.page(self.project, b["id"])) for b in self.boards))
         self.assertEqual(len(made), 12)
         for board in self.boards:
@@ -95,11 +95,13 @@ class Dashboard(unittest.TestCase):
         def propose(data):
             next(b for b in data["boards"] if b["id"] == "panel/06-components")["status"] = "proposed"
         h.edit_json(project.path("boards.json"), propose)
-        self.assertEqual(self.gate(folder)[0], 0, "the redesigned parts may be proposed")
+        written = lambda found: {f["check"] for f in found if f["level"] == "error"}
+        self.assertEqual(written(self.gate(folder)[1]), {"B16", "B17"}, "the redesigned parts wait only for the text and the list of parts")
         p.ship_again(project, "button")
         code, found = self.gate(folder)
         self.assertEqual(code, 1)
-        self.assertEqual({(f["check"], f["path"].split("/")[-2]) for f in found if f["level"] == "error"}, {("B10", "button")})
+        self.assertEqual({(f["check"], f["path"].split("/")[-2]) for f in found if f["level"] == "error" and f["check"] not in ("B16", "B17")},
+                         {("B10", "button")})
 
     def test_a_shipped_starter_warns_while_boards_are_in_work(self):
         project, folder = self.copy()

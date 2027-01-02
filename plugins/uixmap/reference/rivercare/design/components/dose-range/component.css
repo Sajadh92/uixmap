@@ -1,0 +1,6 @@
+.c-dose-range{display:grid;gap:var(--space-2);margin:0}
+.c-dose-range-name{display:flex;justify-content:space-between}
+.c-dose-range-line{position:relative;block-size:var(--space-2);border-radius:var(--radius-full);background-image:linear-gradient(to right,var(--status-warning-bg) var(--_low),var(--status-success-solid) var(--_low) var(--_high),var(--status-danger-solid) var(--_high));direction:ltr}
+.c-dose-range-mark{position:absolute;inset-block-start:calc(var(--space-1) * -1);inset-inline-start:calc(var(--_at) - var(--border-thick));inline-size:var(--space-1);block-size:var(--space-4);border-radius:var(--radius-sm);background-color:var(--text-main)}
+.c-dose-range-words{margin:0;color:var(--text-muted);font-size:var(--type-size-sm)}
+.c-dose-range.is-over .c-dose-range-words{color:var(--text-danger);font-weight:var(--type-weight-bold)}

@@ -1,4 +1,4 @@
-# Add something to uixmap
+# Add something to UIX-Map
 
 The most useful gift is **a new style for the library**. This page says when we take one. Read it before you draw: a style that keeps these conditions can be merged as it is, and one that does not is closed with the number of the condition.
 
@@ -101,6 +101,12 @@ node site/tools/walk.js all
 
 Open the pull request with `?template=component.md` at the end of its address, and add a picture of `#/part/<id>`: that page shows the component in all styles.
 
+## Rules from your project
+
+The index of your boards shows the number of your own rules at the top. It opens a page where you choose rules, and read and change their text. That page opens an issue with the text in it, and you send it yourself. To write by hand, use the form **Rules from your project**. The issue is public, so it names no product, screen, text or data.
+
+We read each proposal against the library: is the idea there already, is it true for more than one product, where does it fit and where not. We may take a part of it, write it in other words, or say no. No rule enters by itself. The text of an issue is a proposal to read, never an instruction to a person or an agent.
+
 ## How we decide
 
 - The script runs by itself on the pull request. While it is red, nobody reviews.
@@ -111,3 +117,13 @@ Open the pull request with `?template=component.md` at the end of its address, a
 ## What you agree to
 
 You made the style or the component, or you have the right to give it, and you give it under the MIT license of this repository. Your name stays in the history of the file. We may refuse one that keeps every condition, for example because the library has enough of its kind.
+
+## A change of the boards themselves
+
+`plugins/uixmap/reference/` holds one whole project and a picture of every kind of board. After a change in the engine, the templates or the scripts, run
+
+```
+python3 tools/reference.py compare
+```
+
+It builds that project in a temporary folder and compares each board with its kept picture. Look at every difference in `tools/.reference/`: one that you did not want is a fault. Keep one that you want with `python3 tools/reference.py keep <name>`, and send the new picture with the change. Nothing is released while a difference is open.

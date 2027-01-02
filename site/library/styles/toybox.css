@@ -96,7 +96,7 @@
 :is(.cho-card,.cho-plan,.cd-choose>.card,.dl-branch,.shp-opt,.ppl-poll label)>.radio::before{display:none}:is(.cho-card,.cho-plan,.shp-opt) .check::before{background:var(--pi)}
 /* beads in a groove: slider and meter */
 .range,.rng-two,.src-two{block-size:38px}
-.range{--bead:radial-gradient(circle at 50% 38%,var(--gloss) 0 18%,transparent 20%) 0 50%/16px 16px,radial-gradient(circle,var(--accent) 0 6.5px,transparent 7px) 0 50%/16px 16px}
+.range{--bead:radial-gradient(circle at 50% 38%,var(--gloss) 0 18%,transparent 20%) 0 50%/16px 16px round,radial-gradient(circle,var(--accent) 0 6.5px,transparent 7px) 0 50%/16px 16px round}
 .range::-webkit-slider-runnable-track{block-size:20px;border:2px solid var(--cut);background:linear-gradient(to right,transparent var(--v),var(--floor) 0),var(--bead),var(--floor);box-shadow:var(--in)}
 .range:dir(rtl)::-webkit-slider-runnable-track{background:linear-gradient(to left,transparent var(--v),var(--floor) 0),var(--bead),var(--floor)}
 .range::-moz-range-track{block-size:16px;border:2px solid var(--cut);background:var(--floor)}.range::-moz-range-progress{block-size:16px;background:var(--bead)}
@@ -104,7 +104,7 @@
 .range::-moz-range-thumb{inline-size:28px;block-size:28px;border:2px solid var(--gap);background:var(--second)}
 .range:active::-webkit-slider-thumb{box-shadow:inset 0 -5px 0 rgb(0 0 0/.24),0 0 0 3px var(--gap)}
 .rng-two::before,.rng-band,.src-track{inset-block-start:9px;block-size:20px}.rng-two::before,.src-track{border:2px solid var(--cut);background:var(--floor);box-shadow:var(--in)}
-.rng-band,.src-track>i{background:radial-gradient(circle at 50% 38%,var(--gloss) 0 18%,transparent 20%) 0 50%/16px 16px,radial-gradient(circle,var(--accent) 0 6.5px,transparent 7px) 0 50%/16px 16px}.src-track>i{border-radius:0}
+.rng-band,.src-track>i{background:radial-gradient(circle at 50% 38%,var(--gloss) 0 18%,transparent 20%) 0 50%/16px 16px round,radial-gradient(circle,var(--accent) 0 6.5px,transparent 7px) 0 50%/16px 16px round}.src-track>i{border-radius:0}
 .meter{block-size:18px;border:2px solid var(--cut);background:var(--floor);box-shadow:var(--in)}.meter>i{border-radius:0;background:radial-gradient(circle at 50% 36%,var(--gloss) 0 2px,transparent 2.5px) 0/14px 14px round,radial-gradient(circle,var(--c,var(--accent)) 0 6px,transparent 6.5px) 0/14px 14px round!important}
 .up-files .is-bad .meter,.is-over .meter{--c:var(--bad)}
 
@@ -130,7 +130,7 @@
 .cha :is(rect,path):is(.c-1,.c-1b,.c-2,.c-3,.c-4):not(.cha-ring *,.cha-gauge *,[fill=none]){stroke:var(--gap);stroke-width:1.6}
 /* boards */
 .card{border-color:var(--line)}
-.card:not(.card .card,.cho-card,.cho-plan,.cd-choose>.card,.dl-branch,.shp-opt,.ls-order .card,.ls-org .card),.dlg{border-block-end:26px solid transparent;background-image:var(--row);background-repeat:no-repeat;background-origin:border-box;background-size:88px 22px;background-position:var(--he) calc(100% - 3px)}.cd-price{min-inline-size:max-content}.is-link:hover{transform:translateY(-3px)}.is-link:active{transform:translateY(3px)}
+.card:not(.card .card,.cho-card,.cho-plan,.cd-choose>.card,.dl-branch,.shp-opt,.ls-order .card,.ls-org .card,.tb-box,.mdl-plantrow,:has(>.tb,>.sk)),.dlg{border-block-end:26px solid transparent;background-image:var(--row);background-repeat:no-repeat;background-origin:border-box;background-size:88px 22px;background-position:var(--he) calc(100% - 3px)}.cd-price{min-inline-size:max-content}.is-link:hover{transform:translateY(-3px)}.is-link:active{transform:translateY(3px)}
 .pop:not(.mnu-flat){border:2px solid var(--line-strong)}.dlg{border-color:var(--line-strong);border-style:solid;border-width:2px 2px 26px;border-block-end-color:transparent}
 .dlg{padding-block-start:48px;background-color:var(--raised);background-image:var(--finger),var(--row);background-size:76px 22px,88px 22px;background-position:50% 13px,var(--he) calc(100% - 3px)}
 
@@ -156,7 +156,7 @@
 
 /* tables: rows of drilled holes */
 .tb thead th,.mnu-table th,.cha-table thead th{background:var(--sunken);border-block-end:2px solid var(--cut)}
-.tb:not(.tb-week,.tb-heat,.tb-menu,.tb-fold .tb) tbody tr+tr>:is(th,td){border-block-start:0;background-image:radial-gradient(circle,var(--cut) 0 1.4px,transparent 1.8px);background-size:12px 5px;background-repeat:repeat-x}
+.tb:not(.tb-week,.tb-heat,.tb-menu,.tb-fold .tb) tbody tr+tr>:is(th,td){border-block-start:0;background-image:radial-gradient(circle,var(--cut) 0 1.4px,transparent 1.8px);background-size:12px 5px;background-repeat:round no-repeat}
 
 tr:has(.tb-tick :checked)>*{--ink:var(--accent-ink);--ink-2:var(--accent-ink);color:var(--accent-ink);background:var(--accent)!important;box-shadow:inset 0 3px 0 var(--gap),inset 0 5px 0 var(--gloss),inset 0 -4px 0 var(--blue-d)}
 /* the calendar is the sorter itself */
@@ -202,4 +202,9 @@ tr:has(.tb-tick :checked)>*{--ink:var(--accent-ink);--ink-2:var(--accent-ink);co
 [data-style=toybox]{--sb:18px;--sb-bed:var(--sunken);--sb-ink:var(--accent);--sb-hot:var(--second);--sb-gap:1px;--sb-r:0px;--sb-tex:radial-gradient(circle,transparent 6.5px,var(--sunken) 7px) 50% 0/16px 16px}
 [data-style=toybox][data-mode=dark] :is(.cd-like,[data-heart][aria-pressed=true]){color:#8f1d18}
 [data-style=toybox] :is(.cho-size:has(:disabled),.shp-size.is-out>span:first-of-type){border-style:dashed;border-color:var(--line-strong);background:linear-gradient(to top right,transparent 48%,var(--line-strong) 48.5% 51.5%,transparent 52%),var(--sunken);box-shadow:none;color:var(--ink-2)}
+/* The idea, carried through to the parts where it was missing or cut. */
+/* a triangle says take care and a star says new, so rows that only name a place use the round and the square */
+[data-style=toybox] :is(li,.item):nth-child(4n+3) :is(.mnu-ico,.ls-sign){--p:var(--p1);--pi:#fff;--py:0px}[data-style=toybox] :is(li,.item):nth-child(4n) :is(.mnu-ico,.ls-sign){--p:var(--p2);--pi:#fff;--py:0px}
+[data-style=toybox][data-style=toybox][data-style=toybox] :is(.nav-side,.nav-drawer,.lay-side,.mnu-pop) .item:nth-child(4n+3){--p:var(--p1);--h:var(--h1);--pc:var(--blue);--pd:var(--blue-d);--pi:#fff;--py:0px}[data-style=toybox][data-style=toybox][data-style=toybox] :is(.nav-side,.nav-drawer,.lay-side,.mnu-pop) .item:nth-child(4n){--p:var(--p2);--h:var(--h2);--pc:var(--go);--pd:var(--go-d);--pi:#fff;--py:0px}
+[data-style=toybox] .dl-sheet>.dl-grip{display:none}
 }

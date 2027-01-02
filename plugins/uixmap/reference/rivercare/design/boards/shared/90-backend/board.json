@@ -1,0 +1,33 @@
+{
+ "v": 1,
+ "id": "shared/90-backend",
+ "step": 90,
+ "title": "ربط السيرفر",
+ "titles": {
+  "en": "Backend"
+ },
+ "profile": {
+  "part": [],
+  "job": [],
+  "stakes": [],
+  "shape": [],
+  "volume": []
+ },
+ "screens": [],
+ "components": [],
+ "rules": [],
+ "motion": [],
+ "elements": [],
+ "summary": [
+  "شنو يخدم كل جزء بالشاشات، وشنو بعده ناقص.",
+  "جزئين ناقصين: حالة الإرسال الجزئي، وأطول انتظار لكل مستوى."
+ ],
+ "log": [
+  {
+   "version": 1,
+   "date": "2027-01-01",
+   "text": "أول نسخة."
+  }
+ ],
+ "seen": null
+}

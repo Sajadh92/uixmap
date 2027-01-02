@@ -144,7 +144,7 @@
 [data-style=pro] .dl-stars svg{stroke-width:1.2}
 
 /* signs and answers */
-[data-style=pro] .badge{gap:4px;padding:0 7px;border-radius:3px;line-height:20px;box-shadow:inset calc(3px*var(--d)) 0 0 currentColor;padding-inline-start:9px}[data-style=pro] .badge--main{background:var(--chosen);color:var(--chosen-ink);box-shadow:var(--sp)}[data-style=pro] .badge--second{box-shadow:none;padding-inline-start:7px}
+[data-style=pro] .badge{gap:4px;padding:0 7px;border-radius:3px;line-height:20px;box-shadow:inset calc(3px*var(--d)) 0 0 currentColor;padding-inline-start:9px}[data-style=pro] .badge--main{background:var(--chosen);color:var(--chosen-ink);box-shadow:none;padding-inline-start:7px}[data-style=pro] .badge--second{box-shadow:none;padding-inline-start:7px}
 [data-style=pro] .badge:not(.badge--ok,.badge--warn,.badge--bad,.badge--info,.badge--main){box-shadow:none;padding-inline-start:7px}
 [data-style=pro] .note{gap:12px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--c) 30%,var(--surface));border-radius:6px;background:var(--surface);overflow:clip}
 [data-style=pro] .note>.ico:first-child{align-self:stretch;place-items:start center;inline-size:36px;block-size:auto;margin:-10px 0;margin-inline-start:-12px;padding:12px 9px;background:var(--c);color:var(--surface)}[data-style=pro] .note>.ico:first-child svg{block-size:18px}
@@ -188,4 +188,6 @@
 [data-style=pro]{--sb:12px;--sb-hot:var(--accent);--sb-r:5px}
 [data-style=pro]::-webkit-scrollbar-track:vertical,[data-style=pro] ::-webkit-scrollbar-track:vertical{border-inline-start:1px solid var(--line)}[data-style=pro]::-webkit-scrollbar-track:horizontal,[data-style=pro] ::-webkit-scrollbar-track:horizontal{border-block-start:1px solid var(--line)}
 [data-style=pro] .med-player .btn[aria-pressed=true]:not([data-play]){background:var(--screen-ink);color:var(--screen)}
+/* The idea, carried through to the parts where it was missing or cut. */
+[data-style=pro] .nav-bottom>[aria-current] .nav-pill{border-start-start-radius:1px;border-end-start-radius:1px}
 }

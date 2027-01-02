@@ -47,8 +47,11 @@ def make_dashboard(tmp, overlay=True):
     contract = h.uixlib.read_json(os.path.join(h.PLUGIN, "data", "base-boards.json"))
     bases = {row["base"] for row in contract["boards"] + contract["templates"]}
     for board in h.uixlib.read_json(os.path.join(FIXTURE, "boards.json"))["boards"]:
+        if board["kind"] == "index":           # there from the start
+            h.edit_json(project.path("boards.json"), lambda data: data["boards"].__setitem__(0, board))
+            continue
         args = ["--needs", ",".join(board["needs"])] if board["needs"] else []
-        ok("scaffold", "board", "--id", board["id"], "--title", board["title"], "--kind", board["kind"], "--project", tmp, *args)
+        ok("scaffold", "board", "--id", board["id"], "--title", board["title"], "--kind", board["kind"], "--purpose", board.get("purpose") or "P", "--project", tmp, *args)
         # The command only prints the entry of boards.json. Here the finished entry of the fixture is written.
         h.edit_json(project.path("boards.json"), lambda data: data["boards"].append(board))
         base = base_of(board["id"], bases)

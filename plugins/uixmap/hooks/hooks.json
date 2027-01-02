@@ -1,9 +1,21 @@
 {
-  "description": "uixmap: mark changed boards, build and check before the agent stops.",
+  "description": "UIX-Map: keep the owner's replies for approvals, mark changed boards, build and check before the agent stops.",
   "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "timeout": 10,
+            "command": "command -v python3 >/dev/null 2>&1 && exec python3 -I \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\" prompt; command -v python >/dev/null 2>&1 && exec python -I \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.py\" prompt; exit 0"
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
-        "matcher": "Write|Edit|NotebookEdit|Bash",
+        "matcher": "Write|Edit|NotebookEdit|Bash|AskUserQuestion",
         "hooks": [
           {
             "type": "command",
@@ -16,7 +28,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Write|Edit|NotebookEdit|Bash",
+        "matcher": "Write|Edit|NotebookEdit|Bash|AskUserQuestion",
         "hooks": [
           {
             "type": "command",
@@ -41,7 +53,7 @@
     ],
     "SubagentStop": [
       {
-        "matcher": "uixmap-designer$",
+        "matcher": "uixmap-(designer|stylist)$",
         "hooks": [
           {
             "type": "command",

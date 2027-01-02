@@ -19,7 +19,7 @@ class Apply(ProjectCase):
         self.data = self.main_board()
 
     def test_sources_and_open_questions(self):
-        config = self.apply(self.data, {"A4@merchant": "=simple", "B2": "~ لون هادئ", "E1": "=auto", "E3": "?"})
+        config = self.apply(self.data, {"A4@merchant": "=simple", "B2": "~ لون هادئ", "E3": "?"})
         project, merchant = config["answers"]["project"], config["answers"]["interfaces"]["merchant"]
         self.assertEqual((merchant["style"]["value"], merchant["style"]["source"]), ("medium", "auto"))
         self.assertEqual((merchant["density"]["value"], merchant["density"]["source"]), ("simple", "user"))
@@ -27,10 +27,11 @@ class Apply(ProjectCase):
         self.assertIn("ar.json:1", project["languages"]["evidence"])
         self.assertEqual((project["design_system"]["value"], project["design_system"]["source"]), ("own", "auto"))
         self.assertEqual(project["logo"]["detail"], {"path": "public/logo.svg"})
+        self.assertEqual((project["abofles"]["value"], project["styles"]["value"]), ("skip", ["clean"]))
         for key in ("colour", "rules_review", "better_design"):
             self.assertNotIn(key, project, "nothing is written silently")
         self.assertEqual(config["answers"]["pending"], [{"q": "B2", "text": "لون هادئ"}])
-        self.assertLessEqual({"B2", "E3", "F1", "F2"}, set(config["answers"]["unanswered"]))
+        self.assertLessEqual({"B2", "E3"}, set(config["answers"]["unanswered"]))
         self.assertEqual(config["answers"]["questions"], {"set": "main", "rev": 1})
         with self.assertRaisesRegex(understanding.UserError, "E3"):
             boardconfig.answer(config, None, "rules_review")
@@ -43,7 +44,7 @@ class Apply(ProjectCase):
         self.assertEqual(merchant["input"]["value"], ["touch", "pointer", "keys"])
         self.assertEqual(merchant["host"]["value"], ["web"])
         self.assertEqual(config["project"]["lang"], {"value": ["rtl", "bidi", "multilang"], "from": ["languages"]})
-        self.assertEqual(config["interfaces"]["shop"]["screen"]["value"], "unknown")
+        self.assertEqual(config["interfaces"]["shop"]["screen"]["value"], ["phone", "desktop"], "the general proposal counts too")
         # rules.py reads the same facets under "answers".
         self.assertEqual(config["answers"]["interfaces"]["merchant"]["screen"], merchant["screen"])
         self.assertEqual(config["answers"]["project"]["lang"], config["project"]["lang"])
@@ -72,7 +73,7 @@ class Apply(ProjectCase):
         def devices():
             return {row["id"]: row["devices"] for row in load(self.path("interfaces.json"))["interfaces"]}
         self.apply(self.data)
-        self.assertEqual(devices(), {"merchant": ["phone-ios", "phone-android", "laptop"], "shop": []})
+        self.assertEqual(devices(), {"merchant": ["phone-ios", "phone-android", "laptop"], "shop": ["phone-ios", "phone-android", "laptop"]})
         self.ok(boardconfig, "set", "--project", self.root, "--key", "platform", "--interface", "merchant", "--value", "android",
                 "--said", "بس اندرويد")
         self.assertEqual(devices()["merchant"], ["phone-android", "laptop"])
@@ -115,7 +116,7 @@ class Apply(ProjectCase):
     def test_a_facet_left_to_claude_stays_open_and_asks_for_files(self):
         before = load(self.path("understanding", "merchant.profile.json"))
         data = self.new("understanding", "--only", "T-net@merchant")
-        self.parse(data, paste(data, {"T-net@merchant": "=auto"}))
+        self.parse(data, paste(data, {"T-net@merchant": "?"}))
         stem = self.path("understanding", "answers", "understanding-r%d.json" % data["rev"])
         code, out, err = self.run_script(boardconfig, "apply", "--project", self.root, "--answers", stem,
                                          "--questions", os.path.join(self.root, "asked.json"))
@@ -149,7 +150,7 @@ class Effect(ProjectCase):
         return json.loads(out.splitlines()[0]) if code == 0 else err
 
     def test_every_answer_has_an_effect_and_no_effect_is_left_over(self):
-        self.assertEqual(set(boardconfig.EFFECTS), set(boardconfig._keys()))
+        self.assertEqual(set(boardconfig.EFFECTS), {"voice" if key.startswith("voice_") else key for key in boardconfig._keys()})
 
     def test_colour(self):
         done = self.set("--key", "colour", "--value", "custom", "--detail", '{"hex":"#0a7d4f"}')
@@ -265,7 +266,7 @@ class Import(ProjectCase):
             self.assertNotIn(word, text)
         board = self.new("main", "--import", self.path("understanding", "import.json"))
         style = next(q for q in board["questions"] if q["code"] == "A3")["per"]["merchant"]
-        self.assertEqual((style["recommended"], style["preselect"]), (["heavy"], False))
+        self.assertEqual((style["recommended"], style["preselect"]), (["heavy"], True))
 
     def test_own_config(self):
         code, _, err = self.run_script(boardconfig, "import", "--project", self.root, "--from", self.design)

@@ -1,0 +1,153 @@
+{
+  "v": 1,
+  "screen": "لوحة الطوارئ",
+  "usual": "أبيض وفيروزي ويا أيقونة قلب، مثل كل أنظمة المستشفيات",
+  "leave_out": {
+    "radio": "كل اختيار هنا من أكثر من اثنين، فيصير قائمة.",
+    "switch": "ماكو إعداد يشتغل وينطفي بهالشاشات.",
+    "slider": "الجرعة تنكتب، السحب يغلط بيها.",
+    "date": "ماكو تاريخ ينكتب، الوقت يجي من النظام.",
+    "file": "ماكو ملف يندز من هنا.",
+    "tabs": "الأقسام بالتنقل، مو بتبويبات."
+  },
+  "directions": [
+    {
+      "id": "order",
+      "name": {
+        "ar": "ترتيب",
+        "en": "Order"
+      },
+      "idea": {
+        "ar": "كل مريض سطر، والعين تنزل على عمود واحد.",
+        "en": "Each patient is a row, and the eye runs down one column."
+      },
+      "remember": {
+        "ar": "الرقم الملون أول كل سطر.",
+        "en": "The coloured number that starts each row."
+      },
+      "risk": {
+        "ar": "هادئ، فلازم الأحمر يبقى نادر حتى يبين.",
+        "en": "Quiet, so red must stay rare to be seen."
+      },
+      "laws": [
+        "مربع ملون بيه رقم يعني مستوى خطورة. ماكو شي ثاني ياخذ هالشكل.",
+        "الأزرق الغامق يعني ينضغط أو مختار.",
+        "ماكو ظل إلا للي يطفو فوك الصفحة."
+      ],
+      "near": {
+        "style": "pro",
+        "different": {
+          "ar": "المستوى مربع برقم، والأزرق من الشعار.",
+          "en": "The level is a square with a number, and the blue comes from the mark."
+        }
+      },
+      "from": [
+        "الممرض يريد يعرف منو الأخطر بثانية: understanding/staff.md"
+      ],
+      "axes": {
+        "type": "خط نظيف، أكبر رقم 26",
+        "colour": "أزرق غامق على رمادي بارد، أقل من عشر الشاشة",
+        "shape": "زوايا 10، والمستوى 8",
+        "depth": "خط رفيع بلا ظل",
+        "layout": "أسطر مضغوطة بعرض الشاشة",
+        "picture": "أيقونات خط وأرقام",
+        "controls": "التسمية فوك والحافة كاملة",
+        "motion": "اللون بس يتبدل"
+      }
+    },
+    {
+      "id": "chart",
+      "name": {
+        "ar": "طبلة المريض",
+        "en": "Chart"
+      },
+      "idea": {
+        "ar": "مثل الطبلة الورقية اللي بنهاية السرير.",
+        "en": "Like the paper chart at the end of a bed."
+      },
+      "remember": {
+        "ar": "أعمدة الخطورة وشريطها العريض.",
+        "en": "Columns of danger with a wide band."
+      },
+      "risk": {
+        "ar": "تحتاج شاشة عريضة، وبالهاتف تصير طويلة.",
+        "en": "It wants a wide screen and grows long on a phone."
+      },
+      "laws": [
+        "شريط عريض فوك يعني قسم كامل.",
+        "خط تحت الكلمة يعني ينكتب بيها أو تنضغط."
+      ],
+      "near": {
+        "style": "paper",
+        "different": {
+          "ar": "أعمدة حسب الخطورة، وماكو ورق ولا ظل.",
+          "en": "Columns by danger, with no sheets and no shadows."
+        }
+      },
+      "from": [
+        "الكادر متعود على الطبلة الورقية: understanding/staff.md"
+      ],
+      "axes": {
+        "type": "خط كتابة، العنوان 40",
+        "colour": "أخضر غامق على أبيض دافئ",
+        "shape": "ماكو زوايا مدورة",
+        "depth": "خطوط بس",
+        "layout": "أعمدة حسب المستوى",
+        "picture": "ماكو صور ولا أيقونات",
+        "controls": "خط تحت الحقل بلا صندوق",
+        "motion": "ماكو حركة"
+      }
+    },
+    {
+      "id": "night",
+      "name": {
+        "ar": "مناوبة الليل",
+        "en": "Night shift"
+      },
+      "idea": {
+        "ar": "مريض واحد كبير، والباقي ينتظر بالصف.",
+        "en": "One large patient, the rest wait in line."
+      },
+      "remember": {
+        "ar": "الصندوق الأحمر الكبير.",
+        "en": "The large red box."
+      },
+      "risk": {
+        "ar": "يبين مريض واحد، ومدير الوردية يريد الكل.",
+        "en": "It shows one patient, and the head of the shift wants all."
+      },
+      "laws": [
+        "الشكل الكامل التدوير يعني ينضغط.",
+        "أكبر شي بالشاشة هو الأخطر."
+      ],
+      "near": {
+        "style": "night",
+        "different": {
+          "ar": "لون الخطر يملي نص الشاشة، وماكو توهج.",
+          "en": "The colour of danger fills half of the screen, with no glow."
+        }
+      },
+      "from": [
+        "القسم يشتغل 24 ساعة: understanding/staff.md"
+      ],
+      "axes": {
+        "type": "أرقام ضخمة، 56",
+        "colour": "أسود وفيروزي، والأحمر يملي النص",
+        "shape": "كلشي مدور بالكامل",
+        "depth": "طبقات لون فوك بعض",
+        "layout": "مريض واحد كبير ويمه صف",
+        "picture": "الأرقام هي الصورة",
+        "controls": "حقول مدورة غامقة",
+        "motion": "الصندوق يكبر ويصغر"
+      }
+    }
+  ],
+  "choice": {
+    "direction": "order",
+    "mix": {},
+    "words": "اختار ترتيب",
+    "at": "2027-01-01T06:10:00Z",
+    "date": "2027-01-01",
+    "sha": "025b76c011693f1e"
+  }
+}

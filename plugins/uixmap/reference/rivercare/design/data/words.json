@@ -1,0 +1,743 @@
+{
+  "v": 1,
+  "words": {
+    "فاتح": {
+      "en": "Light"
+    },
+    "داكن": {
+      "en": "Dark"
+    },
+    "نظام واحد للمستشفى: الطوارئ، الأوامر، الحسابات، وشاشات الممر.": {
+      "en": "One system for the hospital: emergency, orders, accounts and the hall screens."
+    },
+    "RiverCare مستشفى مخترع. كل الأسماء والأرقام للمثال.": {
+      "en": "RiverCare is an invented hospital. All names and numbers are examples."
+    },
+    "أول نسخة.": {
+      "en": "First version."
+    },
+    "علامة وحدة تنعرف من باب المستشفى ومن لسان المتصفح.": {
+      "en": "One mark that is recognised at the hospital door and on the browser tab."
+    },
+    "اللوحة بيها علامة جديدة وحدها، بلا أيقونات أو صور ثانية.": {
+      "en": "This board holds only a new mark, with no icons or other pictures."
+    },
+    "الألوان والخط والمسافات والحركة اللي تستعملها كل شاشة.": {
+      "en": "The colours, type, spacing and motion that every screen uses."
+    },
+    "خمس ألوان للخطورة، ووياها رقم دائما.": {
+      "en": "Five colours for the danger levels, always with a number."
+    },
+    "كل قيمة تجي من ملفات القيم، وأي تغيير يوصل لكل البوردات.": {
+      "en": "Every value comes from the value files, and a change reaches every board."
+    },
+    "ماكو شي فوك صورة.": {
+      "en": "Nothing stands on a picture."
+    },
+    "ماكو حركة تمشي وحدها أكثر من 5 ثواني.": {
+      "en": "No motion runs by itself for more than 5 seconds."
+    },
+    "ماكو رابط يندز بالبريد بهالنظام.": {
+      "en": "No link is sent by mail in this system."
+    },
+    "ماكو سحب.": {
+      "en": "Nothing is dragged."
+    },
+    "ماكو نافذة فوك الصفحة، كلشي بمكانه.": {
+      "en": "No window opens over the page. Everything stays in its place."
+    },
+    "ما ينحذف شي من قائمة هنا.": {
+      "en": "Nothing is deleted from a list here."
+    },
+    "ماكو زر توقف عند النهاية بهالصفحة.": {
+      "en": "No button stops at an end on this page."
+    },
+    "ماكو طبقة فوك طبقة بهالنظام.": {
+      "en": "No layer stands on another layer in this system."
+    },
+    "ماكو محرر ولا خريطة ولا فيديو.": {
+      "en": "There is no editor, map or video."
+    },
+    "ماكو وقت يخلص على المستخدم بهالصفحة.": {
+      "en": "No time runs out for the user on this page."
+    },
+    "مربع ملون بيه رقم يعني مستوى خطورة. ماكو شي ثاني ياخذ هالشكل.": {
+      "en": "A coloured square with a number means a danger level. Nothing else has this shape."
+    },
+    "الأزرق الغامق يعني ينضغط أو مختار.": {
+      "en": "Dark blue means that it can be pressed or that it is chosen."
+    },
+    "ماكو ظل إلا للي يطفو فوك الصفحة.": {
+      "en": "Only what floats over the page has a shadow."
+    },
+    "كل جزء مشترك بأشكاله وحالاته وشنو يوعد بيه.": {
+      "en": "Every shared part with its shapes, its states and what it promises."
+    },
+    "شنو يخدم كل جزء بالشاشات، وشنو بعده ناقص.": {
+      "en": "What serves every part of the screens, and what is still missing."
+    },
+    "جزئين ناقصين: حالة الإرسال الجزئي، وأطول انتظار لكل مستوى.": {
+      "en": "Two parts are missing: the state of partial sending, and the longest wait for each level."
+    },
+    "مهام المريض ومنو خلصها وشوكت": {
+      "en": "The tasks of a patient, who finished them and when"
+    },
+    "الممرض يشوف المهمة الجاية بدون ما يرجع للورقة": {
+      "en": "The nurse sees the next task without going back to the paper"
+    },
+    "إرسال أكثر من مطالبة بطلب واحد، ورجوع الأرقام اللي ما انرسلت": {
+      "en": "Sending many claims in one request, with the numbers that were not sent"
+    },
+    "1284 مطالبة بالشهر ما تنرسل وحدة وحدة": {
+      "en": "1284 claims a month cannot be sent one by one"
+    },
+    "وقت انتظار كل مستوى، محسوب من آخر ساعتين": {
+      "en": "The waiting time of each level, from the last two hours"
+    },
+    "الناس تبطل تسأل الاستقبال كل شوية": {
+      "en": "People stop asking the reception every few minutes"
+    },
+    "أرقام الشهر للإدارة بورقة وحدة": {
+      "en": "The numbers of the month for the management, on one page"
+    },
+    "لوحة التقارير بعدها ما بدت": {
+      "en": "The reports board has not started yet"
+    },
+    "الدور": {
+      "en": "Role"
+    },
+    "البيانات": {
+      "en": "Data"
+    },
+    "الشي اللي يبقى بمكانه من تتبدل الصفحات.": {
+      "en": "What stays in its place while the pages change."
+    },
+    "كل رسالة يشوفها الكادر، ومنو بيها تقطع شغله.": {
+      "en": "Every message that the staff sees, and which of them interrupts their work."
+    },
+    "كل نصوص النظام باللغتين، وشلون تحجي كل لغة.": {
+      "en": "Every text of the system in both languages, and how each language speaks."
+    },
+    "رسالة الخطأ": {
+      "en": "The error message"
+    },
+    "تگول شنو صار، وبعدها شنو يسوي المستخدم هسه.": {
+      "en": "It says what happened, and then what the user does now."
+    },
+    "الخطر": {
+      "en": "The danger"
+    },
+    "جملة وحدة قصيرة وفعل واحد، بلا علامات تعجب.": {
+      "en": "One short sentence with one verb, and no exclamation marks."
+    },
+    "الطوارئ": {
+      "en": "Emergency"
+    },
+    "أمر الدواء": {
+      "en": "Medicine order"
+    },
+    "المطالبات": {
+      "en": "Claims"
+    },
+    "شاشة الممر": {
+      "en": "Hall screen"
+    },
+    "التنقل": {
+      "en": "Moving around"
+    },
+    "داخل المكونات": {
+      "en": "Inside the components"
+    },
+    "خمس أماكن بأسفل الهاتف": {
+      "en": "Five places at the bottom of the phone"
+    },
+    "عراقي": {
+      "en": "Iraqi"
+    },
+    "كل الكادر بمستشفى ببغداد، والمرضى يحچون بيها.": {
+      "en": "All the staff of a hospital in Baghdad, and the patients, speak it."
+    },
+    "قريب وقصير. ماكو مزح ولا كلام رسمي.": {
+      "en": "Close and short. No jokes and no formal words."
+    },
+    "شخص واحد، وبفعل الأمر المباشر: سجّل، افحص، جرب": {
+      "en": "One person, with a direct verb: record, check, try"
+    },
+    "التقارير المطبوعة والوصفات": {
+      "en": "Printed reports and prescriptions"
+    },
+    "عربي فصيح بسيط، لأنها تنختم وتطلع برا المستشفى": {
+      "en": "Simple standard Arabic, because they are stamped and leave the hospital"
+    },
+    "مترجمة من الإنكليزي وطويلة": {
+      "en": "Translated from English, and long"
+    },
+    "تطول الجملة بلا فايدة بشاشة مستعجلة": {
+      "en": "It makes the sentence long for nothing on an urgent screen"
+    },
+    "تگول شنو ما وصل وشنو يسوي هسه": {
+      "en": "It says what did not arrive and what to do now"
+    },
+    "لازم ممرض من الطوارئ يقرا النصوص قبل ما تنعتمد.": {
+      "en": "A nurse from the emergency department must read the texts before they are approved."
+    },
+    "إنكليزي بسيط": {
+      "en": "Simple English"
+    },
+    "قسم من الأطباء مو عرب، والإنكليزي لغتهم الثانية.": {
+      "en": "Some of the doctors are not Arabs, and English is their second language."
+    },
+    "واضح وقصير": {
+      "en": "Clear and short"
+    },
+    "مخاطبة مباشرة بـ you وفعل الأمر": {
+      "en": "Speaks to the reader with \"you\" and a direct verb"
+    },
+    "مو مكانها بالطوارئ": {
+      "en": "It has no place in an emergency department"
+    },
+    "تگول شنو ما وصل بكلام الناس": {
+      "en": "It says in plain words what did not arrive"
+    },
+    "أربع رحلات بأسماء الشغل، مو بأسماء الشاشات.": {
+      "en": "Four journeys named after the work, not after the screens."
+    },
+    "كل رحلة تبين هم شنو يصير من توكف خطوة.": {
+      "en": "Each journey also shows what happens when a step stops."
+    },
+    "الأحمر للخطر بس": {
+      "en": "Red only for danger"
+    },
+    "اللون الأحمر على قراءة برا الطبيعي، وعلى انتظار تجاوز حده. ماكو أحمر للزينة.": {
+      "en": "Red is for a reading that is not normal and for a wait over its limit. Never for decoration."
+    },
+    "إذا كلشي أحمر، الممرض يبطل ينتبه.": {
+      "en": "When everything is red, the nurse stops noticing."
+    },
+    "افتح الحالة العادية وعد القراءات الحمرة.": {
+      "en": "Open the normal state and count the red readings."
+    },
+    "الخطورة رقم ولون سوة": {
+      "en": "Danger is a number and a colour"
+    },
+    "كل مربع خطورة بيه رقم من 1 إلى 5 ويا لونه.": {
+      "en": "Every danger square holds a number from 1 to 5 with its colour."
+    },
+    "واحد من كل 12 رجال ما يفرق الأحمر عن الأخضر.": {
+      "en": "One in 12 men cannot tell red from green."
+    },
+    "بدل لون العرض لعمى الألوان من إعدادات البورد.": {
+      "en": "Change the view to colour blindness in the board settings."
+    },
+    "الأخطر فوك دائما": {
+      "en": "The most urgent is always first"
+    },
+    "الترتيب حسب الخطورة، وبعدها الأطول انتظار.": {
+      "en": "Sorted by danger, and then by the longest wait."
+    },
+    "العين تبدي من فوك، والقرار بثانية.": {
+      "en": "The eye starts at the top, and the decision takes a second."
+    },
+    "اختار البيانات الهواي وشوف الترتيب.": {
+      "en": "Choose the data with very many and look at the order."
+    },
+    "شاشة وحدة لثلاث أدوار: الطبيب يشوف الخطوة الجاية، الممرض يشوف الموعد، والاستقبال يشوف نواقص الملف.": {
+      "en": "One screen for three roles: the doctor sees the next step, the nurse sees the time, and the reception sees what is missing in the file."
+    },
+    "بالهاتف كل مريض كارت، وبالحاسبة جدول ووياه ملف المريض المختار.": {
+      "en": "On the phone every patient is a card. On the computer there is a table beside the file of the chosen patient."
+    },
+    "ست حالات، وبيها الشغل بدون نت.": {
+      "en": "Six states, with work without internet among them."
+    },
+    "المريض المختار": {
+      "en": "The chosen patient"
+    },
+    "ضغطة على السطر": {
+      "en": "A press on the row"
+    },
+    "اللون يتبدل مرة وحدة": {
+      "en": "The colour changes once"
+    },
+    "تنبيه النتيجة الحرجة": {
+      "en": "The critical result alert"
+    },
+    "توصل نتيجة من المختبر": {
+      "en": "A result arrives from the lab"
+    },
+    "يطلع مكانه بلا حركة": {
+      "en": "It appears in its place without motion"
+    },
+    "لوحة القسم": {
+      "en": "Department board"
+    },
+    "RiverCare مستشفى مخترع للمثال": {
+      "en": "RiverCare is a hospital invented for the example"
+    },
+    "الممرض يدخل بلمسة بطاقة حتى ويا الكفوف.": {
+      "en": "The nurse signs in with the touch of a card, also with gloves on."
+    },
+    "ماكو توقيع قبل الفحص": {
+      "en": "No signature before the check"
+    },
+    "زر التوقيع ما ينفتح إذا فحص واحد من الستة أوقف الأمر.": {
+      "en": "The sign button does not open while one of the six checks stops the order."
+    },
+    "دواء غلط ما يرجع بعد ما ينأخذ.": {
+      "en": "A wrong medicine cannot be taken back."
+    },
+    "روح لفحص السلامة واختار حساسية.": {
+      "en": "Go to the safety check and choose the allergy."
+    },
+    "المريض يبقى مبين": {
+      "en": "The patient stays in sight"
+    },
+    "اسم المريض وحساسيته ظاهرين بكل خطوة وبكل جهاز.": {
+      "en": "The name and the allergy of the patient show in every step and on every device."
+    },
+    "الطبيب يفتح أكثر من ملف بنفس الساعة.": {
+      "en": "The doctor opens more than one file in the same hour."
+    },
+    "تنقل بين الخطوات الأربعة بالهاتف.": {
+      "en": "Move through the four steps on the phone."
+    },
+    "اسم الدواء ما ينترجم": {
+      "en": "The name of a medicine is not translated"
+    },
+    "اسم الدواء ينكتب بالإنكليزي بكل اللغات ومن اليسار لليمين.": {
+      "en": "A medicine is written in English in every language, from left to right."
+    },
+    "الصيدلي يقارنه ويا العلبة حرف حرف.": {
+      "en": "The pharmacist compares it with the box letter by letter."
+    },
+    "بدل اللغة وشوف قائمة الأدوية.": {
+      "en": "Change the language and look at the list of medicines."
+    },
+    "أربع خطوات: الدواء، الجرعة، فحص السلامة، والتوقيع.": {
+      "en": "Four steps: medicine, dose, safety check and signature."
+    },
+    "الأمر يوكف بحالتين: حساسية، أو جرعة فوك الحد.": {
+      "en": "The order stops in two cases: an allergy, or a dose over the limit."
+    },
+    "المسودة تنحفظ وحدها، حتى إذا الفحص ما وصل.": {
+      "en": "The draft saves itself, also when the check did not arrive."
+    },
+    "الشاشة ما تنفتح إلا ويا مريض مختار، فما تكون فارغة.": {
+      "en": "The screen opens only with a chosen patient, so it is never empty."
+    },
+    "الخطوة الجاية": {
+      "en": "The next step"
+    },
+    "ضغطة على زر التالي": {
+      "en": "A press on the next button"
+    },
+    "المحتوى يتبدل مرة وحدة": {
+      "en": "The content changes once"
+    },
+    "الدواء": {
+      "en": "Medicine"
+    },
+    "الجرعة": {
+      "en": "Dose"
+    },
+    "فحص السلامة": {
+      "en": "Safety check"
+    },
+    "التوقيع": {
+      "en": "Signature"
+    },
+    "وين أكو سرير فارغ، ومنو جاي عليه من الطوارئ.": {
+      "en": "Where a bed is free, and who is coming to it from emergency."
+    },
+    "نتيجة اليوم بصف نتايج المريض القديمة.": {
+      "en": "The result of today beside the older results of the patient."
+    },
+    "المجموع قبل الإرسال": {
+      "en": "The total before sending"
+    },
+    "شريط الاختيار يبين العدد والمبلغ قبل زر الإرسال.": {
+      "en": "The bar of the chosen ones shows the count and the amount before the send button."
+    },
+    "الإرسال لشركة التأمين ما يرجع بضغطة.": {
+      "en": "What is sent to the insurance company cannot be taken back with a press."
+    },
+    "افتح حالة المختارات وشيل وحدة.": {
+      "en": "Open the state with chosen ones and take one away."
+    },
+    "الفلوس تصطف": {
+      "en": "Amounts line up"
+    },
+    "المبالغ بنهاية العمود وبأرقام متساوية العرض.": {
+      "en": "Amounts stand at the end of the column, in digits of one width."
+    },
+    "المحاسب ينزل بعينه على عمود واحد ويلگى الشاذ.": {
+      "en": "The accountant runs down one column and finds the odd one."
+    },
+    "اختار البيانات الكبيرة.": {
+      "en": "Choose the big numbers."
+    },
+    "جدول مجمع حسب شركة التأمين، ولكل مجموعة مجموعها.": {
+      "en": "A table grouped by insurance company, with a total for each group."
+    },
+    "الاختيار والإرسال بدفعة وحدة، ووياه حالة إذا قسم منها رجع.": {
+      "en": "Choosing and sending in one batch, with the state where some came back."
+    },
+    "بالهاتف يبقى المهم: الاسم، الحالة، اللي على الشركة، والعمر.": {
+      "en": "On the phone the important part stays: the name, the state, what the company owes, and the age."
+    },
+    "شريط الاختيار": {
+      "en": "The bar of the chosen ones"
+    },
+    "أول مطالبة تنختار": {
+      "en": "The first claim is chosen"
+    },
+    "القائمة": {
+      "en": "List"
+    },
+    "تقرير الشهر للإدارة على ورقة وحدة.": {
+      "en": "The report of the month for the management, on one page."
+    },
+    "ماكو أسماء بالممر": {
+      "en": "No names in the hall"
+    },
+    "الشاشة تعرض رقم الدور والغرفة بس.": {
+      "en": "The screen shows only the turn number and the room."
+    },
+    "أي واحد يمر بالممر يشوفها.": {
+      "en": "Anyone who walks through the hall sees it."
+    },
+    "اختار أي بيانات وشوف ماكو اسم.": {
+      "en": "Choose any data and see that there is no name."
+    },
+    "تنقرا من ستة أمتار": {
+      "en": "Readable from six metres"
+    },
+    "أصغر كتابة 40 والرقم المنادى 120.": {
+      "en": "The smallest text is 40, and the called number is 120."
+    },
+    "الناس كاعدين بعيد عن الشاشة.": {
+      "en": "People sit far from the screen."
+    },
+    "كبر الشاشة وشوفها من بعيد.": {
+      "en": "Make the screen large and look at it from a distance."
+    },
+    "شاشة وحدة بلا لمس: منو ينادى هسه، وشكد الانتظار لكل مستوى.": {
+      "en": "One screen without touch: who is called now, and how long the wait is for each level."
+    },
+    "ماكو أي اسم على الشاشة.": {
+      "en": "No name at all on the screen."
+    },
+    "الشاشة": {
+      "en": "Screen"
+    },
+    "المستخدم بقسم واحد، وما يتبدل السياق.": {
+      "en": "The user is in one department, and the context does not change."
+    },
+    "الشاشة بالممر للقراءة بس، ماكو شي ينضغط.": {
+      "en": "The screen in the hall is only for reading. Nothing is pressed."
+    },
+    "ماكو شي ينباع بحد ويخلص هنا، والخطورة يحددها الطاقم.": {
+      "en": "Nothing here is sold in limited numbers, and the staff decides the danger level."
+    },
+    "يا دواء صار جاهز، ومن يا شباك ينأخذ.": {
+      "en": "Which medicine is ready, and at which window to take it."
+    },
+    "شنو هي": {
+      "en": "What it is"
+    },
+    "نظام الكادر بمستشفى RiverCare: الطوارئ، أوامر الدواء، ومطالبات التأمين بمكان واحد. RiverCare مستشفى مخترع، حتى تنشاف البوردات ويا محتوى حقيقي الشكل.": {
+      "en": "The staff system of RiverCare hospital: emergency, medicine orders and insurance claims in one place. RiverCare is an invented hospital, so that the boards are seen with content of a real shape."
+    },
+    "منو يستعملها": {
+      "en": "Who uses it"
+    },
+    "أطباء الطوارئ، كل الوردية، ويفتحون أكثر من ملف بنفس الساعة.": {
+      "en": "Emergency doctors, the whole shift, with more than one file open in the same hour."
+    },
+    "ممرضين الفرز، واكفين وبيدهم كفوف.": {
+      "en": "Triage nurses, standing, with gloves on."
+    },
+    "الاستقبال والحسابات، كاعدين على حاسبة ثمن ساعات.": {
+      "en": "Reception and accounts, sitting at a computer for eight hours."
+    },
+    "أهم ثلاث مهام": {
+      "en": "The three most important tasks"
+    },
+    "يعرفون منو بخطر هسه وشنو الخطوة الجاية.": {
+      "en": "They know who is in danger now and what the next step is."
+    },
+    "يكتبون أمر دواء بلا غلط.": {
+      "en": "They write a medicine order without a mistake."
+    },
+    "يرسلون مطالبات الشهر بدفعة وحدة.": {
+      "en": "They send the claims of the month in one batch."
+    },
+    "الجهاز والمكان": {
+      "en": "Device and place"
+    },
+    "هاتف وتابلت بالقسم، وحاسبة بالمحطة والحسابات.": {
+      "en": "A phone and a tablet in the department, and a computer at the station and in accounts."
+    },
+    "الشبكة تنقطع بالطابق الأرضي كم مرة باليوم.": {
+      "en": "The network goes down on the ground floor a few times a day."
+    },
+    "شكد يكلف الغلط": {
+      "en": "What a mistake costs"
+    },
+    "دواء غلط يأذي مريض وما يرجع.": {
+      "en": "A wrong medicine harms a patient and cannot be taken back."
+    },
+    "مطالبة غلط ترجع بعد شهر وتأخر فلوس المستشفى.": {
+      "en": "A wrong claim comes back after a month and delays the money of the hospital."
+    },
+    "حجم البيانات وشكلها": {
+      "en": "How much data, and its shape"
+    },
+    "من 10 إلى 120 مريض بالقسم بنفس الوقت.": {
+      "en": "From 10 to 120 patients in the department at the same time."
+    },
+    "أكثر من ألف مطالبة بالشهر، ومبالغ بالدينار من 42 ألف إلى ملايين.": {
+      "en": "More than a thousand claims a month, with amounts in dinars from 42 thousand to millions."
+    },
+    "منو بعد يشتغل على نفس البيانات": {
+      "en": "Who else works on the same data"
+    },
+    "الطبيب والممرض والاستقبال يعدلون على نفس المريض بنفس الدقيقة.": {
+      "en": "The doctor, the nurse and the reception change the same patient in the same minute."
+    },
+    "كل دور يشوف بس اللي يخصه.": {
+      "en": "Every role sees only what belongs to it."
+    },
+    "عربي عراقي وإنكليزي.": {
+      "en": "Iraqi Arabic and English."
+    },
+    "الشاشات": {
+      "en": "The screens"
+    },
+    "الطوارئ: منو بالقسم وشنو الخطوة الجاية.": {
+      "en": "Emergency: who is in the department and what the next step is."
+    },
+    "أمر دواء: أربع خطوات وفحص سلامة.": {
+      "en": "Medicine order: four steps and a safety check."
+    },
+    "مطالبات التأمين: اختيار وإرسال بدفعة.": {
+      "en": "Insurance claims: choosing and sending in a batch."
+    },
+    "بوردات احتمال ما فكرت بيها": {
+      "en": "Boards you may not have thought of"
+    },
+    "الشغل بدون نت، لأن الشبكة تنقطع بالطابق الأرضي.": {
+      "en": "Working without internet, because the network goes down on the ground floor."
+    },
+    "الرسائل والتنبيهات، حتى نتيجة حرجة ما تضيع بين الباقي.": {
+      "en": "Messages and alerts, so that a critical result is not lost among the rest."
+    },
+    "الدخول بالبطاقة، لأن الممرض لابس كفوف.": {
+      "en": "Signing in with the card, because the nurse wears gloves."
+    },
+    "شنو بعده مو معروف": {
+      "en": "What is still not known"
+    },
+    "ماكو سؤال مفتوح. كل جواب موجود بوصف المستشفى.": {
+      "en": "No open question. Every answer is in the description of the hospital."
+    },
+    "شنو ما انقرا": {
+      "en": "What was not read"
+    },
+    "ماكو. وصف السيرفر `server/openapi.yaml` انقرا كله، والواجهة تبدي من الصفر.": {
+      "en": "Nothing. The server description `server/openapi.yaml` was read in full, and the interface starts from zero."
+    },
+    "شاشات معلقة بممرات المستشفى، تگول للناس منو دوره هسه وشكد الانتظار. محد يلمسها.": {
+      "en": "Screens on the walls of the hospital halls. They tell people whose turn it is now and how long the wait is. Nobody touches them."
+    },
+    "المرضى وأهلهم، يشوفوها مرة بزيارة وحدة.": {
+      "en": "Patients and their families, who see it once in a visit."
+    },
+    "يعرفون إذا دورهم ينادى هسه ووين يروحون.": {
+      "en": "They know whether their number is called now and where to go."
+    },
+    "يعرفون شكد ينتظرون.": {
+      "en": "They know how long they will wait."
+    },
+    "يعرفون ليش غيرهم دخل قبلهم.": {
+      "en": "They know why others went in before them."
+    },
+    "تلفزيون 43 إنج، ينشاف من ثلاثة إلى ستة أمتار.": {
+      "en": "A 43 inch television, seen from three to six metres."
+    },
+    "واحد يضيع دوره ويرجع يسأل، والاستقبال يصلحها.": {
+      "en": "Someone misses their turn and comes back to ask, and the reception sorts it out."
+    },
+    "أربع أرقام منادية وخمس مستويات.": {
+      "en": "Four called numbers and five levels."
+    },
+    "نظام الطوارئ يبدل الأرقام، والشاشة تعرض بس.": {
+      "en": "The emergency system changes the numbers, and the screen only shows them."
+    },
+    "عربي وإنكليزي.": {
+      "en": "Arabic and English."
+    },
+    "الأدوار: منو ينادى هسه والانتظار لكل مستوى.": {
+      "en": "Turns: who is called now, and the wait for each level."
+    },
+    "حالة انقطاع الشاشة، لأن محد يگدر يسوي تحديث بيده.": {
+      "en": "The state where the screen loses its connection, because nobody can refresh it by hand."
+    },
+    "ماكو كود ينقرا، المشروع يبدي من الصفر.": {
+      "en": "There is no code to read. The project starts from zero."
+    },
+    "وصف السيرفر موجود بملف واحد": {
+      "en": "The server description is in one file"
+    },
+    "ارسم الأحسن وگول شنو ناقص": {
+      "en": "Draw the best one and say what is missing"
+    },
+    "الطبيب عنده 12 مريض بنفس الوقت": {
+      "en": "The doctor has 12 patients at the same time"
+    },
+    "الممرض يشتغل وهو واكف": {
+      "en": "The nurse works standing up"
+    },
+    "الحسابات على الحاسبة طول اليوم": {
+      "en": "Accounts sit at the computer all day"
+    },
+    "أريد أعرف بثانية منو الأخطر": {
+      "en": "I want to know in a second who is in the most danger"
+    },
+    "الدواء الغلط كارثة": {
+      "en": "A wrong medicine is a disaster"
+    },
+    "1284 مطالبة بالشهر": {
+      "en": "1284 claims a month"
+    },
+    "هاتف بيد الممرض وحاسبة بالمحطة": {
+      "en": "A phone in the hand of the nurse and a computer at the station"
+    },
+    "النت يروح بالطابق الأرضي": {
+      "en": "The internet goes down on the ground floor"
+    },
+    "الشركة ترجع المطالبة بعد شهر": {
+      "en": "The company returns the claim after a month"
+    },
+    "وقت الزحمة نوصل 120": {
+      "en": "In the rush we reach 120"
+    },
+    "ثلاثتهم على نفس الملف": {
+      "en": "All three of them in the same file"
+    },
+    "الاستقبال ما يشوف العلامات الحيوية": {
+      "en": "The reception does not see the vital signs"
+    },
+    "قسم من الأطباء مو عرب": {
+      "en": "Some of the doctors are not Arabs"
+    },
+    "أول شاشة بالوردية": {
+      "en": "The first screen of the shift"
+    },
+    "الأمر يمر بفحص قبل التوقيع": {
+      "en": "The order goes through a check before the signature"
+    },
+    "نرسل الجاهز سوة": {
+      "en": "We send the ready ones together"
+    },
+    "النتيجة الحرجة لازم تبين": {
+      "en": "The critical result must be seen"
+    },
+    "شغلنا كله عليه": {
+      "en": "All our work depends on it"
+    },
+    "كل الوردية": {
+      "en": "The whole shift"
+    },
+    "الناس كاعدين بالممر": {
+      "en": "People are sitting in the hall"
+    },
+    "كل شوية يسألون الاستقبال": {
+      "en": "They ask the reception every few minutes"
+    },
+    "شوكت دوري": {
+      "en": "When is my turn"
+    },
+    "ليش هذا دخل قبلي": {
+      "en": "Why did this one go in before me"
+    },
+    "الشاشة بنهاية الممر": {
+      "en": "The screen is at the end of the hall"
+    },
+    "يرجع يسأل الاستقبال": {
+      "en": "They come back to ask the reception"
+    },
+    "آخر أربع أرقام تكفي": {
+      "en": "The last four numbers are enough"
+    },
+    "الممرض ينادي من هاتفه": {
+      "en": "The nurse calls from their phone"
+    },
+    "أكو مراجعين مو عرب": {
+      "en": "Some visitors are not Arabs"
+    },
+    "رقم وغرفة بس": {
+      "en": "A number and a room only"
+    },
+    "محد يلمس الشاشة": {
+      "en": "Nobody touches the screen"
+    },
+    "مرة بزيارة وحدة": {
+      "en": "Once in a visit"
+    },
+    "محد يعدل من الشاشة": {
+      "en": "Nobody changes anything from the screen"
+    },
+    "المريض اللي ينشاف قبل الكل": {
+      "en": "The patient who is seen before everyone"
+    },
+    "الوقت من سجّل لحد الآن": {
+      "en": "The time since they signed in"
+    },
+    "نفس معنى هسه بالعربي": {
+      "en": "The same meaning as the word for now in Arabic"
+    },
+    "patients": {
+      "ar": "المرضى"
+    },
+    "levels": {
+      "ar": "المستويات"
+    },
+    "panel": {
+      "ar": "اللوحة الجانبية"
+    },
+    "steps": {
+      "ar": "الخطوات"
+    },
+    "patient": {
+      "ar": "المريض"
+    },
+    "medicines": {
+      "ar": "الأدوية"
+    },
+    "dose": {
+      "ar": "الجرعة"
+    },
+    "checks": {
+      "ar": "الفحوص"
+    },
+    "signatures": {
+      "ar": "التواقيع"
+    },
+    "status filter": {
+      "ar": "فلتر الحالة"
+    },
+    "claims": {
+      "ar": "المطالبات"
+    },
+    "bulk bar": {
+      "ar": "شريط الاختيار"
+    },
+    "called now": {
+      "ar": "المنادى هسه"
+    },
+    "waiting": {
+      "ar": "الانتظار"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+[
+ {"version": "0.2.0", "date": "2027-01-02",
+  "title": ["Bring what you have, and see every board judged by its picture", "اجلب ما عندك، وكل لوحة يُحكم عليها من صورتها"],
+  "parts": [
+   {"name": ["Bring what you have", "اجلب ما عندك"], "list": [
+     ["A finished design moves in: boards made elsewhere, a product that runs or only its front-end code, a Figma file, or pictures. Each new board stands beside its original, and the original is only read.", "ينتقل إليه تصميم جاهز: لوحات صُنعت في مكان آخر، أو منتج يعمل أو كود واجهته فقط، أو ملف Figma، أو صور. تقف كل لوحة جديدة بجانب أصلها، والأصل يُقرأ فقط."],
+     ["A photo of a sketch on paper becomes two drawings to choose from: one close to yours, and one improved.", "تصبح صورة رسمك على الورق رسمتين تختار بينهما: واحدة قريبة من رسمك، وواحدة محسّنة."],
+     ["An older project is upgraded when you say so. It is tried on a copy first, your approvals stay, and one command takes it back. You can also stay on the version that built it.", "يُرقّى المشروع القديم حين توافق أنت. يُجرَّب أولا على نسخة، وتبقى موافقاتك، ويعيده أمر واحد كما كان. ولك أن تبقى على النسخة التي بنته."]]},
+   {"name": ["New boards", "لوحات جديدة"], "list": [
+     ["The index is one folded map of the whole project, drawn anew for every width, with filters and search below it. Every page has one number, one state and its dates.", "الفهرس خريطة مطوية واحدة للمشروع كله، تُرسم من جديد لكل عرض، وتحتها الفلاتر والبحث. ولكل صفحة رقم واحد وحالة واحدة وتواريخها."],
+     ["Any device opens in the full window, with zoom, turn, model, language and theme. Phones show their real bars and keyboard.", "يُفتح أي جهاز بملء النافذة، مع التكبير والتدوير والطراز واللغة والمظهر. وتظهر الهواتف بأشرطتها ولوحة مفاتيحها الحقيقية."],
+     ["The full explanation stands under each board in sections that open and close, and each point shows its place on the screen.", "يقف الشرح الكامل تحت كل لوحة في أقسام تُفتح وتُغلق، وتدل كل نقطة على مكانها في الشاشة."],
+     ["Every text has a code. The texts of a board go out as a CSV file, a person corrects them, and they come back.", "لكل نص رمز. تخرج نصوص اللوحة في ملف CSV، ويصححها إنسان، ثم تعود."],
+     ["Boards speak one language at a time, in the dialect you chose.", "تتكلم اللوحات لغة واحدة في كل مرة، وباللهجة التي اخترتها."]]},
+   {"name": ["Checked before you see it", "تُفحص قبل أن تراها"], "list": [
+     ["A reviewer looks at real pictures of each board, in both languages and both themes, finds what is wrong and has it corrected. You choose how many rounds it may take.", "ينظر مراجع إلى صور حقيقية لكل لوحة، باللغتين وبالمظهرين، ويجد الخطأ ويُصحَّح. وأنت تختار عدد الجولات."],
+     ["Claude lays each board beside one of a whole finished project, RiverCare, which ships with the plugin and can be opened on this site.", "يضع Claude كل لوحة بجانب لوحة من مشروع كامل اسمه RiverCare، يأتي مع الإضافة ويمكن فتحه على هذا الموقع."],
+     ["Every width of a board and of its design is measured, not only the usual sizes: text over text, empty sides, rows that break, controls under a bar.", "يُقاس كل عرض للوحة ولتصميمها، لا المقاسات المعتادة فقط: نص فوق نص، وجهات فارغة، وصفوف تنكسر، وأزرار تحت شريط."],
+     ["A look can carry an artistic idea, such as a pencil ring or a folded map. An art reviewer follows it through every part, size, theme and direction.", "يمكن للشكل أن يحمل فكرة فنية، مثل دائرة قلم أو خريطة مطوية. ويتبعها مراجع للفن في كل جزء ومقاس ومظهر واتجاه."]]},
+   {"name": ["Deciding is easier", "القرار أسهل"], "list": [
+     ["A plain yes is enough to approve, and one command takes the last yes back. A yes with a wish in it is not counted as a yes.", "تكفي كلمة موافقة بسيطة، ويلغي أمر واحد آخر موافقة. والموافقة التي معها طلب لا تُحسب موافقة."],
+     ["The questions come on one page with a real proposal for each, and styles are chosen by picture. A mix is drawn before you choose it.", "تأتي الأسئلة في صفحة واحدة مع اقتراح حقيقي لكل سؤال، وتُختار الأشكال بالصورة. ويُرسم المزيج قبل أن تختاره."],
+     ["Each board says how many rules were used on it, and opens them.", "تقول كل لوحة كم قاعدة استُخدمت فيها، وتفتحها لك."],
+     ["The rules you made for your project can help others: their number on the index opens a page where you choose them and change the text, and you send them yourself on GitHub.", "القواعد التي كتبتها لمشروعك قد تفيد غيرك: يفتح عددها في الفهرس صفحة تختار منها وتغيّر النص، ثم ترسلها بنفسك على GitHub."],
+     ["If you say yes, the whole project stands on one private page in Claude, to open on your phone.", "وإن وافقت وقف المشروع كله على صفحة خاصة واحدة في Claude، لتفتحه على هاتفك."]]},
+   {"name": ["On this site", "على هذا الموقع"], "list": [
+     ["Every rule can be read, searched and filtered, in English and Arabic.", "كل القواعد تُقرأ ويُبحث فيها وتُفلتر، بالعربية والإنكليزية."],
+     ["A whole project to open, and this page.", "مشروع كامل تفتحه، وهذه الصفحة."]]}]},
+ {"version": "0.1.3", "date": "2026-12-29", "title": ["The name of the maker", "اسم الصانع"],
+  "parts": [{"list": [["The plugin and the site say who makes them: Jamkhana LLC. Nothing changes in how it works.", "تذكر الإضافة والموقع من يصنعهما: Jamkhana LLC. ولا يتغير شيء في عملها."]]}]},
+ {"version": "0.1.2", "date": "2026-12-29", "title": ["Two more plugins, named openly", "إضافتان أخريان، مذكورتان بوضوح"],
+  "parts": [{"list": [["The README and the site name our two other free plugins. Nothing changes in how it works.", "يذكر ملف التعريف والموقع إضافتينا المجانيتين الأخريين. ولا يتغير شيء في العمل."]]}]},
+ {"version": "0.1.1", "date": "2026-12-29", "title": ["Every style says what it fits", "كل شكل يقول ما يناسبه"],
+  "parts": [{"list": [["The list of the library names the trades that each style suits, and its search looks there too, in English and Arabic.", "تذكر قائمة المكتبة المهن التي يناسبها كل شكل، ويبحث بحثها فيها أيضا، بالعربية والإنكليزية."],
+     ["Projects need no upgrade: the part that builds the boards is the same.", "لا تحتاج المشاريع إلى ترقية: الجزء الذي يبني اللوحات هو نفسه."]]}]},
+ {"version": "0.1.0", "date": "2026-12-28", "title": ["The first version", "النسخة الأولى"],
+  "parts": [{"list": [
+     ["Claude studies a product, asks what it does not know, and designs every page as a board of HTML inside the project.", "يدرس Claude المنتج، ويسأل عما لا يعرفه، ويصمم كل صفحة على لوحة HTML داخل المشروع."],
+     ["Nothing is built before you approve what was understood, and nothing is approved in your name.", "لا يُبنى شيء قبل أن توافق على ما فُهم، ولا يُعتمد شيء باسمك."],
+     ["664 design rules and 167 recipes in English and Arabic, 7 agents and 3 skills.", "664 قاعدة تصميم و167 وصفة بالعربية والإنكليزية، و7 وكلاء و3 مهارات."],
+     ["Boards in every language, theme, size and state you choose, and exports for CSS, Tailwind, Dart, Swift, Kotlin and JSON.", "لوحات بكل لغة ومظهر وحجم وحالة تختارها، وتصدير إلى CSS وTailwind وDart وSwift وKotlin وJSON."],
+     ["A library of components in 22 styles on this site.", "مكتبة عناصر بـ22 شكلا على هذا الموقع."]]}]}
+]

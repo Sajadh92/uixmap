@@ -101,7 +101,7 @@ hr{block-size:4px;background:var(--dots) 0 50%/8px 4px round no-repeat}
 
 /* choices: the check is a heart, the radio a rosette with a pearl, the switch a pearl on a ribbon */
 .check:not(.gal-pick .check),.radio{position:relative}.check,.radio{inline-size:26px;block-size:26px;border:1.5px solid var(--line-strong);background:var(--raised);transition:none}.check{border-radius:6px}
-.check:not(:checked,:indeterminate)::before{background:var(--lace);transform:scale(.48)}
+.check:not(:checked,:indeterminate)::before{background:var(--lace);transform:scale(.26)}
 :is(.check,.radio)::before,:is(.check,.radio)::after{grid-area:1/1}
 .check::before{inline-size:32px;block-size:29px;margin:-3px;background:var(--sheen),var(--rib);clip-path:none;mask:var(--heart) 0 0/100% 100%}
 .check::after{content:"";z-index:1;inline-size:13px;block-size:13px;margin-block-end:3px;background:var(--accent-ink);clip-path:polygon(14% 47%,4% 58%,39% 91%,97% 23%,86% 13%,38% 70%);transform:scale(0)}.check:is(:checked,:indeterminate)::after{transform:none}.check:indeterminate::before{clip-path:none}.check:indeterminate::after{clip-path:inset(38% 6%)}
@@ -233,4 +233,9 @@ hr{block-size:4px;background:var(--dots) 0 50%/8px 4px round no-repeat}
 [data-style=rose]{--sb:16px;--sb-bed:transparent;--sb-ink:#ab6b7b;--sb-hot:#9b1b40;--sb-gap:4px;--sb-r:0px;--sb-tex:radial-gradient(circle,#fff4f0 1.2px,transparent 1.7px) 50% 50%/8px 8px round}
 [data-style=rose] .med-player .btn[aria-pressed=true]:not([data-play]){background:var(--screen-ink);color:var(--screen)}
 [data-style=rose] :is(.cho-size:has(:disabled),.shp-size.is-out>span:first-of-type){border-style:dashed;border-color:var(--line-strong);background:linear-gradient(to top right,transparent 48%,var(--line-strong) 48.5% 51.5%,transparent 52%),var(--sunken);box-shadow:none;color:var(--ink-2)}
+/* The idea, carried through to the parts where it was missing or cut. */
+[data-style=rose] .btn[aria-pressed=true]:not(.btn--main,.btn--bad,.btn--soft,.btn--icon,.med-player .btn,.ppl-call .btn,.med-float .btn,.cd-like){background:var(--ribbon),var(--rib);color:var(--accent-ink);border-color:transparent}
+[data-style=rose] .dl-sheet{background:var(--lace-top),var(--raised);border-start-start-radius:4px;border-start-end-radius:4px}
+[data-style=rose][data-mode=dark] .btn--bad.btn{--rib:#a8283f;color:#fff}
+[data-style=rose] .st-down>li:not(:last-child)::before{inline-size:9px;margin-inline-start:-3.5px;border-radius:0;background:radial-gradient(circle,var(--line-strong) 2.4px,transparent 3px) 50% 0/9px 9px repeat-y}[data-style=rose] .st-down>.is-done::before{background-image:radial-gradient(circle,var(--rib) 2.4px,transparent 3px)}
 }

@@ -1,0 +1,165 @@
+{
+ "v": 1,
+ "id": "hall/10-queue",
+ "step": 10,
+ "title": "شاشة الممر",
+ "titles": {
+  "en": "Hall screen"
+ },
+ "profile": {
+  "part": [
+   "list",
+   "status"
+  ],
+  "job": [
+   "track"
+  ],
+  "stakes": [
+   "undoable"
+  ],
+  "shape": [
+   "records"
+  ],
+  "volume": [
+   "few"
+  ]
+ },
+ "screens": [
+  {
+   "id": "wall",
+   "label": "الشاشة",
+   "labels": {
+    "en": "Screen"
+   },
+   "page": "hall/queue",
+   "states": [
+    {
+     "id": "default",
+     "label": "عادية",
+     "labels": {
+      "en": "Default"
+     }
+    },
+    {
+     "id": "loading",
+     "label": "تحميل",
+     "labels": {
+      "en": "Loading"
+     }
+    },
+    {
+     "id": "empty",
+     "label": "ماكو أحد",
+     "labels": {
+      "en": "Nobody waits"
+     }
+    },
+    {
+     "id": "error",
+     "label": "خطأ",
+     "labels": {
+      "en": "Error"
+     }
+    }
+   ],
+   "notApplicable": {},
+   "roles": [
+    "visitor"
+   ]
+  }
+ ],
+ "components": [
+  "alert",
+  "level"
+ ],
+ "rules": [
+  {
+   "id": "P-HAL-1",
+   "name": "ماكو أسماء بالممر",
+   "text": "الشاشة تعرض رقم الدور والغرفة بس.",
+   "why": "أي واحد يمر بالممر يشوفها.",
+   "source": {
+    "type": "user",
+    "ref": "RiverCare مستشفى مخترع للمثال"
+   },
+   "scope": "board",
+   "try": "اختار أي بيانات وشوف ماكو اسم.",
+   "demo": null
+  },
+  {
+   "id": "P-HAL-2",
+   "name": "تنقرا من ستة أمتار",
+   "text": "أصغر كتابة 40 والرقم المنادى 120.",
+   "why": "الناس كاعدين بعيد عن الشاشة.",
+   "source": {
+    "type": "user",
+    "ref": "RiverCare مستشفى مخترع للمثال"
+   },
+   "scope": "board",
+   "try": "كبر الشاشة وشوفها من بعيد.",
+   "demo": null
+  }
+ ],
+ "motion": [],
+ "elements": [
+  {
+   "screen": "wall",
+   "element": "called now",
+   "endpoint": "GET /api/hall/calls",
+   "field": "calls[]",
+   "backend": "yes"
+  },
+  {
+   "screen": "wall",
+   "element": "waiting",
+   "endpoint": "GET /api/hall/levels",
+   "field": "gap:waiting-times",
+   "backend": "missing"
+  }
+ ],
+ "summary": [
+  "شاشة وحدة بلا لمس: منو ينادى هسه، وشكد الانتظار لكل مستوى.",
+  "ماكو أي اسم على الشاشة."
+ ],
+ "log": [
+  {
+   "version": 1,
+   "date": "2027-01-01",
+   "text": "أول نسخة."
+  }
+ ],
+ "seen": null,
+ "data": [
+  "normal",
+  "long",
+  "big",
+  "empty",
+  "one",
+  "many"
+ ],
+ "axes": [
+  {
+   "id": "api",
+   "label": "الواجهة البرمجية",
+   "labels": {
+    "en": "API"
+   },
+   "values": [
+    {
+     "id": "ideal",
+     "label": "كاملة",
+     "labels": {
+      "en": "Ideal"
+     }
+    },
+    {
+     "id": "today",
+     "label": "اليوم",
+     "labels": {
+      "en": "API today"
+     }
+    }
+   ]
+  }
+ ]
+}

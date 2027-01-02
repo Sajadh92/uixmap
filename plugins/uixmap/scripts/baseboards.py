@@ -27,6 +27,8 @@ INTERACTIVE = ("button", "link", "checkbox", "radio", "switch", "tab", "menuitem
                "searchbox", "dialog")
 CONTROL = re.compile(r"<(?:button|a|input|select|textarea)(?=[\s>])")
 READY = ("ready", "needs-version", "unfit")
+WRITTEN = ("screens", "system", "brand")            # boards with a full text: references/full-text.md
+PARTS, FROM = "parts.json", ("library", "project", "new")          # what the product needs: references/parts.md
 BASIS = ("file", "user", "reading")
 SCREEN_FACETS = ("part", "job", "stakes", "shape", "volume")        # one answer for each screen of the profile
 SPEC_KEYS = ("behaviour", "access", "motion", "elements", "components", "summary")
@@ -329,7 +331,7 @@ def init_cover(project, board_id, base):
         raise UsageError("%sboard.json does not exist. Make the board first with scaffold.py board." % folder)
     kind = next((b.get("kind") for b in facts.boards if b["id"] == board_id), None)
     wanted = row.get("kind", "screens")
-    if kind and kind != wanted:
+    if kind and kind != wanted and not (base == "components" and kind == "screens"):       # a gallery that was written by hand
         raise UsageError("Board \"%s\" has the kind \"%s\", but the base \"%s\" needs \"%s\"." % (board_id, kind, base, wanted))
     if facts.exists(folder + "cover.json"):
         raise Refused("%scover.json exists already. Edit it, it is never written again." % folder)
@@ -402,10 +404,82 @@ def add_starter(project, kind, name):
             "components": [n for n in sorted(set(needs)) if n not in facts.components and n != name]}
 
 
+# ---------------------------------------------------------------- the parts that a product needs
+
+def facts_base(facts, board_id):
+    """The base that a board covers: from its cover file, or from its number and name."""
+    row = Contracts().of_board(board_id) or (Contracts().by_base["components"] if re.search(r"/\d+-components\Z", board_id) else None)
+    return table(facts.json("boards/%s/cover.json" % board_id)).get("base") or (row["base"] if row else None)
+
+
+def library_items():
+    """{id: (group, name)} of every component of uixmap.com."""
+    data = uixlib.read_json(os.path.join(uixlib.data_dir(), "library.json"))
+    return {item["id"]: (group, item) for group in data["groups"] for item in group["items"]}
+
+
+def screens_of(facts):
+    """"interface/screen" of every approved profile."""
+    out = []
+    for one in facts.interfaces:
+        profile = facts.json("understanding/%s.profile.json" % one.get("id"))
+        out += ["%s/%s" % (one["id"], s["id"]) for s in rows(profile.get("screens")) if filled(s.get("id"))]
+    return out
+
+
+def part_faults(facts):
+    """[(line, message)] of parts.json."""
+    found, seen, library, screens = [], set(), library_items(), screens_of(facts)
+    parts, used = rows(facts.json(PARTS).get("parts")), set()
+    for part in parts:
+        name = name_of(part.get("id"))
+        line = facts.line(PARTS, '"%s"' % name)
+        tell = lambda text: found.append((line, "The part \"%s\" %s" % (name, text)))
+        if not filled(part.get("id")) or name in seen:
+            tell("has no id of its own.")
+        seen.add(name)
+        if part.get("from") not in FROM:
+            tell("says \"from\": \"%s\". Use one of: %s." % (part.get("from"), ", ".join(FROM)))
+        elif part["from"] == "library" and part.get("library") not in library:
+            tell("names \"%s\", which is not in the library. `library.py list --find <word>` looks for one." % part.get("library"))
+        elif part["from"] == "new" and not filled(part.get("why")):
+            tell("is new and does not say what the library lacks (\"why\").")
+        if not words(part.get("states")):
+            tell("names no state.")
+        wrong = [s for s in words(part.get("screens")) if screens and s not in screens]
+        if wrong or not words(part.get("screens")):
+            tell("names no screen." if not wrong else "names a screen that no profile has: %s." % ", ".join(wrong))
+        used |= set(words(part.get("screens")))
+    bare = [s for s in screens if s not in used]
+    if bare:
+        found.append((0, "No part is named for: %s." % ", ".join(bare)))
+    return found
+
+
+def parts_report(project):
+    """The list in numbers, for the owner: how many of each group, what the library has and what is new."""
+    facts = Facts(project)
+    if not facts.exists(PARTS):
+        raise UsageError("There is no %s yet. See references/parts.md." % PARTS)
+    library, groups = library_items(), {}
+    parts = rows(facts.json(PARTS).get("parts"))
+    for part in parts:
+        known = library.get(part.get("library"))
+        groups.setdefault(known[0]["en"] if known else str(part.get("group") or "Other"), []).append(part)
+    count = {kind: sum(p.get("from") == kind for p in parts) for kind in FROM}
+    lines = ["%d parts: %d with a start in the library, %d of the project, %d new. The library has %d." % (
+        len(parts), count["library"], count["project"], count["new"], len([1 for g, _ in library.values() if g["kind"] != "model"]))]
+    lines += ["%s (%d): %s" % (name, len(some), ", ".join(str(p.get("id")) for p in some)) for name, some in groups.items()]
+    lines += ["new: %s, on %s. %s" % (p.get("id"), ", ".join(words(p.get("screens"))), p.get("why") or "") for p in parts if p.get("from") == "new"]
+    faults = part_faults(facts)
+    return {"parts": len(parts), **count, "groups": {k: [p.get("id") for p in v] for k, v in groups.items()},
+            "faults": ["%s:%d %s" % (PARTS, line, text) for line, text in faults]}, lines
+
+
 # ---------------------------------------------------------------- check
 
 class Check:
-    """The findings B01 to B15."""
+    """The findings B01 to B20."""
 
     def __init__(self, project, only=None):
         self.facts, self.contracts, self.only = Facts(project), Contracts(), only
@@ -425,12 +499,20 @@ class Check:
     def run(self):
         for board in self.looked:
             self.cover(board)
+            if board.get("kind") in ("brand", "screens"):
+                self.subject(board)
             if board.get("kind") == "brand":
                 self.brand(board["id"])
             if board.get("kind") == "flows":
                 self.flows(board)
             if board.get("kind") == "system":
                 self.look(board["id"])
+            if board.get("kind") in WRITTEN:
+                self.written(board)
+            if board.get("kind") == "screens":
+                self.first_on_the_gallery(board)
+            if facts_base(self.facts, board["id"]) == "components":
+                self.inventory(board)
         if not self.only:
             self.missing_boards()
         self.parts()
@@ -445,7 +527,7 @@ class Check:
         rel, level = "boards/%s/cover.json" % name, self.level([name])
         if not facts.exists(rel):
             row = self.contracts.of_board(name)
-            if row and row["cover"]:
+            if row and row["cover"] and self.status.get(name) != "todo":      # nobody has begun with it
                 self.add("B01", level, rel, 0, "The board has no cover file. Run baseboards.py init --board %s --base %s."
                          % (name, row["base"]), name)
             return
@@ -523,8 +605,13 @@ class Check:
                 continue
             for interface in ["shared"] if row["scope"] == "shared" else [str(i.get("id")) for i in facts.interfaces]:
                 board_id = self.contracts.board_id(row, interface)
-                same = [b["id"] for b in facts.boards if b["id"].split("/")[0] == interface
-                        and facts.cover(b["id"]).get("base") == row["base"]]
+                # One board of the whole product serves every interface. A screen on a wall has no header, no messages to
+                # answer and no journeys.
+                same = [b["id"] for b in facts.boards if b["id"].split("/")[0] in (interface, "shared")
+                        and (facts.cover(b["id"]).get("base") == row["base"] or re.search(r"/\d+-%s$" % re.escape(row["base"]), b["id"]))]
+                devices = next((words(i.get("devices")) for i in facts.interfaces if str(i.get("id")) == interface), [])
+                if devices and set(devices) <= {"tv"} and row["base"] != "components":
+                    continue
                 if board_id not in self.status and not same:
                     self.add("B04", "warning", "boards.json", 0, "The base board \"%s\" is not in the tree. %s"
                              % (board_id, row["purpose"]))
@@ -533,6 +620,7 @@ class Check:
 
     def parts(self):
         facts = self.facts
+        known = uixlib.read_json(os.path.join(uixlib.data_dir(), "component-words.json"))["names"]
         for name in facts.components:
             boards = [b["id"] for b in facts.boards_with("components", name)]
             if self.only and self.only not in boards:
@@ -550,6 +638,9 @@ class Check:
                 if not any(":focus-visible" in s for s in selectors):
                     self.add("B06", "error", folder + "component.css", 0,
                              "Component \"%s\" has no :focus-visible rule. Keyboard users cannot see where they are." % name)
+            if not table(meta.get("titles")) and (name_of(table(meta.get("starter")).get("from")) or name) not in known:
+                self.add("B19", "warning", folder + "meta.json", 0, "Component \"%s\" has no name for a person. Write \"titles\" "
+                         "in each language of the project; the board shows it beside the id." % name)
             self.states(name, folder, words(meta.get("states")), selectors, script)
             self.mirrors(name, folder, table(meta.get("dir")).get("mirrors"), selectors)
             self.native(name, folder, table(meta.get("native")))
@@ -627,6 +718,96 @@ class Check:
         if not look.chosen(self.facts.project):
             self.add("B15", self.level([name]), look.JSON, 0, "The owner has not chosen a look, or it changed after the choice. "
                      "The design system is made from it: references/look.md.", name)
+
+    def written(self, board):
+        """B16: the full text is there, every screen and every named part has its point, and every point has a reason."""
+        facts, name = self.facts, board["id"]
+        first = table(facts.config.get("project")).get("barLang") or "en"
+        file = lambda lang: "boards/%s/text.%s.md" % (name, lang)
+        # A board that was approved before this file existed keeps its approval.
+        level = "warning" if self.status.get(name) == "approved" else self.level([name])
+        tell = lambda rel, message, line=0: self.add("B16", level, rel, line, message, name)
+        if not facts.text(file(first)).strip():
+            if self.status.get(name) == "todo":
+                return
+            tell(file(first), "The board has no full text. Write it in the form of references/full-text.md.")
+            return
+        read = {lang: uixlib.read_board_text(facts.text(file(lang)))[0] for lang in dict.fromkeys([first, "en", "ar"] + facts.langs)
+                if facts.text(file(lang)).strip()}
+        points = [p for part in read[first]["sections"] for p in part["items"] if "table" not in p]
+        for point in points:
+            lacking = [k for k, there in (("why", any(f[0] == "why" and f[1].strip() for f in point["facts"])), ("source", filled(point["source"]))) if not there]
+            if lacking:
+                tell(file(first), "Point %s \"%s\" has no %s." % (point["code"], point["title"], " and no ".join(lacking)),
+                     facts.line(file(first), "### " + point["title"]))
+        shows = [p["show"] for p in points if p.get("show")]
+        for screen in rows(facts.own(name).get("screens")):
+            if screen.get("id") not in [s.get("screen") for s in shows]:
+                tell(file(first), "No point shows the screen \"%s\"." % screen.get("id"))
+        parts = set()
+        for page in facts.pages(name) if board.get("kind") == "screens" else []:
+            # A name may hold spaces. One that a script puts together is not known here.
+            parts |= {m[1].strip() for m in re.findall(r"""data-el=\\?(["'])([^"'\\<>{}$]+)\\?\1""", "\n".join(map(facts.text, facts.page_files(page))))}
+        silent = sorted(parts - {s.get("part") for s in shows})
+        if silent:
+            tell(file(first), "No point shows: %s. Every part of the page has at least one point." % ", ".join(silent))
+        shape = lambda text: [(part["code"], sum("table" not in p for p in part["items"])) for part in text["sections"]]
+        for lang in read:
+            if shape(read[lang]) != shape(read[first]):
+                tell(file(lang), "The sections or the number of points are not those of text.%s.md: %s and %s." % (first, *(
+                    " ".join("%s:%d" % one for one in shape(read[key])) or "none" for key in (lang, first))))
+
+    def subject(self, board):
+        """B20: a board that says it shows nothing is measured against no rule, and its head then counts zero rules."""
+        name = board["id"]
+        if self.status.get(name) == "todo" or self.facts.config.get("demo") is True:
+            return
+        if table(self.facts.own(name).get("profile")).get("part") == []:
+            rel = "boards/%s/board.json" % name
+            self.add("B20", "warning", rel, self.facts.line(rel, "part"), "The profile names no part, so no rule of the library speaks about this board. "
+                     "Name what it shows%s, then decide its rules." % (' ("icon" for a logo)' if board.get("kind") == "brand" else ""), name)
+
+    # B17 - B18
+
+    def inventory(self, board):
+        """B17: the list of parts is there and true, and every part of it is drawn on the components board."""
+        facts, name = self.facts, board["id"]
+        level = "warning" if self.status.get(name) == "approved" else self.level([name])
+        if not facts.exists(PARTS):
+            self.add("B17", level, PARTS, 0, "There is no list of the parts that this product needs. See references/parts.md.", name)
+            return
+        interface = name.split("/")[0]
+        for line, message in part_faults(facts):
+            self.add("B17", "error", PARTS, line, message, name)
+        shown = set(self.gallery(interface))
+        for part in rows(facts.json(PARTS).get("parts")):
+            drawn = part.get("component") or part.get("id")
+            if drawn not in shown and any(str(s).startswith(interface + "/") for s in words(part.get("screens"))):
+                self.add("B17", level, PARTS, facts.line(PARTS, '"%s"' % part.get("id")),
+                         "The part \"%s\" is not on the components board yet (component \"%s\")." % (part.get("id"), drawn), name)
+
+    def gallery(self, interface):
+        """Components that the components board of an interface lists or draws, or that a shared one does."""
+        found = []
+        for board in self.facts.live:
+            if board["id"].split("/")[0] in (interface, "shared") and (facts_base(self.facts, board["id"]) == "components"):
+                found += self.facts.listed(board["id"]) + self.facts.drawn(board)
+        return found
+
+    def first_on_the_gallery(self, board):
+        """B18: a page uses only parts that the components board shows. A new part goes there first, and then onto the page."""
+        facts, name = self.facts, board["id"]
+        row = self.contracts.of_board(name)
+        interface = name.split("/")[0]
+        if row and row["base"] in ("components", "header", "menu", "feedback"):
+            return
+        if not any(facts_base(facts, b["id"]) == "components" and b["id"].split("/")[0] in (interface, "shared") for b in facts.live):
+            return
+        level = "warning" if self.status.get(name) == "approved" else self.level([name])
+        lost = [n for n in facts.drawn(board) if n not in self.gallery(interface)]
+        if lost:
+            self.add("B18", level, "boards/%s/board.json" % name, 0, "This page uses %s, which the components board does not show. Draw %s there "
+                     "first, with every state." % (", ".join(lost), "it" if len(lost) == 1 else "them"), name)
 
     def variables(self):
         facts = self.facts
@@ -793,6 +974,9 @@ def run(args):
         lines += ["icon to add to brand/icons/sprite.svg: %s" % icon for icon in done["icons"]]
         lines += ["component to add: %s" % n for n in done["components"]]
         return 0, done, lines + ["Redesign it for this product. A starter that did not change is reported as B10."]
+    if args.command == "parts":
+        data, lines = parts_report(project)
+        return 1 if data["faults"] else 0, data, lines + data["faults"]
     if args.command == "report":
         data = report(project)
         return 0, data, report_lines(data)
@@ -803,7 +987,7 @@ def run(args):
     count = {"errors": errors, "warnings": len(found) - errors}
     lines = [uixlib.format_finding(f) for f in found]
     return 1 if errors else 0, dict(count, findings=[f._asdict() for f in found]), \
-        lines + ["uixmap base boards: %(errors)d errors, %(warnings)d warnings" % count]
+        lines + ["UIX-Map base boards: %(errors)d errors, %(warnings)d warnings" % count]
 
 
 def make_parser():
@@ -825,9 +1009,10 @@ def make_parser():
     pick = one.add_mutually_exclusive_group(required=True)
     pick.add_argument("--component", metavar="NAME")
     pick.add_argument("--template", metavar="NAME")
-    one = commands.add_parser("check", parents=[common], help="findings B01 to B15")
+    one = commands.add_parser("check", parents=[common], help="findings B01 to B20")
     one.add_argument("--board", metavar="ID", help="this board, its components and the shared texts only")
     one.add_argument("--strict", action="store_true", help="count warnings as errors")
+    commands.add_parser("parts", parents=[common], help="the parts this product needs, in numbers, and the faults of parts.json")
     commands.add_parser("report", parents=[common], help="where each component is used")
     return parser
 
@@ -843,7 +1028,7 @@ def main(argv=None):
         print(err, file=sys.stderr)
         return 3
     except (UsageError, uixlib.NoProject, uixlib.BadJson, OSError, ValueError) as err:
-        print("uixmap base boards: %s" % err, file=sys.stderr)
+        print("UIX-Map base boards: %s" % err, file=sys.stderr)
         return 2
     print(json.dumps(shown, ensure_ascii=False) if args.json else "\n".join(lines))
     return code

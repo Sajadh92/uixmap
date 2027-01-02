@@ -5,9 +5,9 @@
 .c-table-hidden{position:absolute;inline-size:var(--border-thin);block-size:var(--border-thin);margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .c-table-head,.c-table-cell,.c-table-actions,.c-table-slot{padding-block:var(--space-2);padding-inline:var(--space-3);font-weight:var(--type-weight-regular);text-align:start;overflow-wrap:anywhere}
 .c-table-head{color:var(--text-muted);font-size:var(--type-size-sm);vertical-align:middle}
-.c-table-number{text-align:end;white-space:nowrap}
+.c-table-number{white-space:nowrap}.c-table-mid{text-align:center}.c-table-units,.c-table-end{text-align:end}
 .c-table-code bdi{white-space:nowrap}
-[dir="rtl"] .c-table-number{text-align:start}
+[dir="rtl"] .c-table-units{text-align:start}
 .c-table-pick{inline-size:var(--size-touch-min);padding:0}
 .c-table-cell{min-inline-size:calc(var(--space-8) * 2)}
 .c-table-actions{text-align:end;overflow-wrap:normal}
@@ -17,7 +17,7 @@
 .c-table-scroll .c-table-actions{position:sticky;inset-inline-end:0;background-color:inherit;white-space:nowrap}
 .c-table-row{border-block-start:var(--border-thin) solid var(--border-main)}
 .c-table-row:hover,.c-table-row.is-hover{outline:var(--border-thin) solid var(--border-main);outline-offset:calc(var(--border-thin) * -1)}
-.c-table-row.is-selected{border-inline-start:var(--space-1) solid var(--action-bg)}
+.c-table-row.is-selected{border-inline-start:var(--space-1) solid var(--action-edge,var(--action-bg))}
 .c-table-sort{display:inline-flex;align-items:center;gap:var(--space-1);min-inline-size:var(--size-touch-min);margin-inline:calc(var(--space-1) * -1);padding-inline:var(--space-1);min-block-size:var(--size-touch-min);text-align:start}
 .c-table-way,[aria-sort="ascending"] .c-table-none,[aria-sort="descending"] .c-table-none{display:none}
 .c-table-none,[aria-sort="ascending"] .c-table-way,[aria-sort="descending"] .c-table-way{display:grid;flex:none}

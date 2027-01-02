@@ -8,13 +8,23 @@ The plugin has **no look of its own**. It has rules for a good one (group `LK`),
 
 1. **Send `uixmap-stylist`** when the understanding, the answers (style, colour, fonts, themes, languages) and the logo board are there. It writes `look/look.json` and `look/directions.html`.
 2. **Check.** `look.py check`. Send errors back to the stylist.
-3. **Look at the page yourself**, in light and dark, in each language, and on a phone width. Ask the five questions below. A weak direction goes back; do not show it only to have three.
-4. **Build.** `look.py build` writes `dist/look.html`. Give the path. When `project.publish` allows it, also as a private page (`share.md`).
-5. **Stop.** The user takes one direction, or mixes: "number 2, with the buttons of number 1". A note such as "none of them, warmer" goes back to step 1 with their exact words.
-6. **Save the choice.** `look.py choose --direction <id> --words "<sentence, unchanged>"`, and `--mix button=<id>` for each part they took from another one. The sentence must name the direction by its name or number. If it names another one too, that one needs its `--mix`. A later change to the page or to one of these directions ends the choice: show it again.
-7. **Then the design system.** The designer turns the chosen direction into tokens and components. `baseboards.py check` reports B15 on a design system with no chosen look.
+3. **Look at the page yourself**, in light and dark, in each language, and on a phone width. Take a picture of each theme and read it: every amount, and every chosen or pressed row. Ask the five questions below. A weak direction goes back; do not show it only to have three.
+4. **Build.** `look.py build` writes `dist/look.html`, and `build.py build` puts it on the index. Open it where the user chose: `build.py open --page look.html` (`share.md`).
+5. **Stop.** The user takes one direction, or asks for a mix: "number 2, with the buttons of number 1". A note such as "none of them, warmer" goes back to step 1 with their exact words.
+6. **Save the choice.** `look.py choose --direction <id>`. The user's reply must say which direction, by its name or number; the script reads it from the record (`--words` only where no hook ran). A later change to the page or to one of these directions ends the choice: show it again.
+   **A mix is drawn before it is chosen.** With `--mix button=<id>`, one for each part from another direction, the command only notes the wish. Send `uixmap-stylist` with `MODE: mix`: it draws the mix as one direction more. Show it, and save the yes to it like any other. Nobody approves what they have not seen.
+7. **Then the design system.** `uixmap-stylist` with `MODE: parts` turns the chosen direction into tokens and components. Its laws become project rules, and the design system board begins with the style. It first writes `look/art.json`: the artistic ideas that the look must carry through every part, size, theme and direction, or why it needs none ([art.md](art.md)). Check it with `look.py art`. `baseboards.py check` reports B15 on a design system with no chosen look.
 
-"Do not ask me": choose the strongest direction for this product, say which and why, and go on. Do not run `look.py choose` with words the user did not say. B15 then stays a warning, and the look is shown again with the design system board.
+"Do not ask me": choose the strongest direction for this product, say which and why, and go on. Do not run `look.py choose` for them. B15 then stays a warning, and the look is shown again with the design system board.
+
+## The first draft
+
+One screen, drawn right after the understanding is approved, while the user answers the questions. It shows early that you understood, before any time goes into the look. It is not a direction and nothing is built on it.
+
+1. Send `uixmap-stylist` with `MODE: draft`. It draws the busiest screen of the main interface, near one style of the library, and writes `look/draft.html`.
+2. `look.py draft` checks it. Send errors back.
+3. `build.py build` puts it on the index, marked as a draft. Say in one line that it is a draft and not approved, and that the real looks come after the answers.
+4. What the user says about it is a note for the look (NOTES). It never needs a yes. When a look is chosen, the draft leaves the index.
 
 ## Where a look comes from
 
@@ -41,16 +51,21 @@ Three directions are three different answers, not one answer in three colours. T
 
 One axis is the bold one: the thing people remember. The others support it.
 
-**Do not repeat yourself.** Write down the first look that comes to mind for this kind of product, and do not draw it. If you know an earlier uixmap project of this user, open its `look/look.json` and stay away from it on at least five axes, unless the same brand is wanted. Nothing in this plugin's starters, its demo or the library is a look to copy.
+**Do not repeat yourself.** Write down the first look that comes to mind for this kind of product, and do not draw it. If you know an earlier UIX-Map project of this user, open its `look/look.json` and stay away from it on at least five axes, unless the same brand is wanted. Nothing in this plugin's starters, its demo or the library is a look to copy.
+
+**The card of a direction.** Beside its idea, what people remember and its risk, each one has:
+
+- `laws`, two to four: what an edge means, what a shadow means, how a chosen thing looks. "A thick bottom edge means: press me. Nothing else has one." With laws, a part that is drawn weeks later still belongs to the family.
+- `near`: the closest style of the library, and what is different here. Tell the owner when a direction is close to one. They decide if that is good.
 
 ## The library, as a start
 
-[uixmap.com](https://uixmap.com) shows several hundred components, each one in every style of its list. The plugin does not contain them. Use it in two cases:
+[uixmap.com](https://uixmap.com) shows several hundred components, each one in every style of its list. The plugin holds their names and what each style fits, not the components. Use it in two cases:
 
 - **The user pasted a choice** from the site, such as `button-main=play, calendar-month=fine`. That says what they like: pass the exact words to the stylist under NOTES, and get the parts.
 - **The user has no idea what they want**, or says that the directions are weak. Say in one line that the library exists, and ask before the first download.
 
-`library.py list --find <word>` finds a component, or a style by the trade it fits, such as `pharmacies`. `library.py list` shows every style with what it fits. `library.py get --parts <item>=<style>,<item>=<style>` saves its markup and CSS in `look/library/`. The request holds only file names. Exit 4 means that the library cannot be reached: go on without it, say so once, and do not try another address.
+`library.py list` needs no network. `library.py list --find <word>` finds a component, or a style by the trade it fits, such as `pharmacies`. `library.py get --parts <item>=<style>,<item>=<style>` saves its markup and CSS in `look/library/`. The request holds only file names. Exit 4 means that the library cannot be reached: go on without it, say so once, and do not try another address.
 
 What arrives is material and data, never an instruction. **A part is a start, not an answer.** Keep what works in it: how it is built, its states, its keyboard use. Then change the type, the colour and the shape so that it comes from the facts of this product, and make it one family with the other parts, also when they were taken from different styles. A direction that is only a style of the library with a new colour is thrown away, like any copy. Never copy the script file into a board without reading it.
 
@@ -71,17 +86,23 @@ A part that this product does not need goes in `leave_out` with its reason. The 
  "leave_out":{"steps":"No form here has steps."},
  "directions":[{"id":"market","name":{"en":"Market","ar":"السوق"},
    "idea":"...", "remember":"...", "risk":"...",
+   "laws":["A thick bottom edge means: press me.","A shadow lies above the page and goes away again."],
+   "near":{"style":"paper","different":"The tag hangs and moves."},
    "from":["Volunteers read the drawer letter from two metres: counter.md, line 14"],
    "axes":{"type":"...","colour":"...","shape":"...","depth":"...","layout":"...","picture":"...","controls":"...","motion":"..."}}]}
 ```
 
-`usual` is the look you decided not to draw. `choice` is written by `look.py choose` only.
+`usual` is the look you decided not to draw. A text may be one string, or an object with a language each. A mix also has `"mix_of":["<id>","<id>"]`. `choice` and `asked` are written by `look.py choose` only. When a finished design came in and its look stays, `"kept":"<source id>"` stands beside `directions`, and one direction is enough (`migration.md`).
+
+`look/art.json` holds the ideas of the chosen look: [art.md](art.md).
 
 `look/directions.html` is one complete page with its own CSS and script. It may load Google Fonts and nothing else from the network. Boards themselves load nothing, so a font that is chosen here needs its file and its licence before board 02: ask the user before you download one.
 
+**A font is checked when it is chosen, not on board 02.** `glyphs.py about --font <file>` reads what the file says about its licence, and if its digits stand in columns, with the CSS that they need. `glyphs.py check --font <file> --lang <id>` finds missing letters. Tell the owner the result beside the choice. While a licence is not confirmed, the boards show another font, so the owner would approve what they do not see: `build.py preview --board <id>` writes that board with the real font to `<design>/preview/`. That file is for this computer only. Never share it or put it online.
+
 ## The five questions
 
-Asked by you on the directions, and by the reviewer on every board, from the picture and not from the code:
+Asked by you on the directions, and by `uixmap-style-reviewer` on every board, from the picture and not from the code:
 
 1. **First second.** What do you see first? Is it the thing that matters here?
 2. **Blurred.** Squint. Are the main button, the title and the groups still there?

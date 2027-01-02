@@ -1,0 +1,54 @@
+{
+ "v": 1,
+ "base": "texts",
+ "items": [
+  {
+   "id": "texts.all",
+   "status": "covered",
+   "where": "key:er.title",
+   "reason": ""
+  },
+  {
+   "id": "texts.tone",
+   "status": "covered",
+   "where": "key:er.empty.text",
+   "reason": ""
+  },
+  {
+   "id": "texts.variables",
+   "status": "covered",
+   "where": "key:er.line",
+   "reason": ""
+  },
+  {
+   "id": "texts.length",
+   "status": "covered",
+   "where": "key:er.crit",
+   "reason": ""
+  },
+  {
+   "id": "texts.numbers",
+   "status": "covered",
+   "where": "key:time.hour",
+   "reason": ""
+  },
+  {
+   "id": "texts.never",
+   "status": "covered",
+   "where": "key:er.title",
+   "reason": ""
+  },
+  {
+   "id": "texts.plural",
+   "status": "covered",
+   "where": "key:er.file.miss",
+   "reason": ""
+  },
+  {
+   "id": "texts.export",
+   "status": "not-applicable",
+   "where": "",
+   "reason": "CSV يكفي، والمطور ياخذه من اللوحة نفسها."
+  }
+ ]
+}

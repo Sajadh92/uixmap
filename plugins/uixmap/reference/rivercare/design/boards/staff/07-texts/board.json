@@ -1,0 +1,89 @@
+{
+ "v": 1,
+ "id": "staff/07-texts",
+ "step": 7,
+ "title": "النصوص",
+ "titles": {
+  "en": "Texts"
+ },
+ "profile": {
+  "part": [],
+  "job": [],
+  "stakes": [],
+  "shape": [],
+  "volume": []
+ },
+ "screens": [],
+ "components": [],
+ "rules": [],
+ "motion": [],
+ "elements": [],
+ "summary": [
+  "كل نصوص النظام باللغتين، وشلون تحجي كل لغة."
+ ],
+ "log": [
+  {
+   "version": 1,
+   "date": "2027-01-01",
+   "text": "أول نسخة."
+  }
+ ],
+ "seen": null,
+ "texts": {
+  "groups": [
+   {
+    "id": "er",
+    "title": "الطوارئ",
+    "prefix": "er."
+   },
+   {
+    "id": "rx",
+    "title": "أمر الدواء",
+    "prefix": "rx."
+   },
+   {
+    "id": "cl",
+    "title": "المطالبات",
+    "prefix": "cl."
+   },
+   {
+    "id": "q",
+    "title": "شاشة الممر",
+    "prefix": "q."
+   },
+   {
+    "id": "nav",
+    "title": "التنقل",
+    "prefix": "nav."
+   },
+   {
+    "id": "c",
+    "title": "داخل المكونات",
+    "prefix": "c."
+   }
+  ],
+  "never": [
+   "RX-40918"
+  ],
+  "limits": {
+   "nav.emergency": {
+    "chars": 12,
+    "why": "خمس أماكن بأسفل الهاتف"
+   },
+   "nav.claims": {
+    "chars": 12,
+    "why": "خمس أماكن بأسفل الهاتف"
+   }
+  }
+ },
+ "behaviour": [
+  {
+   "what": "رسالة الخطأ",
+   "does": "تگول شنو صار، وبعدها شنو يسوي المستخدم هسه."
+  },
+  {
+   "what": "الخطر",
+   "does": "جملة وحدة قصيرة وفعل واحد، بلا علامات تعجب."
+  }
+ ]
+}

@@ -21,7 +21,9 @@ import look
 
 def direction(name, ar):
     return {"id": name, "name": {"en": name.title(), "ar": ar}, "idea": "An idea.", "remember": "One thing.", "risk": "A risk.",
-            "from": ["counter.md:14"], "axes": {a: "%s of %s" % (a, name) for a in look.AXES}}
+            "from": ["counter.md:14"], "axes": {a: "%s of %s" % (a, name) for a in look.AXES},
+            "laws": ["A thick edge can be pressed.", {"en": "A shadow lies above.", "ar": "الظل يعني أنه فوق."}],
+            "near": {"style": "paper", "different": "The tag hangs."}}
 
 
 LOOK = {"v": 1, "screen": "Seeds", "usual": "Green on cream", "directions":
@@ -65,10 +67,49 @@ class Directions(LookCase):
         shutil.rmtree(self.project.path("look"))
         self.assertEqual(self.codes(), ["L01"])
 
+    def test_the_card_of_a_direction(self):
+        """Its laws, and the style of the library that is closest."""
+        for change, code in (({"laws": ["One."]}, "L08"), ({"laws": ["1", "2", "3", "4", "5"]}, "L08"), ({"near": {"style": "moon", "different": "x"}}, "L09"),
+                             ({"near": {"style": "paper"}}, "L09"), ({"near": None}, "L09"), ({"near": {"style": "none", "different": "No style hangs."}}, None)):
+            self.data = copy.deepcopy(LOOK)
+            self.data["directions"][0].update(change)
+            self.save()
+            self.assertEqual([c for c in self.codes() if c != "L07"], [code] if code else [], change)
+
+    def test_the_foot_of_a_board_names_the_chosen_look(self):
+        import build
+        style = lambda: build.Source(self.project).named_style()
+        self.assertIsNone(style(), "nothing was chosen")
+        text = page(["market", "garden", "label"])
+        self.data["choice"] = {"direction": "garden", "sha": h.uixlib.look_seal(self.data, "garden", None, text)}
+        self.save()
+        found = style()
+        self.assertEqual((found["name"], found["near"]), (self.data["directions"][1]["name"], "paper"))
+        self.assertTrue(found["from"]["en"])
+        self.data["directions"][1]["idea"] = "Another idea."
+        self.save()
+        self.assertIsNone(style(), "it changed after the owner chose it")
+        config = self.project.path("board.config.json")
+        data = h.uixlib.read_json(config)
+        data["project"]["style"] = "Old words"
+        h.uixlib.write_json(config, data)
+        self.assertIsNone(style(), "older words do not stand for a look that waits for a new yes")
+        del self.data["choice"]
+        self.save()
+        self.assertEqual((style()["name"], style()["near"]), ("Old words", ""), "an older project keeps the words it wrote")
+
     def test_two_are_not_enough(self):
         self.data["directions"].pop()
         self.save()
         self.assertIn("L02", self.codes())
+
+    def test_a_finished_design_keeps_its_one_look(self):
+        del self.data["directions"][1:]
+        self.data["kept"] = "old"
+        self.save(page(["market"]))
+        self.assertIn("L02", self.codes(), "the source it names is not there")
+        h.uixlib.write_json(self.project.path("migration", "old", "source.json"), {"v": 1, "id": "old"})
+        self.assertNotIn("L02", self.codes())
 
     def test_same_look_in_two_colours(self):
         axes = dict(self.data["directions"][0]["axes"], colour="blue", type="other", shape="other")
@@ -119,6 +160,48 @@ class Directions(LookCase):
         self.assertFalse(os.path.exists(self.project.path("dist", "look.html")))
 
 
+class Ideas(LookCase):
+    """look/art.json: the ideas that a look carries through."""
+    IDEA = {"id": "ring", "where": ["chips"], "never": ["labels"], **{key: "Words." for key in look.ART_KEYS}}
+
+    def art(self, data):
+        h.uixlib.write_json(self.project.path("look", "art.json"), data)
+        return sorted((f.check, f.level) for f in look.art(self.project)[1])
+
+    def test_nobody_wrote_it_is_a_warning(self):
+        self.assertEqual([(f.check, f.level) for f in look.art(self.project)[1]], [("L11", "warning")])
+
+    def test_a_quiet_look_says_why(self):
+        self.assertEqual(self.art({"v": 1, "quiet": "Read in a hurry."}), [])
+        self.assertEqual(self.art({"v": 1, "ideas": []}), [("L11", "error")])
+
+    def test_an_idea_answers_every_question(self):
+        self.assertEqual(self.art({"v": 1, "ideas": [self.IDEA]}), [])
+        for key in list(look.ART_KEYS) + ["where", "never", "id"]:
+            with self.subTest(key=key):
+                self.assertEqual(self.art({"v": 1, "ideas": [{k: v for k, v in self.IDEA.items() if k != key}]}), [("L12", "error")])
+
+    def test_five_are_noise_and_names_are_their_own(self):
+        self.assertEqual(self.art({"v": 1, "ideas": [dict(self.IDEA, id="i%d" % n) for n in range(5)]}), [("L11", "error")])
+        self.assertEqual(self.art({"v": 1, "ideas": [self.IDEA, self.IDEA]}), [("L12", "error")])
+
+    def test_the_command(self):
+        self.art({"v": 1, "ideas": [self.IDEA]})
+        code, out, err = self.look("art")
+        self.assertEqual(code, 0, out + err)
+        self.assertIn("ring: Words.", out)
+        self.assertEqual(h.run("look", "art", "--style", "nothing")[0], 2)
+
+    def test_every_style_of_the_library_has_its_entry(self):
+        data = h.uixlib.read_json(os.path.join(h.PLUGIN, "data", "art.json"))
+        styles = h.uixlib.read_json(os.path.join(h.PLUGIN, "data", "library.json"))["styles"]
+        names = [one["id"] if isinstance(one, dict) else one for one in styles]
+        self.assertEqual(sorted(data["styles"]), sorted(names))
+        for name, ideas in list(data["styles"].items()) + [("uix-map", data["uix-map"])]:
+            with self.subTest(style=name):
+                self.assertEqual(self.art({"v": 1, "ideas": ideas} if ideas else {"v": 1, "quiet": "Order."}), [])
+
+
 class Choice(LookCase):
     def choose(self, words, name="garden", *more):
         return self.look("choose", "--direction", name, "--words", words, *more)[0]
@@ -150,7 +233,10 @@ class Choice(LookCase):
 
     def test_mix(self):
         self.assertEqual(self.choose("number 2 with the buttons of number 1", "garden", "--mix", "button=market"), 0)
-        self.assertEqual(look.data_of(self.project)["choice"]["mix"], {"button": "market"})
+        data = look.data_of(self.project)
+        self.assertEqual((data["asked"]["mix"], "choice" in data), ({"button": "market"}, False), "nobody says yes to a mix they have not seen")
+        found = [f for f in look.check(self.project) if f.check == "L07"]
+        self.assertIn("mix that nobody has drawn", found[0].message)
         self.assertEqual(self.choose("number 2", "garden", "--mix", "button=market"), 3, "market was not named")
         self.assertEqual(self.choose("number 2 and 1", "garden", "--mix", "hat=market"), 2)
 
@@ -162,16 +248,25 @@ class Choice(LookCase):
         self.assertEqual(self.codes(), ["L07"])
 
     def test_a_changed_page_or_mix_is_shown_again(self):
-        more = ("number 2 with the buttons of number 1", "garden", "--mix", "button=market")
-        self.assertEqual(self.choose(*more), 0)
-        self.assertEqual(self.codes(), [])
+        self.assertEqual(self.choose("number 2 with the buttons of number 1", "garden", "--mix", "button=market"), 0)
         self.data = look.data_of(self.project)
-        self.data["directions"][0]["idea"] = "Something else."
+        both = direction("both", "الاثنين")
+        both.update(mix_of=["garden", "market"], axes=dict(self.data["directions"][1]["axes"], controls="keys"))
+        self.data["directions"].append(both)
+        self.save(page(["market", "garden", "label", "both"]))
+        self.assertEqual(self.codes(), ["L07"], "a mix may be like the two it comes from")
+        self.assertEqual(self.choose("number 4", "both"), 0)
+        self.assertEqual((self.codes(), "asked" in look.data_of(self.project)), ([], False))
+        h.uixlib.write_text(self.project.path("look", "directions.html"), page(["market", "garden", "label", "both"]) + "<p>New</p>")
+        self.assertEqual(self.codes(), ["L07"])
+
+    def test_a_mix_is_no_third_direction(self):
+        self.data["directions"][2]["mix_of"] = ["market", "garden"]
         self.save()
-        self.assertEqual(self.codes(), ["L07"])
-        self.assertEqual(self.choose(*more), 0)
-        h.uixlib.write_text(self.project.path("look", "directions.html"), page(["market", "garden", "label"]) + "<p>New</p>")
-        self.assertEqual(self.codes(), ["L07"])
+        self.assertIn("L02", self.codes())
+        self.data["directions"][2]["mix_of"] = ["market", "moon"]
+        self.save()
+        self.assertIn("L10", self.codes())
 
     def test_the_hook_shows_the_sentence(self):
         import hook
@@ -185,8 +280,27 @@ class Choice(LookCase):
         given["tool_input"]["command"] = "python3 look.py check"
         self.assertIsNone(hook.on_pre(given, self.project))
 
+    def test_the_design_system_board_tells_the_style(self):
+        h.edit_json(self.project.path("board.config.json"), lambda c: c.update(demo=True))
+        for name in ("02-design-system", "06-components"):
+            self.assertEqual(h.run("scaffold", "board", "--id", "shared/" + name, "--title", name, "--kind", "system", "--purpose", "P", "--add", "--project", self.tmp)[0], 0)
+
+        def built(name="02-design-system"):
+            code, out, err = h.run("build", "build", "--project", self.tmp)
+            manifest = h.uixlib.read_json(self.project.path("dist", ".manifest.json"))["boards"]["shared/" + name]
+            with open(self.project.path("dist", "shared--%s.html" % name), encoding="utf-8") as fh:
+                return "The tag hangs." in fh.read(), manifest["hash"]
+
+        before, gallery = built(), built("06-components")
+        self.assertFalse(before[0], "no choice, no style")
+        self.assertEqual(self.choose("number 2"), 0)
+        after = built()
+        self.assertTrue(after[0])
+        self.assertNotEqual(before[1], after[1], "another style is another board")
+        self.assertEqual(gallery, built("06-components"))
+
     def test_design_system_waits_for_it(self):
-        self.assertEqual(h.run("scaffold", "board", "--id", "shared/02-design-system", "--title", "Design system", "--kind", "system",
+        self.assertEqual(h.run("scaffold", "board", "--id", "shared/02-design-system", "--title", "Design system", "--kind", "system", "--purpose", "P",
                                "--add", "--project", self.tmp)[0], 0)
 
         def found():

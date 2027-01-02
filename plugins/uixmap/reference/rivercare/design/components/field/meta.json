@@ -1,0 +1,80 @@
+{
+  "v": 1,
+  "name": "field",
+  "states": [
+    "default",
+    "hover",
+    "focus",
+    "filled",
+    "error",
+    "readonly",
+    "disabled"
+  ],
+  "variants": [
+    "text",
+    "area"
+  ],
+  "strings": [
+    "c.field.show",
+    "c.field.hide",
+    "c.field.optional",
+    "c.field.wrong"
+  ],
+  "rules": [],
+  "a11y": {
+    "role": "textbox",
+    "name": "the visible label above the box",
+    "keys": [
+      {
+        "key": "Tab",
+        "does": "move to the box, then to the show button of a password"
+      }
+    ],
+    "focus": "visible ring on the box",
+    "announces": "hint and error with the box (aria-describedby), required, invalid, read-only",
+    "touch": "device touch minimum",
+    "reduced": "no movement in any state",
+    "source": "gov:components/text-input"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": [
+      "email, phone, web address, number and password values, typed from left to right"
+    ]
+  },
+  "sample": {
+    "value": "@rx.f.note.value",
+    "label": "@rx.f.note"
+  },
+  "native": {
+    "web": {
+      "name": "input, textarea",
+      "checked": null,
+      "ref": null
+    },
+    "swiftui": {
+      "name": "TextField",
+      "checked": null,
+      "ref": null
+    },
+    "compose": {
+      "name": "OutlinedTextField",
+      "checked": null,
+      "ref": null
+    },
+    "flutter": {
+      "name": "TextFormField",
+      "checked": null,
+      "ref": null
+    },
+    "react-native": {
+      "name": "TextInput",
+      "checked": null,
+      "ref": null
+    }
+  },
+  "starter": {
+    "from": "field",
+    "sha": "fb5c807e7b6083e87b2cb2b32498408749581584ab4b8aecdc9f5dcf5989b87f"
+  }
+}

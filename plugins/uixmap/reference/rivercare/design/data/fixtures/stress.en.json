@@ -1,0 +1,677 @@
+{
+ "normal": {
+  "user": {
+   "name": "Dr Reem Hassan"
+  },
+  "users": {
+   "doctor": {
+    "name": "Dr Reem Hassan"
+   },
+   "nurse": {
+    "name": "Ali Saad"
+   },
+   "desk": {
+    "name": "Zahraa Nabil"
+   }
+  },
+  "items": [
+   {
+    "id": "p0",
+    "level": 1,
+    "name": "Karrar Mahdi",
+    "age": 58,
+    "why": "Chest pain, sweating",
+    "bed": "R1",
+    "wait": 12,
+    "pulse": 128,
+    "pressure": "88/54",
+    "oxygen": 89,
+    "temp": 37.1,
+    "doctor": "Dr Reem",
+    "next": "Second ECG",
+    "tone": "danger",
+    "allergy": "Penicillin allergy",
+    "missing": 0,
+    "cover": "Aman"
+   },
+   {
+    "id": "p1",
+    "level": 1,
+    "name": "Huda Salem",
+    "age": 71,
+    "why": "Severe breathlessness",
+    "bed": "R2",
+    "wait": 31,
+    "pulse": 118,
+    "pressure": "96/60",
+    "oxygen": 86,
+    "temp": 38.4,
+    "doctor": "Dr Reem",
+    "next": "May need a tube",
+    "tone": "danger",
+    "allergy": "",
+    "missing": 3,
+    "cover": "State cover"
+   },
+   {
+    "id": "p2",
+    "level": 2,
+    "name": "Zaid Abbas",
+    "age": 24,
+    "why": "Car crash, broken leg",
+    "bed": "A3",
+    "wait": 44,
+    "pulse": 104,
+    "pressure": "112/70",
+    "oxygen": 97,
+    "temp": 36.9,
+    "doctor": "Dr Ali",
+    "next": "Leg X-ray",
+    "tone": "warning",
+    "allergy": "",
+    "missing": 1,
+    "cover": "Cash"
+   },
+   {
+    "id": "p3",
+    "level": 2,
+    "name": "Mariam Jabbar",
+    "age": 6,
+    "why": "Fever and a fit",
+    "bed": "A1",
+    "wait": 19,
+    "pulse": 142,
+    "pressure": "94/58",
+    "oxygen": 95,
+    "temp": 40.1,
+    "doctor": "Dr Noor",
+    "next": "Fever medicine, 6 min late",
+    "tone": "danger",
+    "allergy": "Peanut allergy",
+    "missing": 3,
+    "cover": "State cover"
+   },
+   {
+    "id": "p4",
+    "level": 2,
+    "name": "Haider Nasser",
+    "age": 49,
+    "why": "Sharp belly pain",
+    "bed": "A4",
+    "wait": 63,
+    "pulse": 99,
+    "pressure": "138/86",
+    "oxygen": 98,
+    "temp": 38.0,
+    "doctor": "Dr Ali",
+    "next": "Blood result",
+    "tone": "info",
+    "allergy": "",
+    "missing": 0,
+    "cover": "Aman"
+   },
+   {
+    "id": "p5",
+    "level": 3,
+    "name": "Sara Kadhim",
+    "age": 33,
+    "why": "Pregnant, dizzy",
+    "bed": "A6",
+    "wait": 72,
+    "pulse": 92,
+    "pressure": "102/64",
+    "oxygen": 98,
+    "temp": 36.8,
+    "doctor": "Dr Noor",
+    "next": "Ultrasound",
+    "tone": "warning",
+    "allergy": "",
+    "missing": 0,
+    "cover": "State cover"
+   },
+   {
+    "id": "p6",
+    "level": 3,
+    "name": "Omar Fadhil",
+    "age": 40,
+    "why": "Deep hand cut",
+    "bed": "A7",
+    "wait": 85,
+    "pulse": 84,
+    "pressure": "126/80",
+    "oxygen": 99,
+    "temp": 36.7,
+    "doctor": "Dr Ali",
+    "next": "Stitches",
+    "tone": "warning",
+    "allergy": "",
+    "missing": 1,
+    "cover": "Cash"
+   },
+   {
+    "id": "p7",
+    "level": 3,
+    "name": "Narjis Hamid",
+    "age": 66,
+    "why": "Sugar at 412",
+    "bed": "O2",
+    "wait": 96,
+    "pulse": 95,
+    "pressure": "148/90",
+    "oxygen": 96,
+    "temp": 37.0,
+    "doctor": "Dr Reem",
+    "next": "Repeat sugar",
+    "tone": "info",
+    "allergy": "Sulfa allergy",
+    "missing": 0,
+    "cover": "State cover"
+   },
+   {
+    "id": "p8",
+    "level": 4,
+    "name": "Baqir Raad",
+    "age": 19,
+    "why": "Twisted ankle",
+    "bed": "O5",
+    "wait": 118,
+    "pulse": 78,
+    "pressure": "122/76",
+    "oxygen": 99,
+    "temp": 36.6,
+    "doctor": "Dr Ali",
+    "next": "Wrap and discharge",
+    "tone": "success",
+    "allergy": "",
+    "missing": 0,
+    "cover": "Cash"
+   },
+   {
+    "id": "p9",
+    "level": 4,
+    "name": "Israa Waleed",
+    "age": 29,
+    "why": "Sore throat",
+    "bed": "",
+    "wait": 134,
+    "pulse": 82,
+    "pressure": "118/74",
+    "oxygen": 99,
+    "temp": 37.9,
+    "doctor": "",
+    "next": "First exam",
+    "tone": "neutral",
+    "allergy": "",
+    "missing": 1,
+    "cover": "State cover"
+   },
+   {
+    "id": "p10",
+    "level": 5,
+    "name": "Fatima Anwar",
+    "age": 37,
+    "why": "Prescription renewal",
+    "bed": "",
+    "wait": 152,
+    "pulse": 72,
+    "pressure": "116/72",
+    "oxygen": 99,
+    "temp": 36.6,
+    "doctor": "",
+    "next": "Send to the clinic",
+    "tone": "neutral",
+    "allergy": "",
+    "missing": 0,
+    "cover": "Aman"
+   }
+  ],
+  "claims": [
+   {
+    "id": "C-88412",
+    "name": "Karrar Mahdi",
+    "service": "Emergency and catheter",
+    "amount": 2840000,
+    "insurer": 2272000,
+    "age": 3,
+    "status": "ready",
+    "company": "Aman"
+   },
+   {
+    "id": "C-88409",
+    "name": "Sara Kadhim",
+    "service": "Ultrasound and lab",
+    "amount": 185000,
+    "insurer": 148000,
+    "age": 3,
+    "status": "ready",
+    "company": "Aman"
+   },
+   {
+    "id": "C-88397",
+    "name": "Haider Nasser",
+    "service": "Appendix operation",
+    "amount": 1960000,
+    "insurer": 1568000,
+    "age": 4,
+    "status": "paper",
+    "company": "Aman"
+   },
+   {
+    "id": "C-88390",
+    "name": "Narjis Hamid",
+    "service": "4 nights in a ward",
+    "amount": 1240000,
+    "insurer": 992000,
+    "age": 6,
+    "status": "ready",
+    "company": "Aman"
+   },
+   {
+    "id": "C-88371",
+    "name": "Omar Fadhil",
+    "service": "Stitches and X-ray",
+    "amount": 96000,
+    "insurer": 76800,
+    "age": 9,
+    "status": "rejected",
+    "company": "Aman"
+   },
+   {
+    "id": "C-88350",
+    "name": "Huda Salem",
+    "service": "Intensive care, 2 days",
+    "amount": 4120000,
+    "insurer": 3296000,
+    "age": 12,
+    "status": "sent",
+    "company": "State health cover"
+   },
+   {
+    "id": "C-88341",
+    "name": "Baqir Raad",
+    "service": "X-ray and wrap",
+    "amount": 64000,
+    "insurer": 51200,
+    "age": 14,
+    "status": "paid",
+    "company": "State health cover"
+   },
+   {
+    "id": "C-88322",
+    "name": "Israa Waleed",
+    "service": "Exam and medicines",
+    "amount": 42000,
+    "insurer": 33600,
+    "age": 21,
+    "status": "paid",
+    "company": "State health cover"
+   },
+   {
+    "id": "C-88301",
+    "name": "Jawad Kareem",
+    "service": "Back MRI",
+    "amount": 310000,
+    "insurer": 248000,
+    "age": 38,
+    "status": "rejected",
+    "company": "State health cover"
+   }
+  ],
+  "medicines": [
+   {
+    "name": "Ceftriaxone 1 g",
+    "form": "IV injection",
+    "stock": 142,
+    "price": 4500
+   },
+   {
+    "name": "Ceftriaxone 500 mg",
+    "form": "Muscle injection",
+    "stock": 36,
+    "price": 3000
+   },
+   {
+    "name": "Ceftazidime 1 g",
+    "form": "IV injection",
+    "stock": 18,
+    "price": 7250
+   },
+   {
+    "name": "Cefotaxime 1 g",
+    "form": "IV injection",
+    "stock": 0,
+    "price": 5000
+   },
+   {
+    "name": "Cefixime 400 mg",
+    "form": "Capsule",
+    "stock": 210,
+    "price": 1250
+   }
+  ],
+  "takes": [
+   {
+    "name": "Warfarin 5 mg",
+    "when": "Evening"
+   },
+   {
+    "name": "Aspirin 300 mg",
+    "when": "Once, now"
+   },
+   {
+    "name": "Bisoprolol 2.5 mg",
+    "when": "Morning"
+   },
+   {
+    "name": "Insulin glargine 14 u",
+    "when": "Night"
+   }
+  ],
+  "calls": [
+   {
+    "no": 118,
+    "room": "R3"
+   },
+   {
+    "no": 117,
+    "room": "A5"
+   },
+   {
+    "no": 115,
+    "room": "O2"
+   },
+   {
+    "no": 112,
+    "room": "A7"
+   }
+  ],
+  "waits": [
+   {
+    "level": 1,
+    "n": 0,
+    "wait": 0
+   },
+   {
+    "level": 2,
+    "n": 3,
+    "wait": 10
+   },
+   {
+    "level": 3,
+    "n": 3,
+    "wait": 45
+   },
+   {
+    "level": 4,
+    "n": 3,
+    "wait": 90
+   },
+   {
+    "level": 5,
+    "n": 1,
+    "wait": 120
+   }
+  ]
+ },
+ "long": {
+  "users": {
+   "doctor": {
+    "name": "Dr Maximiliana Featherstonehaugh-Montgomery"
+   },
+   "nurse": {
+    "name": "Ali Saad"
+   },
+   "desk": {
+    "name": "Zahraa Nabil"
+   }
+  },
+  "items": [
+   {
+    "id": "p1",
+    "level": 1,
+    "name": "Abdulmuhsin Abdulridha Abdulameer Al-Mousawi Al-Kadhimi",
+    "age": 71,
+    "why": "Fell down the stairs an hour ago, back pain that goes down the left leg, and can not stand on it",
+    "bed": "R2",
+    "wait": 31,
+    "pulse": 118,
+    "pressure": "96/60",
+    "oxygen": 86,
+    "temp": 38.4,
+    "doctor": "Dr Reem",
+    "next": "X-ray of the back and the pelvis, then a visit from the bone doctor",
+    "tone": "danger",
+    "allergy": "Allergy to penicillin, sulfa and peanuts",
+    "missing": 3,
+    "cover": "State cover"
+   },
+   {
+    "id": "p0",
+    "level": 1,
+    "name": "Karrar Mahdi",
+    "age": 58,
+    "why": "Chest pain, sweating",
+    "bed": "R1",
+    "wait": 12,
+    "pulse": 128,
+    "pressure": "88/54",
+    "oxygen": 89,
+    "temp": 37.1,
+    "doctor": "Dr Reem",
+    "next": "Second ECG",
+    "tone": "danger",
+    "allergy": "Penicillin allergy",
+    "missing": 0,
+    "cover": "Aman"
+   },
+   {
+    "id": "p3",
+    "level": 2,
+    "name": "Mariam Jabbar",
+    "age": 6,
+    "why": "Fever and a fit",
+    "bed": "A1",
+    "wait": 19,
+    "pulse": 142,
+    "pressure": "94/58",
+    "oxygen": 95,
+    "temp": 40.1,
+    "doctor": "Dr Noor",
+    "next": "Fever medicine, 6 min late",
+    "tone": "danger",
+    "allergy": "Peanut allergy",
+    "missing": 3,
+    "cover": "State cover"
+   }
+  ],
+  "claims": [
+   {
+    "id": "C-88412",
+    "name": "Abdulmuhsin Abdulridha Abdulameer Al-Mousawi Al-Kadhimi",
+    "service": "Emergency, catheter, four days of intensive care, and medicines to take home",
+    "amount": 2840000,
+    "insurer": 2272000,
+    "age": 3,
+    "status": "ready",
+    "company": "Aman"
+   },
+   {
+    "id": "C-88409",
+    "name": "Sara Kadhim",
+    "service": "Ultrasound and lab",
+    "amount": 185000,
+    "insurer": 148000,
+    "age": 3,
+    "status": "ready",
+    "company": "Aman"
+   },
+   {
+    "id": "C-88397",
+    "name": "Haider Nasser",
+    "service": "Appendix operation",
+    "amount": 1960000,
+    "insurer": 1568000,
+    "age": 4,
+    "status": "paper",
+    "company": "Aman"
+   },
+   {
+    "id": "C-88390",
+    "name": "Narjis Hamid",
+    "service": "4 nights in a ward",
+    "amount": 1240000,
+    "insurer": 992000,
+    "age": 6,
+    "status": "ready",
+    "company": "Aman"
+   }
+  ]
+ },
+ "big": {
+  "items": [
+   {
+    "id": "p1",
+    "level": 1,
+    "name": "Huda Salem",
+    "age": 71,
+    "why": "Severe breathlessness",
+    "bed": "R2",
+    "wait": 1440,
+    "pulse": 118,
+    "pressure": "96/60",
+    "oxygen": 86,
+    "temp": 38.4,
+    "doctor": "Dr Reem",
+    "next": "May need a tube",
+    "tone": "danger",
+    "allergy": "",
+    "missing": 3,
+    "cover": "State cover"
+   },
+   {
+    "id": "p7",
+    "level": 3,
+    "name": "Narjis Hamid",
+    "age": 66,
+    "why": "Sugar at 412",
+    "bed": "O2",
+    "wait": 4325,
+    "pulse": 95,
+    "pressure": "148/90",
+    "oxygen": 96,
+    "temp": 37.0,
+    "doctor": "Dr Reem",
+    "next": "Repeat sugar",
+    "tone": "info",
+    "allergy": "Sulfa allergy",
+    "missing": 0,
+    "cover": "State cover"
+   }
+  ],
+  "claims": [
+   {
+    "id": "C-88412",
+    "name": "Karrar Mahdi",
+    "service": "Emergency and catheter",
+    "amount": 1284000000,
+    "insurer": 1027200000,
+    "age": 412,
+    "status": "ready",
+    "company": "Aman"
+   },
+   {
+    "id": "C-88409",
+    "name": "Sara Kadhim",
+    "service": "Ultrasound and lab",
+    "amount": 998750000,
+    "insurer": 799000000,
+    "age": 365,
+    "status": "ready",
+    "company": "Aman"
+   }
+  ]
+ },
+ "empty": {
+  "items": [],
+  "claims": [],
+  "calls": []
+ },
+ "one": {
+  "items": [
+   {
+    "id": "p0",
+    "level": 1,
+    "name": "Karrar Mahdi",
+    "age": 58,
+    "why": "Chest pain, sweating",
+    "bed": "R1",
+    "wait": 12,
+    "pulse": 128,
+    "pressure": "88/54",
+    "oxygen": 89,
+    "temp": 37.1,
+    "doctor": "Dr Reem",
+    "next": "Second ECG",
+    "tone": "danger",
+    "allergy": "Penicillin allergy",
+    "missing": 0,
+    "cover": "Aman"
+   }
+  ],
+  "claims": [
+   {
+    "id": "C-88412",
+    "name": "Karrar Mahdi",
+    "service": "Emergency and catheter",
+    "amount": 2840000,
+    "insurer": 2272000,
+    "age": 3,
+    "status": "ready",
+    "company": "Aman"
+   }
+  ],
+  "calls": [
+   {
+    "no": 118,
+    "room": "R3"
+   }
+  ]
+ },
+ "many": {
+  "items": {
+   "$repeat": 120,
+   "item": {
+    "id": "p{i}",
+    "level": 3,
+    "name": "Patient {i}",
+    "age": 40,
+    "why": "Deep hand cut",
+    "bed": "A7",
+    "wait": 85,
+    "pulse": 84,
+    "pressure": "126/80",
+    "oxygen": 99,
+    "temp": 36.7,
+    "doctor": "Dr Ali",
+    "next": "Stitches",
+    "tone": "warning",
+    "allergy": "",
+    "missing": 1,
+    "cover": "Cash"
+   }
+  },
+  "claims": {
+   "$repeat": 200,
+   "item": {
+    "id": "C-{i}",
+    "name": "Patient {i}",
+    "service": "Ultrasound and lab",
+    "amount": 185000,
+    "insurer": 148000,
+    "age": 3,
+    "status": "ready",
+    "company": "Aman"
+   }
+  }
+ }
+}

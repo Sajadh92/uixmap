@@ -1,0 +1,52 @@
+.p-order{display:grid;gap:var(--space-4);align-items:start}
+.p-order-card,.p-order-side{display:grid;gap:var(--space-4);min-inline-size:0;padding:var(--space-4);border:var(--border-thin) solid var(--border-soft);border-radius:var(--radius-lg);background-color:var(--bg-surface)}
+.p-order-side{order:-1}
+.p-order-more{display:none}
+.p-order-title{margin:0;font-size:var(--type-size-lg)}
+.p-order-text{margin:calc(var(--space-4) * -1) 0 0;color:var(--text-muted)}
+.p-order-hidden{position:absolute;inline-size:var(--border-thin);block-size:var(--border-thin);overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.p-order-list,.p-order-pairs,.p-order-checks{margin:0;padding:0;list-style:none}
+.p-order-item{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-1) var(--space-3);align-items:center;padding-block:var(--space-2);padding-inline:var(--space-3);border-block-start:var(--border-thin) solid var(--border-soft)}
+.p-order-item:hover{background-color:var(--bg-quiet)}
+.p-order-item.is-chosen{border-radius:var(--radius-md);background-color:var(--bg-picked)}
+.p-order-choose{min-block-size:var(--space-8);font-weight:var(--type-weight-bold);text-align:start}
+.p-order-choose::after{content:"";position:absolute;inset:0;border-radius:var(--radius-md)}
+.p-order-choose:focus-visible{outline:none}
+.p-order-choose:focus-visible::after{outline:var(--border-thick) solid var(--focus-ring);outline-offset:calc(var(--border-thick) * -1)}
+.p-order-form{grid-row:2;color:var(--text-muted);font-size:var(--type-size-sm)}
+.p-order-price{text-align:end;font-variant-numeric:tabular-nums}
+.p-order-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:var(--space-4) var(--space-3)}
+.p-order-wide{grid-column:1/-1}
+.p-order-check{display:flex;align-items:center;gap:var(--space-3);padding-block:var(--space-3);border-block-start:var(--border-thin) solid var(--border-soft)}
+.p-order-check:first-child{border-block-start:0}
+.p-order-sign{display:grid;flex:none;place-items:center;inline-size:var(--space-8);block-size:var(--space-8);border-radius:var(--radius-md);background-color:var(--status-success-bg);color:var(--status-success-text)}
+.p-order-check.is-bad .p-order-sign{background-color:var(--status-danger-solid);color:var(--status-danger-on)}
+.p-order-words{flex:1;min-inline-size:0}
+.p-order-words>span{display:block;color:var(--text-muted);overflow-wrap:anywhere}
+.p-order-sum{margin:0;padding:var(--space-3);border-radius:var(--radius-md);background-color:var(--bg-quiet)}
+.p-order-sum b{font-size:var(--type-size-lg)}
+.p-order-signs{display:grid;gap:var(--space-3)}
+.p-order-box{display:grid;justify-items:start;align-content:space-between;gap:var(--space-2);min-block-size:11rem;padding:var(--space-4);border:var(--border-thin) solid var(--border-soft);border-radius:var(--radius-lg)}
+.p-order-small{margin:0;font-size:var(--type-size-md)}
+.p-order-hand{inline-size:11rem;max-inline-size:100%;fill:none;stroke:var(--text-main);stroke-width:2.4;stroke-linecap:round}
+.p-order-wait{margin:0;color:var(--text-muted)}
+.p-order-pair{display:flex;justify-content:space-between;gap:var(--space-3);padding-block:var(--space-2);border-block-start:var(--border-thin) solid var(--border-soft)}
+.p-order-pair:first-child{border-block-start:0}
+.p-order-pair span{color:var(--text-muted)}
+.p-order-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--space-2);position:sticky;inset-block-end:calc(var(--space-8) * 2);z-index:1;padding-block:var(--space-3);background-color:var(--bg-surface);border-block-start:var(--border-thin) solid var(--border-soft)}
+.p-order-saved{flex:1 1 100%;margin:0;color:var(--text-muted);font-size:var(--type-size-sm)}
+.p-order-show{outline:var(--border-thick) solid var(--focus-ring)}
+@media (min-width:640px){
+.p-order-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+.p-order-signs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.p-order-saved{flex:1 1 0}
+.p-order-item{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 9rem 5rem;justify-items:start}
+.p-order-item>.p-order-price{justify-self:end}
+.p-order-form{grid-row:auto}
+}
+@media (min-width:1024px){
+.p-order{grid-template-columns:13.5rem minmax(0,1fr) 20rem}
+.p-order-side{order:0}
+.p-order-foot{inset-block-end:0}
+.p-order-more{display:grid;gap:var(--space-3)}
+}

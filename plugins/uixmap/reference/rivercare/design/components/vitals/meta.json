@@ -1,0 +1,87 @@
+{
+  "v": 1,
+  "name": "vitals",
+  "states": [
+    "default"
+  ],
+  "variants": [
+    "row",
+    "cards"
+  ],
+  "strings": [
+    "vitals.pulse",
+    "vitals.pressure",
+    "vitals.oxygen",
+    "vitals.temp",
+    "vitals.out"
+  ],
+  "rules": [],
+  "a11y": {
+    "role": "list",
+    "name": {
+      "en": "each reading with its name, and \"out of range\" when it is",
+      "ar": "كل قراءة ويا اسمها، وكلمة \"برا الطبيعي\" إذا طالعة"
+    },
+    "keys": [],
+    "focus": {
+      "en": "does not take the focus",
+      "ar": "ما ياخذ التركيز"
+    },
+    "announces": {
+      "en": "nothing by itself",
+      "ar": "ماكو"
+    },
+    "touch": {
+      "en": "not a control",
+      "ar": "ما ينضغط"
+    },
+    "reduced": {
+      "en": "no movement",
+      "ar": "ماكو حركة"
+    },
+    "source": "apg:landmarks"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": [
+      "numbers"
+    ]
+  },
+  "sample": {
+    "pulse": 128,
+    "pressure": "88/54",
+    "oxygen": 97,
+    "temp": 37.1,
+    "trends": {
+      "pulse": [
+        92,
+        98,
+        104,
+        110,
+        117,
+        122,
+        128
+      ],
+      "oxygen": [
+        96,
+        97,
+        97,
+        96,
+        97,
+        97,
+        97
+      ]
+    }
+  },
+  "native": {
+    "web": {
+      "name": "dl",
+      "checked": null,
+      "ref": null
+    }
+  },
+  "titles": {
+    "en": "Vital signs",
+    "ar": "العلامات الحيوية"
+  }
+}

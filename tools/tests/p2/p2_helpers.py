@@ -37,6 +37,8 @@ def save(path, data):
 def paste(data, given=None, skip=(), extra=None):
     """The text the board copies. given: {id: answer as written}; every other question keeps its proposal."""
     given, rows, out = given or {}, [], []
+    speaks = next((q["per"]["*"]["recommended"] for q in data["questions"] if q["code"] == "C2"), [])
+    skip = set(skip) | {q["code"] for q in data["questions"] if q["code"][0] == "L" and q["code"] not in given and q["said_lang"] not in speaks}
     for rnd in data["rounds"]:
         out.append("%s · %s" % (rnd["id"], rnd["title"]))
         for qid, (question, name) in questions.index(data).items():

@@ -74,7 +74,7 @@ background-image:var(--brush);
 :is(.tab-box>.tab[aria-selected=true],.cho-seg>label:has(:checked),.src-seg>label:has(:checked),.num-seg>[aria-pressed=true],.tb-seg>[aria-pressed=true],.nav-seg>[aria-checked=true]){background:var(--heat);color:var(--hot-ink);box-shadow:none}
 .chip{border-color:var(--rim);background:var(--raised);box-shadow:inset 0 1px 0 var(--hi),inset 0 -3px 0 var(--lo);font-weight:600;padding-block-end:3px}
 .chip:is([aria-pressed=true],[aria-checked=true],.is-on),.chip:has(:checked){border-color:transparent;background:var(--heat);color:var(--hot-ink);box-shadow:var(--halo)}
-.tab{font-weight:600}.tab-line{box-shadow:inset 0 -4px var(--line)}.tab-line>.tab{border-block-end-width:4px}.tab-line>.tab[aria-selected=true]{border-image:linear-gradient(#d63a0c,#ffd25a) 1;color:var(--ink)}
+.tab{font-weight:600}.tab-line{box-shadow:inset 0 -4px var(--line)}.tab-line>.tab{border-block-end-width:4px}.tab-line>.tab[aria-selected=true]{border-color:#ffd25a;box-shadow:inset 0 -3px #d63a0c;color:var(--ink)}
 :is(.tab-pills,.tab-icons)>.tab{border:1px solid var(--rim);background:var(--raised);box-shadow:var(--key)}:is(.tab-pills,.tab-icons,.tab-down)>.tab[aria-selected=true]{border-color:transparent;background:var(--heat);color:var(--hot-ink);box-shadow:var(--halo)}
 .nav-link{color:var(--ink)}.nav-link:is([aria-current],[aria-expanded=true])::after{block-size:5px;border-radius:0;background:linear-gradient(#d63a0c,#ffd25a)}
 
@@ -138,4 +138,7 @@ background-image:var(--brush);
 [data-style=forge]:not([data-mode=dark]) .nav-footer .btn--soft{color:#14171a}
 [data-style=forge]:not([data-mode=dark]) th button .ico{color:inherit}
 [data-style=forge]:not([data-mode=dark]) :is(.ppl-stars,.shp-stars) .ico{color:#8a5a00}
+/* The idea, carried through to the parts where it was missing or cut. */
+[data-style=forge] .check:is(:checked,:indeterminate){box-shadow:inset 0 -3px 0 #ffd25a,var(--halo)}
+[data-style=forge][data-style=forge] .card.card.mdl-plantrow{background:var(--s-a) calc(100% - 7px) 7px/10px no-repeat,var(--s-b) calc(100% - 7px) calc(100% - 7px)/10px no-repeat,var(--brush),var(--surface)}[data-style=forge][data-style=forge] .card.card.mdl-plantrow:dir(rtl){background:var(--s-a) 7px 7px/10px no-repeat,var(--s-b) 7px calc(100% - 7px)/10px no-repeat,var(--brush),var(--surface)}
 }

@@ -74,7 +74,7 @@
 .btn:active{transform:none;translate:0 2px;--bed:0 0 0 1px var(--joint);background-image:linear-gradient(rgb(6 16 44/.34),transparent 40%)}
 :is(.ctl,.shp-step,.cd-count) .btn{--bed:0 0 0 0 transparent}.shp-step .btn{--in:transparent}.btn-join .btn+.btn{margin-inline-start:6px}.btn--ghost:active{background:var(--accent-soft)}
 .btn--sm{padding-inline:14px}.btn--lg{padding-inline:30px}.btn--icon,.btn--icon.btn--sm{padding:0}
-.btn:disabled,.btn[aria-disabled=true]:not(.ld-wait){opacity:1;color:var(--ink-3);background:linear-gradient(var(--sunken) 0 0) center/calc(100% - 34px) 100% no-repeat,var(--lattice) 0 50%/16px,var(--sunken);box-shadow:inset 0 0 0 1px var(--joint)}
+.btn:disabled,.btn[aria-disabled=true]:not(.ld-wait){opacity:1;color:var(--ink-3);background:linear-gradient(var(--sunken) 0 0) center/calc(100% - 22px) 100% no-repeat,var(--lattice) 0 50%/16px,var(--sunken);box-shadow:inset 0 0 0 1px var(--joint)}
 .btn.btn--icon:is(:disabled,[aria-disabled=true]):not(.ld-wait){background:var(--sunken)}
 
 /* the field: a panel of plaster in the wall; in use a band of tiles stands at its beginning */
@@ -128,7 +128,7 @@
 :is(.tab-line>.tab,.src-tab,.nav-link):is([aria-selected=true],[aria-current],[aria-expanded=true])::after{background:var(--accent);clip-path:var(--khatam);scale:1}
 .tab-pills>.tab{border-radius:5px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line-strong)}.tab-n{border-radius:0;clip-path:var(--cart);padding-inline:9px}
 :is(.nav-in[aria-current],[aria-selected=true]>.ls-node,.tab-down>.tab[aria-selected=true]),.item:is([aria-selected=true],[aria-current]:not([aria-current=false]),[aria-checked=true]):not(.mnu-side .item){position:relative;isolation:isolate;background:none;box-shadow:none;color:var(--accent-text);
-&::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,var(--accent) 8px,var(--accent-soft) 0 calc(100% - 8px),var(--accent) 0);mask:var(--kl) 0 0/100% 100%,var(--kr) 0 0/100% 100%;mask-composite:intersect}}.tab-down>.tab{padding-inline:18px}
+&::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,var(--accent) 6px,var(--accent-soft) 0 calc(100% - 6px),var(--accent) 0);mask:var(--kl) 0 0/100% 100%,var(--kr) 0 0/100% 100%;mask-composite:intersect}}.tab-down>.tab{padding-inline:18px}
 /* a pointed arch with four centres */
 .tab-ears{gap:6px;padding-inline:14px}.tab-ears>.tab,.tab-ears>.tab[aria-selected=true]{isolation:isolate;min-block-size:64px;padding-block-start:16px;border:0;background:none}
 .tab-ears>.tab::before,.tab-ears>.tab::after{content:"";position:absolute;z-index:-1;inset:4px 0 0;background:var(--line-strong);mask:var(--arch) 0 0/100% 100%}.tab-ears>.tab::after{inset:6px 2px 0;background:var(--sunken)}
@@ -150,12 +150,12 @@
 .cd-paper{background:var(--surface);margin-inline:14px;padding:14px 18px!important;border:1px solid var(--joint);border-radius:0}
 :is(.tab-phone,.st-phone,.nav-phone,.ls-phone){border-color:var(--wood);border-radius:12px;corner-shape:notch}
 /* the great pieces: cobalt under a frieze of tiles */
-:is(.cd-ticket,.cd-action,.cd-bank,.sec-call){background:var(--band) 50% 0/36px 18px repeat-x,var(--cobalt);color:var(--on-cobalt);box-shadow:none;border-radius:8px}.sec-voice__who>button{border-color:transparent}.cd-ticketmain,.cd-actiontext{padding-block-start:38px}.cd-bank{padding-block-start:32px}
+:is(.cd-ticket,.cd-action,.cd-bank,.sec-call){background:var(--band) 0 0/36px 18px round no-repeat,var(--cobalt);color:var(--on-cobalt);box-shadow:none;border-radius:8px}.sec-voice__who>button{border-color:transparent}.cd-ticketmain,.cd-actiontext{padding-block-start:38px}.cd-bank{padding-block-start:32px}
 :is(.cd-action,.sec-call) .btn,:is(.cd-action,.sec-call) .btn:hover{background-color:var(--raised);color:var(--accent-text)}.btn.cd-peek.cd-peek{background:none;box-shadow:inset 0 0 0 1px currentColor}.cd-action>.art{border-radius:0}.cd-off{background:linear-gradient(rgb(255 255 255/.2),transparent 40%),var(--accent)}
 .cd-go,.cd-pin{border:0;border-radius:0;clip-path:var(--khatam);inline-size:52px;block-size:52px}
 .rng-dots button{border-radius:5px}
 .sec-find__pics>.art{border-radius:0;mask:var(--arch) 0 0/100% 100%}
-.dlg{border-color:var(--joint);position:relative;padding-block-start:42px}.dlg::before{content:"";position:absolute;inset:7px 11px auto;block-size:16px;background:var(--band) 50% 0/32px 16px repeat-x;}
+.dlg{border-color:var(--joint);position:relative;padding-block-start:42px}.dlg::before{content:"";position:absolute;inset:7px 11px auto;block-size:16px;background:var(--band) 0 0/32px 16px round no-repeat;}
 .stage{background:var(--lattice) 50% 50%/36px,var(--cobalt);background-blend-mode:multiply}&[data-mode=dark] .stage{background-color:#070d22;background-blend-mode:normal}.dl-stage--page::before{opacity:.14}
 .avatar{border:2px solid var(--copper);box-shadow:inset 0 0 0 2px var(--surface)}
 :is(.cho-ico,.cd-sign,.ms-ico,.dl-sign,.st-file,.nav-logo>.ico){border-radius:6px}
@@ -168,7 +168,7 @@
 .ms-toast{border-radius:6px;box-shadow:inset 0 0 0 3px var(--screen),inset 0 0 0 4px rgb(255 255 255/.32),0 8px 18px -6px rgb(10 14 40/.6);padding-inline-start:36px;background:var(--screen);color:var(--screen-ink)}
 
 /* the table: a band of tiles over its head */
-.tb:not(.tb-week,.tb-heat,.tb-menu,.tb-plans .tb,.tb-fixed .tb) thead{background:var(--band) 0 0/28px 14px repeat-x,var(--sunken)}.tb:not(.tb-week,.tb-heat,.tb-menu,.tb-plans .tb,.tb-fixed .tb) thead th{background:none;border-block-start:14px solid transparent;border-block-end:1px solid var(--line-strong)}
+.tb:not(.tb-week,.tb-heat,.tb-menu,.tb-plans .tb,.tb-fixed .tb) thead{background:var(--band) 0 0/28px 14px round no-repeat,var(--sunken)}.tb:not(.tb-week,.tb-heat,.tb-menu,.tb-plans .tb,.tb-fixed .tb) thead th{background:none;border-block-start:14px solid transparent;border-block-end:1px solid var(--line-strong)}
 .tb thead th{color:var(--ink)}.tb tfoot :is(th,td){border-block-start:4px double var(--line-strong)}
 
 /* the calendar: a wall of tiles */
@@ -205,4 +205,6 @@
 [data-style=baghdad]::-webkit-scrollbar-track:horizontal,[data-style=baghdad] ::-webkit-scrollbar-track:horizontal{background:linear-gradient(var(--joint) 1px,transparent 1px calc(100% - 1px),var(--joint) 0) 50%/100% 10px no-repeat,var(--sunken)}
 [data-style=baghdad] .med-player .btn[aria-pressed=true]:not([data-play]){background:var(--screen-ink);color:var(--screen)}
 [data-style=baghdad] :is(.cho-size:has(:disabled),.shp-size.is-out>span:first-of-type){border-style:dashed;border-color:var(--line-strong);background:linear-gradient(to top right,transparent 48%,var(--line-strong) 48.5% 51.5%,transparent 52%),var(--sunken);box-shadow:none;color:var(--ink-2)}
+/* The idea, carried through to the parts where it was missing or cut. */
+[data-style=baghdad] .cho-mark{border-radius:0;clip-path:var(--khatam);inline-size:36px;block-size:36px}
 }

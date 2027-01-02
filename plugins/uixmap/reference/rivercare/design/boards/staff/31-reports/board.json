@@ -1,0 +1,26 @@
+{
+ "v": 1,
+ "id": "staff/31-reports",
+ "step": 31,
+ "title": "التقارير",
+ "titles": {
+  "en": "Reports"
+ },
+ "profile": {
+  "part": [],
+  "job": [],
+  "stakes": [],
+  "shape": [],
+  "volume": []
+ },
+ "screens": [],
+ "components": [],
+ "rules": [],
+ "motion": [],
+ "elements": [],
+ "summary": [
+  "تقرير الشهر للإدارة على ورقة وحدة."
+ ],
+ "log": [],
+ "seen": null
+}

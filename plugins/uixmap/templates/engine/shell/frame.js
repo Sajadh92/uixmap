@@ -1,4 +1,4 @@
-/* uixmap frame: the UIX registry, ctx, page expansion, and drawing on a message from the host.
+/* UIX-Map frame: the UIX registry, ctx, page expansion, and drawing on a message from the host.
    One source draws every language, theme, device, state, role and data set. Runs inside each frame. */
 (function () {
   'use strict';
@@ -9,6 +9,7 @@
   var frameData = null;
   var trusted = new Set(); /* strings that already are safe HTML in this drawing */
   var ctx = null, last = null, undo = null, stress = {};
+  var said = {};           /* {text key: the words as they stand in this drawing}, for "see it on the screen" */
 
   /* ---------------------------------------------------------------- safe text */
 
@@ -97,7 +98,10 @@
       t: function (key, vars) {
         var text = table[key];
         if (typeof text !== 'string') return safe('[' + escape(key) + ']');
-        return safe(escape(text).replace(/\{(\w+)\}/g, function (all, name) { return vars && name in vars ? toHtml(vars[name]) : all; }));
+        var words = safe(escape(text).replace(/\{(\w+)\}/g, function (all, name) { return vars && name in vars ? toHtml(vars[name]) : all; }));
+        var list = said[key] = said[key] || [];
+        if (list.length < 20 && list.indexOf(words) === -1) list.push(words);
+        return words;
       },
       /* Text comes back escaped. Lists, objects and numbers come back as they are. */
       d: function (path, fallback) { return present(walk(made.data, path), fallback); },
@@ -116,11 +120,12 @@
         return safe('<bdi class="b-n" dir="ltr">' + toHtml(text) + '</bdi>');
       },
       icon: function (id) { return safe('<svg class="b-ic" aria-hidden="true" focusable="false"><use href="#' + escape(id) + '"></use></svg>'); },
-      /* The name of a board, screen, state or role in the language of the page. Without it, the plain name. */
-      name: function (row) {
-        var own = (row.titles || row.labels || row.names || {})[given.lang], found = typeof own === 'string' && own.trim();
+      /* The name of a board, screen, state or role in the language of the page, or in "lang" for the words of the board itself. Without it, the plain name. */
+      name: function (row, lang) {
+        lang = lang || given.lang;
+        var own = (row.titles || row.labels || row.names || {})[lang], found = typeof own === 'string' && own.trim();
         var plain = [row.title, row.label, row.name, row.id].filter(Boolean)[0];
-        return safe(found ? '<bdi lang="' + escape(given.lang) + '">' + escape(own) + '</bdi>' : '<bdi>' + escape(plain === undefined ? '' : plain) + '</bdi>');
+        return safe(found ? '<bdi lang="' + escape(lang) + '">' + escape(own) + '</bdi>' : '<bdi>' + escape(plain === undefined ? '' : plain) + '</bdi>');
       },
       is: function () { return Array.prototype.indexOf.call(arguments, given.state) !== -1; },
       can: function () { return Array.prototype.indexOf.call(arguments, given.role) !== -1; }
@@ -141,6 +146,8 @@
   }
   /* "@key" is a text, "$path" is data, "\@" and "\$" are the sign itself. */
   function prop(value, item) {
+    if (Array.isArray(value)) return value.map(function (one) { return prop(one, item); });
+    if (value && typeof value === 'object') return props(value, item);
     if (typeof value !== 'string') return value;
     if (value.charAt(0) === '\\' && (value.charAt(1) === '@' || value.charAt(1) === '$')) return value.slice(1);
     if (value.charAt(0) === '@') return ctx.t(value.slice(1));
@@ -242,6 +249,10 @@
     var board = frameData.board || {}, page = ctx.page;
     if (!page) {
       var engine = kinds.template[board.kind];
+      if (!engine && !(frameData.screens || []).length) {
+        var soon = /^(ar|fa|ur|ckb)/.test(ctx.lang) ? ['هذه اللوحة لم تبدأ بعد', 'تظهر شاشاتها هنا عندما تُرسم.'] : ['This board has not begun yet', 'Its screens show here once they are drawn.'];
+        return { html: '<div class="uix-soon" dir="auto" data-fixed><b>' + soon[0] + '</b>' + soon[1] + '</div>', done: true };
+      }
       if (!engine) throw new Error('No page is set for the screen "' + ctx.screen + '".');
       return { html: String(engine({ id: board.id, props: {} }, ctx)), done: true };
     }
@@ -264,6 +275,9 @@
     root.dir = ctx.dir;
     var marks = { theme: ctx.theme, device: ctx.device.id, touch: ctx.device.touch, screen: ctx.screen, state: ctx.state, role: ctx.role,
       data: ctx.variant, motion: ctx.motion, text: ctx.text };
+    var safe = ctx.device.safe || {};
+    ['top', 'end', 'left', 'right'].forEach(function (side) { root.style.setProperty('--safe-' + side, (safe[side] || 0) + 'px'); });
+    root.toggleAttribute('data-bare', Boolean(ctx.device.touch) && ctx.device.id !== 'fluid');
     Object.keys(marks).forEach(function (name) { root.setAttribute('data-' + name, String(marks[name] === undefined ? '' : marks[name])); });
   }
   function endRule() {
@@ -276,6 +290,7 @@
     last.before = place;
     endRule();
     trusted.clear();
+    said = {};
     rootMarks();
     try {
       var made = source();
@@ -295,28 +310,88 @@
       document.body.prepend(box);
     }
     scroll.scrollTop = top;
+    if (ctx.device.keys) toField();
     size();
+    edges();
     if (window.UIXCHECK) window.UIXCHECK.schedule({ ctx: ctx, turn: last.turn, fast: last.fast, problem: problem, send: post });
   }
+
+  /* With the keyboard open, a phone brings the field into the room that is left. The first field that can be typed in stands for it. */
+  function toField() {
+    var one = document.querySelector('input:not([type]),input:is([type=text],[type=search],[type=email],[type=tel],[type=url],[type=number],[type=password]),textarea');
+    if (one && !one.disabled && !one.readOnly) one.scrollIntoView({ block: 'nearest' });
+  }
+  /* The colours at the upper and the lower edge, so that the bars of the phone continue the page. */
+  var pen = null, told = '';
+  function ground(y) {
+    pen = pen || document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    pen.fillStyle = 'dark' === getComputedStyle(document.documentElement).colorScheme ? '#121212' : '#fff';
+    pen.fillRect(0, 0, 1, 1);
+    /* The colour of the page itself fills the window, also where the body ends early. A bar reaches the side, a card does not. */
+    [document.documentElement, document.body].concat(document.elementsFromPoint(2, y).reverse()).forEach(function (node) {
+      pen.fillStyle = 'transparent';
+      pen.fillStyle = getComputedStyle(node).backgroundColor;
+      pen.fillRect(0, 0, 1, 1);
+    });
+    var one = pen.getImageData(0, 0, 1, 1).data;
+    return { g: 'rgb(' + one[0] + ', ' + one[1] + ', ' + one[2] + ')', i: one[0] * 0.299 + one[1] * 0.587 + one[2] * 0.114 > 140 ? '#000' : '#fff' };
+  }
+  function edges() {
+    if (!ctx || !ctx.device.safe) return;
+    var made = { top: ground(1), end: ground(window.innerHeight - 2) }, now = JSON.stringify(made);
+    if (now === told) return;
+    told = now;
+    post(Object.assign({ type: 'edges' }, made));
+  }
+  var later = 0;
+  window.addEventListener('scroll', function () {
+    if (later) return;
+    later = setTimeout(function () { later = 0; edges(); }, 80);
+  }, { passive: true });
 
   function post(message) { window.parent.postMessage(Object.assign({ uix: 1 }, message), '*'); }
   function ownId() { try { return window.frameElement.dataset.f; } catch (error) { return ''; } }
   /* A fluid frame is as high as its content. The body may be stretched, so the children are measured. */
+  var sizes = window.ResizeObserver ? new ResizeObserver(size) : null, known = new WeakSet();
   function size() {
     if (!ctx || ctx.device.id !== 'fluid') return;
     var end = 0;
-    Array.prototype.forEach.call(document.body.children, function (child) { end = Math.max(end, child.getBoundingClientRect().bottom); });
+    Array.prototype.forEach.call(document.body.children, function (child) {
+      if (sizes && !known.has(child)) { known.add(child); sizes.observe(child); }      /* the page itself never gets lower than its frame, so what it holds is watched */
+      end = Math.max(end, child.getBoundingClientRect().bottom);
+    });
     var padding = parseFloat(getComputedStyle(document.body).paddingBlockEnd) || 0;
     post({ type: 'size', device: 'fluid', height: Math.ceil(end + window.scrollY + padding) });
   }
 
+  /* Where each text comes up first: every view is made once in memory, nothing on the screen changes. */
+  function places(list) {
+    var now = ctx, words = said, found = {}, end = performance.now() + 2500;
+    list.some(function (view) {
+      said = {};
+      try {
+        ctx = makeCtx(Object.assign({}, last.given, view, { axes: Object.assign({}, last.given.axes, view.axes) }));
+        var made = source();
+        if (!made.done) expand(made.html);
+      } catch (error) { /* the drawing itself reports it */ }
+      Object.keys(said).forEach(function (key) { if (!found[key]) found[key] = { screen: view.screen, state: view.state, axes: view.axes }; });
+      return performance.now() > end;
+    });
+    ctx = now;
+    said = words;
+    return found;
+  }
+  window.UIXSAID = function (key) { return (said[key] || []).map(function (words) { return decode(words.split(HOLD).join('').replace(/<[^>]*>/g, '')); }); };
+
   window.addEventListener('message', function (event) {
-    if (event.source !== window.parent || !event.data || event.data.uix !== 1 || event.data.type !== 'render') return;
+    if (event.source !== window.parent || !event.data || event.data.uix !== 1) return;
+    if (event.data.type === 'texts' && last) { post({ type: 'texts', found: places(event.data.list) }); return; }
+    if (event.data.type !== 'render') return;
     var message = event.data;
     readData();
     UIX.data = frameData;
     UIX.host = message.host || UIX.host || {};
-    last = { turn: message.turn, fast: message.fast, rule: message.ctx.rule, before: last && last.before };
+    last = { turn: message.turn, fast: message.fast, rule: message.ctx.rule, before: last && last.before, given: message.ctx };
     ctx = makeCtx(message.ctx);
     draw();
   });
@@ -369,6 +444,31 @@
   });
   document.addEventListener('submit', function (event) { event.preventDefault(); });
 
+  /* In the big view the board needs a few keys and gestures. It gets only those that nothing in the design uses. */
+  var big = false, two = null;
+  window.addEventListener('message', function (event) { if (event.source === window.parent && event.data && event.data.uix === 1 && event.data.type === 'big') big = Boolean(event.data.on); });
+  function hand(event) {
+    var free = document.activeElement === document.body || !document.activeElement, up = event.type === 'keyup';
+    if (!big || !free || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || ['Escape', ' ', '+', '=', '-', '0'].indexOf(event.key) === -1) return;
+    event.preventDefault();
+    post({ type: 'key', key: event.key, up: up });
+  }
+  window.addEventListener('keydown', hand);
+  window.addEventListener('keyup', hand);
+  window.addEventListener('wheel', function (event) {
+    if (!big || !event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    post({ type: 'two', x: 0, y: 0, times: Math.exp(-event.deltaY / 300) });
+  }, { passive: false });
+  window.addEventListener('touchmove', function (event) {
+    if (!big || event.touches.length !== 2) { two = null; return; }
+    var a = event.touches[0], b = event.touches[1], now = { x: (a.screenX + b.screenX) / 2, y: (a.screenY + b.screenY) / 2, far: Math.hypot(a.screenX - b.screenX, a.screenY - b.screenY) || 1 };
+    event.preventDefault();
+    if (two) post({ type: 'two', x: now.x - two.x, y: now.y - two.y, times: now.far / two.far });
+    two = now;
+  }, { passive: false });
+  window.addEventListener('touchend', function () { two = null; });
+
   /* ---------------------------------------------------------------- registry */
 
   function register(kind) {
@@ -388,7 +488,7 @@
     var sprite = document.getElementById('uix-sprite');
     try { readData(); } catch (error) { console.error(error); }
     if (sprite) document.documentElement.append(sprite);
-    if (window.ResizeObserver) new ResizeObserver(size).observe(document.documentElement);
+    if (sizes) sizes.observe(document.documentElement);
     post({ type: 'ready', device: ownId() });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

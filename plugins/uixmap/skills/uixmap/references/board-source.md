@@ -2,18 +2,18 @@
 
 How the source of a board is written when it is not a page: `system`, `brand`, `texts`, `flows`, `backend`. Sections 1, 7 and 8 are for every board. A board of kind `screens` also needs `page-source.md`. All paths are inside `<design>`.
 
-This file is enough to write a board. Do not open the engine or the scripts. A fact that is missing here goes in your reply, under NEEDS.
+This file and `full-text.md` are enough to write a board. Do not open the engine or the scripts. A fact that is missing here goes in your reply, under NEEDS.
 
 | Kind | You write | The engine draws |
 |---|---|---|
-| `index` | nothing but `summary` | The list of all boards |
+| `index` | nothing but `summary` | The map of all boards |
 | `system` | the token files, `shell/base.css`, the icons, `board.json` | Every token, pair, icon and component |
 | `brand` | `brand.json`, `brand/logo/`, `board.json` | The story, versions, sizes and places |
 | `texts` | `texts` in `board.json` | Every text of `data/strings.<lang>.json` |
 | `flows` | `flows.json` | The journeys, with links into the boards |
 | `backend` | `summary` only | The files that `backend.py` makes |
 
-These boards have `"screens": []`. The engine writes their headings, in English and Arabic. In another language the headings are English, and your own texts are in the language of the frame.
+These boards have `"screens": []`. The engine writes their headings in the language of the review bar, English or Arabic. Your own texts are in the language of the frame.
 
 ## 1. board.json, for every kind
 
@@ -28,7 +28,7 @@ These boards have `"screens": []`. The engine writes their headings, in English 
 | `log` | `[{"version":1,"date":"2026-12-24","text":""}]` |
 | `seen` | `null`, or the look in a browser. The main session writes it |
 
-Do not change `v`, `id`, `step` and `profile`. An unknown key is an error, unless it starts with `x-`. These texts are for the reviewer, in one language. In `brand.json`, `flows.json` and `texts`, a value `"@logo.story"` is a text of the string files, so it follows the language.
+Do not change `v`, `id`, `step` and `profile`. An unknown key is an error, unless it starts with `x-`. These texts are for the reviewer, in one language. What the owner and the developer read under the frames is `text.<lang>.md`: `full-text.md`. In `brand.json`, `flows.json` and `texts`, a value `"@logo.story"` is a text of the string files, so it follows the language.
 
 ## 2. The system board
 
@@ -45,7 +45,8 @@ It draws the token files, so most of the work is there. A designer sends each ch
 - **Name.** Each value is `{"$value": ...}`, and may have a `"$why"`. The path is the name of the variable, with `-` for the dot: `bg.raised` is `--bg-raised`, `space.4` is `--space-4`, `type.size.md` is `--type-size-md`. Only small letters, digits and `-`.
 - **Pairs.** `pairs` in `semantic.json` says which two colours meet: `min` 4.5 for text, 3 for large text, borders, fills and the focus ring. Only a pair is measured. The check asks for a pair for each `text`, `action`, `link` and status text. For any new surface, such as a hover or a raised one, **you** add a pair for every text, link, border and ring that can stand on it. Nothing reports a forgotten one.
 - **Less motion** and text at 200% are made by the build. You write no token for them.
-- **`sections`** picks the parts of the board, in order. Empty means all: `DS-01` ramps, `DS-02` colours by job, `DS-03` type, `DS-04` space, `DS-05` corners and borders, `DS-06` shadows, `DS-07` motion, `DS-08` base layer, `DS-09` touch size, `DS-10` components, `DS-11` icons.
+- **Fonts.** `fonts` in `type.json`, one row for each file and weight: `{"family":"Cairo","weight":400,"langs":["ar"],"file":"vendor/fonts/Cairo-Regular.woff2","license":"OFL"}`. `family` also stands in the `family` list of its languages, `weight` is a value of `weight`. An open licence goes inside the boards (`OFL`, `Apache`, `MIT`, `CC0`, `UFL`). Any other word keeps the file out, and the board shows the installed font: `look.md` has the check and the local preview.
+- **`sections`** picks the parts of the board, in order. Empty means all, but `DS-10` only when the project has no components board, because the components have their own: `DS-00` the chosen style and its laws (always first), `DS-01` ramps, `DS-02` colours by job, `DS-03` type, `DS-04` space, `DS-05` corners and borders, `DS-06` shadows, `DS-07` motion, `DS-08` base layer, `DS-09` touch size, `DS-10` components, `DS-11` icons.
 - **Components** are drawn with each variant and each state of `meta.json`. `sample` in `meta.json` gives the props for this drawing.
 - **`shell/base.css`** styles the bare elements, with tokens only. Its own classes start with `b-`. What must be in it: C10 in section 8.
 
@@ -152,10 +153,10 @@ They are built and checked by the tests of the plugin. In an empty folder:
 
 ```
 scaffold.py init --project . --demo --langs en
-scaffold.py board --id shared/01-logo --title "Logo" --kind brand --add
-scaffold.py board --id app/07-texts --title "Texts" --kind texts --needs shared/02-design-system --add
-scaffold.py board --id app/08-flows --title "Journeys" --kind flows --needs app/10-sample --add
-scaffold.py board --id shared/90-backend --title "Backend" --kind backend --add
+scaffold.py board --id shared/01-logo --title "Logo" --purpose "The mark in every place" --kind brand --add
+scaffold.py board --id app/07-texts --title "Texts" --purpose "Every text of the product" --kind texts --needs shared/02-design-system --add
+scaffold.py board --id app/08-flows --title "Journeys" --purpose "The main work, step by step" --kind flows --needs app/10-sample --add
+scaffold.py board --id shared/90-backend --title "Backend" --purpose "What serves each part, and what is missing" --kind backend --add
 ```
 
 Write the files above. Merge into a `board.json`, a token file or a text file that exists. Add to `data/strings.en.json`:
@@ -177,7 +178,7 @@ Then `build.py build --all` and `check.py`.
 | C03 | One copy of each part | Do not style a `c-` class outside its component. Make the same block in two pages a component |
 | C04 | Names with a prefix | `p-`, `t-`, `c-`, `b-` and the own name. `is-...` only beside an own class. An own variable starts with `--_` |
 | C05 | Every key in every language, no empty text, all six data sets | Add the text or the set. A warning: a key nobody uses, a key that code puts together, a name with no other language |
-| C06 | A font file has all letters of its languages | Another font, or `langs` in `type.json` says which languages it serves |
+| C06 | A font file has all letters of its languages | Another font, or `langs` in `type.json` says which languages it serves. Warnings: the file names another licence, or its digits need `lining-nums` too |
 | C07 | Same colour names in all themes, and each pair reaches its `min` | Change the reference, not the `min`. Colours that look alike are a warning: add an icon and text |
 | C08 | Each screen has states, with `loading`, `empty`, `error` | Draw it, or a reason of 10 letters or more in `notApplicable` |
 | C09 | A rule has `why` and `source` | A `type` `file`, `page` or `user`, with its `ref`. A rule on a board also has `try` |
@@ -189,5 +190,7 @@ Then `build.py build --all` and `check.py`.
 | C15 | A backend word for each element | `yes`, `partial`, `missing`, `later`, `changed`, `done`. A `proposed` board of screens has elements |
 | C16 | Nobody edits `dist/` or `_engine/` | Change the source and build |
 | C17 | Touch size of 24 or more, and known words | Use the words of these files for status, data set, theme kind and motion level |
+| C18 | No text without a key | `ctx.t("key")`, `{{t:key}}` or `@key`. `data-fixed` on a part that is the same in every language, such as the names of parts and states on the components board. A warning: a title or label in `props` with no `@` |
+| C19 | Texts speak as the voice card says | No word of `avoid` in `data/voice.json`, a card for each language: `texts.md` |
 
-`R:...` comes from `rules.py check`: `project-rules.md`. `B..` comes from `baseboards.py` and `K..` from `backend.py`: `gates.md` and `backend.md`.
+`C20` comes from the build: a text of the project with no words in a language the boards speak. `spoken.py missing` lists them: `texts.md`, section 5. `R:...` comes from `rules.py check`: `project-rules.md`. `B..` comes from `baseboards.py` and `K..` from `backend.py`: `gates.md` and `backend.md`.

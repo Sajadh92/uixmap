@@ -1,0 +1,116 @@
+{
+ "v": 1,
+ "source": "new",
+ "story": {
+  "text": "@logo.story",
+  "basis": "reading",
+  "ref": ""
+ },
+ "files": [
+  {
+   "id": "mark",
+   "file": "brand/logo/mark.svg",
+   "use": "@logo.use.light",
+   "on": "light",
+   "proposed": true
+  },
+  {
+   "id": "mark-dark",
+   "file": "brand/logo/mark-dark.svg",
+   "use": "@logo.use.dark",
+   "on": "dark",
+   "proposed": true
+  },
+  {
+   "id": "mark-white",
+   "file": "brand/logo/mark-white.svg",
+   "use": "@logo.use.brand",
+   "on": "brand",
+   "proposed": true
+  }
+ ],
+ "sections": [
+  {
+   "id": "parts",
+   "title": "@logo.parts",
+   "text": "@logo.parts.text",
+   "shows": [
+    "mark"
+   ]
+  }
+ ],
+ "sizes": [
+  {
+   "px": 96,
+   "file": "mark"
+  },
+  {
+   "px": 48,
+   "file": "mark"
+  },
+  {
+   "px": 32,
+   "file": "mark"
+  },
+  {
+   "px": 16,
+   "file": "mark"
+  }
+ ],
+ "clear": {
+  "unit": "@logo.unit",
+  "text": "@logo.clear"
+ },
+ "wrong": [
+  {
+   "text": "@logo.wrong.stretch",
+   "shows": "mark",
+   "how": "stretch"
+  },
+  {
+   "text": "@logo.wrong.colour",
+   "shows": "mark",
+   "how": "recolour"
+  },
+  {
+   "text": "@logo.wrong.turn",
+   "shows": "mark",
+   "how": "rotate"
+  },
+  {
+   "text": "@logo.wrong.busy",
+   "shows": "mark",
+   "how": "busy"
+  }
+ ],
+ "ready": [
+  {
+   "place": "@logo.place.tab",
+   "status": "ready",
+   "reason": "",
+   "fix": "",
+   "file": "brand/logo/mark.svg"
+  },
+  {
+   "place": "@logo.place.head",
+   "status": "ready",
+   "reason": "",
+   "fix": "",
+   "file": "brand/logo/mark.svg"
+  },
+  {
+   "place": "@logo.place.stamp",
+   "status": "needs-version",
+   "reason": "@logo.place.stamp.why",
+   "fix": "@logo.place.stamp.fix",
+   "file": "brand/logo/mark.svg"
+  }
+ ],
+ "missing": [
+  {
+   "name": "app-icon.png",
+   "size": "1024 px",
+   "why": "@logo.missing.app"
+  }
+ ]
+}

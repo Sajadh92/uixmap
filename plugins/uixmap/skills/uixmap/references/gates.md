@@ -36,36 +36,39 @@ A warning is not a failure, but each one is read. Either fix it or tell the user
 | B13 | A place of the logo is not ready and has no reason or fix, or the story has no basis | Write it |
 | B14 | An icon is not in the sprite, or a font has no licence | Add the icon, or read the licence at its source |
 | B15 | The design system has no look that the owner chose, or it changed after the choice | `look.md` |
+| B16 | The full text is missing, or a screen, a part or a reason is missing in it | `full-text.md` |
+| B17 | The list of the parts that this product needs is missing or wrong, or a part of it is not on the components board | `parts.md` |
+| B18 | A page uses a part that the components board does not show | Draw it on the components board with every state, then use it |
+| B19 | A component has no name for a person, only its id | `titles` in its `meta.json`, in each language |
+| B20 | A board says that it shows nothing, so no rule was weighed for it | Name its parts in `profile` ("icon" for a logo), then decide the rules |
 
-The findings K01 to K09 of `backend.py` are explained in `backend.md`.
-
-B01 and B10 are warnings while the board is `todo` or `wip`. They are errors as soon as it is `proposed` or `approved`. A green check on a draft is therefore not enough: read these warnings before you change the status.
+The findings K01 to K09 of `backend.py` are explained in `backend.md`. B01 and B10 are warnings while the board is `todo` or `wip`. They are errors as soon as it is `proposed` or `approved`. A green check on a draft is therefore not enough: read these warnings before you change the status.
 
 The same holds for a matched rule with `x` and no decision (`W_UNDECIDED`, then `E_UNDECIDED`). `gates.py check` and `gates.py status` show the number as `undecided rules`. Tell it to the user. A board of the kind `index` is exempt: the engine makes it from the other boards.
 
 ## 2. The self-check inside the board
 
-Each frame measures itself in a browser: touch size, cut text, contrast, sideways scroll, controls with no name. The badge in the bar shows the result, and one button copies the report.
+Each frame measures itself in a browser: touch size, cut text, contrast, sideways scroll, stretched pictures, controls with no name, parts that stand under the bars of a phone, a field that the open keyboard hides, a shadow that ends at a line (`shadow`, SP5), an area that scrolls inside a page that scrolls (`nest`, LY36), and a chosen thing that is a solid fill in one row and a light tint in another (`chosen`, LK8). "Check all" also names two states of one screen that look the same. The page around the frames, the map and the boards that the engine draws are measured too, also for small text, order of headings, text over other text an empty side, the lines of the header (`bar`) and the side a panel opens from (`side`).
 
-The reviewer has no browser. **You**, the main session, open the built board and save what you saw. The reviewer reads the files. No picture means not seen.
+The badge, the text size, the views for colour blindness and the buttons "Copy result", "Check all" and "Print" are there only when the address ends with **`?review=1`**. The owner never sees them, so never send the owner this address. The badge counts measures. It is not a review, and "0 issues" never means that a person looked.
+
+Reviewers have no browser. A script takes the pictures, as the owner will meet the board, and the reviewers open them. No picture means not seen.
+
+`pictures.py take --board <board>`: after the last build, and before you send a reviewer. It opens the built file in an installed Chrome, Chromium or Edge that nobody sees, and takes: the top, the middle of the longest sections, the menu and the settings open, everything folded, a width between the usual ones, a small laptop, a phone, both languages and themes, and every state of every screen of the product. Then it walks the widths, the page and each screen of the product: it measures each width, prints `at <a> to <b> px: <fault>`, and draws the page before and after each change of its layout (`<id>.widths.png`). A fault with its widths is a finding: correct it before you send a reviewer. It presses "Check all" and saves the report too. It may take a few minutes: run it in the background. `--page index.html` does the same for the index or a start page, which have no board.
 
 **One folder for each board:** `<design>/reviews/<board stem>/seen/`. Each name begins with `<id>`, the first 12 characters of `build:` from `gates.py collect --board <board>`.
 
 | File | What it is |
 |---|---|
+| `<id>.json` | What each picture shows, what could not be taken, and under `widths` each fault with the widths where it is there |
 | `<id>.txt` | The text of the button "Copy result", unchanged |
-| `<id>.<screen>-<state>-<language>-<theme>-<device>.png` | One picture. Leave out what the board does not have. `jpg` and `webp` work too |
+| `<id>.<name>.png` | One picture. `states-..` holds states of the product beside each other. `jpg` and `webp` work too |
 
-Do this after the last build, and before you send the reviewer:
+1. Open three or four of the pictures yourself: what you would not show goes back at once, before it costs a reviewer. Lay them beside the picture of the same kind of board in the reference project, and answer the six lines of [reference.md](reference.md).
+2. A picture is missing that this board needs, such as a window that opens after a press: take it with the browser tool of this session, and save it in the folder under its `<id>`.
+3. **No browser was found** (exit code 2): `--browser <file>`, or the browser tool of this session. Open `<design>/dist/<board stem>.html?review=1`, press "Check all", then "Copy result", and save the text as `<id>.txt`. Take the same places by hand, and each state once: `<board stem>.html#s=<screen>&st=<state>` opens one. If the tool refuses a `file:` address, run `python3 -m http.server 8765 --bind 127.0.0.1 --directory "<design>/dist"` while you need it.
 
-1. Run `gates.py collect --board <board>`, take `<id>`, and make the folder: `mkdir -p "<design>/reviews/<board stem>/seen"`.
-2. Open `<design>/dist/<board stem>.html` (the index is `index.html`) with the browser tool of this session. If the tool refuses a `file:` address, run `python3 -m http.server 8765 --bind 127.0.0.1 --directory "<design>/dist"` in the background, open `http://127.0.0.1:8765/<board stem>.html`, and stop that process when you are done.
-3. Wait until the badge shows a result. Press "Check all" and wait for its end. Press "Copy result" and save the text at once: `pbpaste > "<folder>/<id>.txt"` on a Mac, `Get-Clipboard | Set-Content -Encoding utf8 "<folder>/<id>.txt"` in PowerShell. With no clipboard the board shows the text in a box: write it to the file, unchanged.
-4. Take the pictures: every screen in every state once, and each language, theme and device at least once. The address `<board stem>.html#s=<screen>&st=<state>` opens one state. Save each picture as a file under its name.
-   If the tool cannot save a file, an installed Chrome, Chromium or Edge can, in the first language and all devices: `"<browser>" --headless=new --hide-scrollbars --user-data-dir="<empty folder>" --virtual-time-budget=5000 --window-size=1470,2400 --screenshot="<folder>/<id>.<name>.png" "file://<design>/dist/<board stem>.html#s=<screen>&st=<state>"`. Stop it by its process id if it stays open after the file is there.
-5. Look at the pictures yourself. Then run `gates.py collect --board <board>` again. The line `browser:` says how many pictures count, or what is missing.
-
-The reviewer gets the folder and `<id>`. It reads `<id>.txt` and opens the pictures of this `<id>` only. It writes `SEEN IN BROWSER: yes` only when it opened them, and it names the file of the picture in a finding about how something looks. A state with no picture is not seen: it says which.
+The line `browser:` of `gates.py collect` says how many pictures count, or what is missing. The reviewer gets the folder and `<id>`. It reads `<id>.txt` and opens the pictures of this `<id>` only. It writes `SEEN IN BROWSER: yes` only when it opened them, and it names the file of the picture in a finding about how something looks. A state with no picture is not seen: it says which.
 
 `gates.py` counts `SEEN IN BROWSER: yes`, from any reviewer, only when all of this is true. If not, the result says `not seen in a browser`:
 
@@ -74,13 +77,13 @@ The reviewer gets the folder and `<id>`. It reads `<id>.txt` and opens the pictu
 
 A new build with another hash makes the old files count for nothing. Take new ones. The script cannot know what a picture shows, so never save one that you did not take from this build.
 
-- Not seen fails nothing, but tell the user. Issues in the report are findings: fix them or say why they stay.
+- `owner.py show` refuses a board whose pictures nobody looked at, unless you say why with `--unseen "<why>"` and tell the owner. Issues in the report are findings: fix them or say why they stay.
 - After the look, write it to `seen` in `board.json` too: `{"tool":"<browser>","date":"<YYYY-MM-DD>","build":"<full hash>","issues":<n>}`. Then build once more: the hash stays the same, and the board no longer says that nobody checked it.
 - `not measured` in the report is a number to say aloud. It is not a pass.
 
 ## 3. Gates a reviewer decides
 
-`uixmap:uixmap-reviewer` reads the board and answers. A gate passes only when its line is true.
+`uixmap:uixmap-reviewer` reads the board. `uixmap:uixmap-style-reviewer` looks at the pictures first and with no rules in mind, as the owner will, both at the board and at the design inside the devices, and answers the gate Look. `uixmap:uixmap-language-reviewer` reads its texts and answers the gate Words ([texts.md](texts.md)). When `look.py art` lists an idea, `uixmap:uixmap-art-reviewer` follows it through the same pictures and answers the gate Art ([art.md](art.md)). A gate passes only when its line is true.
 
 | Gate | Pass when |
 |---|---|
@@ -89,14 +92,20 @@ A new build with another hash makes the old files count for nothing. Take new on
 | Rules | Every applied rule can be seen. Every rule left out has a true reason |
 | States | Loading, empty, error, no permission, long text, one and very many are drawn, or a reason is written |
 | People | Every role, language, theme and device is drawn |
-| Words | Real words in every language. Each error says what happened and what to do |
+| Words | Real words in every language, all in the dialect of the voice card. Each error says what happened and what to do |
 | Safety | Contrast, touch size, focus, keyboard, reduced motion, no meaning by colour alone |
-| Not the default | Scroll bar, cursor, selection, focus, menus and fields are designed. No starter is left as it came |
+| Not the default | Scroll bar, cursor, selection, focus, menus, fields and toasts are designed. No starter is left as it came |
+| Layout | BD37 to BD61 and NV36 hold on this board, seen one by one. The self-check names no `bar`, `side`, `column`, `uneven`, `empty`, `cut`, `scroll`, `number`, `stuck`, `wall`, `seam`, `gap`, `seat`, `choice` or `head`. If it does, correct it and build again before the owner sees the board |
+| Small parts | Toasts leave by themselves (ST10, ST49), what clears turns red (CL10), a status has one mark everywhere (CL27), a chosen filter keeps the colour of its status, both sides of a card are used (LK13), a bar of progress fills from the start with no holes (DT60), a count of nothing is a dash (DT61), every column has the side that fits what it holds and its title stands the same (DT63), a head that opens is one surface with even room (LY47), tables of groups share their columns (DT62), a drawing is made again for each size and never squeezed or broken (LY48), lists side by side keep their own spaces (LY49), a fact has one place on all cards of a kind (LY50), what opens from the header stays with it (NV36) |
 | Backend | Every element is served, or listed as a gap. Read `backend/matrix.json` and `backend/gaps.json` |
 | Explanation | An owner understands it without help. A developer can build from it |
 | Agreement | Nothing clashes with an approved board or a project rule |
+| Look | In the pictures: the laws of the chosen style hold, all parts are one family, edges line up, no two states look alike |
+| Art | Only for a look with ideas: each one is whole and the same at every part, size, theme, direction and state, never over a word, and no more of it than its `limit` |
 
-`VERDICT: fail` when a critical or high finding is open. The same finding twice: stop and show it to the user.
+`VERDICT: fail` when a critical or high finding is open. **Every finding is corrected, not only the heavy ones**: what stays open is told to the owner.
+
+**Rounds.** A round is one look with its corrections. The owner answered how many they want (`E5`, `project.review_rounds`: 1, 2, 3, or `clean`, alone until nothing is wrong, five at most; two without an answer). After you saved the replies, ask `gates.py rounds --board <board>`: `correct` goes on, `look` needs new pictures and a new look, `show` (exit code 3) ends it: nothing is open, the last round is used, or the last one made nothing better. It lists what is left. Tell the owner in plain words and ask: leave it, or go on, and for how many rounds: `gates.py rounds --board <board> --more <N> --said "<their words>"`. A fault marked `[shared]` is corrected in the shared part. `[engine]` belongs to UIX-Map: save it with `rules.py note add --about uixmap` and do not spend a round on it.
 
 ## 4. One result for each board
 
@@ -108,7 +117,7 @@ Reviewers only read. You save each reply, unchanged, with one command. Never wri
 - The command checks the form, writes the first line itself (`# uixmap-review v1 by=<by> build=<board hash> date=<YYYY-MM-DD>`) and saves the reply as `<design>/reviews/<board stem>/<by>.md`. The stem of `merchant/20-orders` is `merchant--20-orders`. It fills in nothing else.
 - `Not saved:` and exit code 2: a line is missing, double or wrong. Ask the reviewer for the whole reply again. Never add a verdict or change a finding yourself.
 - A review of an older build is `outdated` and does not count.
-- `<by>` is `uixmap-reviewer`, `abofles-uiux`, `abofles-qa` or `better-design`. A helper with another form of answer: write its findings in the lines of `uixmap-reviewer`, with `FINDINGS:` and `VERDICT:`, and keep its own text below a line `--- original ---`.
+- `<by>` is `uixmap-reviewer`, `uixmap-style-reviewer`, `uixmap-art-reviewer`, `uixmap-language-reviewer`, `abofles-uiux`, `abofles-qa` or `better-design`. A helper with another form of answer: write its findings in the lines of `uixmap-reviewer`, with `FINDINGS:` and `VERDICT:`, and keep its own text below a line `--- original ---`.
 - Two reviewers with the same finding: both stay.
 
 | Step | Command |
@@ -130,12 +139,12 @@ The steps, the file and the result have the same form. Only the names in it diff
 
 | Gate | With the helper | Without it |
 |---|---|---|
-| UI and UX | the UI/UX reviewer of abofles, beside `uixmap-reviewer` | `uixmap-reviewer` |
+| UI and UX | the UI/UX reviewer of abofles, beside `uixmap-style-reviewer` | `uixmap-style-reviewer` |
 | Rules | `uixmap-reviewer` | the same |
 | Every state | the QA agent of abofles | `uixmap-reviewer` |
 | Better Design | you call its review tools on the built board | a line in `not checked` |
-| Backend | `backend.py check`, and `uixmap-analyst` for the lines | the same |
-| Owner | the user's sentence | the same |
+| Backend | `backend.py check`, and `uixmap-backend` for the lines | the same |
+| Owner | the user's yes | the same |
 
 - A helper is there when this session shows its agent or its connector. If you do not see it, it is not checked. Never guess its name.
 - A missing helper fails nothing and passes nothing.
@@ -170,7 +179,7 @@ Never write "passed" for one of these. Never leave them out to make the message 
 - [ ] Every gate of section 1 passes, with the status already set to `proposed`. Set the status, build, run them again, save the codes and ask for the result again.
 - [ ] Every item of the cover file is `covered` or `not-applicable`.
 - [ ] No part of this board is still a starter.
-- [ ] The reviewer said `VERDICT: pass`.
+- [ ] Both reviewers said `VERDICT: pass`.
 - [ ] The boards it needs are approved, or the user was told which ones are not.
 - [ ] The summary for the owner says what was not checked.
 
@@ -178,8 +187,8 @@ If a check fails at this point, set the status back to `wip` first. A board with
 
 ## 9. Before `approved`
 
-- [ ] The user wrote a sentence with a clear yes that names this board. "Continue" is not such a sentence, and the name alone is not a yes.
-- [ ] The sentence is saved, unchanged, with `build.py approve --id <board> --words "<sentence>"`.
+- [ ] The board was on the list of `owner.py show`, and the user answered it with a yes in their own words. "Continue" is no yes.
+- [ ] It is saved with `build.py approve --shown`, and the user got the receipt.
 - [ ] The board did not change after the user saw it.
 - [ ] `build.py status` says `approved` after the last build.
 

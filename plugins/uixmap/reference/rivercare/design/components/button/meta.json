@@ -1,0 +1,78 @@
+{
+  "v": 1,
+  "name": "button",
+  "states": [
+    "default",
+    "hover",
+    "focus",
+    "pressed",
+    "disabled",
+    "loading"
+  ],
+  "variants": [
+    "primary",
+    "quiet",
+    "danger"
+  ],
+  "strings": [
+    "c.button.loading"
+  ],
+  "rules": [],
+  "a11y": {
+    "role": "button",
+    "name": "the label; \"named\" adds words for a screen reader and must hold the visible label",
+    "keys": [
+      {
+        "key": "Enter",
+        "does": "activate"
+      },
+      {
+        "key": "Space",
+        "does": "activate"
+      }
+    ],
+    "focus": "visible ring; stays in page order; kept while it waits",
+    "announces": "the waiting text while it waits; off when disabled",
+    "touch": "device touch minimum",
+    "reduced": "the waiting ring stands still, the text says it",
+    "source": "apg:button"
+  },
+  "dir": {
+    "mirrors": [],
+    "fixed": []
+  },
+  "native": {
+    "web": {
+      "name": "button",
+      "checked": null,
+      "ref": null
+    },
+    "swiftui": {
+      "name": "Button",
+      "checked": null,
+      "ref": null
+    },
+    "compose": {
+      "name": "Button",
+      "checked": null,
+      "ref": null
+    },
+    "flutter": {
+      "name": "FilledButton",
+      "checked": null,
+      "ref": null
+    },
+    "react-native": {
+      "name": "Pressable",
+      "checked": null,
+      "ref": null
+    }
+  },
+  "starter": {
+    "from": "button",
+    "sha": "15f35e18c9aabd33cd89911f8bad0a1cb36832264a22e4ab1838d57153e7becd"
+  },
+  "sample": {
+    "label": "@er.do.order"
+  }
+}

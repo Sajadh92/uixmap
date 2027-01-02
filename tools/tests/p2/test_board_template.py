@@ -14,11 +14,10 @@ FOLDER = ROOT / "plugins" / "uixmap" / "templates" / "engine" / "questions-board
 HTML = (FOLDER / "board.html").read_text(encoding="utf-8")
 UI = {lang: json.loads((FOLDER / ("ui.%s.json" % lang)).read_text(encoding="utf-8")) for lang in ("en", "ar")}
 PURE = re.search(r"/\*UXQ-PURE-START\*/(.*?)/\*UXQ-PURE-END\*/", HTML, re.S)
-SCRIPT_BLOCKS = re.findall(r"<script>(.*?)</script>", HTML, re.S)
+SCRIPT_BLOCKS = [block for block in re.findall(r"<script>(.*?)</script>", HTML, re.S) if "__UXQ_" not in block]
 NODE = shutil.which("node")
-REQUIRED_UI = ("title_summary next back to_summary accept_rest copy copied copy_failed reset undo change recommended "
-               "auto unanswered text_label text_wins left_n complete ready same_for_all storage_off detected imported "
-               "use_this current effect_review effect_rebuild effect_none theme step_of").split()
+REQUIRED_UI = ("home lead copy copied copy_failed reset undo change recommended unanswered text_label text_wins ready missing_title "
+               "same_for_all storage_off detected imported use_this current effect_review effect_rebuild effect_none theme").split()
 
 
 def css():
@@ -30,7 +29,7 @@ def option(key, label=None, **more):
 
 
 def per(recommended, preselect=True, **more):
-    return dict({"recommended": recommended, "auto": recommended, "why": "A reason.", "evidence": "",
+    return dict({"recommended": recommended, "why": "A reason.", "evidence": "",
                  "preselect": preselect, "detected": False, "tags_always": {}, "current": None,
                  "imported": None, "effect": None}, **more)
 
@@ -38,7 +37,7 @@ def per(recommended, preselect=True, **more):
 def question(code, kind, options, answers, **more):
     return dict({"code": code, "round": code[0], "kind": kind, "per_interface": "*" not in answers, "ask": True,
                  "config": "", "title": "Title " + code, "external": False,
-                 "options": options + [option("auto", "Auto")],
+                 "options": options,
                  "text": {"allowed": True, "placeholder": "Write"}, "show_if": None, "per": answers}, **more)
 
 
@@ -58,7 +57,7 @@ def board():
             question("A4", "many", [option("ar", "عربي"), option("en", "English")],
                      {"*": per(["ar", "en"], detected=True, evidence="src/ar.json:1")}, ask=False),
             question("F1", "one", [option("connect", external=True), option("skip")],
-                     {"*": per(["connect"], preselect=False, auto=["skip"])}, external=True),
+                     {"*": per(["connect"], preselect=False)}, external=True),
         ],
         "conflicts": [{"id": "K1", "level": "conflict", "text": "No",
                        "if": {"all": [{"q": "A1", "is": "rich"}, {"q": "A2", "has_any": ["tv"]}]}}],
@@ -90,13 +89,14 @@ def answers_of(text):
 class Static(unittest.TestCase):
     def test_places_for_the_build(self):
         for place in ('<script type="application/json" id="uxq-data">/*__UXQ_DATA__*/</script>',
-                      '<style id="uxq-tokens">/*__UXQ_TOKENS__*/</style>'):
+                      '<style id="uxq-tokens">/*__UXQ_TOKENS__*/</style>', "<script>/*__UXQ_LOOK__*/</script>"):
             self.assertEqual(HTML.count(place), 1, place)
-        self.assertEqual(len(re.findall(r"__UXQ_\w+?__", HTML)), 2)
+        self.assertEqual(len(re.findall(r"__UXQ_\w+?__", HTML)), 3)
         self.assertIsNotNone(PURE)
 
     def test_one_file_without_network(self):
-        for word in ("http", "src=", "<link", 'type="module"', "@import", "url(", "fetch(", "import(", "XMLHttpRequest"):
+        self.assertEqual(re.findall(r"https?://[^\s\"']+", HTML), ["https://uixmap.com/"], "only the line at the foot")
+        for word in ("src=", "<link", 'type="module"', "@import", "url(", "fetch(", "import(", "XMLHttpRequest"):
             self.assertNotIn(word, HTML)
         self.assertLess(len(HTML.encode("utf-8")), 256 * 1024)
 
@@ -110,15 +110,18 @@ class Static(unittest.TestCase):
         rules = re.sub(r"@media[^{]*\{", "", css())
         self.assertEqual(re.findall(physical, rules), [])
 
-    def test_colours_live_in_the_alias_block_only(self):
-        outside = [line for line in css().splitlines() if re.search(r"#[0-9a-fA-F]{3,8}\b", line)
-                   and not line.lstrip().startswith("--q-")]
-        self.assertEqual(outside, [])
+    def test_the_colours_are_those_of_uixmap(self):
+        """One look on every page of UIX-Map: a colour of its own here would be a second one."""
+        self.assertEqual(set(re.findall(r"#[0-9a-fA-F]{3,8}\b", css())) - {"#000000"}, set())
+
+    def test_one_page_without_steps(self):
+        """Notes 5 and 11: nothing is behind a next button, and no list has to be opened first."""
+        for word in ("<select", '"select"', "step", "<details", '"details"'):
+            self.assertNotIn(word, HTML)
 
     def test_states_and_preferences(self):
-        for word in ('"aria-current", "step"', 'role="status"', '"fieldset"', '"legend"', "prefers-color-scheme:dark",
-                     '[data-theme="dark"]', "prefers-reduced-motion:reduce", "forced-colors:active", ":focus-visible",
-                     "::selection", "::placeholder", "scrollbar-color", "appearance:none"):
+        for word in ('role="status"', '"fieldset"', '"legend"', "prefers-color-scheme:dark", "prefers-reduced-motion:no-preference",
+                     "forced-colors:active", ":focus-visible", "::placeholder", "appearance:none"):
             self.assertIn(word, HTML)
 
     def test_storage_is_always_inside_try(self):
@@ -138,7 +141,7 @@ class Texts(unittest.TestCase):
                 self.assertEqual(sorted(re.findall(r"\{\w+\}", text)), sorted(re.findall(r"\{\w+\}", UI["ar"][key])), key)
 
     def test_every_text_the_page_asks_for_exists(self):
-        used = set(re.findall(r'\bt\("(\w+)"', HTML))
+        used = set(re.findall(r'\bt\("(\w+)"', HTML)) - {"theme_", "effect_"}
         self.assertTrue(used)
         self.assertEqual(sorted(used - set(UI["en"])), [])
 
@@ -191,21 +194,12 @@ class PureBlock(unittest.TestCase):
         self.assertNotIn("A3@shop", got)
         self.assertEqual(got["A3@desk"][0], "?")
 
-    def test_accept_rest(self):
-        before = {"a": {"A1@shop": entry(["rich"])}}
-        after = run_js("[UXQ.acceptRest(v.x[0],v.x[1]),v.x[1]]", board(), before)
-        self.assertEqual(after[1], before, "the state that was given must not change")
-        got = answers_of(self.serialize(after[0]["a"]))
-        self.assertTrue(got["A1@shop"].startswith("=rich"))
-        self.assertTrue(got["A1@desk"].startswith("+calm"))
-        self.assertTrue(got["A3@shop"].startswith("+shared"))
-        self.assertEqual(got["F1"][0], "?")
-
-    def test_accept_rest_keeps_an_answer_saved_earlier(self):
+    def test_a_proposal_in_words_is_sent_until_the_owner_corrects_it(self):
         data = board()
-        data["questions"][0]["per"]["desk"]["current"] = {"options": [], "text": "my own style"}
-        after = run_js("UXQ.acceptRest(v.x[0],v.x[1])", data, {"a": {}})
-        self.assertNotIn("A1@desk", after["a"])
+        data["questions"].append(question("A5", "text", [], {"*": per([], preselect=False, text="A shop | for families")}))
+        self.assertEqual(answers_of(self.serialize(data=data))["A5"], "~ A shop | for families")
+        self.assertEqual(answers_of(self.serialize({"A5": entry([], "A market")}, data))["A5"], "~ A market")
+        self.assertEqual(answers_of(self.serialize({"A5": entry([], "", by="user")}, data))["A5"][0], "?", "emptied on purpose")
 
     def test_accept_never_stands_for_something_outside(self):
         got = answers_of(self.serialize({"F1": entry(["connect"], by="accept")}))
@@ -250,6 +244,7 @@ class RoundTrip(unittest.TestCase):
         for lang in ("ar", "en"):
             with self.subTest(lang=lang):
                 data = dict(board(), lang=lang, ui=UI[lang])
+                data["questions"][1]["options"].append(option("auto", "Auto"))      # a page from before "auto" went away
                 state = {"a": {"A1@shop": entry(["rich"]), "A1@desk": entry([], "أخضر\nقريب من #0a7d4f | (warm)"),
                                "A2@desk": entry(["auto"])}}
                 result = self.questions.parse(data, run_js("UXQ.serialize(v.x[0],v.x[1])", data, state))
@@ -271,14 +266,16 @@ class RoundTrip(unittest.TestCase):
                 self.assertEqual({qid for qid, on in shown.items() if not on},
                                  {qid for qid, row in parsed.items() if row["status"] == "not_asked"})
 
-    def test_build_fills_both_places_and_escapes(self):
+    def test_build_fills_every_place_and_escapes(self):
         data = board()
         data["title"] = "</script><b>&\u2028 /*__UXQ_TOKENS__*/"
-        page = self.questions.build_html(data, HTML, ":root{--bg-page:#fff}")
+        page = self.questions.build_html(data, HTML, home="index.html")
         held = re.search(r'id="uxq-data">(.*?)</script>', page, re.S).group(1)
         self.assertEqual(json.loads(held)["title"], data["title"])
         self.assertNotRegex(held, "[<>&\u2028]")
-        self.assertIn('<style id="uxq-tokens">:root{--bg-page:#fff}</style>', page)
+        self.assertEqual(json.loads(held)["home"], "index.html")
+        self.assertIn("--wb-on:", page)
+        self.assertIn("window.UIXLOOK =", page)
 
 
 if __name__ == "__main__":

@@ -123,6 +123,34 @@ class BuildTest(Kinds):
                 self.assertIn("dist/%s.html" % uixlib.board_stem(name), files)
                 self.assertIn("UIX.template('%s'" % self.data(name)["board"]["kind"], self.data(name)["frameDoc"])
 
+    def test_the_brand_surface_is_the_same_in_every_theme(self):
+        """In the dark theme the button turns light, and a white mark on it could not be read."""
+        self.build()
+        brand = self.frame(LOGO)["brand"]
+        colours = uixlib.read_json(self.path("tokens/tokens.lock.json"))["colors"]["light"]
+        self.assertEqual((brand["surfaces"]["brand"], brand["ink"]), tuple(uixlib.hex_from_rgba(colours[k]) for k in ("action.bg", "action.text")))
+        with open(os.path.join(h.PLUGIN, "templates", "engine", "templates", "brand", "template.js"), encoding="utf-8") as fh:
+            self.assertIn("name === 'brand' && brand.ink", fh.read())
+
+    def test_a_fault_in_the_parts_does_not_stop_the_logo_board(self):
+        """Note 28: two errors of the design system refused an approval of a logo that was ready."""
+        import check
+        self.edit("tokens/semantic.json", lambda d: d["pairs"].append({"fg": "text.gone", "bg": "bg.page", "min": 4.5, "use": "x"}))
+        found = {name: [f for f in check.run(uixlib.find_project(os.path.dirname(self.path("boards.json"))), boards=[name]) if f.check == "C07" and f.level == "error"]
+                 for name in (LOGO, FLOWS, TEXTS, SYSTEM, SAMPLE)}
+        self.assertEqual({name: bool(rows) for name, rows in found.items()}, {LOGO: False, FLOWS: False, TEXTS: False, SYSTEM: True, SAMPLE: True})
+
+    def test_where_the_pages_of_an_interface_run(self):
+        for change, wanted in ((dict(tech="vue"), ("browser", False)), (dict(tech="SwiftUI"), ("native", False)), (dict(tech="flutter", behind=True), ("native", True)),
+                               (dict(tech="vue", runs="installed"), ("installed", True)), (dict(runs="browser"), ("browser", False))):
+            self.edit("interfaces.json", lambda d: d["interfaces"][0].update(change))
+            self.build()
+            self.assertEqual(self.data(SAMPLE)["surface"], {"runs": wanted[0], "behind": wanted[1]})
+        self.edit("interfaces.json", lambda d: d["interfaces"][0].update(runs="tv"))
+        import check
+        said = [f.message for f in check.run(uixlib.find_project(os.path.dirname(self.path("boards.json")))) if f.check == "C12"]
+        self.assertTrue(any('"runs" is "browser", "installed" or "native"' in one for one in said), said)
+
     def test_empty_files_of_a_new_board_build(self):
         for kind, name, file in (("brand", LOGO, "brand.json"), ("flows", FLOWS, "flows.json")):
             import baseboards
@@ -208,6 +236,15 @@ class BuildTest(Kinds):
         self.assertEqual([(row["id"], row["mirrors"]) for row in frame["icons"]], [("back", True), ("clock", False), ("new", None)])
         self.assertEqual(frame["components"][0]["sample"], {"label": "@flow.look"})
         self.assertEqual(self.errors(), [])
+
+    def test_a_colour_family_that_no_role_uses_is_told_apart(self):
+        self.build()
+        used = self.frame(SYSTEM)["tokens"]["roles"]
+        self.assertIn("neutral", used)
+        self.assertNotIn("secondary", used)
+        with open(os.path.join(h.PLUGIN, "templates/engine/templates/system/template.js"), encoding="utf-8") as handle:
+            text = handle.read()
+        self.assertIn("tokens.roles.indexOf(family) === -1", text)
 
     def test_the_height_of_the_window_never_feeds_a_frame_that_is_as_high_as_its_content(self):
         uixlib.write_text(self.path("components/chip/component.js"), "UIX.component('chip', function () { return ''; });\n")
@@ -314,7 +351,7 @@ class RebuildTest(Kinds):
     def test_own_files_rebuild_only_their_board(self):
         self.build()
         self.assertEqual(self.rebuilt(), [])
-        for name, file in ((FLOWS, "cover.json"), (LOGO, "cover.json"), (LOGO, "brand.json"), (FLOWS, "flows.json")):
+        for name, file in ((FLOWS, "cover.json"), (LOGO, "cover.json"), (FLOWS, "flows.json")):
             with open(self.path("boards/%s/%s" % (name, file)), "a", encoding="utf-8") as fh:
                 fh.write("\n")
             with self.subTest(file=file, board=name):
@@ -322,10 +359,18 @@ class RebuildTest(Kinds):
                 self.assertEqual(set(self.rebuilt()) - rest, {name})
 
     def test_a_logo_file_belongs_to_its_board(self):
+        """Every page shows the logo beside the name of the project, so all are written again. Only the logo board changed."""
+        rows = lambda: {n: r["hash"] for n, r in uixlib.read_json(self.path("dist/.manifest.json"))["boards"].items()}
         self.build()
+        before = rows()
+        with open(self.path("boards/%s/brand.json" % LOGO), "a", encoding="utf-8") as fh:
+            fh.write("\n")
+        self.build()
+        self.assertLessEqual({name for name, sha in rows().items() if sha != before[name]}, {LOGO, TEXTS})
+        before = rows()
         uixlib.write_text(self.path("brand/logo/full-light.svg"), SVG.replace("A &amp; B", "C"))
         result = self.build()
-        self.assertEqual(result["built"], [LOGO])
+        self.assertEqual([name for name, sha in rows().items() if sha != before[name]], [LOGO])
         self.assertEqual(result["report"]["boards"][[r["id"] for r in result["report"]["boards"]].index(LOGO)]["why"], ["own"])
 
     def test_another_board_does_not_change_the_hash_that_an_approval_binds(self):
@@ -378,7 +423,7 @@ class ShellTest(Kinds):
                                                                      access=[{"what": "Keyboard", "how": "Tab reaches every row."}]))
         self.build()
         text, spec = self.html(SAMPLE), self.data(SAMPLE)["spec"]
-        self.assertIn('id="wb-print"', text)
+        self.assertIn("wb-print", text)
         self.assertIn("@media print", text)
         self.assertEqual(spec["behaviour"][0]["does"], "It opens.")
         self.assertEqual(spec["access"][0]["how"], "Tab reaches every row.")

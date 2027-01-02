@@ -1,4 +1,6 @@
 {
   "v": 1,
-  "boards": []
+  "boards": [
+    {"id": "shared/00-index", "interface": "shared", "kind": "index", "title": "Index", "needs": [], "status": "wip", "version": 1}
+  ]
 }

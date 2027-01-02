@@ -14,7 +14,9 @@ The tree comes from this product: its screens, its journeys, its roles. The numb
 3. Decide each `ask` with a reason. When the file does not answer, put the question on the next questions board.
 4. Add the page boards from the screens and journeys (see below).
 5. Add the boards the user did not think of, each with the reason for this product.
-6. For each board, in the order of `needs`, run `scaffold.py board --id <interface>/<NN-slug> --title "<title>" --kind <kind> --needs <ids> --add`. It makes the folder and writes the entry into `boards.json` with the status `todo`. Many boards go in one command, `scaffold.py boards --from <file>`: a JSON list with `id`, `title`, `kind`, `needs` and `profile`. Do not write a script for it. The user sees the tree at stop 2.
+6. For each board, in the order of `needs`, run `scaffold.py board --id <interface>/<NN-slug> --title "<title>" --purpose "<one line>" --kind <kind> --needs <ids> --add`. It makes the folder and writes the entry into `boards.json` with the status `todo`. Many boards go in one command, `scaffold.py boards --from <file>`: a JSON list with `id`, `title`, `purpose`, `kind`, `needs` and `profile`. Do not write a script for it.
+7. `purpose` is one line for the owner: what this board is for in this product. The map shows it on the card, and it leads the head of the board: say who uses the page and what they finish with it. With more than one language, add `titles` and `purposes`, an object with a text for each language. The index is there from the first day: do not add it.
+8. `build.py build`, then `build.py open`. The user sees the tree on the map, at stop 2.
 
 ## The fixed numbers
 

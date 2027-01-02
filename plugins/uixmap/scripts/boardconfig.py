@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""uixmap answers: keep board.config.json, and say what a changed answer does to the boards.
+"""UIX-Map answers: keep board.config.json, and say what a changed answer does to the boards.
 
 Everything except the answers themselves (facets, languages, themes, devices) is worked out
 again from the answers on every write. This script never writes boards.json or approvals.json.
@@ -25,7 +25,7 @@ MIGRATIONS = []  # one function per step: MIGRATIONS[0] turns version 1 into ver
 
 CONFIG_FACETS = ("input", "screen", "host", "lang")
 INTERFACE_CONFIG_FACETS = ("screen", "input", "host")
-LIST_KEYS = ("themes", "languages", "screens")
+LIST_KEYS = ("themes", "languages", "screens", "styles")
 # Never taken from another project: these are decisions, not taste.
 NOT_IMPORTED = ("F1", "F2", "D2", "F4")
 
@@ -41,12 +41,14 @@ EFFECTS = {
     "logo": {"any": ("build", "all", "brand", "", "")},
     "fonts": {"any": ("tokens glyphs build", "all", "all", GLYPHS, "")},
     "icons": {"any": ("build", "all", "all", "", "")},
+    "voice": {"any": ("strings build", "all", "all", "", "the texts of this language are written again, and its voice card")},
     "themes": {"added": ("tokens frames build", "all", "all", "", "new frames for the new theme"),
                "removed": ("frames build", "all", "all", "", "")},
     "languages": {"added": ("strings glyphs build", "all", "all", STRINGS, "new frames for the new language"),
                   "removed": ("frames build", "all", "all", "", "")},
     "screens": {"added": ("frames rematch build", "interface", "interface", "", ""),
                 "removed": ("frames rematch build", "interface", "interface", "", "")},
+    "styles": {"added": ("", "none", "none", "", "a start for the drawing of the look"), "removed": ("", "none", "none", "", "")},
     "style": {"any": ("tokens build", "all", "all", "", SHARED_TOKENS)},
     "density": {"any": ("tokens build", "all", "all", "", SHARED_TOKENS)},
     "platform": {"any": ("frames rematch build", "interface", "interface", "", "")},
@@ -59,6 +61,7 @@ EFFECTS = {
     "design_system": {"any": ("tokens build", "all", "all", "", "")},
     "bar_language": {"any": ("build", "all", "none", "", "")},
     "rules_review": {"any": ("", "none", "none", "", "")},
+    "review_rounds": {"any": ("", "none", "none", "", "")},
     "better_design": {"any": ("", "none", "none", "", "")},
     "abofles": {"any": ("", "none", "none", "", "")},
     "publish": {"any": ("", "none", "none", "", "")},
@@ -78,7 +81,7 @@ def _versioned(path):
     if not isinstance(version, int) or version < 1:
         raise UserError("%s has no valid \"v\"" % path)
     if version > VERSION:
-        raise UserError("%s was written by a newer uixmap (format %d); update the plugin" % (path, version))
+        raise UserError("%s was written by a newer UIX-Map (format %d); update the plugin" % (path, version))
     for step in MIGRATIONS[version - 1:]:
         config = step(config)
     return config, version != VERSION
@@ -329,8 +332,14 @@ def _review(boards, which, interface):
     kinds = [word for word in words if word not in ("all", "interface")]
     changed = {row["id"] for row in boards if ("interface" not in words or row.get("interface") in (interface, "shared"))
                and (not kinds or row.get("kind") in kinds)}
+    bases = {row["id"] for row in boards if row.get("kind") != "system"} & changed     # as build.py _base_boards has it
     return [row["id"] for row in boards if row.get("status") == "approved"
-            and (row["id"] in changed or changed & set(row.get("needs") or []))]
+            and (row["id"] in changed or bases & set(row.get("needs") or []))]
+
+
+def _effects(key):
+    """The row of EFFECTS. The way of speaking of each language is one row: voice_ar, voice_en."""
+    return EFFECTS["voice" if key.startswith("voice_") else key]
 
 
 def effect(key, interface, old, new, boards, facets_changed=False, detail_changed=False):
@@ -342,7 +351,7 @@ def effect(key, interface, old, new, boards, facets_changed=False, detail_change
         changes = ["any"]
     actions, rebuild, review, blocks, notes = set(), "none", set(), [], []
     for change in changes:
-        does, scope, which, block, note = EFFECTS[key][change]
+        does, scope, which, block, note = _effects(key)[change]
         actions |= set(does.split())
         if key == "languages" and interface:    # one interface that differs from the project
             scope, which = "interface", "interface"
@@ -476,12 +485,12 @@ def apply(project, answers, data):
             continue
         if facet in base.INTERFACE_FACETS:
             if not entry or entry["status"] in ("unanswered", "text") or entry["options"] == ["auto"]:
-                auto = entry and entry.get("options") == ["auto"]
-                problems.append("%s: %s" % (qid, "the user left this to you. Choose %s from evidence in the project files, save it "
+                problems.append("%s: %s" % (qid, "%s Choose %s from evidence in the project files, save it "
                                             "with understanding.py facet --evidence \"answer:%s; <path>:<line>\", and show the "
                                             "choice at the next stop. No file shows it: write claude: <reason> in place of the "
-                                            "path, which means chosen by Claude, not confirmed" % (facet, qid) if auto
-                                            else "no clear answer, so %s stays unknown" % facet))
+                                            "path, which means chosen by Claude, not confirmed" % (
+                                                "read the user's own words first: \"%s\"." % entry["text"]
+                                                if entry and entry["status"] == "text" else "the user left this to you.", facet, qid)))
                 continue
             by_key = {o["key"]: o for o in question["options"]}
             tags = [t for k in entry["options"] for t in (by_key[k].get("tags") or {}).get(facet, [])]
@@ -565,7 +574,7 @@ def change_one(project, key, interface, value, detail=None, said="", waiver=None
     source = "user"
     if values == ["auto"]:
         per = options.per.get((key, interface or "*")) or question["default"]
-        values, source = list(per["auto"]), "auto"
+        values, source = list(per.get("auto") or per["recommended"]), "auto"
     elif values == ["custom"]:
         _check_detail(project, key, detail)
     else:

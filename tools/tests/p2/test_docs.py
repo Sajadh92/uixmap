@@ -22,18 +22,28 @@ AGENT_TOOLS = {
     "uixmap-reader": ("Read, Grep, Glob, Write", "sonnet"),
     "uixmap-coverage": ("Read, Grep, Glob, Write", "sonnet"),
     "uixmap-analyst": ("Read, Grep, Glob, Write", "inherit"),
-    "uixmap-opportunity": ("Read, Grep, Glob, WebFetch, Write", "sonnet"),
+    "uixmap-backend": ("Read, Grep, Glob, WebFetch, Write", "inherit"),
     "uixmap-designer": ("Read, Grep, Glob, Write, Edit", "inherit"),
     "uixmap-reviewer": ("Read, Grep, Glob", "sonnet"),
+    "uixmap-style-reviewer": ("Read, Grep, Glob", "inherit"),
+    "uixmap-art-reviewer": ("Read, Grep, Glob", "inherit"),
     "uixmap-stylist": ("Read, Grep, Glob, Write, Edit", "inherit"),
+    "uixmap-writer": ("Read, Grep, Glob, Write, Edit", "inherit"),
+    "uixmap-language-reviewer": ("Read, Grep, Glob", "inherit"),
+    "uixmap-migrator": ("Read, Grep, Glob, Write", "inherit"),
 }
 REPLY_KEYS = {
     "uixmap-reader": ("STATUS", "REPORT", "READ", "NEEDS"),
     "uixmap-coverage": ("STATUS", "REPORT", "COVERED", "GAPS", "VERDICT"),
     "uixmap-analyst": ("STATUS", "WROTE", "INTERFACE", "KNOWN", "SCREENS", "NOTES"),
-    "uixmap-opportunity": ("STATUS", "REPORT", "FEATURES", "NOT READ"),
+    "uixmap-backend": ("STATUS", "REPORT", "FEATURES", "NOT READ"),
     "uixmap-designer": ("STATUS", "BOARD", "WROTE", "RULES", "REQUESTS", "NOT DONE"),
     "uixmap-reviewer": ("STATUS", "BOARD", "SEEN IN BROWSER", "FINDINGS", "VERDICT"),
+    "uixmap-style-reviewer": ("STATUS", "BOARD", "SEEN IN BROWSER", "FINDINGS", "VERDICT"),
+    "uixmap-art-reviewer": ("STATUS", "BOARD", "SEEN IN BROWSER", "IDEAS", "FINDINGS", "VERDICT"),
+    "uixmap-writer": ("STATUS", "WROTE", "CHANGED", "UNSURE", "NEEDS"),
+    "uixmap-language-reviewer": ("STATUS", "BOARD", "SEEN IN BROWSER", "UNSURE", "FINDINGS", "VERDICT"),
+    "uixmap-migrator": ("STATUS", "WROTE", "ITEMS", "DIFFERENCES", "NOT SEEN", "NOTES"),
     "uixmap-stylist": ("STATUS", "WROTE", "DIRECTIONS", "STRONGEST", "FONTS", "NEEDS"),
 }
 # Commands promised by the P1, P2 and P3 plans.
@@ -41,18 +51,25 @@ COMMANDS = {
     "questions.py": {"new", "add", "drop", "validate", "build", "text", "parse"},
     "boardconfig.py": {"apply", "set", "effect", "import", "show"},
     "understanding.py": {"check-reading", "snapshot", "changed", "draft", "check", "facet", "status"},
-    "build.py": {"build", "status", "approve"},
-    "scaffold.py": {"init", "engine", "board", "boards", "profile", "texts", "icon"},
+    "build.py": {"build", "status", "approve", "undo", "open"},
+    "pictures.py": {"take", "list"},
+    "owner.py": {"show", "said", "clear"},
+    "scaffold.py": {"init", "engine", "board", "boards", "profile", "texts", "icon", "source"},
+    "spoken.py": {"missing", "add"},
     "tokens.py": {"derive", "build", "export", "verify"},
     "check.py": set(),
     "library.py": {"list", "get"},
-    "look.py": {"check", "build", "choose", "signs"},
-    "glyphs.py": {"check"},
+    "look.py": {"check", "build", "choose", "signs", "draft", "art"},
+    "glyphs.py": {"check", "about"},
     "rules.py": {"match", "show", "conflicts", "decide", "rule", "note", "waiver", "spec", "trace", "check"},
-    "baseboards.py": {"list", "plan", "init", "starter", "check", "report"},
+    "baseboards.py": {"list", "plan", "init", "starter", "check", "report", "parts"},
     "export.py": {"i18n", "pdf"},
     "backend.py": {"compile", "collect", "cover", "check", "contract", "opportunities", "gap", "issues"},
-    "gates.py": {"scripts", "collect", "check", "finding", "status", "cost", "budget", "review"},
+    "texts.py": {"list", "csv", "read", "apply", "rename"},
+    "upgrade.py": {"try", "run", "list", "undo"},
+    "sketch.py": {"add", "read", "confirm", "draft", "choose", "list"},
+    "migrate.py": {"add", "probe", "seen", "read", "found", "confirm", "next", "picture", "compare", "check", "list"},
+    "gates.py": {"scripts", "collect", "check", "finding", "status", "cost", "budget", "review", "rounds"},
 }
 
 
@@ -150,7 +167,7 @@ class Skills(unittest.TestCase):
 
     def test_named_agents_exist(self):
         for path in p2_docs():
-            for agent in set(re.findall(r"\buixmap:(uixmap-[a-z]+)", read(path))):
+            for agent in set(re.findall(r"\buixmap:(uixmap-[a-z-]+[a-z])", read(path))):
                 with self.subTest(path=path.name, agent=agent):
                     self.assertTrue((AGENTS / (agent + ".md")).is_file())
 
@@ -170,9 +187,15 @@ class Gates(unittest.TestCase):
         self.assertTrue(boards)
         self.assertLess(stop[0], min(boards))
 
-    def test_approval_is_saved_with_the_users_unchanged_sentence(self):
+    def test_a_plain_yes_covers_the_list_that_was_shown(self):
         for text in (self.router, self.board, read(REFS / "understanding.md")):
-            self.assertRegex(text, r"build\.py approve --id \S+ --words \"[^\"]*unchanged")
+            self.assertIn("owner.py show --ids", text)
+            self.assertLess(text.index("owner.py show --ids"), text.index("build.py approve --shown"))
+            self.assertRegex(words(text), r"(?i)any (plain yes|wording)")
+
+    def test_without_a_record_the_words_are_saved_unchanged(self):
+        self.assertRegex(self.router, r"build\.py approve --id \S+ --words \"[^\"]*unchanged")
+        self.assertRegex(words(self.router), r"Only when the script says that no hook ran")
 
     def test_continue_is_not_an_approval(self):
         for text in (self.router, self.board, read(REFS / "understanding.md")):
@@ -180,10 +203,9 @@ class Gates(unittest.TestCase):
             self.assertTrue(
                 any('"continue"' in s.lower() and re.search(r"\b(not|never|neither)\b", s.lower()) for s in sentences))
 
-    def test_interface_may_be_named_by_id_or_display_name(self):
-        for text in (self.router, read(REFS / "understanding.md"), read(REFS / "pipeline.md")):
-            self.assertRegex(words(text), r"by its id or by its display name|by id or by display name"
-                                          r"|by its id or by its display name in any language")
+    def test_no_file_asks_for_a_set_sentence_or_a_name(self):
+        self.assertRegex(words(self.router), r"Never ask for a set sentence, a name or a number")
+        self.assertRegex(words(self.board), r"ask for no name and no set sentence")
 
     def test_board_skill_checks_the_gate_before_it_designs(self):
         gate = self.board.index("understanding.py status")

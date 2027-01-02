@@ -1,0 +1,346 @@
+{
+ "v": 1,
+ "$extensions": {
+  "derive": {
+   "source": "#1f3168",
+   "defaults": "colour-defaults@1",
+   "button": "brand",
+   "buttons": [],
+   "collisions": [
+    {
+     "a": "brand",
+     "b": "link",
+     "dE": 0.107
+    },
+    {
+     "a": "info",
+     "b": "link",
+     "dE": 0.1
+    },
+    {
+     "a": "brand",
+     "b": "secondary",
+     "dE": 0.099
+    },
+    {
+     "a": "link",
+     "b": "secondary",
+     "dE": 0.095
+    }
+   ],
+   "notes": [
+    "Theme \"light\": the warning fill #dba65a is only 2.09:1 against the page or the surface. Give it a border, or an icon and text.",
+    "Theme \"dark\": the button uses brand.200 #b6c2de, because the brand colour #1f3168 does not reach 4.5:1 with its label and 3:1 with the page and the surface."
+   ]
+  }
+ },
+ "color": {
+  "$type": "color",
+  "brand": {
+   "50": {
+    "$value": "#f5f7fa"
+   },
+   "100": {
+    "$value": "#d5dcec"
+   },
+   "200": {
+    "$value": "#b6c2de"
+   },
+   "300": {
+    "$value": "#98a8d0"
+   },
+   "400": {
+    "$value": "#7a8fc3"
+   },
+   "500": {
+    "$value": "#5d75b6"
+   },
+   "600": {
+    "$value": "#415ca9"
+   },
+   "700": {
+    "$value": "#2d458d"
+   },
+   "800": {
+    "$value": "#1f3168"
+   },
+   "900": {
+    "$value": "#15234e"
+   },
+   "950": {
+    "$value": "#0b1635"
+   }
+  },
+  "neutral": {
+   "50": {
+    "$value": "#f8faff"
+   },
+   "100": {
+    "$value": "#eef0f6"
+   },
+   "200": {
+    "$value": "#dbdee3"
+   },
+   "300": {
+    "$value": "#c2c4c9"
+   },
+   "400": {
+    "$value": "#9fa1a7"
+   },
+   "500": {
+    "$value": "#84868b"
+   },
+   "600": {
+    "$value": "#6a6c71"
+   },
+   "700": {
+    "$value": "#3e4044"
+   },
+   "800": {
+    "$value": "#27292d"
+   },
+   "900": {
+    "$value": "#191b1e"
+   },
+   "950": {
+    "$value": "#0e0f13"
+   }
+  },
+  "danger": {
+   "50": {
+    "$value": "#fcf5f4"
+   },
+   "100": {
+    "$value": "#f5d5d2"
+   },
+   "200": {
+    "$value": "#eeb5b0"
+   },
+   "300": {
+    "$value": "#e7938c"
+   },
+   "400": {
+    "$value": "#e16e67"
+   },
+   "500": {
+    "$value": "#ce4e4b"
+   },
+   "600": {
+    "$value": "#ac403d"
+   },
+   "700": {
+    "$value": "#8a322f"
+   },
+   "800": {
+    "$value": "#692422"
+   },
+   "900": {
+    "$value": "#4b1716"
+   },
+   "950": {
+    "$value": "#2e0b0a"
+   }
+  },
+  "warning": {
+   "50": {
+    "$value": "#fdf6ed"
+   },
+   "100": {
+    "$value": "#f6dab6"
+   },
+   "200": {
+    "$value": "#efbe7a"
+   },
+   "300": {
+    "$value": "#dba65a"
+   },
+   "400": {
+    "$value": "#bd8f4d"
+   },
+   "500": {
+    "$value": "#a07940"
+   },
+   "600": {
+    "$value": "#856333"
+   },
+   "700": {
+    "$value": "#6a4e27"
+   },
+   "800": {
+    "$value": "#503a1c"
+   },
+   "900": {
+    "$value": "#382811"
+   },
+   "950": {
+    "$value": "#211607"
+   }
+  },
+  "success": {
+   "50": {
+    "$value": "#e9fdec"
+   },
+   "100": {
+    "$value": "#93f9ab"
+   },
+   "200": {
+    "$value": "#5ee585"
+   },
+   "300": {
+    "$value": "#52c974"
+   },
+   "400": {
+    "$value": "#46ae64"
+   },
+   "500": {
+    "$value": "#3a9454"
+   },
+   "600": {
+    "$value": "#2f7b45"
+   },
+   "700": {
+    "$value": "#246236"
+   },
+   "800": {
+    "$value": "#194a27"
+   },
+   "900": {
+    "$value": "#0f3319"
+   },
+   "950": {
+    "$value": "#061e0c"
+   }
+  },
+  "info": {
+   "50": {
+    "$value": "#eff9fe"
+   },
+   "100": {
+    "$value": "#bbe5fb"
+   },
+   "200": {
+    "$value": "#81d1f8"
+   },
+   "300": {
+    "$value": "#3fbbef"
+   },
+   "400": {
+    "$value": "#36a2d0"
+   },
+   "500": {
+    "$value": "#2c8ab1"
+   },
+   "600": {
+    "$value": "#237293"
+   },
+   "700": {
+    "$value": "#1a5b76"
+   },
+   "800": {
+    "$value": "#114459"
+   },
+   "900": {
+    "$value": "#092f3f"
+   },
+   "950": {
+    "$value": "#031b26"
+   }
+  },
+  "link": {
+   "50": {
+    "$value": "#f1f8ff"
+   },
+   "100": {
+    "$value": "#c4e1fe"
+   },
+   "200": {
+    "$value": "#95c9fe"
+   },
+   "300": {
+    "$value": "#62b1fe"
+   },
+   "400": {
+    "$value": "#0e97fd"
+   },
+   "500": {
+    "$value": "#087fd7"
+   },
+   "600": {
+    "$value": "#0568b2"
+   },
+   "700": {
+    "$value": "#03528e"
+   },
+   "800": {
+    "$value": "#023e6d"
+   },
+   "900": {
+    "$value": "#012b4f"
+   },
+   "950": {
+    "$value": "#001932"
+   }
+  },
+  "secondary": {
+   "50": {
+    "$value": "#f5f7f9"
+   },
+   "100": {
+    "$value": "#dae0e6"
+   },
+   "200": {
+    "$value": "#bfc9d5"
+   },
+   "300": {
+    "$value": "#a5b2c4"
+   },
+   "400": {
+    "$value": "#8b9cb3"
+   },
+   "500": {
+    "$value": "#7287a1"
+   },
+   "600": {
+    "$value": "#607288"
+   },
+   "700": {
+    "$value": "#4e5d6f"
+   },
+   "800": {
+    "$value": "#3d4958"
+   },
+   "900": {
+    "$value": "#27303b"
+   },
+   "950": {
+    "$value": "#131920"
+   }
+  },
+  "fixed": {
+   "white": {
+    "$value": "#ffffff"
+   },
+   "black": {
+    "$value": "#000000"
+   },
+   "level-1": {
+    "$value": "#c3202b"
+   },
+   "level-2": {
+    "$value": "#f07c00"
+   },
+   "level-3": {
+    "$value": "#ffd21f"
+   },
+   "level-4": {
+    "$value": "#1a7d3b"
+   },
+   "level-5": {
+    "$value": "#1763b8"
+   },
+   "water": {
+    "$value": "#0f93a8"
+   }
+  }
+ }
+}

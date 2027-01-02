@@ -1,9 +1,9 @@
-/* uixmap brand board: the story of the logo, its versions, and the places that are ready for it. Drawn from brand.json. */
+/* UIX-Map brand board: the story of the logo, its versions, and the places that are ready for it. Drawn from brand.json. */
 (function () {
   'use strict';
 
   var WORDS = {
-    en: { title: 'Logo', lead: 'What the logo means, which versions exist, how to use them, and where they are ready to be used.', parts: 'Sections',
+    en: { title: 'Logo', parts: 'Sections', written: 'The logo in detail', writtenT: 'Read by whoever builds with the logo, and by anyone who wants the details.', meaning: 'What it means', use: 'Used for', on: 'Stands', shows: 'Picture', together: 'Space and size', about: 'About the logo',
       nothing: 'Nothing is written about the logo yet.', readyOf: '{n} of {m} places ready', noPlaces: 'No place is listed yet.',
       story: 'The story', file: 'Read in the project: {n}', user: 'In the words of the owner: {n}', userOnly: 'In the words of the owner.', reading: 'Our reading of the shape. Not confirmed.',
       source: 'Where the logo comes from', existing: 'It existed before this design and is not changed here.', 'new': 'It is new and was drawn for this design.', wordmark: 'There is no picture yet. The name itself is the logo.',
@@ -14,7 +14,7 @@
       ready: 'Places', readyT: 'Where the product shows the logo, and what each place still needs.', reason: 'Reason', fix: 'What to do', 
       s_ready: 'ready', 's_needs-version': 'needs a version', s_unfit: 'does not fit',
       missing: 'Files to make', missingT: 'Give this list to the person who draws the logo.', size: 'Size', why: 'Why', none: 'No file is missing.', gone: 'This version has no file.' },
-    ar: { title: 'الشعار', lead: 'ما معنى الشعار، وما النسخ الموجودة، وكيف تُستخدم، وأين هي جاهزة للاستخدام.', parts: 'الأقسام',
+    ar: { title: 'الشعار', parts: 'الأقسام', written: 'الشعار بالتفصيل', writtenT: 'يقرؤه من يبني بالشعار، ومن يريد التفاصيل.', meaning: 'المعنى', use: 'يُستخدم في', on: 'مكانه', shows: 'الصورة', together: 'المساحة والحجم', about: 'عن الشعار',
       nothing: 'لم يُكتب شيء عن الشعار بعد.', readyOf: 'الأماكن الجاهزة: {n} من {m}', noPlaces: 'لم يُذكر أي مكان بعد.',
       story: 'القصة', file: 'مقروء من المشروع: {n}', user: 'بكلام صاحب المشروع: {n}', userOnly: 'بكلام صاحب المشروع.', reading: 'هذه قراءتنا نحن للشكل، ولم يؤكدها أحد.',
       source: 'من أين جاء الشعار', existing: 'كان موجودا قبل هذا التصميم، ولا نغيره هنا.', 'new': 'شعار جديد رُسم لهذا التصميم.', wordmark: 'لا توجد صورة بعد. الاسم نفسه هو الشعار.',
@@ -28,20 +28,12 @@
   };
 
   UIX.template('brand', function (page, ctx) {
-    var brand = UIX.data.brand || {}, logos = brand.logos || {}, surfaces = brand.surfaces || {}, host = UIX.host || {};
-    var board = Object.assign({}, UIX.data.board, host.board), html = UIX.html, words = WORDS[ctx.lang] || WORDS.en, drawn = 0;
-    var lang = WORDS[ctx.lang] ? ctx.lang : 'en', dir = WORDS[ctx.lang] ? ctx.dir : 'ltr';
-    var w = function (key, n, m) {
-      return String(words[key]).replace('{n}', function () { return n; }).replace('{m}', function () { return m; });
-    };
+    var brand = UIX.data.brand || {}, logos = brand.logos || {}, surfaces = brand.surfaces || {}, html = UIX.html, drawn = 0;
+    var speak = window.UIXPAGE.speak(WORDS, ctx), w = speak.w, words = speak.words;
     var rows = function (key) { return Array.isArray(brand[key]) ? brand[key] : []; };
     var story = brand.story || {}, clear = brand.clear || {}, files = rows('files');
 
-    /* "@key" is a text of the project in the language of the frame. Anything else is written as it is. */
-    var say = function (value) {
-      var text = String(value === undefined || value === null ? '' : value);
-      return text.charAt(0) === '@' ? html`<span lang="${ctx.lang}" dir="${ctx.dir}">${ctx.t(text.slice(1))}</span>` : html`<bdi>${text}</bdi>`;
-    };
+    var say = speak.say;
     var code = function (text) { return html`<span class="t-brand-code" dir="ltr">${text}</span>`; };
     var quiet = function (text) { return html`<span class="t-brand-quiet">${text}</span>`; };
     var fileOf = function (id) { return files.filter(function (one) { return one.id === id; })[0]; };
@@ -53,78 +45,87 @@
       if (one.uri) return html`<span class="t-brand-logo" role="img" aria-label="${name}"><img class="t-brand-img" alt="" srcset="${one.uri} 1x"></span>`;
       return html`<span class="t-brand-logo" role="img" aria-label="${name}">${UIX.raw(one.svg.replace(/uixlogo(\d+)-/g, 'uixlogo$1-' + drawn + '-'))}</span>`;
     };
+    /* A version is called by the project, or by the surface it is made for. Its id stands beside that, for the developer. */
+    var called = function (one) { return one.title ? say(one.title) : w(words[one.on] ? one.on : 'light'); };
     var nameOf = function (id) { var one = fileOf(id); return one ? id + ', ' + String(one.file).split('/').pop() : id; };
     var surface = function (id, on, inside) {
       var name = on || (fileOf(id) || {}).on || 'light';
-      return html`<div class="t-brand-surface" data-on="${name}" style="${surfaces[name] ? 'background:' + surfaces[name] : ''}">${inside || logo(id, nameOf(id))}</div>`;
+      return html`<div class="t-brand-surface" data-picture data-on="${name}" style="${surfaces[name] ? 'background:' + surfaces[name] : ''}${name === 'brand' && brand.ink ? ';color:' + brand.ink : ''}">${inside || logo(id, nameOf(id))}</div>`;
     };
-    /* Cards and not a table: five columns do not fit on a phone. */
-    var cards = function (list) {
-      return html`<ul class="t-brand-grid">${list.map(function (one) {
-        return html`<li class="t-brand-card t-brand-box"><h3>${one.name}</h3>${one.mark || ''}${one.rows.filter(function (row) { return row[1]; }).map(function (row) {
-          return html`<p><span class="t-brand-quiet">${w(row[0])}:</span> ${say(row[1])}</p>`;
-        })}</li>`;
-      })}</ul>`;
-    };
-
     var basis = function () {
       if (story.basis === 'file') return w('file', story.ref || '');
       if (story.basis === 'user') return story.ref ? w('user', story.ref) : w('userOnly');
       return w('reading');
     };
-    var blocks = [];
-    var add = function (id, title, lead, body) { blocks.push({ id: id, title: title, lead: lead, body: body }); };
+    var base = function (file) { return String(file).split('/').pop(); };
 
-    if (story.text || brand.source) {
-      add('story', w('story'), '', html`${story.text ? html`<p class="t-brand-story">${say(story.text)}</p><p class="t-brand-note" data-basis="${story.basis || 'reading'}">${basis()}</p>` : ''}
-        ${words[brand.source] ? html`<p>${quiet(w('source') + ': ')}${w(brand.source)}</p>` : ''}`);
-    }
-    rows('sections').forEach(function (one) {
-      var shows = [].concat(one.shows || []);
-      add(one.id, say(one.title), '', html`${one.text ? html`<p>${say(one.text)}</p>` : ''}${shows.length ? html`<div class="t-brand-grid">${shows.map(function (id) { return surface(id); })}</div>` : ''}`);
-    });
-    if (files.length) {
-      add('files', w('files'), w('filesT'), html`<div class="t-brand-grid">${files.map(function (one) {
-        return html`<figure class="t-brand-card">${surface(one.id, one.on)}<figcaption>${code(String(one.file).split('/').pop())}
-          <span>${say(one.use)}</span>${quiet(words[one.on] ? w(one.on) : one.on || '')}${one.proposed ? html`<b class="t-brand-tag">${w('proposed')}</b>` : ''}</figcaption></figure>`;
-      })}</div>`);
-    }
+    /* The logo comes first, in pictures only. Each picture has a short label, and every word about it stands in the cards below. */
+    var tile = function (size, label, picture, mark) {
+      return { size: size, draw: function (span) { return html`<figure class="t-brand-tile" data-size="${size}"${span ? html` style="--_span:${span}"` : ''}>${picture}<figcaption><span>${label}</span>${mark || ''}</figcaption></figure>`; } };
+    };
+    /* The first three have their own places. The others fill whole rows of three or two, so no row ends in a hole. */
+    var laid = function (tiles) {
+      var rest = tiles.filter(function (one) { return one.size === 'one' || one.size === 'row'; }).length, spans = [];
+      while (rest > 0) { var row = rest === 4 || rest < 3 ? Math.min(2, rest) : 3; for (var at = 0; at < row; at += 1) spans.push(12 / row); rest -= row; }
+      return tiles.map(function (one) { return one.draw(one.size === 'one' || one.size === 'row' ? spans.shift() : 0); });
+    };
+    var proposed = function (one) { return one.proposed ? html`<b class="t-brand-tag">${w('proposed')}</b>` : ''; };
+    var state = function (one) { return html`<span class="t-brand-state" data-state="${one.status}">${words['s_' + one.status] || one.status}</span>`; };
+    var places = rows('ready'), drawnPlaces = places.filter(function (one) { return one.file && logos['ready:' + one.file]; });
+    /* Many places can use one file. It is drawn once, with every place that shows it. */
+    var seen = {}, placeFiles = drawnPlaces.filter(function (one) { var again = seen[one.file]; seen[one.file] = true; return !again && !files.some(function (row) { return row.file === one.file; }); });
+    var pictures = [];
+    files.forEach(function (one, at) { pictures.push(tile(files.length === 1 ? 'alone' : at === 0 ? 'big' : at < 3 ? (files.length === 2 ? 'side' : 'wide') : 'one', html`${called(one)} ${code(one.id)}`, surface(one.id, one.on), proposed(one))); });
     if (rows('sizes').length) {
-      add('sizes', w('sizes'), w('sizesT'), html`<div class="t-brand-sizes">${rows('sizes').map(function (one) {
-        return html`<figure class="t-brand-size">${surface(one.file, '', html`<div class="t-brand-real" style="block-size:${Number(one.px) || 0}px">${logo(one.file, nameOf(one.file))}</div>`)}
-          <figcaption>${code(one.px + ' px')} ${quiet(one.file)}</figcaption></figure>`;
-      })}</div>`);
+      pictures.push(tile('row', w('sizes'), html`<div class="t-brand-surface t-brand-sizes" data-on="light" style="${surfaces.light ? 'background:' + surfaces.light : ''}">${rows('sizes').map(function (one) {
+        return html`<div class="t-brand-size"><div class="t-brand-real" style="block-size:${Number(one.px) || 0}px">${logo(one.file, nameOf(one.file))}</div><span>${one.px}</span></div>`;
+      })}</div>`));
     }
-    if (clear.text || clear.unit) {
-      add('clear', w('clear'), w('clearT'), html`${files.length ? surface(files[0].id, files[0].on, html`<div class="t-brand-space">${logo(files[0].id, nameOf(files[0].id))}</div>`) : ''}
-        ${clear.text ? html`<p>${say(clear.text)}</p>` : ''}${clear.unit ? html`<p>${quiet(w('unit', ''))}${say(clear.unit)}</p>` : ''}`);
-    }
-    if (rows('wrong').length) {
-      add('wrong', w('wrong'), w('wrongT'), html`<div class="t-brand-grid">${rows('wrong').map(function (one) {
-        return html`<figure class="t-brand-card">${surface(one.shows, '', html`<div class="t-brand-wrong" data-how="${one.how || ''}">${logo(one.shows, w('no') + ': ' + one.shows)}</div>`)}
-          <figcaption><b class="t-brand-no">${w('no')}</b> <span>${say(one.text)}</span></figcaption></figure>`;
-      })}</div>`);
-    }
-    var places = rows('ready'), good = places.filter(function (one) { return one.status === 'ready'; }).length;
-    if (places.length) {
-      add('ready', w('ready'), w('readyT'), html`<p><b>${w('readyOf', good, places.length)}</b></p>${cards(places.map(function (one) {
-        var id = 'ready:' + one.file, known = words['s_' + one.status];
-        return { name: say(one.place), rows: [['reason', one.reason], ['fix', one.fix]],
-          mark: html`<p><span class="t-brand-state" data-state="${one.status}">${known || one.status}</span></p>${one.file && logos[id] ? html`<div class="t-brand-thumb">${logo(id, String(one.file).split('/').pop())}</div>` : ''}` };
-      }))}`);
-    }
-    if (files.length || places.length || rows('missing').length) {
-      add('missing', w('missing'), rows('missing').length ? w('missingT') : '', rows('missing').length
-        ? cards(rows('missing').map(function (one) { return { name: code(one.name), rows: [['size', one.size], ['why', one.why]] }; }))
-        : html`<p>${w('none')}</p>`);
-    }
+    if ((clear.text || clear.unit) && files.length) pictures.push(tile('row', w('clear'), surface(files[0].id, files[0].on, html`<div class="t-brand-space">${logo(files[0].id, nameOf(files[0].id))}</div>`)));
+    placeFiles.forEach(function (one) {
+      pictures.push(tile('one', say(one.place), html`<div class="t-brand-place">${surface(one.file, '', logo('ready:' + one.file, base(one.file)))}</div>`, state(one)));
+    });
+    var wrong = rows('wrong').map(function (one, at) {
+      return tile('one', html`<bdi dir="ltr">W${at + 1}</bdi>`, surface(one.shows, '', html`<div class="t-brand-wrong" data-how="${one.how || ''}">${logo(one.shows, w('no') + ': ' + one.shows)}</div>`), html`<b class="t-brand-no">${w('no')}</b>`);
+    });
+    var gallery = pictures.length ? html`<div class="t-brand-gallery" aria-label="${w('title')}" role="group">${laid(pictures)}</div>${wrong.length ? html`<div class="t-brand-gallery">${laid(wrong)}</div>` : ''}` : '';
 
-    return html`<main class="t-brand-page" lang="${lang}" dir="${dir}">
-      <header class="t-brand-top"><h1>${board.title ? ctx.name(board) : w('title')}</h1><p>${w('lead')}</p>
-        ${blocks.length ? html`<p class="t-brand-sum">${places.length ? w('readyOf', good, places.length) : w('noPlaces')}</p>
-        <nav aria-label="${w('parts')}"><ul class="t-brand-toc">${blocks.map(function (one) { return html`<li><a href="#t-brand-${one.id}">${one.title}</a></li>`; })}</ul></nav>` : html`<p class="t-brand-sum">${w('nothing')}</p>`}</header>
-      ${blocks.map(function (one) {
-        return html`<section class="t-brand-part" id="t-brand-${one.id}" aria-labelledby="t-brand-${one.id}-h"><h2 id="t-brand-${one.id}-h">${one.title}</h2>${one.lead ? html`<p class="t-brand-quiet">${one.lead}</p>` : ''}${one.body}</section>`;
-      })}</main>`;
+    /* The words: one card for each thing to know, with a short code that a comment can name. */
+    var blocks = [];
+    var card = function (code, title, body, facts, foot) {
+      var known = (facts || []).filter(function (row) { return row[1]; });
+      return html`<article class="uix-card"><header><i>${code}</i><h3 dir="auto">${title}</h3></header>${body ? html`<div class="uix-body"><p dir="auto">${body}</p></div>` : ''}${known.length ? html`<dl>${known.map(function (row) {
+        return html`<div><dt>${w(row[0])}</dt><dd dir="auto">${row[1]}</dd></div>`;
+      })}</dl>` : ''}${foot ? html`<footer>${foot}</footer>` : ''}</article>`;
+    };
+    var add = function (id, title, lead, cards, n, free) { blocks.push({ id: id, title: title, lead: lead, n: n === undefined ? cards.length : n, body: free ? html`<div class="uix-cards">${cards}</div>` : html`<div data-even="340">${cards}</div>` }); };
+    var named = function (ids) { return ids.length ? html`${ids.map(function (id, at) { return html`${at ? ', ' : ''}${code(id)}`; })}` : ''; };
+
+    var tale = [];
+    if (story.text) tale.push(card('A1', w('meaning'), say(story.text), [], html`<small data-basis="${story.basis || 'reading'}">${basis()}</small>`));
+    if (words[brand.source]) tale.push(card('A' + (tale.length + 1), w('source'), w(brand.source)));
+    rows('sections').forEach(function (one) { tale.push(card('A' + (tale.length + 1), say(one.title), one.text ? say(one.text) : '', [['shows', named([].concat(one.shows || []))]])); });
+    if (tale.length) add('story', w('about'), '', tale, undefined, true);
+    if (files.length) {
+      add('files', w('files'), w('filesT'), files.map(function (one, at) {
+        return card('V' + (at + 1), called(one), '', [['use', one.use ? say(one.use) : ''], ['on', !one.title ? '' : words[one.on] ? w(one.on) : one.on || '']], html`<small>${code(base(one.file))}</small>${proposed(one)}`);
+      }));
+    }
+    var room = [];
+    if (clear.text || clear.unit) room.push(card('S1', w('clear'), clear.text ? say(clear.text) : w('clearT'), [['size', clear.unit ? say(clear.unit) : '']]));
+    if (rows('sizes').length) room.push(card('S' + (room.length + 1), w('sizes'), w('sizesT'), [['size', html`${rows('sizes').map(function (one, at) { return html`${at ? ', ' : ''}<bdi>${one.px} px (${one.file})</bdi>`; })}`]]));
+    if (room.length) add('sizes', w('together'), '', room, undefined, true);
+    if (wrong.length) add('wrong', w('wrong'), w('wrongT'), rows('wrong').map(function (one, at) { return card('W' + (at + 1), say(one.text), '', [['shows', code(one.shows)]]); }));
+    var good = places.filter(function (one) { return one.status === 'ready'; }).length;
+    if (places.length) {
+      add('ready', w('ready'), html`${w('readyT')} <b>${w('readyOf', good, places.length)}</b>`, places.map(function (one, at) {
+        return card('P' + (at + 1), say(one.place), '', [['reason', one.reason ? say(one.reason) : ''], ['fix', one.fix ? say(one.fix) : '']], html`${state(one)}${one.file ? html`<small>${code(base(one.file))}</small>` : ''}`);
+      }), good + '/' + places.length);
+    }
+    if (rows('missing').length) add('missing', w('missing'), w('missingT'), rows('missing').map(function (one, at) { return card('M' + (at + 1), code(one.name), '', [['size', one.size ? say(one.size) : ''], ['why', one.why ? say(one.why) : '']]); }));
+    else if (files.length || places.length) blocks.push({ id: 'missing', title: w('missing'), n: 0, body: html`<p class="uix-none">${w('none')}</p>` });
+
+    return window.UIXPAGE.page({ kind: 'brand', say: speak, blocks: blocks, none: w('nothing'),
+      tools: html`${gallery}${gallery && blocks.length ? html`<header class="t-brand-written"><h2>${w('written')}</h2><p>${w('writtenT')}</p></header>` : ''}` });
   });
 })();

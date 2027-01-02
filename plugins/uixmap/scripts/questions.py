@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""uixmap questions: make, check, build and read back a questions board.
+"""UIX-Map questions: make, check, build and read back a questions board.
 
 The parser reads ids and option keys, never labels, and it never guesses: whatever is not
 clear becomes a named problem and is not applied.
@@ -10,6 +10,7 @@ import sys
 sys.dont_write_bytecode = True
 
 import argparse
+import base64
 import contextlib
 import copy
 import functools
@@ -22,6 +23,8 @@ from understanding import UserError
 
 CATALOGUE = os.path.join(base.PLUGIN, "data", "questions.catalog.json")
 BOARD_DIR = os.path.join(base.PLUGIN, "templates", "engine", "questions-board")
+SHELL = os.path.join(base.PLUGIN, "templates", "engine", "shell")
+PICTURES = os.path.join(base.PLUGIN, "data", "styles")
 SETS = ("main", "understanding", "settings", "mid")
 KINDS = ("one", "many", "text")
 RTL_LANGS = {"ar", "ckb", "fa", "he", "ur", "ps", "sd", "ug", "yi", "dv"}
@@ -29,21 +32,20 @@ RTL_LANGS = {"ar", "ckb", "fa", "he", "ur", "ps", "sd", "ug", "yi", "dv"}
 CODE_RE = re.compile(r"^[A-Z][A-Za-z0-9-]{0,15}$")
 KEY_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 # Used only when the board template is not there; else the keys of its English file are the rule.
-UI_KEYS = ("title_summary next back to_summary accept_rest copy copied copy_failed reset undo change recommended "
-           "auto unanswered text_label text_wins left_n complete ready same_for_all storage_off detected imported "
-           "use_this current effect_review effect_rebuild effect_none theme step_of").split()
+UI_KEYS = ("home lead copy copied copy_failed reset undo change recommended unanswered text_label text_wins ready missing_title "
+           "same_for_all storage_off detected imported use_this current effect_review effect_rebuild effect_none theme").split()
 
 WORDS = {
     "en": {"import_same": "Imported from {name}, and it is also our own proposal: {a}. {why}",
            "import_other": "Imported from {name}: {a}. Our own proposal is: {b}. {why}",
-           "import_only": "Imported from {name}: {a}. {why}", "only_if": "Only if", "proposed": "proposed", "why": "Why",
+           "import_only": "Imported from {name}: {a}. {why}", "only_if": "Only if", "proposed": "proposed", "fits": "fits your product", "why": "Why",
            "none": "\"None\" is chosen together with another answer.",
            "later": "The questions about each interface are not here yet ({n} for each one). They come on a second board, "
                     "once your interfaces are known.",
            "how": "Answer with one line for each question, for example: {id} = 2   or   {id} : your own words"},
     "ar": {"import_same": "مستورد من {name}، وهو نفس مقترحنا: {a}. {why}",
            "import_other": "مستورد من {name}: {a}. أما مقترحنا فهو: {b}. {why}",
-           "import_only": "مستورد من {name}: {a}. {why}", "only_if": "فقط إذا", "proposed": "مقترح", "why": "السبب",
+           "import_only": "مستورد من {name}: {a}. {why}", "only_if": "فقط إذا", "proposed": "مقترح", "fits": "يناسب منتجك", "why": "السبب",
            "none": "تم اختيار \"لا شيء مما سبق\" مع إجابة أخرى.",
            "later": "الأسئلة الخاصة بكل واجهة ليست هنا بعد ({n} لكل واجهة). ستأتي في لوحة ثانية بعد أن نعرف واجهاتك.",
            "how": "أجب بسطر واحد لكل سؤال، مثلا: {id} = 2   أو   {id} : إجابتك بكلماتك"},
@@ -152,11 +154,12 @@ def _question(entry, lang, vocabulary):
             "per_interface": entry["per_interface"], "ask": True, "config": entry["config"], "title": title,
             "external": entry["external"], "options": made,
             "text": {"allowed": True, "placeholder": in_lang(entry["placeholder"], lang)},
-            "show_if": copy.deepcopy(entry["show_if"]), "per": {}}
+            **{k: entry[k] for k in ("max", "said_lang") if k in entry}, "show_if": copy.deepcopy(entry["show_if"]), "per": {}}
 
 
-def _empty_per(recommended, auto, why, preselect):
-    return {"recommended": list(recommended), "auto": list(auto), "why": why, "evidence": "", "preselect": preselect,
+def _empty_per(recommended, why):
+    """"general" says that nobody has thought of this product yet: the proposal is that of the catalogue."""
+    return {"recommended": list(recommended), "why": why, "evidence": "", "preselect": False, "general": True,
             "detected": False, "tags_always": {}, "current": None, "imported": None, "effect": None}
 
 
@@ -172,42 +175,50 @@ def language_option(lang):
 
 def _add_option(question, option):
     if option["key"] not in option_keys(question):
-        question["options"].insert(max(len(question["options"]) - 1, 0), option)
+        # An old board has "auto" as its last option.
+        last = len(question["options"]) - ("auto" in option_keys(question)[-1:])
+        question["options"].insert(last, option)
 
 
-def _defaults(question, entry, lang, interfaces):
-    """The proposal used when nobody proposed anything better."""
-    default = dict(entry["default"])
-    if question["code"] in ("C2", "U13"):
+def _defaults(question, entry, lang, interfaces, code_read):
+    """The proposal used when nobody proposed anything better. code_read: the readers found a project to read."""
+    code = question["code"]
+    if code in ("C2", "U13"):
         _add_option(question, language_option(lang))
-        default["recommended"] = default["auto"] = [lang]
-    elif question["code"] == "F3" and lang in option_keys(question):
-        default["recommended"] = default["auto"] = [lang]
-    elif question["code"] == "U2" and interfaces:
+        return [lang]
+    if code == "F3" and lang in option_keys(question):
+        return [lang]
+    if code == "U2" and interfaces:
         for row in interfaces:
             _add_option(question, {"key": row["id"], "label": row["name"]})
-        default["recommended"] = default["auto"] = [row["id"] for row in interfaces]
-        default["preselect"] = True
-    return default
+        return [row["id"] for row in interfaces]
+    if code == "C5" and code_read:
+        return ["existing"]
+    if code == "D1" and not code_read:
+        return ["none"]
+    return entry["default"]["recommended"]
 
 
 def _keep_safe(question, per):
-    """An outside action is never preselected and never what Auto means."""
+    """The proposal is chosen already, so the owner changes only what they do not like. An outside action never is."""
     outside = option_keys(question, external=True)
-    if question.get("external") or set(per["recommended"]) & set(outside):
-        per["preselect"] = False
-    per["auto"] = [key for key in per["auto"] if key not in outside] or ["auto"]
+    per["preselect"] = bool(per["recommended"]) and not question.get("external") and not set(per["recommended"]) & set(outside)
 
 
 def _merge_proposal(question, per, proposal):
     for option in proposal.get("options", []):
         if isinstance(option, dict) and option.get("key"):
+            known = next((o for o in question["options"] if o["key"] == option["key"]), None)
+            if known and option.get("said"):        # the same three sentences, now from the texts of this product
+                known["said"] = [str(line) for line in option["said"]][:3]
             _add_option(question, dict({"label": option["key"]}, **option))
-    for key in ("recommended", "auto", "why", "evidence", "preselect", "detected", "tags_always", "detail"):
+    if proposal.get("recommended") == ["auto"]:
+        return "proposals: %s says \"auto\". That is no proposal: name the best option for this product" % proposal["q"]
+    for key in ("recommended", "why", "evidence", "detected", "tags_always", "detail", "text", "candidates"):
         if key in proposal:
             per[key] = copy.deepcopy(proposal[key])
-    if "auto" not in proposal and "recommended" in proposal:
-        per["auto"] = list(per["recommended"])
+    per["general"] = not str(proposal.get("why") or "").strip()
+    return None
 
 
 def labels_of(question, keys):
@@ -230,7 +241,6 @@ def _merge_import(question, per, proposal, name, lang, proposed):
     ours = labels_of(question, per["recommended"])
     sentence = "import_same" if same else "import_other" if proposed else "import_only"
     per["why"] = words(lang)[sentence].format(name=name, a=shown, b=ours, why=per["why"])
-    per["preselect"] = same and proposal.get("kind") != "image"
     if options:
         per["recommended"] = list(options)
     per["imported"] = {"from": name, "options": list(options), "text": text}
@@ -260,15 +270,15 @@ def entry_text(entry):
 def _apply_current(question, per, entry):
     values = entry["value"] if isinstance(entry["value"], list) else [entry["value"]]
     if values == ["custom"]:
-        per["current"] = {"options": [], "text": entry_text(entry)}
-        per["preselect"] = False
+        per["current"], per["general"] = {"options": [], "text": entry_text(entry)}, False
         return
     per["current"] = {"options": list(values), "text": ""}
     if all(value in option_keys(question) for value in values):
         # Leaving the board as it is keeps the current answer.
-        per["recommended"], per["preselect"] = list(values), True
+        per["recommended"], per["general"] = list(values), False
 
 
+ASKED_IN_CHAT = ("project.publish",)        # the owner needs it before the first page opens, so it is asked at stop 0
 PAGE_DATA_RE = re.compile(r"<script[^>]*>\s*(\{.*?)</script>", re.S)
 
 
@@ -440,17 +450,17 @@ def new(project, set_name, lang, proposals=None, imported=None, only=None, effec
             saved = {q["code"]: q for q in main_board.get("questions", [])}
 
     questions, found_flag = [], {}
+    code_read = os.path.isdir(os.path.join(design, "understanding", "reading"))
     for entry, limit in picked:
         code = entry["code"]
         question = copy.deepcopy(saved.get(code)) or _question(entry, lang, vocabulary)
         kept_per, question["per"], question["ask"] = question["per"], {}, True
-        default = _defaults(question, entry, lang, interfaces)
+        default = _defaults(question, entry, lang, interfaces, code_read)
         unknown = [name for name in limit or [] if name not in names]
         if unknown:
             raise UserError("--only: interface %s is not in interfaces.json" % ", ".join(unknown))
         for name in (limit or names) if question["per_interface"] else ["*"]:
-            per = copy.deepcopy(kept_per.get(name)) or _empty_per(default["recommended"], default["auto"],
-                                                                 in_lang(entry["why"], lang), default["preselect"])
+            per = copy.deepcopy(kept_per.get(name)) or _empty_per(default, in_lang(entry["why"], lang))
             per.update({"current": None, "effect": None})
             question["per"][name] = per
         found_flag[code] = [o["key"] for o in question["options"] if o.pop("if_found", False)]
@@ -476,14 +486,17 @@ def new(project, set_name, lang, proposals=None, imported=None, only=None, effec
     proposed = set()
     for proposal in (proposals or {}).get("proposals", []):
         for question, per in targets(proposal.get("q"), "proposals"):
-            _merge_proposal(question, per, proposal)
-            proposed.add(id(per))
+            wrong = _merge_proposal(question, per, proposal)
+            if wrong:
+                warnings.append(wrong)
+            else:
+                proposed.add(id(per))
     for proposal in (imported or {}).get("proposals", []):
         for question, per in targets(proposal.get("q"), "import"):
             warnings += filter(None, [_merge_import(question, per, proposal, imported.get("from", "import"), lang,
                                                            id(per) in proposed)])
     for question in questions:
-        used = {key for per in question["per"].values() for key in per["recommended"] + per["auto"]}
+        used = {key for per in question["per"].values() for key in per["recommended"]}
         question["options"] = [o for o in question["options"] if o["key"] not in found_flag[question["code"]] or o["key"] in used]
         for qid, name in ids_of(question):
             per = question["per"][name]
@@ -495,6 +508,12 @@ def new(project, set_name, lang, proposals=None, imported=None, only=None, effec
                     _apply_current(question, per, entry)
                 per["effect"] = ((effects or {}).get("effects") or {}).get(qid)
             _keep_safe(question, per)
+            entry = config_entry(config, question, name) if set_name == "main" and question["config"] in ASKED_IN_CHAT else None
+            if entry and entry.get("source") == "user":
+                _apply_current(question, per, entry)        # answered before this page: shown with what was found, not asked again
+                per.update(detected=True, evidence="user: %s" % entry.get("said", ""))
+            if any(one and one["text"] and not one["options"] for one in (per["current"], per["imported"])):
+                per["preselect"] = False        # words that are there already are shown, and our proposal does not take their place
         question["ask"] = not (question["per"] and all(per["detected"] for per in question["per"].values()))
         # A condition on a question that is not on this board cannot be checked here.
         if any(ref.split("@")[0] not in by_code for ref in refs(question["show_if"])):
@@ -574,10 +593,8 @@ def _validate_question(question, interfaces, rounds, vocabulary, evidence):
                 say("the option \"%s\" has a tag that does not exist: %s:%s" % (key, facet, tag))
     if len(set(map(str, keys))) != len(keys):
         say("two options have the same key")
-    if "auto" not in keys:
-        say("there is no \"auto\" option")
     if kind == "text" and [k for k in keys if k != "auto"]:
-        say("a text question has no option except \"auto\"")
+        say("a text question has no options")
     outside = {o.get("key") for o in options if o.get("external")}
     if question.get("per_interface"):
         if set(per_all) - set(interfaces) or (interfaces and not per_all):
@@ -589,15 +606,17 @@ def _validate_question(question, interfaces, rounds, vocabulary, evidence):
         if not isinstance(per, dict):
             say("\"per\" is not an object" + where)
             continue
-        for field in ("recommended", "auto"):
-            value = per.get(field)
+        for field in ("recommended", "auto", "candidates"):
+            value = per.get(field, [])
             if not isinstance(value, list) or not value:
-                say("\"%s\" needs at least one option key%s" % (field, where))
+                # What only the owner can know has no general proposal.
+                if field == "recommended" and (value or kind != "text" and code[0] not in "UT" and set(keys) - outside):
+                    say("\"%s\" needs at least one option key%s" % (field, where))
                 continue
             for key in value:
                 if key not in keys:
                     say("\"%s\" names \"%s\", which is not an option%s" % (field, key, where))
-            if len(value) > 1 and (kind != "many" or "auto" in value):
+            if len(value) > (question.get("max") or len(value) if kind == "many" and "auto" not in value else 1) and field != "candidates":
                 say("\"%s\" can hold only one key here%s" % (field, where))
         if set(per.get("auto") or []) & outside:
             say("Auto must never choose something outside the project" + where)
@@ -673,20 +692,30 @@ def validate(data, vocabulary, project=None, board_dir=None):
 
 # ---------------------------------------------------------------- build
 
-PLACES = {"/*__UXQ_DATA__*/": "data", "/*__UXQ_TOKENS__*/": "tokens"}
+PLACES = {"/*__UXQ_DATA__*/": "data", "/*__UXQ_TOKENS__*/": "css", "/*__UXQ_LOOK__*/": "look"}
 
 
-def build_html(data, template, tokens=""):
-    """Fill the two places of the template in one pass, so text in the data is never replaced."""
+def pictures(data):
+    """{style: picture} for the options that show one."""
+    found = {}
+    for name in {o["picture"] for q in data["questions"] for o in q["options"] if KEY_RE.match(str(o.get("picture") or ""))}:
+        path = os.path.join(PICTURES, name + ".webp")
+        if os.path.isfile(path):
+            with open(path, "rb") as fh:
+                found[name] = "data:image/webp;base64," + base64.b64encode(fh.read()).decode("ascii")
+    return found
+
+
+def build_html(data, template, **more):
+    """Fill the places of the template in one pass, so text in the data is never replaced. The page wears the look of UIX-Map."""
     for place in PLACES:
         if template.count(place) != 1:
             raise UserError("the template must hold %s exactly once" % place)
-    if re.search(r"</style", tokens, re.I):
-        raise UserError("tokens.css holds \"</style\" and cannot be put into the board")
-    text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    text = json.dumps(dict(data, pictures=pictures(data), **more), ensure_ascii=False, separators=(",", ":"))
     for char in "<>&\u2028\u2029":
         text = text.replace(char, "\\u%04x" % ord(char))
-    fill = {"data": text, "tokens": tokens}
+    ours = lambda *names: "\n".join(base.read_text(os.path.join(SHELL, name)) for name in names)
+    fill = {"data": text, "css": ours("font.css", "look.css", "shell.css"), "look": ours("look.js")}
     return re.sub("|".join(map(re.escape, PLACES)), lambda match: fill[PLACES[match.group(0)]], template)
 
 
@@ -704,7 +733,7 @@ def _start_state(data):
 
 def resolve(keys, per):
     """"auto" becomes what Auto means for this question."""
-    return list(per.get("auto") or keys) if list(keys) == ["auto"] else list(keys)
+    return list(per.get("auto") or per["recommended"] or keys) if list(keys) == ["auto"] else list(keys)
 
 
 def _cond_text(cond, interface):
@@ -737,8 +766,10 @@ def chat_text(data):
                     lines.append("   (%s %s)" % (say["only_if"], _cond_text(question["show_if"], name)))
                 lines.append("   %s: %s" % (say["why"], per["why"]))
                 for number, option in enumerate(question["options"], 1):
-                    mark = " (%s)" % say["proposed"] if option["key"] in per["recommended"] else ""
+                    mark = " (%s)" % say["proposed"] if option["key"] in per["recommended"] else \
+                        " (%s)" % say["fits"] if option["key"] in per.get("candidates", []) else ""
                     hint = ": " + option["hint"] if option.get("hint") else ""
+                    hint += ": " + " / ".join(option["said"]) if option.get("said") else ""
                     lines.append("   %d. %s%s%s" % (number, option["label"], hint, mark))
                 lines.append("")
     lines.append(say["how"].format(id=first))
@@ -803,6 +834,8 @@ class _Reader:
             self.hold("auto_mixed", qid, raw, "%s has Auto together with another option" % qid)
         elif len(set(keys)) > 1 and question["kind"] != "many":
             self.hold("too_many", qid, raw, "%s takes one option only" % qid)
+        elif len(set(keys)) > (question.get("max") or len(keys)):
+            self.hold("too_many", qid, raw, "%s takes %d options at most" % (qid, question["max"]))
         elif mark in "+!" and set(keys) != set(per["recommended"]):
             self.hold("bad_answer", qid, raw, "%s is marked as our proposal, but it is not what we proposed" % qid)
         elif mark == "+" and (question.get("external") or set(keys) & set(option_keys(question, external=True))):
@@ -1058,21 +1091,22 @@ def _one_writer(func):
 
 def add_question(data, code, title, why, options, interfaces=(), kind="one", evidence="", recommend=None, round_id=None,
                  external=()):
-    """Put one question of this product on the board, with the fields and the "auto" option that every question has."""
+    """Put one question of this product on the board, with the fields that every question has."""
     wrong = [key for key in external if key not in [k for k, _ in options]]
     if wrong:
         raise UserError("--external: \"%s\" is not an --option of this question" % wrong[0])
-    like = next((q for q in data.get("questions", []) if "auto" in option_keys(q)), None)
+    like = next(iter(data.get("questions", [])), None)
     if like is None:
         raise UserError("the questions file has no question yet; run questions.py new first")
-    auto = next(o for o in like["options"] if o["key"] == "auto")
-    pick = "auto" if recommend in external else recommend or "auto"
-    per = lambda: {"recommended": [pick], "auto": [pick], "why": why, "evidence": evidence, "preselect": False,
-                   "detected": False, "tags_always": {}, "current": None, "imported": None, "effect": None}
+    inside = [key for key, _ in options if key not in external]
+    if inside and recommend not in inside:
+        raise UserError("--recommend: every question has a proposal. Name the best of: %s%s" % (
+            ", ".join(inside), ". \"%s\" changes something outside the project, so your advice for it belongs in --why" % recommend
+            if recommend in external else ""))
+    per = lambda: dict(_empty_per([recommend] if inside else [], why), evidence=evidence, preselect=bool(inside), general=False)
     question = {"code": code, "round": round_id or like["round"], "kind": kind, "per_interface": bool(interfaces),
                 "ask": True, "config": None, "title": title, "external": False,
-                "options": [dict({"key": key, "label": label}, **({"external": True} if key in external else {})) for key, label in options]
-                + [{"key": "auto", "label": auto["label"]}],
+                "options": [dict({"key": key, "label": label}, **({"external": True} if key in external else {})) for key, label in options],
                 "text": {"allowed": True, "placeholder": (like.get("text") or {}).get("placeholder", "")},
                 "show_if": None, "per": {name: per() for name in (interfaces or ("*",))}}
     same = [i for i, q in enumerate(data["questions"]) if q.get("round") == question["round"]]
@@ -1080,11 +1114,24 @@ def add_question(data, code, title, why, options, interfaces=(), kind="one", evi
     return question
 
 
+def _save_edit(args, data, project, before, done):
+    """Save a changed board when the change made nothing worse. What was wrong before is told, and does not stand in the way."""
+    now = validate(data, base.load_tags(project.design if project else None), project)
+    new = [text for text in now if text not in before]
+    if new:
+        _report(new)
+        return False
+    note = _renumber(project, data, args.questions)
+    base.write_json(args.questions, data)
+    print("%s (%s)%s" % (done, _counted(data), note) if not now else done + note)
+    for text in now:
+        print("still wrong, and it was before: " + text)
+    return True
+
+
 @_one_writer
 def _cmd_add(args):
-    data, project, problems = _checked(args)
-    if problems:
-        return _report(problems)
+    data, project, before = _checked(args)
     options = []
     for text in args.option:
         key, sep, label = text.partition("=")
@@ -1096,41 +1143,32 @@ def _cmd_add(args):
         data["rounds"].append({"id": args.round, "title": args.round_title, "note": args.round_note})
     question = add_question(data, args.code, args.title, args.why, options, args.interface, kind, args.evidence,
                             args.recommend, args.round, args.external)
-    problems = validate(data, base.load_tags(project.design if project else None), project)
-    if problems:
-        return _report(problems)
-    note = _renumber(project, data, args.questions)
-    base.write_json(args.questions, data)
-    print("added %s to round %s (%s)%s" % (", ".join(i for i, _ in ids_of(question)), question["round"], _counted(data), note))
-    if args.recommend in args.external:
-        print("note: %s is outside the project, so the board does not recommend it; your advice belongs in --why" % args.recommend)
-    return 0
+    return 0 if _save_edit(args, data, project, before, "added %s to round %s" % (", ".join(i for i, _ in ids_of(question)), question["round"])) else 1
 
 
 @_one_writer
 def _cmd_drop(args):
     """Take out questions, or options that cannot work in this project."""
-    data, project, problems = _checked(args)
-    if problems:
-        return _report(problems)
-    by_code = {q["code"]: q for q in data["questions"]}
+    data, project, before = _checked(args)
+    by_code, moved = {q["code"]: q for q in data["questions"]}, []
     for name in args.what:
         code, _, key = name.partition("=")
         question = by_code.get(code)
         if question is None or (key and key not in option_keys(question)):
             raise UserError("there is no \"%s\" on this board" % name)
-        if key == "auto":
-            raise UserError("the option \"auto\" stays on every question")
         if not key:
             data["questions"].remove(by_code.pop(code))
             continue
         question["options"] = [o for o in question["options"] if o["key"] != key]
+        inside = option_keys(question, external=False)
         for per in question["per"].values():
-            for field in ("recommended", "auto"):
-                left = [k for k in per[field] if k != key]
-                if not left:
-                    per["preselect"] = False
-                per[field] = left or ["auto"]
+            for field in ("recommended", "auto", "candidates"):
+                if key in per.get(field, []):
+                    per[field] = [k for k in per[field] if k != key]
+            if not per["recommended"] and inside:
+                per["recommended"], per["general"] = inside[:1], True
+                moved.append("%s: the proposal was taken out, so it is \"%s\" now. Say why with questions.py new --proposals, or choose a better one"
+                             % (code, inside[0]))
     gone = {name for name in args.what if "=" not in name}
     names_gone = lambda cond: gone & {str(ref).split("@")[0] for ref in refs(cond)}
     waiting = [q["code"] for q in data["questions"] if names_gone(q.get("show_if"))]
@@ -1142,12 +1180,10 @@ def _cmd_drop(args):
     lost = [rule for rule in data.get("conflicts", []) if names_gone(rule.get("if"))]
     if lost:
         data["conflicts"] = [rule for rule in data["conflicts"] if rule not in lost]
-    problems = validate(data, base.load_tags(project.design if project else None), project)
-    if problems:
-        return _report(problems)
-    note = _renumber(project, data, args.questions)
-    base.write_json(args.questions, data)
-    print("dropped %s (%s)%s" % (", ".join(args.what), _counted(data), note))
+    if not _save_edit(args, data, project, before, "dropped %s" % ", ".join(args.what)):
+        return 1
+    for text in dict.fromkeys(moved):
+        print("note: " + text)
     for rule in lost:
         print("removed the conflict %s with it: %s" % (rule.get("id"), rule.get("text")))
     return 0
@@ -1161,6 +1197,20 @@ def _cmd_validate(args):
     return 0
 
 
+def _home(project, out, lang):
+    """The way back to the list of all boards, when the page stands beside it, and the names that give its first box the width of every page."""
+    beside = project and os.path.abspath(os.path.dirname(out)) == os.path.abspath(os.path.join(project.design, "dist"))
+    if not beside:
+        return {}
+    try:
+        with open(os.path.join(project.design, "boards.json"), encoding="utf-8") as fh:
+            rows = [row for row in json.load(fh).get("boards") or [] if isinstance(row, dict)]
+    except (OSError, ValueError, AttributeError):
+        rows = []
+    names = [str((row.get("titles") or {}).get(lang) or row.get("title") or row.get("id")) for row in rows]
+    return {"home": "index.html", "wide": "\n".join(sorted(names, key=len, reverse=True)[:8])}
+
+
 def _cmd_build(args):
     data, project, problems = _checked(args)
     if problems:
@@ -1168,10 +1218,15 @@ def _cmd_build(args):
     template = args.template or os.path.join(BOARD_DIR, "board.html")
     if not os.path.isfile(template):
         raise UserError("the board template is missing: %s" % template)
-    tokens = args.tokens or (os.path.join(project.design, "tokens", "tokens.css") if project else None)
-    css = base.read_text(tokens) if args.tokens or (tokens and os.path.isfile(tokens)) else ""
-    base.write_text(args.out, build_html(data, base.read_text(template), css))
+    base.write_text(args.out, build_html(data, base.read_text(template), **_home(project, args.out, data["lang"])))
     print("wrote %s (%s)" % (args.out, _counted(data)))
+    general = [qid for q in data["questions"] if q.get("ask", True) and q.get("config") for qid, name in ids_of(q) if q["per"][name].get("general")]
+    if general:
+        print("note: %d questions have only the general proposal, with no reason from this product: %s" % (len(general), ", ".join(general)))
+    empty = [qid for q in data["questions"] if q.get("ask", True) for qid, name in ids_of(q)
+             if not q["per"][name]["recommended"] and not q["per"][name].get("text") and not q["per"][name]["current"]]
+    if empty:
+        print("note: %d questions have no proposal, so the owner starts from nothing: %s" % (len(empty), ", ".join(empty)))
     return 0
 
 
@@ -1224,9 +1279,9 @@ def _main(argv):
     sub.add_argument("--why", required=True, help="why this product needs the answer")
     sub.add_argument("--interface", action="append", default=[], help="interface id; repeat it, or leave it out for the project")
     sub.add_argument("--option", action="append", default=[], metavar="KEY=LABEL", help="repeat it; none makes a text question")
-    sub.add_argument("--recommend", help="the option key you recommend (default: auto)")
+    sub.add_argument("--recommend", help="the option key that you recommend. Needed when the question has options")
     sub.add_argument("--external", action="append", default=[], metavar="KEY",
-                     help="an option that changes something outside the project; repeat it. It is never recommended or chosen by auto")
+                     help="an option that changes something outside the project; repeat it. It is never recommended or chosen for the owner")
     sub.add_argument("--kind", choices=KINDS)
     sub.add_argument("--evidence", default="", help="path:line")
     sub.add_argument("--round", help="round id (default: the first round)")
@@ -1238,7 +1293,6 @@ def _main(argv):
     sub.add_argument("--tags", help="another tags.json")
     sub = add("build", _cmd_build, "build the board as one HTML file")
     sub.add_argument("--out", required=True)
-    sub.add_argument("--tokens", help="tokens.css (default: the one of the project)")
     sub.add_argument("--template", help="another board template")
     add("text", _cmd_text, "print the same questions as numbered text")
     sub = add("parse", _cmd_parse, "read the pasted answers")

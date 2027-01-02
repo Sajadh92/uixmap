@@ -1,0 +1,98 @@
+{
+ "v": 1,
+ "interface": "staff",
+ "facets": {
+  "pull": {
+   "tags": [
+    "duty"
+   ],
+   "evidence": "user: شغلنا كله عليه"
+  },
+  "habit": {
+   "tags": [
+    "heavy"
+   ],
+   "evidence": "user: كل الوردية"
+  },
+  "people": {
+   "tags": [
+    "shared",
+    "roles"
+   ],
+   "evidence": "user: ثلاثتهم على نفس الملف"
+  },
+  "net": {
+   "tags": [
+    "weak",
+    "offline"
+   ],
+   "evidence": "user: النت يروح بالطابق الأرضي"
+  }
+ },
+ "screens": [
+  {
+   "id": "emergency",
+   "part": [
+    "table",
+    "filter"
+   ],
+   "job": [
+    "find",
+    "track"
+   ],
+   "stakes": [
+    "final"
+   ],
+   "shape": [
+    "records"
+   ],
+   "volume": [
+    "many"
+   ],
+   "evidence": "user: أول شاشة بالوردية"
+  },
+  {
+   "id": "order",
+   "part": [
+    "form",
+    "field"
+   ],
+   "job": [
+    "enter",
+    "commit"
+   ],
+   "stakes": [
+    "final"
+   ],
+   "shape": [
+    "records"
+   ],
+   "volume": [
+    "few"
+   ],
+   "evidence": "user: الأمر يمر بفحص قبل التوقيع"
+  },
+  {
+   "id": "claims",
+   "part": [
+    "table",
+    "filter"
+   ],
+   "job": [
+    "bulk",
+    "compare"
+   ],
+   "stakes": [
+    "costly"
+   ],
+   "shape": [
+    "records",
+    "amount"
+   ],
+   "volume": [
+    "huge"
+   ],
+   "evidence": "user: نرسل الجاهز سوة"
+  }
+ ]
+}

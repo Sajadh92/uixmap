@@ -1,0 +1,26 @@
+{
+ "v": 1,
+ "id": "staff/21-wards",
+ "step": 21,
+ "title": "الأجنحة والأسرّة",
+ "titles": {
+  "en": "Wards and beds"
+ },
+ "profile": {
+  "part": [],
+  "job": [],
+  "stakes": [],
+  "shape": [],
+  "volume": []
+ },
+ "screens": [],
+ "components": [],
+ "rules": [],
+ "motion": [],
+ "elements": [],
+ "summary": [
+  "وين أكو سرير فارغ، ومنو جاي عليه من الطوارئ."
+ ],
+ "log": [],
+ "seen": null
+}

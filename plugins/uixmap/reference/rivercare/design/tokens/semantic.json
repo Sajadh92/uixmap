@@ -1,0 +1,655 @@
+{
+ "v": 1,
+ "themes": {
+  "light": {
+   "bg": {
+    "page": {
+     "$value": "{color.neutral.100}"
+    },
+    "surface": {
+     "$value": "{color.fixed.white}"
+    },
+    "quiet": {
+     "$value": "{color.neutral.50}"
+    },
+    "picked": {
+     "$value": "{color.brand.100}"
+    }
+   },
+   "text": {
+    "main": {
+     "$value": "{color.neutral.900}"
+    },
+    "muted": {
+     "$value": "{color.neutral.700}"
+    },
+    "danger": {
+     "$value": "{color.danger.700}"
+    }
+   },
+   "border": {
+    "main": {
+     "$value": "{color.neutral.600}"
+    },
+    "soft": {
+     "$value": "{color.neutral.200}"
+    }
+   },
+   "action": {
+    "bg": {
+     "$value": "{color.brand.800}"
+    },
+    "text": {
+     "$value": "{color.fixed.white}"
+    },
+    "edge": {
+     "$value": "{color.brand.800}"
+    }
+   },
+   "status": {
+    "danger": {
+     "bg": {
+      "$value": "{color.danger.50}"
+     },
+     "text": {
+      "$value": "{color.danger.600}"
+     },
+     "solid": {
+      "$value": "{color.danger.600}"
+     },
+     "on": {
+      "$value": "{color.fixed.white}"
+     }
+    },
+    "warning": {
+     "bg": {
+      "$value": "{color.warning.50}"
+     },
+     "text": {
+      "$value": "{color.warning.600}"
+     },
+     "solid": {
+      "$value": "{color.warning.300}"
+     },
+     "on": {
+      "$value": "{color.neutral.950}"
+     }
+    },
+    "success": {
+     "bg": {
+      "$value": "{color.success.50}"
+     },
+     "text": {
+      "$value": "{color.success.600}"
+     },
+     "solid": {
+      "$value": "{color.success.600}"
+     },
+     "on": {
+      "$value": "{color.fixed.white}"
+     }
+    },
+    "info": {
+     "bg": {
+      "$value": "{color.info.50}"
+     },
+     "text": {
+      "$value": "{color.info.600}"
+     },
+     "solid": {
+      "$value": "{color.info.600}"
+     },
+     "on": {
+      "$value": "{color.fixed.white}"
+     }
+    }
+   },
+   "link": {
+    "text": {
+     "$value": "{color.link.700}"
+    }
+   },
+   "focus": {
+    "ring": {
+     "$value": "{color.brand.800}"
+    }
+   },
+   "scrim": {
+    "$value": {
+     "ref": "{color.fixed.black}",
+     "alpha": 128
+    }
+   },
+   "level": {
+    "1": {
+     "bg": {
+      "$value": "{color.fixed.level-1}"
+     },
+     "on": {
+      "$value": "{color.fixed.white}"
+     }
+    },
+    "2": {
+     "bg": {
+      "$value": "{color.fixed.level-2}"
+     },
+     "on": {
+      "$value": "{color.neutral.950}"
+     }
+    },
+    "3": {
+     "bg": {
+      "$value": "{color.fixed.level-3}"
+     },
+     "on": {
+      "$value": "{color.neutral.950}"
+     }
+    },
+    "4": {
+     "bg": {
+      "$value": "{color.fixed.level-4}"
+     },
+     "on": {
+      "$value": "{color.fixed.white}"
+     }
+    },
+    "5": {
+     "bg": {
+      "$value": "{color.fixed.level-5}"
+     },
+     "on": {
+      "$value": "{color.fixed.white}"
+     }
+    }
+   }
+  },
+  "dark": {
+   "bg": {
+    "page": {
+     "$value": "{color.neutral.950}"
+    },
+    "surface": {
+     "$value": "{color.neutral.900}"
+    },
+    "quiet": {
+     "$value": "{color.neutral.800}"
+    },
+    "picked": {
+     "$value": "{color.brand.900}"
+    }
+   },
+   "text": {
+    "main": {
+     "$value": "{color.neutral.50}"
+    },
+    "muted": {
+     "$value": "{color.neutral.300}"
+    },
+    "danger": {
+     "$value": "{color.danger.200}"
+    }
+   },
+   "border": {
+    "main": {
+     "$value": "{color.neutral.400}"
+    },
+    "soft": {
+     "$value": "{color.neutral.700}"
+    }
+   },
+   "action": {
+    "bg": {
+     "$value": "{color.brand.200}"
+    },
+    "text": {
+     "$value": "{color.neutral.950}"
+    },
+    "edge": {
+     "$value": "{color.brand.200}"
+    }
+   },
+   "status": {
+    "danger": {
+     "bg": {
+      "$value": "{color.danger.900}"
+     },
+     "text": {
+      "$value": "{color.danger.200}"
+     },
+     "solid": {
+      "$value": "{color.danger.300}"
+     },
+     "on": {
+      "$value": "{color.neutral.950}"
+     }
+    },
+    "warning": {
+     "bg": {
+      "$value": "{color.warning.900}"
+     },
+     "text": {
+      "$value": "{color.warning.200}"
+     },
+     "solid": {
+      "$value": "{color.warning.200}"
+     },
+     "on": {
+      "$value": "{color.neutral.950}"
+     }
+    },
+    "success": {
+     "bg": {
+      "$value": "{color.success.900}"
+     },
+     "text": {
+      "$value": "{color.success.200}"
+     },
+     "solid": {
+      "$value": "{color.success.600}"
+     },
+     "on": {
+      "$value": "{color.fixed.white}"
+     }
+    },
+    "info": {
+     "bg": {
+      "$value": "{color.info.900}"
+     },
+     "text": {
+      "$value": "{color.info.200}"
+     },
+     "solid": {
+      "$value": "{color.info.600}"
+     },
+     "on": {
+      "$value": "{color.fixed.white}"
+     }
+    }
+   },
+   "link": {
+    "text": {
+     "$value": "{color.link.400}"
+    }
+   },
+   "focus": {
+    "ring": {
+     "$value": "{color.brand.500}"
+    }
+   },
+   "scrim": {
+    "$value": {
+     "ref": "{color.fixed.black}",
+     "alpha": 160
+    }
+   },
+   "level": {
+    "1": {
+     "bg": {
+      "$value": "{color.fixed.level-1}"
+     },
+     "on": {
+      "$value": "{color.fixed.white}"
+     }
+    },
+    "2": {
+     "bg": {
+      "$value": "{color.fixed.level-2}"
+     },
+     "on": {
+      "$value": "{color.neutral.950}"
+     }
+    },
+    "3": {
+     "bg": {
+      "$value": "{color.fixed.level-3}"
+     },
+     "on": {
+      "$value": "{color.neutral.950}"
+     }
+    },
+    "4": {
+     "bg": {
+      "$value": "{color.fixed.level-4}"
+     },
+     "on": {
+      "$value": "{color.fixed.white}"
+     }
+    },
+    "5": {
+     "bg": {
+      "$value": "{color.fixed.level-5}"
+     },
+     "on": {
+      "$value": "{color.fixed.white}"
+     }
+    }
+   }
+  }
+ },
+ "pairs": [
+  {
+   "fg": "text.main",
+   "bg": "bg.page",
+   "min": 4.5,
+   "use": "body text"
+  },
+  {
+   "fg": "text.main",
+   "bg": "bg.surface",
+   "min": 4.5,
+   "use": "text on a card"
+  },
+  {
+   "fg": "text.muted",
+   "bg": "bg.page",
+   "min": 4.5,
+   "use": "help text"
+  },
+  {
+   "fg": "text.muted",
+   "bg": "bg.surface",
+   "min": 4.5,
+   "use": "help text on a card"
+  },
+  {
+   "fg": "link.text",
+   "bg": "bg.page",
+   "min": 4.5,
+   "use": "link"
+  },
+  {
+   "fg": "link.text",
+   "bg": "bg.surface",
+   "min": 4.5,
+   "use": "link on a card"
+  },
+  {
+   "fg": "action.text",
+   "bg": "action.bg",
+   "min": 4.5,
+   "use": "button label"
+  },
+  {
+   "fg": "action.edge",
+   "bg": "bg.page",
+   "min": 3,
+   "use": "edge of a button against page"
+  },
+  {
+   "fg": "action.edge",
+   "bg": "bg.surface",
+   "min": 3,
+   "use": "edge of a button on a card"
+  },
+  {
+   "fg": "border.main",
+   "bg": "bg.page",
+   "min": 3,
+   "use": "field border"
+  },
+  {
+   "fg": "border.main",
+   "bg": "bg.surface",
+   "min": 3,
+   "use": "field border on a card"
+  },
+  {
+   "fg": "focus.ring",
+   "bg": "bg.page",
+   "min": 3,
+   "use": "focus ring"
+  },
+  {
+   "fg": "focus.ring",
+   "bg": "bg.surface",
+   "min": 3,
+   "use": "focus ring on a card"
+  },
+  {
+   "fg": "status.danger.text",
+   "bg": "status.danger.bg",
+   "min": 4.5,
+   "use": "danger message"
+  },
+  {
+   "fg": "status.danger.text",
+   "bg": "bg.page",
+   "min": 4.5,
+   "use": "danger text"
+  },
+  {
+   "fg": "status.danger.text",
+   "bg": "bg.surface",
+   "min": 4.5,
+   "use": "danger text on a card"
+  },
+  {
+   "fg": "status.danger.on",
+   "bg": "status.danger.solid",
+   "min": 4.5,
+   "use": "danger fill label"
+  },
+  {
+   "fg": "status.danger.solid",
+   "bg": "bg.page",
+   "min": 3,
+   "use": "danger fill against page"
+  },
+  {
+   "fg": "status.danger.solid",
+   "bg": "bg.surface",
+   "min": 3,
+   "use": "danger fill on a card"
+  },
+  {
+   "fg": "status.warning.text",
+   "bg": "status.warning.bg",
+   "min": 4.5,
+   "use": "warning message"
+  },
+  {
+   "fg": "status.warning.text",
+   "bg": "bg.page",
+   "min": 4.5,
+   "use": "warning text"
+  },
+  {
+   "fg": "status.warning.text",
+   "bg": "bg.surface",
+   "min": 4.5,
+   "use": "warning text on a card"
+  },
+  {
+   "fg": "status.warning.on",
+   "bg": "status.warning.solid",
+   "min": 4.5,
+   "use": "warning fill label"
+  },
+  {
+   "fg": "status.success.text",
+   "bg": "status.success.bg",
+   "min": 4.5,
+   "use": "success message"
+  },
+  {
+   "fg": "status.success.text",
+   "bg": "bg.page",
+   "min": 4.5,
+   "use": "success text"
+  },
+  {
+   "fg": "status.success.text",
+   "bg": "bg.surface",
+   "min": 4.5,
+   "use": "success text on a card"
+  },
+  {
+   "fg": "status.success.on",
+   "bg": "status.success.solid",
+   "min": 4.5,
+   "use": "success fill label"
+  },
+  {
+   "fg": "status.success.solid",
+   "bg": "bg.page",
+   "min": 3,
+   "use": "success fill against page"
+  },
+  {
+   "fg": "status.success.solid",
+   "bg": "bg.surface",
+   "min": 3,
+   "use": "success fill on a card"
+  },
+  {
+   "fg": "status.info.text",
+   "bg": "status.info.bg",
+   "min": 4.5,
+   "use": "info message"
+  },
+  {
+   "fg": "status.info.text",
+   "bg": "bg.page",
+   "min": 4.5,
+   "use": "info text"
+  },
+  {
+   "fg": "status.info.text",
+   "bg": "bg.surface",
+   "min": 4.5,
+   "use": "info text on a card"
+  },
+  {
+   "fg": "status.info.on",
+   "bg": "status.info.solid",
+   "min": 4.5,
+   "use": "info fill label"
+  },
+  {
+   "fg": "status.info.solid",
+   "bg": "bg.page",
+   "min": 3,
+   "use": "info fill against page"
+  },
+  {
+   "fg": "status.info.solid",
+   "bg": "bg.surface",
+   "min": 3,
+   "use": "info fill on a card"
+  },
+  {
+   "fg": "text.danger",
+   "bg": "bg.page",
+   "min": 4.5,
+   "use": "a reading out of range"
+  },
+  {
+   "fg": "text.danger",
+   "bg": "bg.surface",
+   "min": 4.5,
+   "use": "a reading out of range"
+  },
+  {
+   "fg": "text.main",
+   "bg": "bg.quiet",
+   "min": 4.5,
+   "use": "text"
+  },
+  {
+   "fg": "text.muted",
+   "bg": "bg.quiet",
+   "min": 4.5,
+   "use": "help text"
+  },
+  {
+   "fg": "text.danger",
+   "bg": "bg.quiet",
+   "min": 4.5,
+   "use": "a reading out of range"
+  },
+  {
+   "fg": "focus.ring",
+   "bg": "bg.quiet",
+   "min": 3,
+   "use": "focus ring"
+  },
+  {
+   "fg": "link.text",
+   "bg": "bg.quiet",
+   "min": 4.5,
+   "use": "link"
+  },
+  {
+   "fg": "border.main",
+   "bg": "bg.quiet",
+   "min": 3,
+   "use": "edge of a control"
+  },
+  {
+   "fg": "text.main",
+   "bg": "bg.picked",
+   "min": 4.5,
+   "use": "text"
+  },
+  {
+   "fg": "text.muted",
+   "bg": "bg.picked",
+   "min": 4.5,
+   "use": "help text"
+  },
+  {
+   "fg": "text.danger",
+   "bg": "bg.picked",
+   "min": 4.5,
+   "use": "a reading out of range"
+  },
+  {
+   "fg": "focus.ring",
+   "bg": "bg.picked",
+   "min": 3,
+   "use": "focus ring"
+  },
+  {
+   "fg": "link.text",
+   "bg": "bg.picked",
+   "min": 4.5,
+   "use": "link"
+  },
+  {
+   "fg": "border.main",
+   "bg": "bg.picked",
+   "min": 3,
+   "use": "edge of a control"
+  },
+  {
+   "fg": "level.1.on",
+   "bg": "level.1.bg",
+   "min": 4.5,
+   "use": "number of the level"
+  },
+  {
+   "fg": "level.2.on",
+   "bg": "level.2.bg",
+   "min": 4.5,
+   "use": "number of the level"
+  },
+  {
+   "fg": "level.3.on",
+   "bg": "level.3.bg",
+   "min": 4.5,
+   "use": "number of the level"
+  },
+  {
+   "fg": "level.4.on",
+   "bg": "level.4.bg",
+   "min": 4.5,
+   "use": "number of the level"
+  },
+  {
+   "fg": "level.5.on",
+   "bg": "level.5.bg",
+   "min": 4.5,
+   "use": "number of the level"
+  }
+ ]
+}

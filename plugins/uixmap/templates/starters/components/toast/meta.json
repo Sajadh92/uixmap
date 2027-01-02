@@ -22,7 +22,7 @@
     "fixed": []
   },
   "sample": {
-    "text": "KX-1041",
+    "inline": true, "text": "KX-1041",
     "action": "OK"
   },
   "native": {

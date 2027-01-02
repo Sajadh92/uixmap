@@ -33,7 +33,7 @@
   background-image:repeating-linear-gradient(115deg,transparent 0 90px,rgb(255 255 255/.28) 270px,transparent 430px 560px,rgb(255 255 255/.18) 700px,transparent 860px 940px)}
 /* the closed box at night: velvet almost black, and the gold catches a small light */
 [data-style=velvet][data-mode=dark]{
-  --page:#06120e;--surface:#0c1f18;--raised:#132c22;--sunken:#030b08;--ink:#f3ecdb;--ink-2:#c0c9bc;--ink-3:#9fac9f;--line:#3f4a33;--line-strong:#a48a4e;--track:#33443a;
+  --page:#06120e;--surface:#0c1f18;--raised:#132c22;--sunken:#030b08;--ink:#f3ecdb;--ink-2:#c0c9bc;--ink-3:#9fac9f;--line:#6d5c32;--line-strong:#a48a4e;--track:#33443a;
   --accent:#1a7a5a;--accent-ink:#fffaec;--accent-soft:#17392d;--accent-text:#ecd6a0;--second:#d8bd7e;--second-ink:#1d1503;
   --ok:#8fd6ac;--ok-soft:#143526;--warn:#edc777;--warn-soft:#3b2d0d;--bad:#f3a0ae;--bad-ink:#36060f;--bad-soft:#451824;--info:#a6c6f0;--info-soft:#182c47;
   --focus:#f6e6b8;--scrim:rgb(0 8 5/.7);--art-1:#23694f;--art-2:#c3a159;--art-3:#6f8a7d;--art-4:#0a2f24;--art-5:#e3dcca;--screen:#020a07;
@@ -198,4 +198,8 @@ hr:not(.lay-line){block-size:4px;border-block:1px solid var(--line);background:n
 }
 /* the scroll bar: a gold rod with ball ends */
 [data-style=velvet]{--sb:16px;--sb-ink:transparent;--sb-hot:transparent;--sb-gap:3px;--sb-r:0;--sb-tex:radial-gradient(circle at 40% 35%,#f3e6bf 0 1px,var(--gold) 3px,var(--cut) 4.6px,transparent 5px) 50% 0/10px 10px no-repeat,radial-gradient(circle at 40% 35%,#f3e6bf 0 1px,var(--gold) 3px,var(--cut) 4.6px,transparent 5px) 50% 100%/10px 10px no-repeat,linear-gradient(90deg,var(--cut),var(--leaf) 40%,var(--cut)) 50% 50%/4px calc(100% - 16px) no-repeat}
+/* The idea, carried through to the parts where it was missing or cut. */
+[data-style=velvet] .dl-sheet>.dl-grip{display:none}
+[data-style=velvet] .tb tbody tr:has(.tb-tick :checked)>:first-child{box-shadow:inset 4px 0 0 var(--gold)}[data-style=velvet] .tb tbody tr:has(.tb-tick :checked)>:first-child:dir(rtl){box-shadow:inset -4px 0 0 var(--gold)}
+[data-style=velvet] .st-down>li:not(:last-child)::before{inset-inline-start:13px;inline-size:10px;border-radius:0;background:linear-gradient(var(--line-strong) 0 0) 50% 0/2px 100% no-repeat,radial-gradient(ellipse closest-side,transparent 58%,var(--line-strong) 66% 96%,transparent) 0 0/10px 14px round;background-repeat:no-repeat,no-repeat round}[data-style=velvet] .st-down>.is-done:not(:last-child)::before{--line-strong:var(--gold)}
 }

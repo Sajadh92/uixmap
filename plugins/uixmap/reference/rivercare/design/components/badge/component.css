@@ -1,0 +1,9 @@
+.c-badge{display:inline-flex;align-items:center;gap:var(--space-1);max-inline-size:100%;padding-inline:var(--space-2);border:var(--border-thin) solid transparent;border-radius:var(--radius-md);font-weight:var(--type-weight-medium);font-size:var(--type-size-sm)}
+.c-badge-text{min-inline-size:0;overflow-wrap:break-word}
+.c-badge-neutral{background-color:var(--bg-quiet);color:var(--text-muted)}
+.c-badge-info{background-color:var(--status-info-bg);color:var(--status-info-text)}
+.c-badge-success{background-color:var(--status-success-bg);color:var(--status-success-text)}
+.c-badge-warning{background-color:var(--status-warning-bg);color:var(--status-warning-text)}
+.c-badge-danger{background-color:var(--status-danger-bg);color:var(--status-danger-text)}
+.c-badge-count{justify-content:center;min-inline-size:var(--space-6);border-radius:var(--radius-full);background-color:var(--action-bg);color:var(--action-text);font-weight:var(--type-weight-bold)}
+.c-badge-named{position:absolute;inline-size:var(--border-thin);block-size:var(--border-thin);overflow:hidden;clip-path:inset(50%);white-space:nowrap}

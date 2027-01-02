@@ -1,0 +1,12 @@
+.c-task-list{margin:0;padding:0;list-style:none}
+.c-task-list-item+.c-task-list-item{border-block-start:var(--border-thin) solid var(--border-soft)}
+.c-task-list-press{display:flex;align-items:center;gap:var(--space-3);inline-size:100%;min-block-size:var(--size-touch-min);text-align:start;cursor:pointer}
+.c-task-list-box{display:grid;flex:none;place-items:center;inline-size:var(--space-6);block-size:var(--space-6);border:var(--border-thick) solid var(--border-main);border-radius:var(--radius-sm);color:transparent}
+.c-task-list-box svg{inline-size:var(--space-4);block-size:var(--space-4);stroke-width:3}
+.c-task-list-label{flex:1;min-inline-size:0;overflow-wrap:anywhere}
+.c-task-list-note{flex:none;color:var(--text-muted);font-size:var(--type-size-sm);font-variant-numeric:tabular-nums}
+.c-task-list-press[aria-checked="true"] .c-task-list-box{border-color:var(--action-bg);background-color:var(--action-bg);color:var(--action-text)}
+.c-task-list-press[aria-checked="true"] .c-task-list-label{color:var(--text-muted)}
+.c-task-list-press:hover .c-task-list-box{border-color:var(--text-main)}
+.c-task-list-press:focus-visible{outline:var(--border-thick) solid var(--focus-ring);outline-offset:0;border-radius:var(--radius-sm)}
+:root[data-touch="false"] .c-task-list-press{min-block-size:calc(var(--space-1) * 9)}

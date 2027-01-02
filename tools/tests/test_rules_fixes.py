@@ -115,6 +115,17 @@ class Fixes(unittest.TestCase):
         except (OSError, NotImplementedError):
             self.skipTest("this system cannot make symbolic links")
 
+    def test_a_note_about_the_plugin_has_its_own_file(self):
+        self.ok("note", "add", "--words", "the list is too long")
+        first = self.ok("note", "add", "--about", "uixmap", "--words", "the bar takes too much room")
+        second = self.ok("note", "add", "--about", "uixmap", "--words", "open it in Chrome", "--board", A)
+        self.assertEqual((first["id"], second["id"]), ("U-1", "U-2"))
+        self.assertIn("U-2 in uixmap-notes.json, 2 in all", second["tell"])
+        self.assertEqual([n["words"] for n in self.ok("note", "list")["notes"]], ["the list is too long"])
+        self.assertEqual(len(self.ok("note", "list", "--about", "uixmap")["notes"]), 2)
+        self.assertTrue(os.path.isfile(self.path("uixmap-notes.json")))
+        self.assertNotIn("tell", u.load(self.path("uixmap-notes.json"))["notes"][0])
+
     def refused(self, *args, **kw):
         code, out, err = u.run(*args, cwd=self.cwd, **kw)
         self.assertEqual((code, out, u.error_code(err)), (2, None, "E_UNSAFE_PATH"))

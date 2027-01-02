@@ -1,0 +1,56 @@
+{
+ "v": 1,
+ "id": "shared/06-components",
+ "step": 6,
+ "title": "المكونات",
+ "titles": {
+  "en": "Components"
+ },
+ "profile": {
+  "part": [],
+  "job": [],
+  "stakes": [],
+  "shape": [],
+  "volume": []
+ },
+ "screens": [],
+ "components": [
+  "alert",
+  "app-shell",
+  "badge",
+  "button",
+  "checkbox",
+  "choice-chips",
+  "dose-range",
+  "facts",
+  "field",
+  "icon-button",
+  "level",
+  "pagination",
+  "patient-head",
+  "search-field",
+  "select",
+  "state-box",
+  "steps",
+  "task-list",
+  "toast",
+  "vitals"
+ ],
+ "rules": [],
+ "motion": [],
+ "elements": [],
+ "summary": [
+  "كل جزء مشترك بأشكاله وحالاته وشنو يوعد بيه."
+ ],
+ "log": [
+  {
+   "version": 1,
+   "date": "2027-01-01",
+   "text": "أول نسخة."
+  }
+ ],
+ "seen": null,
+ "sections": [
+  "DS-10"
+ ]
+}

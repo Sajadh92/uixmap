@@ -1,0 +1,237 @@
+{
+ "v": 1,
+ "flows": [
+  {
+   "id": "care",
+   "title": "@flow.care",
+   "goal": "@flow.care.goal",
+   "role": "doctor",
+   "steps": [
+    {
+     "id": "a1",
+     "board": null,
+     "screen": "",
+     "state": "",
+     "label": "@flow.care.1",
+     "note": "",
+     "next": [
+      {
+       "to": "a2",
+       "on": "@flow.on.register"
+      }
+     ],
+     "end": false
+    },
+    {
+     "id": "a2",
+     "board": "staff/10-emergency",
+     "screen": "board",
+     "state": "default",
+     "label": "@flow.care.2",
+     "note": "",
+     "next": [
+      {
+       "to": "a3",
+       "on": "@flow.on.result"
+      }
+     ],
+     "end": false
+    },
+    {
+     "id": "a3",
+     "board": "staff/10-emergency",
+     "screen": "board",
+     "state": "critical",
+     "label": "@flow.care.3",
+     "note": "",
+     "next": [
+      {
+       "to": "a4",
+       "on": "@flow.on.confirm"
+      }
+     ],
+     "end": false
+    },
+    {
+     "id": "a4",
+     "board": "staff/20-medicine-order",
+     "screen": "medicine",
+     "state": "default",
+     "label": "@flow.care.4",
+     "note": "",
+     "next": [],
+     "end": true
+    }
+   ]
+  },
+  {
+   "id": "order",
+   "title": "@flow.order",
+   "goal": "@flow.order.goal",
+   "role": "doctor",
+   "steps": [
+    {
+     "id": "b1",
+     "board": "staff/20-medicine-order",
+     "screen": "medicine",
+     "state": "default",
+     "label": "@flow.order.1",
+     "note": "",
+     "next": [
+      {
+       "to": "b2",
+       "on": "@flow.on.next"
+      }
+     ],
+     "end": false
+    },
+    {
+     "id": "b2",
+     "board": "staff/20-medicine-order",
+     "screen": "dose",
+     "state": "default",
+     "label": "@flow.order.2",
+     "note": "",
+     "next": [
+      {
+       "to": "b4",
+       "on": "@flow.on.clear"
+      },
+      {
+       "to": "b3",
+       "on": "@flow.on.allergy"
+      }
+     ],
+     "end": false
+    },
+    {
+     "id": "b3",
+     "board": "staff/20-medicine-order",
+     "screen": "check",
+     "state": "allergy",
+     "label": "@flow.order.3",
+     "note": "",
+     "next": [
+      {
+       "to": "b1",
+       "on": "@flow.on.other"
+      }
+     ],
+     "end": false
+    },
+    {
+     "id": "b4",
+     "board": "staff/20-medicine-order",
+     "screen": "check",
+     "state": "default",
+     "label": "@flow.order.4",
+     "note": "",
+     "next": [
+      {
+       "to": "b5",
+       "on": "@flow.on.next"
+      }
+     ],
+     "end": false
+    },
+    {
+     "id": "b5",
+     "board": "staff/20-medicine-order",
+     "screen": "sign",
+     "state": "sent",
+     "label": "@flow.order.5",
+     "note": "",
+     "next": [],
+     "end": true
+    }
+   ]
+  },
+  {
+   "id": "bills",
+   "title": "@flow.bills",
+   "goal": "@flow.bills.goal",
+   "role": "desk",
+   "steps": [
+    {
+     "id": "c1",
+     "board": "staff/30-claims",
+     "screen": "list",
+     "state": "default",
+     "label": "@flow.bills.1",
+     "note": "",
+     "next": [
+      {
+       "to": "c2",
+       "on": "@flow.on.pick"
+      }
+     ],
+     "end": false
+    },
+    {
+     "id": "c2",
+     "board": "staff/30-claims",
+     "screen": "list",
+     "state": "picked",
+     "label": "@flow.bills.2",
+     "note": "",
+     "next": [
+      {
+       "to": "c3",
+       "on": "@flow.on.send"
+      }
+     ],
+     "end": false
+    },
+    {
+     "id": "c3",
+     "board": "staff/30-claims",
+     "screen": "list",
+     "state": "partial",
+     "label": "@flow.bills.3",
+     "note": "",
+     "next": [
+      {
+       "to": "c1",
+       "on": "@flow.on.fix"
+      }
+     ],
+     "end": false
+    }
+   ]
+  },
+  {
+   "id": "turn",
+   "title": "@flow.turn",
+   "goal": "@flow.turn.goal",
+   "role": "visitor",
+   "steps": [
+    {
+     "id": "d1",
+     "board": null,
+     "screen": "",
+     "state": "",
+     "label": "@flow.turn.1",
+     "note": "",
+     "next": [
+      {
+       "to": "d2",
+       "on": "@flow.on.number"
+      }
+     ],
+     "end": false
+    },
+    {
+     "id": "d2",
+     "board": "hall/10-queue",
+     "screen": "wall",
+     "state": "default",
+     "label": "@flow.turn.2",
+     "note": "",
+     "next": [],
+     "end": true
+    }
+   ]
+  }
+ ],
+ "outside": []
+}

@@ -1,38 +1,40 @@
 <!doctype html>
-<html lang="__UIX_BARLANG__" dir="__UIX_BARDIR__">
+<html lang="__UIX_BARLANG__" dir="__UIX_BARDIR__" data-ui="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
 <title>__UIX_TITLE__</title>
 <style>
 __UIX_SHELL_CSS__
 </style>
 </head>
-<body class="uix-host">
-<div class="wb" role="region" aria-label="Review controls" lang="__UIX_BARLANG__" dir="__UIX_BARDIR__"><div class="wb-in">
-  <h1 id="wb-title"><span id="wb-name"></span> <small id="wb-meta"></small></h1>
-  <div class="grp" role="group" data-grp="lang"><span></span><div class="seg" id="c-lang"></div></div>
-  <div class="grp" role="group" data-grp="theme"><span></span><div class="seg" id="c-theme"></div></div>
-  <div class="grp" role="group" data-grp="dev"><span></span><div class="seg" id="c-dev"></div></div>
-  <div class="wb-row2" data-row="scr"><div class="grp" role="group" data-grp="scr"><span></span><div class="seg" id="c-scr"></div></div></div>
-  <div class="wb-row2" data-row="st"><div class="grp" role="group" data-grp="st"><span></span><div class="seg" id="c-st"></div></div></div>
-  <div class="wb-row2" data-row="axes" id="wb-axes"></div>
-  <div class="wb-row2" data-row="rules"><div class="grp" role="group" data-grp="rules"><span></span><div class="seg" id="c-rules"></div></div></div>
-  <div class="wb-last"><nav class="wb-row2 wb-nav" data-row="boards" id="c-boards"></nav>
-  <div class="wb-row2" data-row="check">
-    <div class="grp" role="group" data-grp="motion"><span></span><div class="seg" id="c-motion"></div></div>
-    <div class="grp" role="group" data-grp="text"><span></span><div class="seg" id="c-text"></div></div>
-    <div class="grp" role="group" data-grp="vision"><span></span><div class="seg" id="c-vision"></div></div>
-    <div class="wb-check" id="wb-check" role="status" aria-live="polite"><b class="wb-badge" id="wb-badge" data-level="none"></b>
-      <button type="button" class="wb-btn" id="wb-copy"></button><button type="button" class="wb-btn" id="wb-all"></button><button type="button" class="wb-btn uix-print" id="wb-print"></button></div>
-  </div></div>
-</div></div>
+<body class="uix-ui uix-host">
+<a class="uix-skip" id="uix-skip" href="#stage"></a>
+<header class="wb" id="wb">
+  <div class="uix-top" id="uix-top"></div>
+  <div class="uix-ctl" id="uix-ctl" role="group"></div>
+  <p class="uix-rule" id="uix-rule" hidden></p>
+  <div class="uix-review" id="uix-review" hidden></div>
+</header>
+<nav class="uix-menu" id="uix-menu" hidden></nav>
+<div class="uix-big" id="uix-big" role="toolbar" hidden></div>
+<div class="uix-pins" id="uix-pins" hidden></div>
+<aside class="uix-ways" id="uix-ways" aria-labelledby="uix-ways-h" hidden></aside>
+<main class="uix-main" id="uix-main">
 <div class="uix-banner" id="uix-banner" role="alert" hidden></div>
-<aside class="wl" id="uix-note" aria-label="Project note"></aside>
-<main class="stage" id="stage"></main>
-<section class="spec" id="spec"></section>
-<section class="sum" id="uix-summary"></section>
+<div id="uix-head"></div>
+<aside class="wl" id="uix-note" hidden></aside>
+<div id="uix-desk" data-stack>
+<div class="uix-held" id="uix-parts"></div>
+<div class="stage" id="stage"></div>
+</div>
+<div class="spec" id="spec"></div>
+</main>
+<footer class="uix-foot" id="uix-foot"></footer>
+<aside class="uix-set" id="uix-set" inert></aside>
+<div class="uix-spot" id="uix-spot" hidden></div>
+<div class="uix-news" id="uix-say" role="status" aria-live="polite" aria-atomic="false"></div>
 __UIX_FILTERS__
 <script type="application/json" id="uix-data">__UIX_DATA__</script>
 <script>

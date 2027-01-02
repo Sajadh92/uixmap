@@ -23,7 +23,7 @@ NODE = shutil.which("node")
 
 class BoardCase(p5.BackendCase):
     def add_board(self, name, kind="screens"):
-        got, out, err = engine.run("scaffold", "board", "--id", name, "--title", name[7:].capitalize(), "--kind", kind, "--json", "--project", self.root)
+        got, out, err = engine.run("scaffold", "board", "--id", name, "--title", name[7:].capitalize(), "--kind", kind, "--purpose", "P", "--json", "--project", self.root)
         self.assertEqual(got, 0, out + err)
         entry = {"id": name, "interface": "app", "kind": kind, "title": name[7:].capitalize(), "needs": [], "status": "wip", "version": 1}
         engine.edit_json(self.project.path("boards.json"), lambda d: d["boards"].append(entry))
