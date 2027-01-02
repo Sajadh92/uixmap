@@ -95,7 +95,7 @@
     var tables = Array.prototype.filter.call(part.querySelectorAll('table'), function (node) { return node.tHead && seen(node.tHead) && !node.closest('.uix-card,.uix-paper,article') && getComputedStyle(node.tHead).position !== 'absolute'; }).map(function (node) {
       var box = place(node), head = place(node.tHead), around = place(node.parentElement), first = Math.max(box.x, around.x);
       return { top: head.top, end: box.end, high: head.high, x: first, w: Math.min(box.x + box.w, around.x + around.w) - first,
-        cells: Array.prototype.map.call(node.tHead.rows[node.tHead.rows.length - 1].cells, function (cell) { var at = place(cell), style = getComputedStyle(cell); return { text: cell.textContent.trim(), x: at.x - first, w: at.w, start: parseFloat(style.paddingInlineStart) || 0, mono: Boolean(cell.querySelector('[dir="ltr"]')) }; }) };
+        cells: Array.prototype.map.call(node.tHead.rows[node.tHead.rows.length - 1].cells, function (cell) { var at = place(cell), style = getComputedStyle(cell); return { text: cell.textContent.trim(), x: at.x - first, w: at.w, start: parseFloat(style.paddingInlineStart) || 0, mono: Boolean(cell.querySelector('[dir="ltr"]')), mid: style.textAlign === 'center' }; }) };
     });
     return Object.assign(place(part), { id: part.dataset.partId, code: code, title: title.textContent.slice(code.length).trim(), line: place(title).top, groups: groups, tables: tables, row: own && seen(own) ? rowOf(own) : null });
   }

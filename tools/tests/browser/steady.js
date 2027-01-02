@@ -18,7 +18,7 @@ const head = () => {
   box.querySelectorAll('.uix-head-n li,.uix-head-l').forEach(one => { if (one.scrollWidth > one.clientWidth + 1) out.push('cut: ' + one.textContent); });
   return out;
 };
-const places = () => [...document.querySelectorAll('.uix-leaf')].map(one => { const top = one.getBoundingClientRect().top, of = part => { const node = one.querySelector(part); if (!node) return null; const box = node.getBoundingClientRect(); return Math.round(box.top - top); }; return [one.id, of('h2'), of(':scope > .uix-under'), of('header > .uix-ic')].join(' '); });
+const places = () => [...document.querySelectorAll('.uix-leaf')].map(one => { const top = one.getBoundingClientRect().top, of = part => { const node = one.querySelector(part); if (!node) return null; const box = node.getBoundingClientRect(); return Math.round(box.top - top); }; return [one.id, of('h2'), of(':scope > .uix-under'), of('.uix-under .uix-ic')].join(' '); });
 
 (async () => {
   const browser = await chromium.launch();
@@ -46,6 +46,18 @@ const places = () => [...document.querySelectorAll('.uix-leaf')].map(one => { co
       if (pictures) await page.locator('.uix-head').screenshot({ path: path.join(pictures, at.replace(/\W+/g, '-') + '-long.png') });
     }
     if (await page.locator('.uix-leaf').count() > 1) {
+      const same = await page.evaluate(() => [...new Set([...document.querySelectorAll('.uix-leaf:has(> .uix-under)')].map(one => Math.round(one.querySelector('h2').getBoundingClientRect().top - one.getBoundingClientRect().top)))]);
+      is(at + ' every section has the same room above its name', same.length === 1, same);
+      /* LY47: a press on the line, on the arrow and in the empty middle each open and close. */
+      const last = page.locator('.uix-leaf:has(> .uix-under)').last(), opened = () => last.evaluate(one => one.hasAttribute('data-open'));
+      for (const part of ['.uix-under > [dir]', '.uix-under .uix-ic', '.uix-under', 'h2']) for (const turn of [1, 2]) {
+        const was = await opened();
+        await last.locator(part).first().scrollIntoViewIfNeeded();
+        await last.locator(part).first().click();
+        await page.waitForTimeout(60);
+        is(at + ' a press on ' + part + ' turns the section, press ' + turn, was !== await opened());
+      }
+      await page.evaluate(() => scrollTo(0, 0));
       const shut = await page.evaluate(places);
       await page.locator('.uix-all').first().click();
       await page.waitForTimeout(300);

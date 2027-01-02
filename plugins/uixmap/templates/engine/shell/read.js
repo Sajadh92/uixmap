@@ -19,8 +19,10 @@
   function leaf(given) {
     var id = given.node, name = id + '-h', body = el('div', { class: 'uix-leaf-b', id: id + '-b' }, given.body);
     var button = el('button', { type: 'button', 'aria-expanded': 'false', 'aria-controls': body.id, dir: 'auto', text: given.title });
+    /* The count and the arrow stand in the middle of the name and its line together. The ones in the line of the name take over while only that line is held under the header. */
+    var end = function (again) { return el('span', { class: 'uix-leaf-e', 'aria-hidden': again ? 'true' : null }, [given.small ? el('small', { text: given.small }) : null, look.icon('down')]); };
     return el('section', { class: 'uix-sec uix-leaf', id: id, 'aria-labelledby': name }, [
-      el('header', {}, [el('h2', { id: name }, [button]), given.small ? el('small', { text: given.small }) : null, look.icon('down')]), given.lead ? el('p', { class: 'uix-under', dir: 'auto', text: given.lead }) : null, body]);
+      el('header', {}, [el('h2', { id: name }, [button]), end()]), given.lead ? el('p', { class: 'uix-under' }, [el('span', { dir: 'auto', text: given.lead }), end(true)]) : null, body]);
   }
   /* What the reader pressed stays where it is on the screen while the rest of the page opens or closes. */
   function still(node, run) {
@@ -65,7 +67,7 @@
     var without = function (list, id) { return list.filter(function (each) { return each !== id; }); };
     rows.forEach(function (row) {
       row.node.addEventListener('click', function (event) {
-        var head = event.target.closest('.uix-leaf > header,.uix-leaf:not([data-open]) > .uix-under');
+        var head = event.target.closest('.uix-leaf > header,.uix-leaf > .uix-under');
         if (!head || event.target.closest('.uix-own-rows')) return;
         if (!event.target.closest('button') && String(window.getSelection())) return;      /* somebody marks the words of the head */
         still(row.node.hasAttribute('data-open') ? row.node : head, function () { if (state.open.indexOf(row.id) === -1) open(row.node); else set(without(state.open, row.id), without(state.on, row.id)); });
@@ -103,6 +105,7 @@
         if (!head || !at.height) return;
         seat(part, head, wide);
         part.style.setProperty('--_s2', first + (getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0) + 'px');
+        part.style.setProperty('--_n', head.offsetHeight - 10 + 'px');
         var name = head.querySelector('.uix-at'), on = passed(Array.prototype.filter.call(part.querySelectorAll('h3,h4'), function (one) { return !one.closest('.uix-card,article') && one.getClientRects().length && one.parentElement.offsetWidth > part.offsetWidth * 0.85; }).map(function (one, n, all) {
           var next = all[n + 1];
           return { title: one.textContent.trim(), top: one.getBoundingClientRect().top, end: next ? next.getBoundingClientRect().top : at.bottom };
@@ -219,6 +222,7 @@
           text.style.left = cell.x + 'px';
           text.style.width = cell.w + 'px';
           text.style.paddingInline = cell.start + 'px';
+          if (cell.mid) text.style.justifyContent = 'center';
           return text;
         }));
         strip.style.left = box.left - left + one.x - 1 + 'px';

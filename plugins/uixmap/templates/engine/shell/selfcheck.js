@@ -492,6 +492,25 @@
     });
     /* A table of counts shows nothing as a dash (DT61). */
     document.querySelectorAll('.uix-table td').forEach(function (one) { if (one.textContent.trim() === '0' && !one.querySelector('.uix-nil')) out.add('zero', one, 'a 0 in a table of counts, write it with look.nil'); });
+    /* The head of a section that opens: its end in the middle of the name and its line, the line close to the name, and the same room above the letters as below them (LY47). */
+    document.querySelectorAll('.uix-leaf:not([data-stuck])').forEach(function (leaf) {
+      var line = leaf.querySelector(':scope > .uix-under'), end = line && line.querySelector('.uix-ic'), name = leaf.querySelector('h2'), words = line && line.firstElementChild;
+      if (!end || !leaf.getClientRects().length) return;
+      var air = function (node) { var style = getComputedStyle(node); return (parseFloat(style.lineHeight) - parseFloat(style.fontSize) * 0.7) / 2; }, box = function (node) { return node.getBoundingClientRect(); };
+      var top = box(leaf).top, low = box(line).bottom, above = box(name).top - top + air(name), below = low - box(words).bottom + air(words), between = box(words).top - box(name).bottom + air(name) + air(words), off = box(end).top + box(end).height / 2 - (top + low) / 2;
+      if (Math.abs(off) > 2) out.add('head', end, 'stands ' + Math.round(Math.abs(off)) + ' px off the middle of the name and its line');
+      if (Math.abs(above - below) > 3) out.add('head', name, Math.round(above) + ' px above the name and ' + Math.round(below) + ' px below its line');
+      if (between >= Math.min(above, below)) out.add('head', words, 'stands ' + Math.round(between) + ' px under its name, no closer than the border');
+    });
+    /* A column of numbers stands in the middle, and the name of every column stands like its cells (DT63). On a phone a row is a block, so there is nothing to compare. */
+    document.querySelectorAll('.uix-table table').forEach(function (table) {
+      var head = table.tHead && table.tHead.getClientRects().length && window.innerWidth > 820 ? table.tHead.rows[0] : null;
+      Array.prototype.forEach.call(head ? head.cells : [], function (name, at) {
+        var cells = Array.prototype.map.call(table.tBodies[0].rows, function (row) { return row.cells[at]; }).filter(Boolean), side = getComputedStyle(name).textAlign;
+        if (cells.some(function (one) { return getComputedStyle(one).textAlign !== side; })) out.add('column', name, 'the name of this column stands at another side than its cells');
+        else if (side !== 'center' && cells.length && cells.every(function (one) { return /^[\d.,:%\u2013-]+$/.test(one.textContent.trim()); })) out.add('column', name, 'a column of numbers that does not stand in the middle');
+      });
+    });
     /* All figures stand on one line, and no word of one is beside or above its figure. */
     var first = null;
     box.querySelectorAll('.uix-head-n li').forEach(function (one) {

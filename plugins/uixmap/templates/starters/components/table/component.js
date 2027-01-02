@@ -1,4 +1,4 @@
-/* props: caption, columns ([{key, label, kind (text, number, code: a code or a date that never breaks), sort (none, ascending, descending), main}]), rows (each may hold id, selected, actions as safe HTML), select, variant (stack, scroll: the actions stay in sight), state (hover, focus, pressed, selected, loading, disabled), children (shown instead of rows); uses: checkbox */
+/* props: caption, columns ([{key, label, kind: what the column holds, which gives its side (text: words, at the start; number: a count, a size, a percent, in the middle; amount: money and long numbers that are compared, the units under each other; code: a code, a date or a time that never breaks, in the middle; mark: a status or an icon, in the middle), side (start, center, end: only when the kind gives the wrong one), sort (none, ascending, descending), main}]), rows (each may hold id, selected, actions as safe HTML), select, variant (stack, scroll: the actions stay in sight), state (hover, focus, pressed, selected, loading, disabled), children (shown instead of rows); uses: checkbox */
 (function () {
   function cells(row) { return Array.prototype.slice.call(row.children); }
   /* Reads a number as people write it: Arabic digits, grouping marks, any minus, a currency or a percent sign. No number gives null. */
@@ -14,17 +14,18 @@
     var one = amount(a.dataset.value), two = amount(b.dataset.value);
     return one === null || two === null ? (one === null) - (two === null) : (one - two) * way;
   }
+  /* The side of a column and of its name, from what it holds. Amounts line up on the units, so they keep the same side in both directions. */
+  var SIDES = { center: ' c-table-mid', end: ' c-table-end', number: ' c-table-mid', code: ' c-table-mid', mark: ' c-table-mid', amount: ' c-table-units' };
+  function side(column) { return SIDES[column.side || column.kind] || ''; } function figure(column) { return column.kind === 'number' || column.kind === 'amount'; }
   UIX.component('table', function (props, ctx) {
     var say = function (value) { return /^@[\w-]+(\.[\w-]+)+$/.test(value) ? ctx.t(value.slice(1)) : value; };
     var columns = props.columns || [], rows = props.rows || [], busy = props.state === 'loading', pick = props.select === true && !busy;
-    /* Figures line up on the units, so a number column keeps the same side in both directions. */
     if (props.state === 'selected') rows = rows.map(function (row, at) { return at ? row : Object.assign({}, row, { selected: true }); });
     var forced = function (names) { return names.indexOf(props.state) === -1 ? '' : ' is-' + props.state; };
-    var chosen = rows.filter(function (row) { return row.selected; }).length, acts = rows.some(function (row) { return row.actions; });
-    var main = Math.max(0, columns.findIndex(function (column) { return column.main; }));
+    var chosen = rows.filter(function (row) { return row.selected; }).length, acts = rows.some(function (row) { return row.actions; }), main = Math.max(0, columns.findIndex(function (column) { return column.main; }));
     var head = columns.map(function (column) {
       var text = UIX.html`${say(column.label)}`;
-      return '<th role="columnheader" scope="col" class="c-table-head' + (column.kind === 'number' ? ' c-table-number' : '') + (column.sort ? ' c-table-sorts' : '') + '"' +
+      return '<th role="columnheader" scope="col" class="c-table-head' + (figure(column) ? ' c-table-number' : '') + side(column) + (column.sort ? ' c-table-sorts' : '') + '"' +
         (column.sort ? ' aria-sort="' + (column.sort === true ? 'none' : UIX.html`${column.sort}`) + '"' : '') + '>' + (column.sort ?
           '<button type="button" class="c-table-sort' + forced(['focus', 'pressed']) + '" data-act="c-table-sort"' + (busy || props.state === 'disabled' ? ' disabled' : '') + '><span>' + text +
           '</span><span class="c-table-none">' + ctx.icon('sort') + '</span><span class="c-table-way">' + ctx.icon('arrow-up') + '</span></button>' : text) + '</th>';
@@ -35,8 +36,8 @@
       var name = columns.length ? row[columns[main].key] : '';
       return '<tr role="row" class="c-table-row' + (at ? '' : forced(['hover'])) + (row.selected ? ' is-selected' : '') + '">' + (pick ? '<td role="cell" class="c-table-pick">' + ctx.c('checkbox', {
         label: ctx.t('c.table.pick', { name: name }), labelHidden: true, checked: Boolean(row.selected) }) + '</td>' : '') + columns.map(function (column, place) {
-        var value = row[column.key], number = column.kind === 'number', tag = place === main ? 'th' : 'td';
-        return '<' + tag + (place === main ? ' role="rowheader" scope="row"' : ' role="cell"') + ' class="c-table-cell' + (number ? ' c-table-number' : column.kind === 'code' ? ' c-table-code' : '') + '"' + UIX.html` data-label="${say(column.label)}" data-value="${value}">` +
+        var value = row[column.key], number = figure(column), tag = place === main ? 'th' : 'td';
+        return '<' + tag + (place === main ? ' role="rowheader" scope="row"' : ' role="cell"') + ' class="c-table-cell' + side(column) + (number ? ' c-table-number' : column.kind === 'code' ? ' c-table-code' : '') + '"' + UIX.html` data-label="${say(column.label)}" data-value="${value}">` +
           (number ? ctx.n(value) : UIX.html`<bdi>${value}</bdi>`) + '</' + tag + '>';
       }).join('') + (acts ? '<td role="cell" class="c-table-actions">' + (row.actions || '') + '</td>' : '') + '</tr>';
     }).join('');
@@ -58,8 +59,7 @@
   });
   document.addEventListener('change', function (event) {
     var cell = event.target.closest('.c-table-pick'), table = cell && cell.closest('table');
-    if (!table) return;
-    var all = table.tHead.querySelector('input'), boxes = Array.prototype.slice.call(table.tBodies[0].querySelectorAll('.c-table-pick input'));
+    if (!table) return; var all = table.tHead.querySelector('input'), boxes = Array.prototype.slice.call(table.tBodies[0].querySelectorAll('.c-table-pick input'));
     if (event.target === all) boxes.forEach(function (box) { box.checked = all.checked; });
     var count = boxes.filter(function (box) { box.closest('tr').classList.toggle('is-selected', box.checked); return box.checked; }).length, line = table.parentElement.querySelector('[data-picked]');
     all.checked = count > 0 && count === boxes.length;

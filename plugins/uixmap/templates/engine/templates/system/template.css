@@ -85,6 +85,7 @@ h3 + p + .t-system-ramps{margin-block-start:10px}
 .t-system-jobs + .t-system-jobs{margin-block-start:14px}
 .t-system-jobs tbody tr{border-block-start:1px solid var(--wb-line)}
 .t-system-value{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.uix-mid > .t-system-value{justify-content:center}
 .t-system-value > i{flex:none;inline-size:38px;block-size:28px;border:1px solid var(--wb-edge);border-radius:7px}
 .t-system-top{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between}
 .t-system-top h3{font-size:16px;font-weight:650}

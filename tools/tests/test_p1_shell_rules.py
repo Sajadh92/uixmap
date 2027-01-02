@@ -27,7 +27,7 @@ class ShellObeysTheRules(unittest.TestCase):
     def test_every_rule_named_here_exists(self):
         with open(os.path.join(ROOT, "data", "rules", "index.json"), encoding="utf-8") as fh:
             known = {one["id"] for one in json.load(fh)["rules"]}
-        self.assertEqual(set(), {"ST10", "ST49", "LY45", "AC52", "CL27", "CL10", "DT1", "DT42", "DT60", "DT61", "NV37", "CL28", "LK13", "BD39", "BD41", "BD45", "BD46", "BD47", "BD48", "BD49", "BD50", "BD51", "BD52", "BD53", "BD54", "BD55", "BD56", "BD57", "BD58", "BD59", "BD60", "BD61", "SR45", "LY46", "NV36"} - known)
+        self.assertEqual(set(), {"ST10", "ST49", "LY45", "AC52", "CL27", "CL10", "DT1", "DT42", "DT60", "DT61", "DT63", "LY47", "NV37", "CL28", "LK13", "BD39", "BD41", "BD45", "BD46", "BD47", "BD48", "BD49", "BD50", "BD51", "BD52", "BD53", "BD54", "BD55", "BD56", "BD57", "BD58", "BD59", "BD60", "BD61", "SR45", "LY46", "NV36"} - known)
 
     def test_st10_a_message_stands_at_the_top_centre(self):
         news = block(".uix-news")
@@ -251,7 +251,7 @@ class ShellObeysTheRules(unittest.TestCase):
         for text in (LOOK, SHELL_CSS):
             self.assertNotRegex(text, r"clip-path:inset\(0 0 calc")
             for rule in re.findall(r"[^{}]*\[data-(?:stuck|gone)\][^{}]*\{([^}]*)\}", text):
-                self.assertRegex(rule, r"^(?:border-block-end-color:[^;]+|opacity:0)$")
+                self.assertRegex(rule, r"^(?:border-block-end-color:[^;]+|opacity:0|position:relative;z-index:7)$")
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "browser", "read.js"), encoding="utf-8") as fh:
             self.assertIn("moved sideways", fh.read())
 
@@ -266,6 +266,15 @@ class ShellObeysTheRules(unittest.TestCase):
             text = fh.read()
         for word in ("the group is not said", "heads of columns are gone", "filter pressed under the header"):
             self.assertIn(word, text)
+
+    def test_dt63_every_column_takes_its_side_from_what_it_holds(self):
+        self.assertIn("sides(root);", SCRIPTS["look.js"], "every page that is laid out looks at its columns")
+        self.assertIn(".uix-ui table .uix-mid.uix-mid{text-align:center}", LOOK)
+        self.assertIn("a column of numbers that does not stand in the middle", SCRIPTS["selfcheck.js"])
+
+    def test_ly47_the_whole_head_of_a_section_opens_it(self):
+        self.assertIn(".uix-leaf > header,.uix-leaf > .uix-under'", SCRIPTS["read.js"])
+        self.assertIn("off the middle of the name and its line", SCRIPTS["selfcheck.js"])
 
     def test_dt62_tables_of_groups_share_their_columns(self):
         folder = os.path.join(SHELL, "..", "templates")

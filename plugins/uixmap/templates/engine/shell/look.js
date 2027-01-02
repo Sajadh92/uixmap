@@ -393,7 +393,39 @@
     box.style.gridTemplateColumns = 'repeat(' + best + ',minmax(0,1fr))';
   }
   function place(box) { if (box.dataset.even) even(box); else lay(box); }
+  /* Every column of a table takes its side from what it holds (DT63): numbers, sizes, dates, times, short codes, marks of a status and the dash stand in the middle,
+     and words to be read begin at the start. One cell with a sentence makes it a column of words. The name of the column stands like its cells. */
+  var MARKS = '.uix-tag,.uix-st,.uix-num,.uix-ring,.uix-status,[data-mark]', UNIT = '(?:px|pt|dp|sp|rem|em|ms|s|%|x|K|KB|MB|AM|PM|\u0635|\u0645)?', FIGURE = '[#v~<>+\u2212-]?\\d[\\d\\s.,:/\u00d7+\u2212\u2013-]*' + UNIT;
+  var FIGURES = new RegExp('^' + FIGURE + '(?:\\s*(?:\u0648|\u0625\u0644\u0649|and|to|\u00b7)\\s*' + FIGURE + ')*$'), CODE = /^(?:[A-Z]{1,4}(?:-[A-Z]{1,4})?-?\d{1,4}|#[0-9a-f]{3,8})$/i;
+  function holds(cell) {
+    var copy = cell.cloneNode(true), marks;
+    copy.querySelectorAll('.uix-tight,[aria-hidden="true"]').forEach(function (one) { one.remove(); });
+    marks = copy.querySelectorAll(MARKS);
+    marks.forEach(function (one) { one.remove(); });
+    var text = copy.textContent.replace(/[\u0660-\u0669]/g, function (digit) { return String(digit.charCodeAt(0) & 15); }).replace(/[\u200e\u200f\u2066-\u2069]/g, '').trim();
+    if (!text) return marks.length ? 'figure' : '';
+    return /^[-\u2013\u2014]$/.test(text) || FIGURES.test(text) || CODE.test(text) ? 'figure' : 'words';
+  }
+  function sides(root) {
+    var kinds = {};
+    root.querySelectorAll('.uix-table table,table.uix-list,table[data-sides]').forEach(function (table) {
+      var head = table.tHead && table.tHead.rows[table.tHead.rows.length - 1];
+      if (!head) return;
+      var key = Array.prototype.map.call(head.cells, function (name) { return name.textContent; }).join('|'), kind = kinds[key] = kinds[key] || [];
+      /* Tables with the same columns are one table in groups, so they decide together (DT62). */
+      kind.push.apply(kind, [head].concat(Array.prototype.filter.call(table.rows, function (row) { return row.parentElement !== table.tHead && row.cells.length === head.cells.length; })));
+      if (kind.heads) kind.heads.push(head); else kind.heads = [head];
+    });
+    Object.keys(kinds).forEach(function (key) {
+      var rows = kinds[key];
+      Array.prototype.forEach.call(rows[0].cells, function (name, at) {
+        var all = rows.filter(function (row) { return rows.heads.indexOf(row) === -1; }).map(function (row) { return holds(row.cells[at]); }), mid = all.indexOf('figure') !== -1 && all.indexOf('words') === -1;
+        rows.forEach(function (row) { row.cells[at].classList.toggle('uix-mid', mid); });
+      });
+    });
+  }
   function layAll(root) {
+    sides(root);
     Array.prototype.forEach.call(root.querySelectorAll('.uix-cards,[data-even]'), function (box) { place(box); if (watch) watch.observe(box); });
   }
 
@@ -446,5 +478,5 @@
     panel.style.transition = '';
   }
 
-  window.UIXLOOK = { el: el, from: from, lead: lead, longest: longest, same: same, gear: gear, foot: foot, nice: nice, rename: rename, spoken: spoken, gather: gather, notice: notice, mark: mark, nil: nil, icon: icon, wave: wave, fold: fold, head: head, chips: chips, label: label, tally: tally, single: single, alone: alone, way: way, turn: turn, taken: taken, press: press, partOf: partOf, lay: lay, layAll: layAll };
+  window.UIXLOOK = { el: el, from: from, lead: lead, longest: longest, same: same, gear: gear, foot: foot, nice: nice, rename: rename, spoken: spoken, gather: gather, notice: notice, mark: mark, nil: nil, sides: sides, icon: icon, wave: wave, fold: fold, head: head, chips: chips, label: label, tally: tally, single: single, alone: alone, way: way, turn: turn, taken: taken, press: press, partOf: partOf, lay: lay, layAll: layAll };
 })();

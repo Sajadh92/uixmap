@@ -21,14 +21,14 @@
   },
   "dir": {
     "mirrors": [],
-    "fixed": ["the figures of a number column: the units stay on one side", "the sort arrow"]
+    "fixed": ["the figures of an amount column: the units stay on one side", "the sort arrow"]
   },
   "sample": {
     "select": true,
     "columns": [
       {"key": "name", "label": "A", "sort": "ascending", "main": true},
       {"key": "code", "label": "B", "kind": "code"},
-      {"key": "amount", "label": "C", "kind": "number", "sort": true}
+      {"key": "amount", "label": "C", "kind": "amount", "sort": true}
     ],
     "rows": [
       {"name": "A 1", "code": "KX-1041", "amount": 1250},

@@ -123,6 +123,7 @@
       document.getElementById(one.id).focus({ preventScroll: true });
     });
     box.replaceChildren(el('div', { class: 'uix-slate' }, [table]));
+    look.sides(box);
   }
   function block(group, level, wide) {
     return el('section', { class: 'uix-group', id: 'at-' + group.id, 'data-part': group.part }, [el('header', {}, [el(level, { dir: 'auto', text: group.title }), level === 'h2' ? el('p', { text: w(group.part + 'T') }) : el('small', { text: count(group.boards.length) })]),

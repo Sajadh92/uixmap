@@ -215,14 +215,14 @@
       if (!list.length) return html`<div class="uix-box"><h3>${theme.label}</h3><p class="uix-none">${w('noPairs')}</p></div>`;
       var cell = function (pair) {
         var now = ratio(own[pair.fg], own[pair.bg], pageColour), good = now >= pair.min, back = own[pair.bg][3] < 255 ? over(own[pair.bg], pageColour) : own[pair.bg];
-        return html`<span class="t-system-on" data-uix-skip style="background:${css(back)};color:${ink(back)}"><b aria-hidden="true" style="color:${css(own[pair.fg])}">Aa</b> <span dir="ltr">${(Math.floor(now * 100) / 100).toFixed(2)}</span></span>${good ? '' : html`<span class="t-system-word" data-pass="no">${w('fail')}</span>`}`;
+        return html`<span class="t-system-on" data-uix-skip style="background:${css(back)};color:${ink(back)}"><b aria-hidden="true" style="color:${css(own[pair.fg])}">Aa</b> <span dir="ltr">${(Math.floor(now * 100) / 100).toFixed(2)}</span></span>${good ? '' : html`<span class="t-system-word" data-mark data-pass="no">${w('fail')}</span>`}`;
       };
       var once = function (key, rows) { return rows.map(function (pair) { return pair[key]; }).filter(function (name, at, all) { return all.indexOf(name) === at; }); };
       list.forEach(function (pair) { if (ratio(own[pair.fg], own[pair.bg], pageColour) < pair.min) failed += 1; });
       return html`<div class="uix-box"><div class="t-system-top"><h3>${theme.label}</h3><span class="t-system-word" data-pass="${failed ? 'no' : 'yes'}">${failed ? w('someFail', failed, list.length) : w('allPass', list.length)}</span></div>
         ${once('min', list).sort(function (a, b) { return b - a; }).map(function (min) {
           var same = list.filter(function (pair) { return pair.min === min; }), flat = same.filter(function (pair) { return /^bg\./.test(pair.bg); }), rest = same.filter(function (pair) { return flat.indexOf(pair) === -1; }), backs = once('bg', flat);
-          return html`<h4>${w('min', min)}</h4>${flat.length ? html`<div class="t-system-wide"><table class="t-system-table"><thead><tr><td></td>${backs.map(function (name) { return html`<th scope="col">${code(name)}</th>`; })}</tr></thead><tbody>${once('fg', flat).map(function (name) {
+          return html`<h4>${w('min', min)}</h4>${flat.length ? html`<div class="t-system-wide"><table class="t-system-table" data-sides><thead><tr><td></td>${backs.map(function (name) { return html`<th scope="col">${code(name)}</th>`; })}</tr></thead><tbody>${once('fg', flat).map(function (name) {
             var uses = flat.filter(function (pair) { return pair.fg === name && pair.use; }).map(function (pair) { return pair.use; }).filter(function (use, at, all) { return all.indexOf(use) === at; });
             return html`<tr><th scope="row">${code(name)}${uses.length ? quiet(uses.join(', ')) : ''}</th>${backs.map(function (back) {
               var pair = flat.filter(function (one) { return one.fg === name && one.bg === back; })[0];
@@ -249,7 +249,7 @@
       });
       return html`<div data-even="${220 + 120 * themes.length}">${columns.filter(function (ids) { return ids.length; }).map(function (ids) {
         return html`<div class="uix-box t-system-wide">${ids.map(function (id) {
-          return html`<table class="t-system-table t-system-jobs"><thead><tr><th scope="col">${say.words['g_' + id] || id}</th>${themes.map(function (theme) { return html`<th scope="col">${theme.label}</th>`; })}</tr></thead><tbody>${groups[id].map(function (name) {
+          return html`<table class="t-system-table t-system-jobs" data-sides><thead><tr><th scope="col">${say.words['g_' + id] || id}</th>${themes.map(function (theme) { return html`<th scope="col">${theme.label}</th>`; })}</tr></thead><tbody>${groups[id].map(function (name) {
             return html`<tr><th scope="row">${code(name)}</th>${themes.map(function (theme) {
               var value = (colours[theme.id] || {})[name];
               return html`<td>${value ? html`<span class="t-system-value"><i style="background:${css(value)}" aria-hidden="true"></i>${code(hex(value))}</span>` : ''}</td>`;

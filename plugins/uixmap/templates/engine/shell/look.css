@@ -97,21 +97,30 @@
 /* A section that opens and closes (BD57). The whole head is the button. */
 .uix-ui .uix-all{display:inline-flex;flex:none;align-items:center;gap:8px;min-block-size:34px;margin:0;padding:0 11px;border:1px solid var(--wb-edge);border-radius:9px;background:var(--wb-card);color:var(--wb-link);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}
 .uix-ui .uix-all:hover{border-color:var(--wb-link);background:var(--wb-soft)}
-:is(.uix-all,.uix-leaf > header) > .uix-ic{flex:none;inline-size:20px;block-size:20px;transition:transform .18s}
-:is(.uix-all[data-open],.uix-leaf[data-open] > header) > .uix-ic{transform:rotate(180deg)}
+:is(.uix-all,.uix-leaf-e) > .uix-ic{flex:none;inline-size:20px;block-size:20px;transition:transform .18s}
+:is(.uix-all[data-open],.uix-leaf[data-open] .uix-leaf-e) > .uix-ic{transform:rotate(180deg)}
 .uix-leaf{margin:0;border-block-end:1px solid var(--wb-edge)}
 .uix-leaf[data-open]{border-block-end:0}
-.uix-leaf > header{position:relative;flex-wrap:nowrap;align-items:center;min-block-size:46px;box-sizing:border-box;margin:0;padding:8px 12px;border-block-end:2px solid transparent;cursor:pointer}
+.uix-leaf > header{position:relative;flex-wrap:nowrap;align-items:center;min-block-size:54px;box-sizing:border-box;margin:0;padding:14px 12px 10px;border-block-end:2px solid transparent;cursor:pointer}
 .uix-leaf > header > h2{flex:1 1 0;min-inline-size:0}
 .uix-leaf > header:has(> .uix-own-rows) > h2{flex:1 0 auto}
-.uix-leaf:not([data-open]) > .uix-under{cursor:pointer}
-.uix-leaf > header > .uix-ic{color:var(--wb-muted)}
-.uix-leaf > header:hover{background:color-mix(in srgb,var(--wb-link) 8%,var(--wb-bg))}
+.uix-leaf > .uix-under{display:flex;gap:20px;align-items:center;cursor:pointer}
+.uix-leaf > .uix-under > [dir]{flex:1 1 0;min-inline-size:0;padding-inline-end:max(0px,calc(100% - 95ch - 120px))}
+.uix-leaf-e{display:flex;flex:none;gap:0 16px;align-items:center;color:var(--wb-muted)}
+.uix-leaf-e small{color:var(--wb-muted);font-size:14px;white-space:nowrap}
+/* The middle of the name and its line together: --_n is how high the name stands over its line (read.js), and the line has 14 px below it. */
+.uix-under > .uix-leaf-e{block-size:0;translate:0 calc(7px - var(--_n,44px)/2)}
+.uix-leaf:has(> .uix-under):not([data-stuck]) > header > .uix-leaf-e{opacity:0}
+/* The line reaches into the head, and its words stand over it until the head is held alone. */
+.uix-sec:is(.uix-leaf,[data-wide]):not([data-stuck]) > .uix-under{position:relative;z-index:7}
+/* Everything that opens the section answers the pointer as one surface. */
+.uix-leaf:has(> header:hover,> .uix-under:hover) > :is(header,.uix-under){background:color-mix(in srgb,var(--wb-link) 8%,var(--wb-bg))}
 .uix-under{max-inline-size:95ch;margin:0 0 12px;color:var(--wb-muted);font-size:15px}
 /* The name and its line stand together above the border, open or closed, and neither moves when the section opens (BD57).
    The border is the one of the line; the name gets its own only while it is held under the header (data-stuck, from read.js). */
-.uix-leaf > .uix-under{max-inline-size:none;margin-block:-4px 0;padding-block-end:13px;padding-inline:12px max(12px,calc(100% - 95ch))}
-.uix-leaf > header:hover > .uix-ic{color:var(--wb-link)}
+.uix-leaf > .uix-under{max-inline-size:none;margin-block:-10px 0;padding:0 12px 14px}
+.uix-leaf:not(:has(> .uix-under)) > header{padding-block:12px}
+.uix-leaf:has(> header:hover,> .uix-under:hover) .uix-leaf-e > .uix-ic{color:var(--wb-link)}
 [data-stack] .uix-sec:not(.uix-leaf) > header{border-block-end:2px solid var(--wb-fg)}
 .uix-leaf[data-open] > header{border-block-end-color:var(--wb-fg)}
 .uix-sec.uix-sec:is(.uix-leaf,[data-wide]):has(> .uix-under):not([data-stuck]) > header{border-block-end-color:transparent}
@@ -162,7 +171,7 @@ h2 .uix-at:not(:empty)::before{margin-inline-start:8px}
 :is([data-stack] .uix-sec:not(.uix-leaf),[data-stack] .uix-leaf[data-open]) > header{position:sticky;z-index:6;inset-block-start:var(--_s1,0px);background:var(--wb-bg)}
 [data-stack] .uix-sec:not(.uix-leaf) > header{padding-block:10px}
 [data-stack] .uix-sec[data-wide]:not(.uix-leaf):has(> .uix-under) > header{margin-block-end:0;padding-block-end:8px}
-[data-stack] .uix-sec[data-wide]:not(.uix-leaf) > .uix-under{max-inline-size:none;margin-block:-4px 16px;padding-block-end:12px;padding-inline-end:max(0px,calc(100% - 95ch))}
+[data-stack] .uix-sec[data-wide]:not(.uix-leaf) > .uix-under{max-inline-size:none;margin-block:-8px 16px;padding-block-end:12px;padding-inline-end:max(0px,calc(100% - 95ch))}
 [data-stack] :is(.uix-card,.uix-table tr){scroll-margin-block-start:calc(var(--_s2,0px) + 14px)}
 /* The line of a section that is going out leaves as a whole, never its border without its name. */
 [data-stack] .uix-sec[data-gone] > header{opacity:0}
@@ -174,11 +183,9 @@ h2 .uix-at:not(:empty)::before{margin-inline-start:8px}
 .uix-sec > .uix-own-rows{flex-wrap:wrap;padding-block-start:22px}
 .uix-sec > header > .uix-own-rows{position:relative;z-index:1;flex:0 1 auto;padding-block-start:5px;cursor:default}
 .uix-sec > header > .uix-own-rows .uix-chips{padding-block:7px 3px}
-/* A head with a row in it is as high while it is closed, so the name stays where it was. The name stands low, beside its own line. */
-.uix-leaf > header:has(> .uix-own-rows){min-block-size:64px}
-.uix-leaf > header:has(> .uix-own-rows) > :is(h2,.uix-ic){align-self:end}
-.uix-leaf > header:has(> .uix-own-rows) > .uix-ic{margin-block-end:4px}
-.uix-leaf > header > .uix-own-rows{margin-block:-7px -6px}
+/* A row in the head adds no height to it, so a section with filters has the same head as one without, open or closed. */
+.uix-leaf > header > .uix-own-rows{margin-block:-16px -10px}
+@media (min-width:1000px){.uix-ui .uix-leaf > header .uix-chips button{min-block-size:32px}}
 .uix-sec > header > .uix-own-rows > :first-child:not(:last-child){flex:none}
 .uix-leaf:not([data-open]) .uix-own-rows{display:none}
 @media (min-width:1000px) and (min-height:700px){
@@ -285,7 +292,7 @@ main h1:focus{outline:none}
 .uix-ui .uix-table :is(th,td){padding:11px 16px;border:0;border-block-start:1px solid var(--wb-line);text-align:start;vertical-align:top;overflow-wrap:anywhere}
 .uix-ui .uix-table thead th{border:0;background:var(--wb-soft);color:var(--wb-muted);font-size:14px;font-weight:600;overflow-wrap:normal}
 .uix-ui .uix-table tbody th{font-weight:600}
-.uix-texts td > .uix-said{display:block}
+.uix-ui .uix-texts td > .uix-said{display:block;padding:0;background:none}
 .uix-line{display:block}
 @media (max-width:820px){
   .uix-table thead{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
@@ -296,6 +303,10 @@ main h1:focus{outline:none}
   .uix-ui .uix-table td:is(:empty,:has(> :only-child:empty)){display:none}
   .uix-texts td > .uix-said{display:inline}
   .uix-table td[data-l]::before{content:attr(data-l) ": ";color:var(--wb-muted);font-size:13.5px}
+}
+/* A column of figures, dates, codes or marks stands in the middle with its name (DT63). On a phone a row is a block of lines, and every line begins at the start. */
+@media (min-width:821px),print{
+  .uix-ui table .uix-mid.uix-mid{text-align:center}
 }
 /* The texts of a board: what goes in the file, the two ways to take it, then the table. */
 .uix-export{margin:0 0 16px;padding:14px 16px;border:1px solid var(--wb-line);border-radius:16px;background:var(--wb-card)}

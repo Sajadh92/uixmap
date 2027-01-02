@@ -63,7 +63,7 @@
     var code = function (text) { return html`<span class="t-backend-code" dir="ltr">${text}</span>`; };
     var filled = function (text) { return text !== undefined && text !== null && text !== '' && text !== '-'; };
     var known = function (word) { return ORDER.indexOf(word) !== -1; };
-    var state = function (word) { return html`<span class="t-backend-state" data-state="${word}">${known(word) ? w(word) : word}</span>`; };
+    var state = function (word) { return html`<span class="t-backend-state" data-mark data-state="${word}">${known(word) ? w(word) : word}</span>`; };
     var fact = function (key, value) { return filled(value) ? html`<span class="t-backend-fact"><span class="t-backend-quiet">${w(key)}:</span> ${value}</span>` : ''; };
     var place = function (id) {
       var row = boards[id];
