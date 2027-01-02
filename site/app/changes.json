@@ -1,4 +1,9 @@
 [
+ {"version": "0.2.3", "date": "2027-01-02", "title": ["No picture files in the plugin", "إضافة بلا ملفات صور"],
+  "parts": [{"list": [
+     ["The questions page draws each of the 22 styles itself. The drawings are sharp at every size and still work without a network.", "ترسم صفحة الأسئلة كل شكل من الأشكال الـ22 بنفسها. الرسوم واضحة بكل حجم، وتعمل من دون شبكة كما كانت."],
+     ["Claude opens the pictures of the RiverCare project on this site when it compares your board with them. Without the internet it says so and goes on.", "يفتح Claude صور مشروع RiverCare من هذا الموقع حين يقارن لوحتك بها. ومن دون الإنترنت يخبرك بذلك ويكمل."],
+     ["Projects of 0.2.0, 0.2.1 and 0.2.2 need no upgrade: the part that builds the boards is the same.", "لا تحتاج مشاريع 0.2.0 و0.2.1 و0.2.2 إلى ترقية: الجزء الذي يبني اللوحات هو نفسه."]]}]},
  {"version": "0.2.2", "date": "2027-01-02", "title": ["A lighter plugin", "إضافة أخف"],
   "parts": [{"list": [
      ["The component library stays on this site, and the plugin holds only its index. Claude opens the parts you choose here and reads them as a reference, which needs the internet. Without it Claude says so and goes on.", "تبقى مكتبة العناصر في هذا الموقع، وفي الإضافة فهرسها فقط. يفتح Claude هنا العناصر التي تختارها ويقرؤها مرجعا، وهذا يحتاج إلى الإنترنت. ومن دونه يخبرك Claude بذلك ويكمل."],

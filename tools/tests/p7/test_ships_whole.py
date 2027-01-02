@@ -1,8 +1,9 @@
 """Nothing that the plugin runs comes from elsewhere, and it ships only what a user needs.
 
 Claude Marketplace refused 0.2.0 for a step that downloads our own files with no fixed version and checksum, and 0.2.1, which held
-the whole library, because its review could not read all files.
+the whole library, because its review could not read all files, and 0.2.2, because an update may not add or change an image or a font.
 """
+import hashlib
 import json
 import re
 import unittest
@@ -11,7 +12,9 @@ from pathlib import Path
 PLUGIN = Path(__file__).resolve().parents[3] / "plugins/uixmap"
 SKIP = {"__pycache__", ".git"}
 FILES = [p for p in sorted(PLUGIN.rglob("*")) if p.is_file() and not SKIP & set(p.parts)]
-MEDIA = {".png", ".webp", ".jpg", ".woff2", ".woff", ".ttf", ".otf"}
+MEDIA = {".png", ".webp", ".jpg", ".jpeg", ".gif", ".avif", ".ico", ".svg", ".woff2", ".woff", ".ttf", ".otf", ".eot"}
+# as in 0.1.3, the version that is live. A change needs an appeal: "keep every image and font, including the icon, as it is in the live version, or remove them all"
+LIVE = {".claude-plugin/icon.png": "2e9ed18c765729152343cfd172854fc8c4abc1cbce7cd04f2c826ff3cbf2d38f", "templates/engine/shell/filters.svg": "fca610a334c66da7f909486d1b5f08b21d38050f563c33caba1bf7e182608070"}
 # what Claude, a hook or a script acts on
 TOLD = [p for p in FILES if p.suffix == ".md" and p.relative_to(PLUGIN).parts[0] in ("skills", "agents", "commands", "migrations")]
 CODE = [p for p in FILES if p.suffix in (".py", ".sh", ".js") and p.relative_to(PLUGIN).parts[0] in ("scripts", "hooks")] + [PLUGIN / "hooks/hooks.json"]
@@ -70,6 +73,13 @@ class ShipsWhole(unittest.TestCase):
         text = (PLUGIN / "scripts/hook.py").read_text(encoding="utf-8")
         self.assertEqual(set(re.findall(r'"permissionDecision":\s*([^,}]+)', text)), {'"ask"', '"deny"'})
         self.assertNotIn("updatedInput", text)
+
+    def test_every_image_and_font_is_the_one_of_the_live_version(self):
+        here = {p.relative_to(PLUGIN).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in FILES if p.suffix.lower() in MEDIA}
+        self.assertEqual(here, LIVE)
+        for p in FILES:
+            if p.relative_to(PLUGIN).as_posix() not in LIVE:
+                p.read_text(encoding="utf-8")                 # a picture under another name is no text
 
     def test_the_size_that_the_marketplace_reads(self):
         self.assertLessEqual(len(FILES), 340, "the limit of the marketplace is 512, and 501 files of 9.5 MB were too much for its review")

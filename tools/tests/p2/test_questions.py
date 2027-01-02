@@ -1,9 +1,11 @@
 """questions.py: catalogue, new, validate, build, chat text and the parser."""
+import base64
 import copy
 import json
 import os
 import re
 import unittest
+from xml.etree import ElementTree
 
 from p2_helpers import ROOT, STUB_BOARD, ProjectCase, boardconfig, load, paste, questions, save, understanding
 
@@ -71,7 +73,22 @@ class Catalogue(unittest.TestCase):
         self.assertEqual(styles["max"], 3)
         for option in styles["options"]:
             self.assertEqual(option["picture"], option["key"])
-            self.assertTrue(os.path.isfile(os.path.join(questions.PICTURES, option["key"] + ".webp")), option["key"])
+        drawn = questions.pictures({"questions": [styles]})
+        self.assertEqual(sorted(drawn), sorted(o["key"] for o in styles["options"]))
+        self.assertEqual(sorted(name[:-5] for name in os.listdir(questions.LOOKS)), sorted(list(drawn) + ["icons"]))
+
+    def test_a_style_is_drawn_whole_and_opens_nothing(self):
+        styles = next(q for q in self.data["sets"]["main"] if q["code"] == "A5")
+        drawn = questions.pictures({"questions": [styles]})
+        self.assertEqual(len(set(drawn.values())), len(drawn), "two styles look the same")
+        for name, uri in drawn.items():
+            text = base64.b64decode(uri.split(",", 1)[1]).decode("utf-8")
+            page = ElementTree.fromstring(text)
+            self.assertGreater(len(list(page.iter("{http://www.w3.org/1999/xhtml}i"))), 20, name)
+            self.assertIn("Waiting for you", "".join(page.itertext()), name)
+            self.assertNotRegex(text, r"<script|\son\w+=|@import|@font-face", name)
+            self.assertEqual(set(re.findall(r"https?://[^\s\"')%]+", text)) - {"http://www.w3.org/2000/svg", "http://www.w3.org/1999/xhtml"}, set(), name)
+        self.assertEqual(questions.pictures({"questions": [{"options": [{"picture": "../x"}, {"picture": "no-such"}, {}]}]}), {})
 
 
 class New(ProjectCase):

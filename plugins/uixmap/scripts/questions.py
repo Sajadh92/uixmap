@@ -14,6 +14,7 @@ import base64
 import contextlib
 import copy
 import functools
+import html
 import json
 import os
 import re
@@ -24,7 +25,7 @@ from understanding import UserError
 CATALOGUE = os.path.join(base.PLUGIN, "data", "questions.catalog.json")
 BOARD_DIR = os.path.join(base.PLUGIN, "templates", "engine", "questions-board")
 SHELL = os.path.join(base.PLUGIN, "templates", "engine", "shell")
-PICTURES = os.path.join(base.PLUGIN, "data", "styles")
+LOOKS = os.path.join(base.PLUGIN, "data", "styles")
 SETS = ("main", "understanding", "settings", "mid")
 KINDS = ("one", "many", "text")
 RTL_LANGS = {"ar", "ckb", "fa", "he", "ur", "ps", "sd", "ug", "yi", "dv"}
@@ -695,14 +696,43 @@ def validate(data, vocabulary, project=None, board_dir=None):
 PLACES = {"/*__UXQ_DATA__*/": "data", "/*__UXQ_TOKENS__*/": "css", "/*__UXQ_LOOK__*/": "look"}
 
 
+def draw(style, shared):
+    """One finished screen in a style, drawn from its file in data/styles: boxes, words, icons, and a headline in the letters of the style."""
+    say = lambda text: html.escape(str(text), quote=True)
+    wide, high = shared["size"]
+    looks = ["i{position:absolute;box-sizing:border-box}"] + [".b%d{%s}" % row for row in enumerate(style["looks"])] + [".p%d{inset:0;%s}" % row for row in enumerate(style["page"])]
+    boxes = ['<i class="p%d"/>' % number for number in range(len(style["page"]))]
+    boxes += ['<i class="b%d" style="left:%gpx;top:%gpx;width:%gpx;height:%gpx"/>' % (look, x, y, w, h) for x, y, w, h, look in style["boxes"]]
+    line = lambda x, y, width, text, colour, size, weight, family: (
+        '<text x="%g" y="%g" textLength="%g" lengthAdjust="spacingAndGlyphs" fill="%s" font-size="%g" font-weight="%g" font-family="%s">%s</text>'
+        % (x, y, width, say(colour), size, weight, say(family), say(text)))
+    words = [line(x, y, width, text, *style["fonts"][font]) for x, y, width, text, font in style["words"]]
+    icons = ['<g transform="translate(%g %g) scale(%g)" fill="none" stroke="%s" stroke-width="%g" stroke-linecap="round" stroke-linejoin="round">%s</g>'
+             % (x, y, size / 24, say(colour), stroke, shared["icons"][icon]) for x, y, size, colour, stroke, icon in style["icons"]]
+    head, lines = style["head"], []
+    for x, y, width, text in head["lines"]:
+        if not head["letters"]:
+            words.append(line(x, y, width, text, head["ink"], head["size"], *head["font"]))
+            continue
+        at, letters = 0, []
+        for char in text:
+            step, path = head["letters"][char]
+            letters.append('<path transform="translate(%g 0)" d="%s"/>' % (round(at, 1), say(path)) if path else "")
+            at += step
+        lines.append('<g fill="%s" transform="translate(%g %g)%s scale(%.4f %.4f)">%s</g>'
+                     % (say(head["ink"]), x, y, " skewX(-12)" if head["slant"] else "", width / at, head["size"] / 100, "".join(letters)))
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %g %g" width="%g" height="%g"><style>%s</style><foreignObject width="%g" height="%g"><div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;height:100%%">%s</div></foreignObject>%s</svg>'
+            % (wide, high, wide, high, html.escape("".join(looks), quote=False), wide, high, "".join(boxes), "".join(words + icons + lines)))
+
+
 def pictures(data):
-    """{style: picture} for the options that show one."""
+    """{style: drawing} for the options that show one."""
     found = {}
-    for name in {o["picture"] for q in data["questions"] for o in q["options"] if KEY_RE.match(str(o.get("picture") or ""))}:
-        path = os.path.join(PICTURES, name + ".webp")
+    for name in sorted({str(o.get("picture")) for q in data["questions"] for o in q["options"] if KEY_RE.match(str(o.get("picture") or ""))}):
+        path = os.path.join(LOOKS, name + ".json")
         if os.path.isfile(path):
-            with open(path, "rb") as fh:
-                found[name] = "data:image/webp;base64," + base64.b64encode(fh.read()).decode("ascii")
+            drawing = draw(base.read_json(path), base.read_json(os.path.join(LOOKS, "icons.json")))
+            found[name] = "data:image/svg+xml;base64," + base64.b64encode(drawing.encode("utf-8")).decode("ascii")
     return found
 
 
