@@ -638,9 +638,10 @@
       /* What shows only after a choice keeps no room before it, and the row ends where its choices end (BD53). */
       var count = row.querySelector(':scope > p'), way = row.querySelector(':scope > .uix-way'), circle = row.querySelector('[data-past="after"]:not([hidden])');
       if (count && count.hasAttribute('data-off') && count.getBoundingClientRect().width) out.add('choice', count, 'keeps ' + Math.round(count.getBoundingClientRect().width) + ' px for something that is not shown');
+      if (row.hasAttribute('data-full') && Math.abs(row.parentElement.clientWidth - row.getBoundingClientRect().width) > 30 && getComputedStyle(row.parentElement).display === 'block') out.add('choice', row, 'choices are hidden, and the row is not as wide as the page');
       if (way && way.getBoundingClientRect().width && Math.abs(run.scrollLeft) < 2) {
         var from = (circle || all[all.length - 1]).getBoundingClientRect(), to = (count && count.getBoundingClientRect().width ? count : way).getBoundingClientRect(), empty = Math.max(to.left - from.right, from.left - to.right);
-        if (empty > 30) out.add('choice', row, Math.round(empty) + ' px stand empty before the end of the row');
+        if (empty > 30 && !row.hasAttribute('data-full')) out.add('choice', row, Math.round(empty) + ' px stand empty before the end of the row');
       }
       Array.prototype.forEach.call(row.querySelectorAll(':scope > p:not([hidden]),:scope > .uix-way'), function (end) {
         var box = end.getBoundingClientRect(), edge = row.getBoundingClientRect();
@@ -739,6 +740,62 @@
     });
   }
 
+  /* SP5: a soft shadow fades out. It is reported where a box around it, or the cut shape of the thing itself, ends it at a line that can be seen.
+     A thing that fills its box to the edge shows no shadow there, and the edge of the screen ends everything. */
+  var SEEN = 0.02;
+  function shadowsOf(style) {
+    var out = [], find, hit;
+    [[style.boxShadow, /((?:rgba?|color|oklch|oklab|lab|lch)\([^)]*\)) (-?[\d.]+)px (-?[\d.]+)px ([\d.]+)px (-?[\d.]+)px( inset)?/g, 2],
+      [style.filter, /drop-shadow\(((?:rgba?|color|oklch|oklab|lab|lch)\([^)]*\)) (-?[\d.]+)px (-?[\d.]+)px ([\d.]+)px/g, 1]].forEach(function (kind) {
+      find = kind[1];
+      while ((hit = find.exec(kind[0]))) {
+        var ink = colour(hit[1]), soft = Number(hit[4]) / kind[2];
+        if (!hit[6] && soft > 0) out.push({ x: Number(hit[2]), y: Number(hit[3]), soft: soft, wide: Number(hit[5] || 0), ink: ink ? (ink.length > 3 ? ink[3] : 1) : 0, box: kind[2] === 2 });
+      }
+    });
+    return out;
+  }
+  function shade(node, style, styleOf, out) {
+    if (style.boxShadow === 'none' && style.filter.indexOf('drop-shadow') === -1) return;
+    var list = shadowsOf(style), box = node.getBoundingClientRect(), place = style.position, one, own, clip, sides;
+    if (!list.length) return;
+    if (style.clipPath !== 'none' && list.some(function (one) { return one.box && one.ink > SEEN; })) { out.add('shadow', node, 'its own cut shape takes the shadow away: put the shadow on the box around it'); return; }
+    for (one = parentOf(node); one && one !== document.body && one !== document.documentElement && place !== 'fixed'; one = parentOf(one)) {
+      own = styleOf(one);
+      if (place === 'absolute' && own.position === 'static') continue;
+      place = own.position;
+      if (own.overflowX === 'visible' && own.overflowY === 'visible') continue;
+      clip = one.getBoundingClientRect();
+      sides = [
+        ['left', box.left - clip.left - one.clientLeft, -1, 0, own.overflowX, one.scrollWidth > one.clientWidth + 1, clip.left <= 1],
+        ['right', clip.left + one.clientLeft + one.clientWidth - box.right, 1, 0, own.overflowX, one.scrollWidth > one.clientWidth + 1, clip.right >= document.documentElement.clientWidth - 1],
+        ['top', box.top - clip.top - one.clientTop, 0, -1, own.overflowY, one.scrollHeight > one.clientHeight + 1, false],
+        ['bottom', clip.top + one.clientTop + one.clientHeight - box.bottom, 0, 1, own.overflowY, one.scrollHeight > one.clientHeight + 1, false]
+      ].filter(function (side) {
+        return side[1] >= 1 && side[4] !== 'visible' && !(side[5] && !cuts(side[4])) && !side[6] && list.some(function (one) {
+          var past = side[1] - one.wide - one.x * side[2] - one.y * side[3];
+          return one.ink / (1 + Math.exp(1.7 * past / one.soft)) > SEEN;
+        });
+      });
+      if (sides.length) { out.add('shadow', node, 'its shadow ends at a line, ' + sides.map(function (side) { return Math.round(side[1]) + ' px at the ' + side[0]; }).join(', ') + ', because ' + path(one) + ' cuts what reaches outside it'); return; }
+    }
+  }
+
+  /* LK8: what is chosen looks the same in every row of choices: not a solid fill in one and a light tint in another. */
+  function picked(nodes, styleOf, out) {
+    var full = null, light = null;
+    nodes.forEach(function (node) {
+      if (!node.matches('button[aria-pressed="true"],[role="radio"][aria-checked="true"],[role="tab"][aria-selected="true"]') || !/\S{2}/.test(node.textContent)) return;
+      var own = colour(styleOf(node).backgroundColor), one = parentOf(node), behind = null;
+      while (one && !behind) { var ground = colour(styleOf(one).backgroundColor); if (ground[3] === 1) behind = ground; one = parentOf(one); }
+      if (own[3] < 0.05 || styleOf(node).backgroundImage !== 'none') return;
+      var far = ratio(over(own, behind || [255, 255, 255], own[3]), behind || [255, 255, 255]);
+      if (far >= 3 && !full) full = node;
+      if (far < 1.6 && far > 1.02 && !light) light = node;
+    });
+    if (full && light) out.add('chosen', full, 'what is chosen here is a solid fill, and a light tint in ' + path(light) + ': one look for both');
+  }
+
   /* A value that the code never turned into words. */
   function codeWord(node, out) {
     var found = /\[object \w+\]|<\/?(?:span|div|bdi|b|a|p|svg)\b|\b(?:data|aria)-[a-z]+=|(?:^|\s)(?:undefined|null|NaN)(?=$|[\s,.%])/.exec(Array.prototype.map.call(node.childNodes, function (one) { return one.nodeType === 3 ? one.nodeValue : ''; }).join(' '));
@@ -791,6 +848,7 @@
       if (ctx.device.safe && (ownText(node) || node.matches(CONTROLS)) && !hiddenText(node, style)) system(node, node.getBoundingClientRect(), floats(node, styleOf), ctx, out);
       sideways(node, style, out);
       picture(node, style, out);
+      shade(node, style, styleOf, out);
       if (!offPage.some(function (one) { return one.contains(node); }) && outside(node, styleOf, edges)) {
         offPage.push(node);
         out.add('cut', node, 'reaches outside the page');
@@ -798,6 +856,7 @@
     });
     typing(drawn, ctx, out);
     sides(drawn, out);
+    picked(drawn, styleOf, out);
     if (!board) under(drawn, styleOf, out);
     var page = document.scrollingElement;
     if (page.scrollWidth > page.clientWidth + 1 && document.body.getAttribute('data-scroll-x') !== 'ok') {

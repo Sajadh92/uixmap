@@ -4,14 +4,14 @@
    The colours of UIX-Map live only in the blocks below. They never come from the project, and the project never takes them. */
 .uix-ui{
   --wb-bg:#ffffff;--wb-card:#ffffff;--wb-soft:#eef0f8;--wb-fg:#120b36;--wb-muted:#565075;--wb-line:#dfe1ef;--wb-edge:#8582a6;
-  --wb-on:#2b46e0;--wb-on-fg:#ffffff;--wb-link:#2b46e0;--wb-focus:#2b46e0;
+  --wb-on:#2b46e0;--wb-on-fg:#ffffff;--wb-pick:#e3e7fb;--wb-link:#2b46e0;--wb-focus:#2b46e0;
   --wb-ok:#0d6b43;--wb-ok-bg:#dcf5e8;--wb-warn:#7a4b00;--wb-warn-bg:#ffedc2;--wb-bad:#a81432;--wb-bad-bg:#ffe1e6;--wb-clear:#c4203f;--wb-clear-fg:#ffffff;
   --wb-start:#0a6a9c;--wb-identity:#2b46e0;--wb-shared:#8a18ce;--wb-pages:#b30d64;--wb-shadow:#1a0e5a26;
   color-scheme:light;
 }
 :root[data-ui="dark"] .uix-ui{
   --wb-bg:#131022;--wb-card:#1d1930;--wb-soft:#292440;--wb-fg:#f2f0fb;--wb-muted:#b9b2d2;--wb-line:#352f50;--wb-edge:#7f77ab;
-  --wb-on:#4a5ff0;--wb-on-fg:#ffffff;--wb-link:#b1bcff;--wb-focus:#b1bcff;
+  --wb-on:#4a5ff0;--wb-on-fg:#ffffff;--wb-pick:#302e4b;--wb-link:#b1bcff;--wb-focus:#b1bcff;
   --wb-ok:#7fdcaa;--wb-ok-bg:#17392c;--wb-warn:#ffce6b;--wb-warn-bg:#40330f;--wb-bad:#ffa3b0;--wb-bad-bg:#4a1f2b;--wb-clear:#d93a56;--wb-clear-fg:#ffffff;
   --wb-start:#7ccdf5;--wb-identity:#aab6ff;--wb-shared:#dba6ff;--wb-pages:#ff9ccb;--wb-shadow:#00000066;
   color-scheme:dark;
@@ -33,6 +33,8 @@
    Where the browser cannot draw a bar with many colours, it gets the brand colour. */
 :root:has(> .uix-ui){--_roll:#0b62f0,#4527f4,#8a18ee,#c40f98,#e3125e;--_lane:#eef0f8}
 :root[data-ui="dark"]:has(> .uix-ui){--_roll:#10d8fc,#6f8bff,#a77bff,#ff6fc4,#ff8a5c;--_lane:#1d1930}
+/* Filtering makes a page shorter. Its bar keeps its lane, so nothing moves sideways (LY35). */
+@media screen{:root:has(> .uix-host):not([data-big]){overflow-y:scroll}}
 :root:has(> .uix-ui)::-webkit-scrollbar,.uix-ui ::-webkit-scrollbar{inline-size:12px;block-size:12px}
 :root:has(> .uix-ui)::-webkit-scrollbar-track,.uix-ui ::-webkit-scrollbar-track{background:var(--_lane)}
 :root:has(> .uix-ui)::-webkit-scrollbar-thumb,.uix-ui ::-webkit-scrollbar-thumb{min-block-size:48px;min-inline-size:48px;border:3px solid var(--_lane);border-radius:12px;background:linear-gradient(180deg,var(--_roll)) padding-box}
@@ -56,7 +58,8 @@
 .uix-ui [dir="auto"]{text-align:-webkit-match-parent;text-align:match-parent}
 
 /* Page head: title and one line, figures, and the way to one related board. The same block on every board. */
-.uix-head{margin:0 0 18px;color:#ffffff;filter:drop-shadow(0 5px 12px var(--wb-shadow))}
+/* It lies above the ground of the choices that are held in view below it: that ground ended its shadow at a straight line (SP5). */
+.uix-head{position:relative;z-index:10;margin:0 0 18px;color:#ffffff;filter:drop-shadow(0 5px 12px var(--wb-shadow))}
 .uix-head-s{position:relative;display:flex}
 /* The paper lies over the plain grounds of the panels and under every word. */
 .uix-creased{position:absolute;z-index:0;inset:0;inline-size:100%;block-size:100%;pointer-events:none}
@@ -169,8 +172,10 @@
 .uix-ui .uix-leaf h2 button::after{content:"";position:absolute;inset:0}
 .uix-ui .uix-leaf h2 button:focus-visible{outline:none}
 .uix-ui .uix-leaf h2 button:focus-visible::after{border-radius:10px;outline:2px solid var(--wb-focus);outline-offset:-4px}
-.uix-leaf-b{padding:20px 0 44px}
+/* What a section holds is nearer to its own title than to the next one, and the room below it is counted once (SP3). */
+.uix-leaf-b{padding:16px 0 24px}
 .uix-leaf-b > :first-child{margin-block-start:0}
+.uix-leaf-b > :last-child,.uix-leaf-b > div:last-child > :last-child{margin-block-end:0}
 /* Closed means out of sight, not out of the page. */
 .uix-leaf-b[hidden="until-found"]{display:block;block-size:0;padding:0;overflow:clip;content-visibility:hidden}
 
@@ -256,6 +261,9 @@ main h1:focus{outline:none}
 /* Filter chips: one or more, always in one line. The run moves behind its two edges, and an edge fades only when something is behind it.
    The run is a little higher than its buttons, so the check on a chosen one and the ring of the keyboard are not cut. */
 .uix-rail{position:relative;flex:0 1 auto;min-inline-size:0}
+.uix-chips[data-full]{inline-size:100%}
+.uix-chips[data-full] > .uix-rail + :is(p,.uix-way){margin-inline-start:auto}
+.uix-chips[data-full] > p[data-off] + .uix-way{margin-inline-start:auto}
 .uix-run{--_s:0px;--_e:0px;--_soft:0px;--_to:90deg;display:flex;gap:3px;margin:-7px;padding:7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-padding-inline:42px}
 .uix-run::-webkit-scrollbar{display:none}
 .uix-run:dir(rtl){--_to:270deg}
@@ -264,7 +272,7 @@ main h1:focus{outline:none}
 .uix-rail[style*="--_cut"] > .uix-run{--_soft:2px}
 .uix-run:is([data-before],[data-after]){-webkit-mask:linear-gradient(var(--_to),transparent var(--_s),#000000 calc(var(--_s)*1.7),#000000 calc(100% - var(--_e) - var(--_soft)),transparent calc(100% - var(--_e)));mask:linear-gradient(var(--_to),transparent var(--_s),#000000 calc(var(--_s)*1.7),#000000 calc(100% - var(--_e) - var(--_soft)),transparent calc(100% - var(--_e)))}
 .uix-run > button{flex:none;white-space:nowrap}
-.uix-ui.uix-ui .uix-chips [data-hand]:focus-visible{outline-color:transparent}
+.uix-ui.uix-ui button[data-hand]:focus-visible{outline-color:transparent}
 .uix-chips{--_on:var(--wb-bg);position:relative;display:flex;flex-wrap:nowrap;gap:0;align-items:center;box-sizing:border-box;inline-size:fit-content;max-inline-size:100%;margin:16px 0 20px;padding:8px 6px 5px;border:1px solid var(--wb-edge);border-radius:12px}
 /* The name of the row stands on its edge, as on the groups of the header. */
 .uix-chips > em{position:absolute;inset-block-start:-9px;inset-inline-start:11px;padding:0 5px;background:var(--_on);color:var(--wb-muted);font-size:12.5px;font-style:normal;line-height:16px;white-space:nowrap;pointer-events:none;user-select:none}
@@ -286,7 +294,7 @@ main h1:focus{outline:none}
 .uix-chips .uix-way{display:flex;flex:none;gap:2px;margin-inline-start:6px;padding:2px;border-radius:11px;background:var(--wb-soft)}
 .uix-ui .uix-chips .uix-way button{justify-content:center;inline-size:32px;min-inline-size:32px;min-block-size:30px;padding:0;border:0;border-radius:8px;background:none;box-shadow:none;color:var(--wb-muted)}
 .uix-ui .uix-chips .uix-way button:hover{color:var(--wb-link)}
-.uix-ui .uix-chips .uix-way button[aria-pressed="true"]{background:color-mix(in srgb,var(--wb-link) 18%,var(--wb-card));color:var(--wb-link)}
+.uix-ui .uix-chips .uix-way button[aria-pressed="true"]{background:var(--wb-pick);box-shadow:inset 0 0 0 1.5px var(--wb-link);color:var(--wb-link)}
 .uix-chips .uix-way button::before,.uix-chips .uix-way button::after{display:none}
 .uix-way .uix-ic{inline-size:18px;block-size:18px}
 .uix-chips .uix-ring{inline-size:16px;block-size:16px}
@@ -466,7 +474,7 @@ main h1:focus{outline:none}
   .uix-ui .uix-chips button,.uix-ui .uix-go,.uix-ui .uix-chips .uix-way button{min-block-size:44px;min-inline-size:44px}
 }
 @media print{
-  .uix-leaf-b[hidden="until-found"]{block-size:auto;padding:20px 0 44px;content-visibility:visible}
+  .uix-leaf-b[hidden="until-found"]{block-size:auto;padding:16px 0 24px;content-visibility:visible}
   [data-stack] :is(.uix-sec > header,.uix-table th){position:static}
   .uix-chips,.uix-all,.uix-up{display:none}
   .uix-card,.uix-table tr{break-inside:avoid}

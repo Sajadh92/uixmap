@@ -6,6 +6,9 @@
   var STATUSES = ['proposed', 'stale', 'wip', 'approved', 'info', 'todo', 'retired'], PARTS = ['start', 'identity', 'shared', 'pages'];
   var WORDS = {
     en: { lead: 'The map of the whole design. Every card opens one board.', demoNote: 'This is a demo project. Nothing here can be approved.', of: '{n} of {m}', approvedBoards: 'boards approved', applied: 'UIX-Map rules applied', own: 'project rules',
+      offer: 'Your rules can help others', offerLine_one: 'This project has one rule of its own. You can offer it to the library of UIX-Map, and it may help every project.', offerLine_other: 'This project has {n} rules of its own. You can offer any of them to the library of UIX-Map, and they may help every project.',
+      offerOpen: 'Choose rules', offerHow: 'Choose the rules to offer, and read each text: take out every name and detail that is only yours.', offerPublic: 'The issue on GitHub is public. Nothing is sent before you press Create there, with your own account.',
+      offerText: 'This text is sent', offerGo: 'Open the issue on GitHub', offerCopy: 'Copy the text', offerDone: 'Copied', offerLong: 'The text is long, so it was copied. Paste it into the form that opened.', offerHand: 'The text is too long for a link. Copy it first, then paste it into the form.',
       view: 'Show as', cards: 'Cards', compact: 'Compact', table: 'Table', number: 'Number', holds: 'What it holds', status: 'Status', date: 'Date and time',
       startT: 'What we understood and what you decided', identityT: 'Logo, colours and font', sharedT: 'Parts that repeat on every page', pagesT: 'Each page on its own board, by interface', approved: '{n} of {m} approved', see: 'See boards',
       count_one: '1 board', count_other: '{n} boards', none: 'No boards yet.', filled: 'approved', open: 'not approved yet', legend: 'What each status means',
@@ -17,6 +20,9 @@
       tokens: 'New values of the design', name: 'Name', theme: 'Theme', from: 'Before', to: 'Now', fresh: 'New names: {n}', gone: 'Removed names: {n}', dirty: 'Changed, not built yet', errors: 'Errors: {n}',
       'new': 'new', rebuilt: 'built again', unchanged: 'no change', removed: 'removed', w_own: 'the board itself', w_shared: 'a shared part', w_tokens: 'colours, fonts or sizes', w_engine: 'a new version of UIX-Map' },
     ar: { lead: 'خريطة التصميم كله. كل بطاقة تفتح لوحة واحدة.', demoNote: 'هذا مشروع تجريبي، ولا يمكن اعتماد شيء فيه.', of: '{n} من {m}', approvedBoards: 'لوحات معتمدة', applied: 'قواعد UIX-Map المطبقة', own: 'قواعد خاصة بالمشروع',
+      offer: 'قواعدك قد تفيد غيرك', offerLine_one: 'لهذا المشروع قاعدة واحدة خاصة به. تستطيع أن تقترحها على مكتبة UIX-Map، وقد تفيد كل المشاريع.', offerLine_two: 'لهذا المشروع قاعدتان خاصتان به. تستطيع أن تقترح أيا منهما على مكتبة UIX-Map، وقد تفيد كل المشاريع.', offerLine_few: 'لهذا المشروع {n} قواعد خاصة به. تستطيع أن تقترح أيا منها على مكتبة UIX-Map، وقد تفيد كل المشاريع.', offerLine_other: 'لهذا المشروع {n} قاعدة خاصة به. تستطيع أن تقترح أيا منها على مكتبة UIX-Map، وقد تفيد كل المشاريع.',
+      offerOpen: 'اختر القواعد', offerHow: 'اختر القواعد التي تقترحها، واقرأ نص كل منها: احذف كل اسم أو تفصيل يخصك وحدك.', offerPublic: 'الطلب على GitHub يراه الجميع. لا يُرسل شيء قبل أن تضغط Create هناك من حسابك.',
+      offerText: 'هذا النص هو ما يُرسل', offerGo: 'افتح الطلب على GitHub', offerCopy: 'انسخ النص', offerDone: 'نُسخ', offerLong: 'النص طويل فنُسخ. الصقه في النموذج الذي فُتح.', offerHand: 'النص أطول من أن يحمله رابط. انسخه أولا ثم الصقه في النموذج.',
       view: 'طريقة العرض', cards: 'بطاقات', compact: 'مختصرة', table: 'جدول', number: 'الرقم', holds: 'ماذا فيها', status: 'الحالة', date: 'التاريخ والوقت',
       startT: 'ما فهمناه وما قررته أنت', identityT: 'الشعار والألوان والخط', sharedT: 'أجزاء تتكرر في كل صفحة', pagesT: 'لكل صفحة لوحة، مرتبة حسب الواجهة', approved: 'اعتُمد {n} من {m}', see: 'شاهد اللوحات',
       count_one: 'لوحة واحدة', count_two: 'لوحتان', count_few: '{n} لوحات', count_other: '{n} لوحة', none: 'لا توجد لوحات بعد.', filled: 'معتمدة', open: 'لم تُعتمد بعد', legend: 'معنى كل حالة',
@@ -32,9 +38,10 @@
     var words = WORDS[host.data.project.barLang] || WORDS.en, text = words[key] === undefined ? key : words[key];
     return String(text).replace(/\{(\w)\}/g, function (all, name) { return vars[name]; });
   }
-  function count(n) {
+  function count(n, what) {
     var lang = host.data.project.barLang, words = WORDS[lang] || WORDS.en, form = new Intl.PluralRules(WORDS[lang] ? lang : 'en').select(n);
-    return w(words['count_' + form] ? 'count_' + form : 'count_other', { n: n });
+    what = (what || 'count') + '_';
+    return w(words[what + form] ? what + form : what + 'other', { n: n });
   }
   function done(list) { return list.filter(function (one) { return panel.status(one) === 'approved'; }).length; }
   /* One pill is one board: full when it is approved, empty when it is not. Never half. The full ones come first, so the bar fills from the start and has no holes (DT60). */
@@ -181,6 +188,55 @@
     return out;
   }
 
+  /* ---------------------------------------------------------------- the owner's own rules, offered to the library
+
+     Nothing leaves the page by itself: the owner picks, reads and changes the text, and GitHub gets it only when they send the form there. */
+  var FORM = 'https://github.com/Sajadh92/uixmap/issues/new?template=rule.yml', LONGEST = 6000;
+  /* The words of the text itself, in the language that the rules are read in. */
+  function say() {
+    return host.data.project.barLang === 'ar' ? { fresh: 'قاعدة جديدة', change: 'تعديل على ', rule: 'القاعدة', why: 'السبب', about: 'عن', when: 'فقط عندما', suits: 'تناسب أكثر' } :
+      { fresh: 'A new rule', change: 'A change to ', rule: 'Rule', why: 'Why', about: 'About', when: 'Only when', suits: 'Fits best' };
+  }
+  function facts(rule) {
+    return ['about', 'when', 'suits'].map(function (key) {
+      var all = rule[key] || {}, said = Object.keys(all).filter(function (one) { return all[one] && String(all[one]).length; }).map(function (one) { return one + ' = ' + [].concat(all[one]).join(', '); });
+      return said.length ? '- ' + say()[key] + ': ' + said.join('; ') : '';
+    }).filter(Boolean);
+  }
+  function proposal(rule, name) {
+    var nameless = function (text) { return name ? String(text || '').split(name).join('(product)') : String(text || ''); }, over = [].concat(rule.overrides || []).join(', ');
+    return ['### ' + (over ? say().change + over : say().fresh), '- ' + say().rule + ': ' + nameless(rule.text), '- ' + say().why + ': ' + nameless(rule.why)].concat(facts(rule)).join('\n');
+  }
+  function offer(rules) {
+    if (!rules.length) return '';
+    var body = el('div', { hidden: true }), open = el('button', { type: 'button', class: 'uix-go', 'aria-expanded': 'false' }, [w('offerOpen')]), said = el('p', { class: 'uix-quiet', role: 'status' });
+    var rows = rules.map(function (rule) {
+      var tick = el('input', { type: 'checkbox' }), text = el('textarea', { rows: '4', dir: 'auto', 'aria-label': w('offerText') + ': ' + rule.id, spellcheck: 'false' }), box = el('div', { hidden: true }, [el('small', { text: w('offerText') }), text]);
+      text.value = proposal(rule, host.data.project.name);
+      tick.addEventListener('change', function () { box.hidden = !tick.checked; if (tick.checked) text.style.blockSize = text.scrollHeight + 4 + 'px'; draw(); });
+      text.addEventListener('input', draw);
+      return { tick: tick, text: text, node: el('li', { class: 'uix-box' }, [el('label', {}, [tick, el('span', {}, [el('span', { dir: 'auto', text: rule.text }), ' ', el('span', { class: 'uix-code', dir: 'ltr', text: rule.id })])]), box]) };
+    });
+    var go = el('a', { class: 'uix-go', target: '_blank', rel: 'noopener' }, [w('offerGo')]), copy = el('button', { type: 'button', class: 'uix-go' }, [w('offerCopy')]);
+    var chosen = function () { return rows.filter(function (row) { return row.tick.checked; }).map(function (row) { return row.text.value.trim(); }).filter(Boolean); };
+    var whole = function () { return chosen().join('\n\n'); }, long = false;
+    function draw() {
+      var all = chosen(), href = FORM + '&title=' + encodeURIComponent(all.length === 1 ? 'Rule: one proposal from a project' : 'Rule: ' + all.length + ' proposals from a project'), full = href + '&rules=' + encodeURIComponent(whole());
+      long = full.length > LONGEST;
+      if (all.length) go.setAttribute('href', long ? href : full); else go.removeAttribute('href');
+      go.toggleAttribute('data-off', !all.length);
+      if (all.length) go.removeAttribute('aria-disabled'); else go.setAttribute('aria-disabled', 'true');
+      copy.disabled = !all.length;
+      said.textContent = '';
+    }
+    go.addEventListener('click', function () { if (long) host.copyText(whole(), function (done) { said.textContent = w(done ? 'offerLong' : 'offerHand'); }); });
+    copy.addEventListener('click', function () { host.copyText(whole(), function (done) { said.textContent = done ? w('offerDone') : ''; }); });
+    open.addEventListener('click', function () { body.hidden = !body.hidden; open.setAttribute('aria-expanded', String(!body.hidden)); });
+    body.append(el('p', { text: w('offerHow') }), el('ul', {}, rows.map(function (row) { return row.node; })), el('p', { class: 'uix-quiet', text: w('offerPublic') }), el('div', { class: 'uix-gos' }, [go, copy]), said);
+    draw();
+    return el('section', { class: 'uix-sec uix-offer', id: 'offer' }, [el('header', {}, [el('div', {}, [el('h2', { text: w('offer') }), el('p', { text: count(rules.length, 'offerLine') })]), open]), body]);
+  }
+
   function show(given) {
     host = given;
     shape = host.tool.view;
@@ -200,6 +256,7 @@
       el('section', { class: 'uix-sec uix-help' }, [el('div', {}, [el('h2', { text: w('legend') }), el('dl', {}, STATUSES.map(function (id) {
         return el('div', {}, [el('dt', {}, [el('span', { class: 'uix-st', 'data-st': id, text: host.bar('status.' + id) })]), el('dd', { text: w(id === 'approved' ? 'approvedL' : id) })]);
       }))]), el('div', {}, [el('h2', { text: w('how') }), el('ol', {}, (WORDS[data.project.barLang] || WORDS.en).steps.map(function (text) { return el('li', { text: text }); }))])]),
+      data.project.demo ? '' : offer(((data.nav || {}).totals || {}).own || []),
       host.review ? el('section', { class: 'uix-sec' }, report(boards)) : '');
   }
 

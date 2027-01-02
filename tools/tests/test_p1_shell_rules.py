@@ -109,7 +109,33 @@ class ShellObeysTheRules(unittest.TestCase):
     def test_cl27_each_status_has_a_form_and_a_key(self):
         for status in ("todo", "wip", "stale", "proposed", "approved", "retired", "info"):
             self.assertRegex(LOOK, r'\[data-st="%s"\]:is\(\.uix-ring,\.uix-pin\)' % status)
-        self.assertIn("'uix-key'", SCRIPTS["panel.js"])
+        self.assertNotIn("uix-key", SCRIPTS["panel.js"], "the filter above the list names every mark already")
+
+    def test_sp3_ly28_what_opens_and_what_filters(self):
+        found = re.search(r"\.uix-leaf-b\{padding:(\d+)px 0 (\d+)px\}", LOOK)
+        above, below = int(found.group(1)), int(found.group(2))
+        self.assertTrue(above < below < 2 * above, "what a section holds is nearer to its own title, and the next one is not far")
+        self.assertIn(".uix-leaf-b > :last-child,.uix-leaf-b > div:last-child > :last-child{margin-block-end:0}", LOOK, "two spaces that meet count once")
+        self.assertRegex(LOOK, r":root:has\(> \.uix-host\):not\(\[data-big\]\)\{overflow-y:scroll\}")
+        self.assertIn(".uix-chips[data-full]{inline-size:100%}", LOOK)
+
+    def test_sp5_lk8_shadows_and_one_look_for_chosen(self):
+        for part in ("function shade(", "function picked("):
+            self.assertIn(part, SCRIPTS["selfcheck.js"])
+        self.assertRegex(LOOK, r"\.uix-head\{position:relative;z-index:10;", "the ground of a held row must not end the shadow of the map")
+        with open(os.path.join(SHELL, "shell.css"), encoding="utf-8") as fh:
+            rules = re.findall(r'[^{}]*\[aria-pressed="true"\]\{[^}]*\}', fh.read())
+        self.assertGreater(len(rules), 3)
+        for rule in rules:
+            self.assertNotIn("background:var(--wb-on)", rule, "a solid fill is a button that does something")
+
+    def test_the_rules_of_a_project_are_offered_by_the_owner_alone(self):
+        text = SCRIPTS["map.js"]
+        self.assertIn("issues/new?template=rule.yml", text)
+        self.assertIn("split(name).join('(product)')", text)
+        self.assertNotRegex(text, r"fetch\(|XMLHttpRequest|sendBeacon|\.submit\(", "nothing is sent by the page")
+        with open(os.path.join(SHELL, "..", "..", "..", "scripts", "build.py"), encoding="utf-8") as fh:
+            self.assertIn('("id", "text", "why", "about", "when", "suits", "overrides")', fh.read(), "never where a rule stands in the project")
 
     def test_cl10_what_clears_turns_red_for_mouse_finger_and_keyboard(self):
         found = re.search(r":is\(\[data-clear\],\[data-restore\]\)(?::not\(:disabled\))?:is\(([^)]*)\)\{([^}]*)\}", LOOK)

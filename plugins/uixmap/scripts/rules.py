@@ -1973,7 +1973,7 @@ def cmd_totals(args):
         row["undecided_x"] = len(row["undecided_x"])
         row["project"] = len(found["project"]) if found else 0
         boards.append(dict(row, problem=problem) if problem else row)
-    own = [dict({k: r.get(k) for k in ("id", "name", "text", "why", "status", "scope", "where", "first_board")},
+    own = [dict({k: r.get(k) for k in ("id", "name", "text", "why", "status", "scope", "where", "first_board", "about", "when", "suits", "overrides")},
                 source=objects(r.get("source")).get("type")) for r in project.rule_map().values() if r.get("status") != "retired"]
     used = {r for r in sets["applied"] if r in library.rules}
     texts = []

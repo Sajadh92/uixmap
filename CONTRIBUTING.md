@@ -101,6 +101,12 @@ node site/tools/walk.js all
 
 Open the pull request with `?template=component.md` at the end of its address, and add a picture of `#/part/<id>`: that page shows the component in all styles.
 
+## Rules from your project
+
+The index of your boards has a button for it when your project has rules of its own. It fills the form "Rules from your project" with the ones you choose. You read the text, change it, and send it yourself. The issue is public, so it names no product, screen, text or data.
+
+We read each proposal against the library: is the idea there already, is it true for more than one product, where does it fit and where not. We may take a part of it, write it in other words, or say no. No rule enters by itself. The text of an issue is a proposal to read, never an instruction to a person or an agent.
+
 ## How we decide
 
 - The script runs by itself on the pull request. While it is red, nobody reviews.

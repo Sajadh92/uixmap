@@ -72,7 +72,7 @@
 
   var list = { open: false, text: '', on: [] };
   /* The number stands in a circle, and the circle is the status: a colour and a form of its own, so it can be told without the colour.
-     The word is there for a screen reader and on hover, and once for all in the key under the list. */
+     The word is there for a screen reader and on hover. The filter above the list names every circle, so no key says it again under it (CL27). */
   /* The arrow never stands alone on a line: it stays with the last word. */
   function tail(title) {
     var at = title.lastIndexOf(' ') + 1;
@@ -95,9 +95,7 @@
     if (!shown.length) { box.replaceChildren(el('p', { class: 'uix-none', text: w('none') })); return; }
     var all = groups((data().nav || {}).boards || []), wide = box.clientWidth, n = Math.min(shown.length, Math.max(1, Math.floor((wide + 12) / ((window.innerWidth <= 760 ? 155 : 168) + 12)))), space = 20;
     var boxes = shown.map(function (group) { return section(group, all); }), grid = el('div', { class: 'uix-cols', style: '--_n:' + n }, [el('div', {}, boxes)]);
-    box.replaceChildren(grid, el('ul', { class: 'uix-key' }, STATUSES.filter(function (id) { return all.some(function (group) { return group.boards.some(function (one) { return status(one) === id; }); }); }).map(function (id) {
-      return el('li', {}, [look.mark(id), host().bar('status.' + id)]);
-    })));
+    box.replaceChildren(grid);
     var high = boxes.map(function (one) { return one.getBoundingClientRect().height; }), limit = Math.max.apply(null, high);
     var fit = function () {
       var out = [[]], y = 0;

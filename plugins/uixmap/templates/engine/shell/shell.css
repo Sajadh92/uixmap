@@ -45,7 +45,7 @@
 .uix-about > div > p:first-child{color:var(--wb-fg);font-size:17px}
 .uix-about p{max-inline-size:90ch;margin:0;color:var(--wb-muted);line-height:1.55;overflow-wrap:anywhere}
 .uix-nav > :only-child{border-radius:9px!important}
-.uix-host :is(.uix-home,.uix-more):hover,.uix-host .uix-more[aria-expanded="true"]{background:var(--wb-on);color:var(--wb-on-fg)}
+.uix-host :is(.uix-home,.uix-more):hover,.uix-host .uix-more[aria-expanded="true"]{background:var(--wb-pick);color:var(--wb-link)}
 .uix-logo{display:grid;place-items:center;block-size:26px;max-inline-size:90px;color:var(--wb-fg)}
 .uix-logo :is(svg,img){display:block;block-size:26px;inline-size:auto;max-inline-size:90px}
 :root[data-ui="dark"] .uix-logo[data-on="light"],:root:not([data-ui="dark"]) .uix-logo[data-on="dark"]{display:none}
@@ -53,7 +53,7 @@
 .uix-own{display:flex;flex-wrap:wrap;gap:12px 8px}
 .uix-own:not(:has(.grp:not([hidden]))){display:none}
 .uix-host .uix-gear{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-block-size:38px;padding:0 12px;border:1.5px solid var(--wb-link);border-radius:9px;color:var(--wb-link);font-size:14px;font-weight:600;white-space:nowrap}
-.uix-host .uix-gear:hover,.uix-host .uix-gear[aria-expanded="true"]{border-color:var(--wb-on);background:var(--wb-on);color:var(--wb-on-fg)}
+.uix-host .uix-gear:hover,.uix-host .uix-gear[aria-expanded="true"]{border-color:var(--wb-link);background:var(--wb-pick);color:var(--wb-link)}
 .uix-ctl,.uix-review{display:flex;flex-wrap:wrap;gap:12px 8px;padding:5px 16px 10px}
 .grp{position:relative;flex:0 1 auto;min-inline-size:0;padding:6px 3px 3px;border:1px solid var(--wb-edge);border-radius:10px}
 /* The room below a line belongs to its groups, so a break adds none. */
@@ -79,6 +79,11 @@
   .wb:has(.uix-lead) .uix-ctl{grid-area:2/2;align-content:start;padding:0 16px;padding-inline-start:0}
   .wb:has(.uix-lead):not(:has(.uix-own,.uix-about)) .uix-ctl{grid-area:1/2/3/3;align-self:start;padding-block-start:13px}
 }
+/* A page with nothing beside the boxes needs one line for them: the settings stand after the name, and no empty strip is left beside two lines. */
+@media (min-width:801px){
+  .wb:has(.uix-lead):not(:has(.grp:not([hidden]),.uix-about)) .uix-lead{display:flex;grid-area:1/1/2/3;justify-self:start;max-inline-size:none!important;margin-block-end:12px}
+  .wb:has(.uix-lead):not(:has(.grp:not([hidden]),.uix-about)) .uix-nav{min-inline-size:200px}
+}
 @media (min-width:801px) and (max-width:1000px){
   .wb:has(.grp:not([hidden]),.uix-about) .uix-lead{max-inline-size:236px;margin-inline-end:12px}
 }
@@ -102,7 +107,8 @@
 .uix-host .seg button[data-w]::after{content:attr(data-w);block-size:0;overflow:hidden;visibility:hidden;font-weight:600}
 .uix-host .seg button:hover{background:var(--wb-soft)}
 .uix-host .seg button:active{background:var(--wb-line)}
-.uix-host .seg button[aria-pressed="true"]{background:var(--wb-on);color:var(--wb-on-fg);font-weight:600}
+/* Chosen has one look on the whole board (LK8): a light tint, an edge and the ink of the page. A solid fill is a button that does something. */
+.uix-host .seg button[aria-pressed="true"]{background:var(--wb-pick);color:var(--wb-fg);box-shadow:inset 0 0 0 1.5px var(--wb-link);font-weight:600}
 .uix-rule{max-inline-size:120ch;margin:0;padding:0 16px 10px;font-size:14.5px}
 .uix-review{align-items:center;border-block-start:1px dashed var(--wb-edge);padding-block-start:14px}
 
@@ -143,11 +149,8 @@
 div.uix-row > b{color:var(--wb-muted);font-weight:450}
 .uix-host a.uix-row:hover{background:var(--wb-soft)}
 .uix-host a.uix-row:hover > b{color:var(--wb-link);text-decoration:underline;text-underline-offset:3px}
-.uix-row[aria-current]{background:var(--wb-soft);box-shadow:inset 0 0 0 1.5px var(--_t)}
+.uix-row[aria-current]{background:color-mix(in srgb,var(--_t) 13%,var(--wb-card));box-shadow:inset 0 0 0 1.5px var(--_t)}
 /* The key to the circles stays in sight under the list. */
-.uix-key{position:sticky;inset-block-end:-14px;z-index:1;display:flex;flex-wrap:wrap;gap:6px 22px;margin:14px -14px -14px;padding:11px 18px;border-block-start:1px solid var(--wb-line);background:var(--wb-card);font-size:14px;list-style:none}
-.uix-key li{display:inline-flex;gap:8px;align-items:center}
-.uix-key .uix-ring{inline-size:18px;block-size:18px}
 
 /* Settings of the reader */
 .uix-set{position:fixed;z-index:60;inset-block:0;right:0;display:flex;flex-direction:column;inline-size:min(400px,100vw);overflow-y:auto;overscroll-behavior:contain;visibility:hidden;border-inline:1px solid var(--wb-line);background:var(--wb-bg);box-shadow:0 0 50px var(--wb-shadow);transform:translateX(105%);transition:transform 220ms ease,visibility 220ms}
@@ -167,7 +170,7 @@ div.uix-row > b{color:var(--wb-muted);font-weight:450}
 .uix-pair > div{display:flex;gap:3px;padding:3px;border-radius:12px;background:var(--wb-soft)}
 .uix-host .uix-pair button{display:inline-flex;flex:1 1 0;align-items:center;justify-content:center;gap:7px;min-block-size:38px;padding:0 8px;border-radius:9px;font-size:15px}
 .uix-host .uix-pair button:hover{background:var(--wb-line)}
-.uix-host .uix-pair button[aria-pressed="true"]{background:var(--wb-on);color:var(--wb-on-fg);font-weight:600}
+.uix-host .uix-pair button[aria-pressed="true"]{background:var(--wb-pick);color:var(--wb-fg);box-shadow:inset 0 0 0 1.5px var(--wb-link);font-weight:600}
 .uix-order{position:relative;display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none}
 .uix-order li{position:relative;z-index:1;display:grid;grid-template-columns:22px 18px minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding:8px 12px 12px;border:1px solid var(--wb-line);border-radius:12px;background:var(--wb-card);user-select:none;-webkit-user-select:none;touch-action:pan-y;transition:transform 160ms,box-shadow 160ms}
 .uix-host .uix-order li{cursor:grab}
@@ -224,7 +227,7 @@ div.uix-row > b{color:var(--wb-muted);font-weight:450}
 .uix-pick .uix-ic{position:absolute;inset-inline-end:11px;inline-size:16px;color:var(--wb-muted);pointer-events:none}
 .uix-host .uix-turn{display:grid;place-items:center;inline-size:34px;block-size:34px;border:1px solid var(--wb-edge);border-radius:9px;background:var(--wb-card);color:var(--wb-fg)}
 .uix-host .uix-turn:hover{border-color:var(--wb-link);color:var(--wb-link)}
-.uix-host .uix-turn[aria-pressed="true"]{border-color:var(--wb-on);background:var(--wb-on);color:var(--wb-on-fg)}
+.uix-host .uix-turn[aria-pressed="true"]{border-color:var(--wb-link);background:var(--wb-pick);color:var(--wb-fg);box-shadow:inset 0 0 0 1.5px var(--wb-link)}
 .uix-devbar{display:flex;flex:none;align-items:stretch;box-sizing:border-box;inline-size:min(288px,100vw - 24px);block-size:50px;border:1px solid var(--wb-edge);border-radius:13px;background:var(--wb-card);color:var(--wb-fg)}
 .uix-host .uix-devbar .uix-turn{flex:none;inline-size:40px;min-inline-size:40px;block-size:auto;border:0;border-radius:0;background:none}
 @media (max-width:700px){.uix-host .uix-devbar .uix-turn{inline-size:44px;min-inline-size:44px}}
@@ -233,7 +236,7 @@ div.uix-row > b{color:var(--wb-muted);font-weight:450}
 .uix-host .uix-devbar > :first-child{border-start-start-radius:12px;border-end-start-radius:12px}
 .uix-host .uix-devbar > :last-child{border-start-end-radius:12px;border-end-end-radius:12px}
 .uix-host .uix-devbar .uix-turn:hover,.uix-devbar .uix-pick:hover{background:var(--wb-soft)}
-.uix-host .uix-devbar .uix-turn[aria-pressed="true"]{background:var(--wb-on)}
+.uix-host .uix-devbar .uix-turn[aria-pressed="true"]{background:var(--wb-pick)}
 .uix-devbar .uix-pick{display:grid;flex:1 1 0;align-content:center;justify-items:center;gap:1px;min-inline-size:0;line-height:1.25}
 .uix-devbar b{display:flex;gap:5px;align-items:center;font-size:14px;font-weight:600;white-space:nowrap}
 .uix-devbar b .uix-ic{position:static;inline-size:13px;block-size:13px}
@@ -346,10 +349,20 @@ div.uix-row > b{color:var(--wb-muted);font-weight:450}
 .uix-sides .uix-pills i{block-size:7px}
 .uix-host :is(.uix-jump,.uix-sides a):focus-visible{outline-color:#ffffff}
 .uix-host .spec > .uix-find{margin-block-end:26px}
+/* The owner's own rules, offered to the library */
+.uix-offer > header{align-items:center}
+.uix-offer ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(460px,100%),1fr));gap:10px;align-items:start;margin:10px 0 12px;padding:0;list-style:none}
+.uix-offer label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.uix-offer .uix-code{white-space:nowrap}
+.uix-offer input{flex:none;inline-size:18px;block-size:18px;margin:4px 0 0}
+.uix-offer li small{display:block;margin-block-end:4px;color:var(--wb-muted);font-size:13px}
+.uix-offer textarea{display:block;box-sizing:border-box;inline-size:100%;min-block-size:96px;padding:10px 12px;border:1px solid var(--wb-edge);border-radius:10px;background:var(--wb-bg);color:var(--wb-fg);font:inherit;font-size:14px;line-height:1.6;resize:vertical}
+.uix-host .uix-offer .uix-go{text-decoration:none}
+.uix-host .uix-offer .uix-go:is([data-off],:disabled){border-color:var(--wb-line);color:var(--wb-muted);cursor:not-allowed;background:none}
 /* The search, the statuses and the way to show stay under the header while the boards pass, as the row of sections does on a board (BD58). On a low or a narrow window only the statuses do. */
 .uix-host .spec > .uix-find{z-index:9;background:var(--wb-bg);box-shadow:0 0 0 100vmax var(--wb-bg);clip-path:inset(-14px -100vw -9px)}
 @media (min-width:1000px) and (min-height:640px){.uix-host .spec > .uix-find{position:sticky;inset-block-start:calc(var(--_bar,0px) + 14px)}}
-@media (max-width:999px),(max-height:639px){.uix-host .spec > .uix-find{display:contents}.uix-host .spec > .uix-find > *{margin-block-end:12px}.uix-host .spec > .uix-find > .uix-chips{position:sticky;z-index:9;inset-block-start:calc(var(--_bar,0px) + 14px);background:var(--wb-bg);box-shadow:0 0 0 100vmax var(--wb-bg);clip-path:inset(-11px -100vw -3px)}}
+@media (max-width:999px),(max-height:639px){.uix-host .spec > .uix-find{display:contents}.uix-host .spec > .uix-find > *{margin-block-end:12px}.uix-find > .uix-shape{inline-size:fit-content}.uix-host .spec > .uix-find > .uix-chips{position:sticky;z-index:9;inset-block-start:calc(var(--_bar,0px) + 14px);background:var(--wb-bg);box-shadow:0 0 0 100vmax var(--wb-bg);clip-path:inset(-11px -100vw -3px)}}
 .uix-base-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:26px 28px;margin-block-end:30px}
 #uix-groups > .uix-group{margin-block-end:30px}
 .uix-group,.uix-pages{min-inline-size:0;scroll-margin-block-start:calc(var(--_bar,0px) + var(--_find,54px) + 34px)}
@@ -435,7 +448,7 @@ div.uix-short b{color:var(--wb-muted);font-weight:450}
 .uix-dab{display:inline-block;inline-size:14px;block-size:14px;margin-inline-end:6px;border:1px solid var(--wb-edge);border-radius:4px;vertical-align:-2px}
 .uix-gone{margin-inline-start:8px;color:var(--wb-bad);font-size:13.5px}
 .uix-host[data-print] .uix-sec[hidden]{display:block}
-.uix-host[data-print] .uix-leaf-b[hidden]{block-size:auto;padding:20px 0 44px;content-visibility:visible}
+.uix-host[data-print] .uix-leaf-b[hidden]{block-size:auto;padding:16px 0 24px;content-visibility:visible}
 @media (max-width:640px){
   .uix-map{--_z:12px}
   .uix-map[data-cols="1"] > .uix-part{margin:0;padding:24px 28px 26px;background:linear-gradient(var(--_a),var(--_b))}
@@ -488,7 +501,6 @@ div.uix-short b{color:var(--wb-muted);font-weight:450}
   .uix-shape{justify-self:start}
   .uix-top,.uix-ctl,.uix-review{padding-inline:12px}
   .uix-host .uix-menu{inset-inline:8px;padding:10px}
-  .uix-menu .uix-key{inset-block-end:-10px;margin:14px -10px -10px}
   .uix-spot > div{min-block-size:48px}
 }
 @media (pointer:coarse){
@@ -521,7 +533,7 @@ html[data-big] .uix-spot{z-index:41}
 .uix-big .uix-pick select{min-block-size:28px;border:0;font-size:14px}
 .uix-host .uix-big .uix-turn{inline-size:32px;block-size:28px;border:0;border-radius:7px;background:none}
 .uix-host .uix-big .uix-turn:hover{background:var(--wb-soft)}
-.uix-host .uix-big .uix-turn[aria-pressed="true"]{background:var(--wb-on)}
+.uix-host .uix-big .uix-turn[aria-pressed="true"]{background:var(--wb-pick)}
 .uix-host .uix-side{display:inline-flex;gap:7px;align-items:center;justify-content:center;min-block-size:38px;padding:0 12px;border:1px solid var(--wb-edge);border-radius:10px;font-size:14px;font-weight:600;white-space:nowrap}
 .uix-host .uix-side:hover,.uix-host .uix-side[aria-expanded="true"]{border-color:var(--wb-link);color:var(--wb-link)}
 .uix-side small{color:var(--wb-muted);font-size:12.5px;font-weight:400}
@@ -535,7 +547,7 @@ html[data-big] .uix-spot{z-index:41}
 .uix-ways h3{margin:16px 0 4px;padding-inline:10px;color:var(--wb-muted);font-size:14px;font-weight:600}
 .uix-host .uix-ways h3 ~ button{display:flex;gap:10px;align-items:baseline;inline-size:100%;min-block-size:38px;padding:8px 10px;border-radius:9px;font-size:15px;line-height:1.4;text-align:start}
 .uix-host .uix-ways button:hover{background:var(--wb-soft)}
-.uix-host .uix-ways button[aria-expanded="true"]{background:var(--wb-on);color:var(--wb-on-fg)}
+.uix-host .uix-ways button[aria-expanded="true"]{background:var(--wb-pick);color:var(--wb-fg);box-shadow:inset 0 0 0 1.5px var(--wb-link)}
 .uix-ways button > i{flex:none;min-inline-size:22px;color:var(--wb-muted);font-size:13px;font-style:normal;font-variant-numeric:tabular-nums}
 .uix-ways button[aria-expanded="true"] > i{color:inherit}
 .uix-ways button > span{overflow-wrap:anywhere}

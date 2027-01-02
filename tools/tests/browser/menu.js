@@ -39,7 +39,7 @@ const is = (name, ok, more) => { done += 1; if (!ok) { bad += 1; console.log('FA
       }
       await view.evaluate(y => scrollTo(0, y), was);
       await view.evaluate(() => { const box = document.getElementById('uix-menu'); box.scrollTop = 99999; });
-      is(at + ' the last line of the menu can be reached', await view.evaluate(() => { const box = document.getElementById('uix-menu'), last = box.querySelector('.uix-key').getBoundingClientRect(); return last.bottom <= box.getBoundingClientRect().bottom + 1; }));
+      is(at + ' the last line of the menu can be reached', await view.evaluate(() => { const box = document.getElementById('uix-menu'), last = Array.from(box.querySelectorAll('section')).pop().getBoundingClientRect(); return last.bottom <= box.getBoundingClientRect().bottom + 1; }));
       if (now.stick) { await view.locator('#uix-gear').click(); is(at + ' the settings can be pressed while the menu is open', await view.evaluate(() => document.getElementById('uix-menu').hidden && document.getElementById('uix-set').hasAttribute('data-on'))); }
       else { await page.keyboard.press('Escape'); await view.locator('#uix-gear').click(); }
       await page.waitForTimeout(60);

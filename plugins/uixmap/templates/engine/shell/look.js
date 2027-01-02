@@ -401,8 +401,10 @@
   /* After a press with a pointer the ring of the keyboard stays away, also when a key is pressed later for something else: beside a chosen one it reads as a second choice (BD53).
      The first key that moves or presses brings it back. */
   document.addEventListener('click', function (event) {
-    var one = event.detail && event.target.closest && event.target.closest('.uix-chips button');
-    if (one) one.setAttribute('data-hand', '');
+    var choice = '.uix-chips button,.seg button,.uix-pair button,.uix-turn', one = event.detail && event.target.closest && event.target.closest(choice);
+    if (!one) return;
+    one.setAttribute('data-hand', '');
+    setTimeout(function () { var now = document.activeElement; if (now && now.matches(choice)) now.setAttribute('data-hand', ''); }, 60);   /* the row may be drawn again */
   }, true);
   ['keydown', 'focusout'].forEach(function (name) {
     document.addEventListener(name, function (event) {
@@ -424,8 +426,8 @@
 
   /* A row of choices is always one line (BD53). What does not fit goes behind a fading edge, where a circle counts it: "+3", and "+9" is the most.
      The circle, a finger, a wheel that moves sideways or a pull with the mouse brings the rest. The count and the clear button stand outside it, and only while something is chosen.
-     ROOM: what an edge with a circle covers. CIRCLE: from the last whole choice to the end of the circle. */
-  var ROOM = 40, CIRCLE = 48, pull = null;
+     COUNT: what the count and its X will need. ROOM: what an edge with a circle covers. CIRCLE: from the last whole choice to the end of the circle. */
+  var ROOM = 40, CIRCLE = 48, COUNT = 100, pull = null;
   function fit(run) {
     var rail = run.parentElement, row = rail.parentElement, most = run.scrollWidth - run.clientWidth, at = Math.abs(run.scrollLeft), view = run.getBoundingClientRect(), rtl = getComputedStyle(run).direction === 'rtl';
     var all = Array.prototype.filter.call(run.children, function (one) { return one.getBoundingClientRect().width; }), end = row.querySelector(':scope > p:not([data-off])'), inside = Boolean(row.closest('header > .uix-own-rows,.uix-here')), base = Number(row.dataset.base) || 0, given = (Number(row.dataset.give) || 0) - (inside && end ? base : 0);
@@ -465,7 +467,21 @@
     if (!inside || !end) base = inside ? give : 0;
     /* In a title's line the room is given back with margins, before all rows of that line and behind this one: the others may not grow into it. */
     var gift = inside && end ? base + give : give, before = inside && base ? base + 'px' : '', behind = inside && end && give ? give + 'px' : '', lead = inside ? row.parentElement.firstElementChild : row;
-    var size = rest ? 'min(100%, ' + (rest - give) + 'px)' : give && !inside ? 'calc(100% - ' + give + 'px)' : '';
+    var size = rest ? 'min(100%, ' + (rest - give) + 'px)' : '', spare = give && !inside ? give + 'px' : '';
+    /* A row that cannot show all its choices is as wide as the page, chosen or not (BD53): its frame has the two edges of everything below it. What is left
+       over stands between its choices and the controls at its end. A row that shows them all, with the count beside them, keeps the width of its words. */
+    if (!inside && at < 2) {
+      var full = row.hasAttribute('data-full'), need = all.reduce(function (sum, one) { return sum + one.getBoundingClientRect().width + 3; }, 0) + (way ? way.getBoundingClientRect().width + 20 : 0) + (end ? end.getBoundingClientRect().width : way ? COUNT : 0);
+      /* Beside a search field on one line the row keeps the room of its count from the start, so that a choice moves nothing beside it. */
+      var line = row.getBoundingClientRect(), others = Array.prototype.filter.call(row.parentElement.children, function (one) { var box = one.getBoundingClientRect(); return one !== row && box.width && box.top < line.bottom && box.bottom > line.top; });
+      var free = others.length > 1 ? row.parentElement.clientWidth - 240 - others.length * 14 - Math.min.apply(null, others.map(function (one) { return one.getBoundingClientRect().width; })) : 0;
+      var least = free ? Math.round(Math.min(free, need + parseFloat(look.paddingInlineStart) + parseFloat(look.paddingInlineEnd) + 2)) + 'px' : '';
+      if (row.style.minInlineSize !== least) row.style.minInlineSize = least;
+      row.setAttribute('data-full', '');
+      if (need <= row.clientWidth && !free) row.removeAttribute('data-full');
+      if (full !== row.hasAttribute('data-full')) requestAnimationFrame(function () { if (run.isConnected) fit(run); });
+    }
+    if (rail.style.marginInlineEnd !== spare) rail.style.marginInlineEnd = spare;
     if (String(gift || '') !== (row.dataset.give || '')) { if (gift) row.dataset.give = gift; else delete row.dataset.give; }
     if (String(base || '') !== (row.dataset.base || '')) { if (base) row.dataset.base = base; else delete row.dataset.base; }
     if (row.style.marginInlineEnd !== behind) row.style.marginInlineEnd = behind;

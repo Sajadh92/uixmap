@@ -2185,7 +2185,9 @@ def _run(project, only, every, dirty_only, discard_edits):
     for name, entry in entries.items():
         entry["no"] = shown.get(name)
     if found and "library" in found:
-        totals = {"library": found["library"], "applied": found["used"], "project": found["project"]}
+        # what the owner may offer to the library: the rule, its reason and what it is about, never where it stands in this project
+        own = [{k: r[k] for k in ("id", "text", "why", "about", "when", "suits", "overrides") if r.get(k)} for r in found["project_rules"]]
+        totals = {"library": found["library"], "applied": found["used"], "project": found["project"], "own": own}
 
     def make_report():
         for row in rows:
