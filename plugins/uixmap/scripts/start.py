@@ -322,7 +322,8 @@ class Start:
         own, waivers, notes = _list(given.get("project_rules")), _list(_json(self.project, "rules", "waivers.json").get("waivers")), _list(_json(self.project, "rules", "notes.json").get("notes"))
         live = [one for one in waivers if one.get("status") != "closed"]
         used = bool(given.get("used") or own or live or notes)
-        row = self.row("rules", state="info" if used else "todo")
+        times = [_when(p) for p in glob.glob(os.path.join(glob.escape(self.project.path("rules")), "*.json"))]
+        row = self.row("rules", state="info" if used else "todo", at=max(filter(None, times), default=None) if used else None)
         if not used:
             return row, None
         cards = [{"id": one["id"], "code": one["id"], "title": one.get("name") or "", "tag": "proposed" if one.get("status") == "proposed" else None,

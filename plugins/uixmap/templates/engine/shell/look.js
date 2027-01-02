@@ -42,18 +42,13 @@
     return el('span', { class: 'uix-pin', 'data-st': st, 'data-small': what === undefined, 'aria-hidden': what === undefined ? 'true' : null }, [pin, what === undefined ? null : what.nodeType ? what : el('span', { text: what })]);
   }
   function icon(name) { var svg = drawing('uix-ic', '0 0 24 24', ICONS[name]); svg.setAttribute('data-ic', name); return svg; }
-  /* One long wave on one sheet that folds with the map. There is a fold every 300: the sheet is near the reader at 0, 600 and 1200, and far at 300, 900 and 1500.
-     A line slants with its side of the fold and shrinks with distance, so it runs on through every fold and bends there. With no start the sheet lies flat. */
-  function wave(from, wide) {
-    var start = from || 0, width = wide || 900, path = '';
+  /* Three long lines on a flat sheet, for the head of a page. The map draws its own roads (sheet). */
+  function wave() {
+    var path = '';
     [[27, 13], [66, 12], [105, 13]].forEach(function (line) {
-      for (var x = start - 20; x <= start + width + 20; x += 10) {
-        var y = line[0] + line[1] * Math.cos((x - 95) * Math.PI / 187), far = 1 - Math.abs(((x / 300) % 2 + 2) % 2 - 1);
-        if (from !== undefined) y = 65 + (y - 65) * (1 - 0.15 * far) + 42 * (far - 0.5);
-        path += (x === start - 20 ? 'M' : 'L') + x + ' ' + y.toFixed(1);
-      }
+      for (var x = -20; x <= 920; x += 10) path += (x === -20 ? 'M' : 'L') + x + ' ' + (line[0] + line[1] * Math.cos((x - 95) * Math.PI / 187)).toFixed(1);
     });
-    var svg = drawing('uix-wave', start + ' 0 ' + width + ' 130', path);
+    var svg = drawing('uix-wave', '0 0 900 130', path);
     svg.setAttribute('preserveAspectRatio', 'none');
     return svg;
   }
@@ -98,9 +93,10 @@
   function nice(text, lang) {
     var at = text && new Date(String(text).length === 10 ? text + 'T00:00' : text);
     if (!at || isNaN(at)) return text || '';
-    var given = { day: 'numeric', month: 'numeric' };
+    /* The month is a word: 02/01 is two different days to two readers. */
+    var given = { day: 'numeric', month: 'short' };
     if (at.getFullYear() !== new Date().getFullYear()) given.year = 'numeric';
-    var day = new Intl.DateTimeFormat('en-GB', given).format(at);
+    var day = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-IQ-u-nu-latn' : 'en-GB', given).format(at);
     if (String(text).length === 10) return day;
     return day + ' ' + new Intl.DateTimeFormat(lang === 'ar' ? 'ar-u-nu-latn' : 'en-US', { hour: 'numeric', minute: '2-digit' }).format(at);
   }
@@ -151,6 +147,91 @@
       if (one.hasAttribute('data-wide')) one.dataset.fold = way.join(' ');
       else { one.dataset.fold = way[0]; near = !near; }
     });
+  }
+
+  /* The map is one sheet of paper, and it is folded anew for the room it has (BD51, LY48). parts: the sides in reading order. One of them may be
+     wide (data-wide: how many places it holds). Four drawings: one row; the small sides in a row and the wide one below; two and two; and a strip that
+     folds downwards on a phone. A fold from top to bottom goes through every row, two rows meet in one line, and nothing that is read stands on a fold. */
+  var SIDE = 188, PAIR = 350;
+  function plan(parts, room) {
+    var wide = parts.filter(function (one) { return one.hasAttribute('data-wide'); })[0], small = parts.filter(function (one) { return one !== wide; }), all = small.length + (wide ? 2 : 0);
+    var row = function (list) { return list.map(function (one) { return [one, one === wide && list.length > 1 ? 2 : 1]; }); };
+    if (room >= all * SIDE) return { cols: all, rows: [row(parts)] };
+    if (wide && small.length > 2 && room >= small.length * SIDE) return { cols: small.length, rows: [row(small), [[wide, small.length]]] };
+    if (room < PAIR) return { cols: 1, rows: parts.map(function (one) { return [[one, 1]]; }) };
+    var rows = [], left = small.slice(), few = wide && +wide.dataset.wide < 3;
+    while (left.length > 1) rows.push([[left.shift(), 1], [left.shift(), 1]]);
+    if (left.length && few) rows.push([[left[0], 1], [wide, 1]]);
+    else { if (left.length) rows.push([[left[0], 2]]); if (wide) rows.push([[wide, 2]]); }
+    return { cols: 2, rows: rows };
+  }
+  function sheet(box, parts) {
+    var was = '', size = '';
+    function fold() {
+      var given = plan(parts, box.clientWidth), cols = given.cols, last = given.rows.length - 1, strip = cols === 1 && last > 0, rtl = getComputedStyle(box).direction === 'rtl';
+      box.dataset.cols = cols;
+      box.dataset.rows = last + 1;
+      box.style.setProperty('--_c', cols);
+      given.rows.forEach(function (row, at) {
+        var from = 0;
+        row.forEach(function (pair) {
+          var part = pair[0], many = pair[1], points = [], under = [], light = [], put = function (list, x, y) { list.push((rtl ? 'calc(100% - ' + x + ')' : x) + ' ' + y); };
+          if (strip) {
+            [[at % 2, '0%'], [(at + 1) % 2, '100%']].forEach(function (edge, low) { put(points, edge[0] && low ? 'calc(100% - var(--_z))' : low ? '100%' : edge[0] ? 'var(--_z)' : '0%', edge[1]); put(points, edge[0] && !low ? 'calc(100% - var(--_z))' : low ? edge[0] ? 'var(--_z)' : '0%' : '100%', edge[1]); });
+          } else for (var n = 0; n <= many; n += 1) {
+            var far = (from + n) % 2, x = n * 100 / many + '%';
+            put(points, x, far ? 'var(--_z)' : '0px');
+            /* The last row comes back to the reader. Between two rows the line goes up and down with the folds, and both rows have it. */
+            put(under, x, (at === last ? far : !far) ? 'calc(100% - var(--_z))' : '100%');
+            if (n < many) light.push((far ? 'var(--_lit) ' : 'var(--_near) ') + x + ',' + (far ? 'transparent ' + (n + 0.08) * 100 / many + '%,transparent ' : 'var(--_dim) ') + (n + 1) * 100 / many + '%');
+          }
+          part.style.clipPath = 'polygon(' + points.concat(under.reverse()).join(',') + ')';
+          part.style.setProperty('--_light', strip ? 'linear-gradient(' + (at % 2 ? 'var(--_lit),transparent 12%' : 'var(--_near),var(--_dim)') + ')' : 'linear-gradient(' + (rtl ? 270 : 90) + 'deg,' + light.join(',') + ')');
+          part.style.gridColumn = 'span ' + many;
+          part.style.setProperty('--_k', many);
+          part.dataset.places = many;
+          part.dataset.last = at === last;
+          from += many;
+        });
+      });
+      box.replaceChildren.apply(box, [].concat.apply([], given.rows.map(function (row) { return row.map(function (pair) { return pair[0]; }); })));
+    }
+    /* The roads are drawn once over the whole sheet, in its own pixels, and every side is a window on them. So they go on over every fold and from row to row, and bend there. */
+    function roads() {
+      var all = box.getBoundingClientRect(), cols = +box.dataset.cols, count = +box.dataset.rows, strip = cols === 1 && count > 1, rtl = getComputedStyle(box).direction === 'rtl';
+      var line = function (at) { var far = Math.abs(at % 2 - (at % 2 > 1 ? 2 : 0)); return far; }, W = all.width, H = all.height, path = '', step, t, x, y;
+      var tops = [].concat(Array.prototype.map.call(box.children, function (one) { return one.getBoundingClientRect().top - all.top; }).filter(function (top, at, list) { return list.indexOf(top) === at; }), [H]);
+      if (strip) [0.2, 0.55, 0.9].forEach(function (start, n) {
+        for (step = -10; step <= H + 10; step += 8) {
+          for (t = 0; t < count - 1 && step > tops[t + 1]; t += 1);
+          var far = line(t + Math.max(0, Math.min(1, (step - tops[t]) / (tops[t + 1] - tops[t]))));
+          x = W * (start + 0.16 * Math.sin(step / 118 + n * 0.5)) + 34 * (far - 0.5);
+          path += (step === -10 ? 'M' : 'L') + x.toFixed(1) + ' ' + step;
+        }
+      });
+      else (count === 1 ? [0.2, 0.5, 0.8] : [-0.02, 0.2, 0.42, 0.64, 0.86, 1.08]).forEach(function (start) {
+        for (step = -20; step <= W + 20; step += 8) {
+          t = step / W;
+          y = count === 1 ? H * (start + 0.095 * Math.cos((t * cols * 300 - 95) * Math.PI / 187)) : H * (start + 0.15 * Math.sin(t * Math.PI * (cols === 2 ? 1.5 : 2.1) + 0.6));
+          y += (count === 1 ? H * 0.26 : 46) * (line(Math.max(0, t * cols)) - 0.5);
+          path += (step === -20 ? 'M' : 'L') + (rtl ? W - step : step).toFixed(1) + ' ' + y.toFixed(1);
+        }
+      });
+      parts.forEach(function (part) {
+        var mine = part.getBoundingClientRect(), svg = part.querySelector('.uix-wave');
+        svg.setAttribute('viewBox', [mine.left - all.left, mine.top - all.top, mine.width, mine.height].map(function (n) { return n.toFixed(1); }).join(' '));
+        svg.firstChild.setAttribute('d', path);
+      });
+    }
+    function lay() {
+      if (!box.clientWidth) return;
+      if (was !== box.clientWidth + document.documentElement.dir) { was = box.clientWidth + document.documentElement.dir; fold(); }
+      var now = was + box.clientHeight;
+      if (now !== size) { size = now; roads(); }
+    }
+    box.replaceChildren.apply(box, parts);
+    if (window.ResizeObserver) new ResizeObserver(lay).observe(box);
+    return lay;
   }
 
   /* head: {part, no, title, line, status: [id, words], times: [[word, time]], facts, figures: [[number, word, address of its list]], link: {file, over, title}}
@@ -478,5 +559,5 @@
     panel.style.transition = '';
   }
 
-  window.UIXLOOK = { el: el, from: from, lead: lead, longest: longest, same: same, gear: gear, foot: foot, nice: nice, rename: rename, spoken: spoken, gather: gather, notice: notice, mark: mark, nil: nil, sides: sides, icon: icon, wave: wave, fold: fold, head: head, chips: chips, label: label, tally: tally, single: single, alone: alone, way: way, turn: turn, taken: taken, press: press, partOf: partOf, lay: lay, layAll: layAll };
+  window.UIXLOOK = { el: el, from: from, lead: lead, longest: longest, same: same, gear: gear, foot: foot, nice: nice, rename: rename, spoken: spoken, gather: gather, notice: notice, mark: mark, nil: nil, sides: sides, icon: icon, wave: wave, sheet: sheet, fold: fold, head: head, chips: chips, label: label, tally: tally, single: single, alone: alone, way: way, turn: turn, taken: taken, press: press, partOf: partOf, lay: lay, layAll: layAll };
 })();

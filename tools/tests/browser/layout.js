@@ -1,7 +1,7 @@
 /* Opens the projects of shapes.py and measures the layout of their boards, with the self-check of the board and with real presses.
    node tools/tests/browser/layout.js FOLDER [name] [width,width]   Needs Playwright with Chromium. Prints one line for each kind of fault, and "clean" when there is none. */
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
-const root = path.resolve(process.argv[2]), only = process.argv[3], widths = (process.argv[4] || '1920,1440,1200,1024,820,390').split(',').map(Number);
+const root = path.resolve(process.argv[2]), only = process.argv[3], widths = (process.argv[4] || '1920,1440,1200,1024,750,560,390').split(',').map(Number);
 /* A board of an interface, whatever the project calls it. */
 const isPage = one => !/^(?:shared--|start--|index\b)/.test(one);
 const faults = new Map();
@@ -54,10 +54,12 @@ const places = () => [...document.querySelectorAll('.uix-nav,.uix-gear,#uix-own 
             stage.replaceChildren(map);
             for (let bits = 1; bits < 1 << parts.length; bits += 1) for (let wide = -1; wide < parts.length; wide += 1) {
               const some = parts.filter((one, at) => bits >> at & 1);
-              some.forEach(one => one.toggleAttribute('data-wide', one === parts[wide]));
-              map.replaceChildren(...some);
-              look.fold(some);
-              seams('a map of ' + some.length + ' parts');
+              const sheet = document.createElement('div');
+              sheet.className = 'uix-map';
+              some.forEach(one => { one.removeAttribute('data-wide'); if (one === parts[wide]) one.dataset.wide = 2 + bits % 3; });
+              stage.replaceChildren(sheet);
+              look.sheet(sheet, some)();
+              seams('a map of ' + some.length + ' parts in ' + sheet.dataset.cols + ' columns');
             }
           }
           stage.replaceChildren(...kept);

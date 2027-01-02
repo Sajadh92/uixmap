@@ -374,9 +374,15 @@
   function wasSeen() { return Boolean(board.seen && board.seen.build && board.seen.build === data.build); }
   function nice(text) { return look.nice(text, data.project.barLang); }
   function logo() {
-    var mark = data.project.logo, box = el('span', { class: 'uix-logo', 'aria-hidden': 'true' });
+    var mark = data.project.logo;
     if (!mark) return null;
-    if (mark.svg) box.innerHTML = mark.svg; else box.append(el('img', { alt: '', srcset: mark.uri + ' 1x' }));
+    /* The file for a dark ground, when the logo has one. Without it a logo with colours of its own gets a light ground (CSS). */
+    var one = function (file, on) {
+      var box = el('span', { class: 'uix-logo', 'aria-hidden': 'true', 'data-on': on });
+      if (file.svg) box.innerHTML = file.svg; else box.append(el('img', { alt: '', srcset: file.uri + ' 1x' }));
+      return box;
+    };
+    var box = el('span', {}, mark.dark ? [one(mark, 'light'), one(mark.dark, 'dark')] : [one(mark, mark.svg && /currentcolor/i.test(mark.svg) ? null : 'any')]);
     return box;
   }
   function header() {

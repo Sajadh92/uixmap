@@ -51,11 +51,11 @@
     return el('ul', { class: 'uix-sums' }, rows.map(function (row) { var both = [el('b', { text: row[0] }), el('span', { text: row[1] })]; return el('li', {}, row[2] ? [el('a', { href: row[2] }, both)] : both); }));
   }
   /* A part has two sides only when each side has something on it: the pages of several interfaces. */
-  function fold(part, groups, from) {
+  function fold(part, groups) {
     var mine = groups.filter(function (one) { return one.part === part; }), all = [].concat.apply([], mine.map(function (one) { return one.boards; }));
     if (!all.length) return null;
     var many = part === 'pages' && mine.length > 1, seen = panel.asked(all);
-    return el('section', { class: 'uix-part', 'data-part': part, 'data-wide': many }, [look.wave(from, many ? 600 : 300), el('h2', { text: panel.word(part) }), el('p', { text: w(part + 'T') }), many || !seen.length ? null : pills(seen),
+    return el('section', { class: 'uix-part', 'data-part': part, 'data-wide': many ? mine.length : null }, [look.wave(), el('h2', { text: panel.word(part) }), el('p', { text: w(part + 'T') }), many || !seen.length ? null : pills(seen),
       seen.length ? el('p', { class: 'uix-num', text: w('approved', { n: done(seen), m: seen.length }) }) : null,
       many ? el('div', { class: 'uix-sides' }, mine.map(function (one) {
         return el('a', { href: '#at-' + one.id }, [el('b', { dir: 'auto', text: one.title }), pills(one.boards), el('small', { class: 'uix-num', text: w('approved', { n: done(one.boards), m: one.boards.length }) })]);
@@ -127,7 +127,7 @@
   }
   function block(group, level, wide) {
     return el('section', { class: 'uix-group', id: 'at-' + group.id, 'data-part': group.part }, [el('header', {}, [el(level, { dir: 'auto', text: group.title }), level === 'h2' ? el('p', { text: w(group.part + 'T') }) : el('small', { text: count(group.boards.length) })]),
-      el('div', { class: shape === 'cards' ? 'uix-boards' : 'uix-boards uix-shorts', 'data-even': shape === 'cards' ? (wide ? 330 : null) : 236 }, group.boards.map(card))]);
+      el('div', { class: shape === 'cards' ? 'uix-boards' : 'uix-boards uix-shorts', 'data-even': shape === 'cards' ? (wide ? 345 : null) : 236 }, group.boards.map(card))]);
   }
   /* The start has a line of its own once it holds pages to read. The next parts stand side by side; the pages follow, by interface. */
   function drawGroups(box, groups) {
@@ -184,17 +184,18 @@
   function show(given) {
     host = given;
     shape = host.tool.view;
-    var data = host.data, boards = (data.nav || {}).boards || [], groups = panel.groups(boards), at = 0, list = el('div', { id: 'uix-groups' });
+    var data = host.data, boards = (data.nav || {}).boards || [], groups = panel.groups(boards), list = el('div', { id: 'uix-groups' });
     document.getElementById('stage').hidden = true;
     document.getElementById('uix-skip').setAttribute('href', '#spec');
     /* The name of the project is in the first box, so it is not said again: what it is and how far it is stand beside it. */
     document.getElementById('uix-about').replaceChildren(el('div', {}, [el('p', { dir: 'auto', text: (data.board.purposes || {})[data.project.barLang] || (data.summary || [])[0] || w('lead') }), data.project.demo ? el('p', { class: 'uix-quiet', text: w('demoNote') }) : null]), figures(boards));
-    var sides = PARTS.map(function (part) { var one = fold(part, groups, at); if (one) at += 300; return one; }).filter(Boolean);
-    look.fold(sides);
-    document.getElementById('uix-head').replaceChildren(
-      el('div', { class: 'uix-map' }, sides));
+    var sides = PARTS.map(function (part) { return fold(part, groups); }).filter(Boolean);
+    var map = el('div', { class: 'uix-map' }), lay = look.sheet(map, sides);
+    document.getElementById('uix-head').replaceChildren(map);
+    lay();
     var spec = document.getElementById('spec'), find = panel.finder(state, function (left) { drawGroups(list, left); }, boards);
     find.append(shapes());
+    if (window.ResizeObserver) new ResizeObserver(function () { var row = find.clientHeight ? find : find.querySelector('.uix-chips'); document.documentElement.style.setProperty('--_find', row.offsetHeight + 'px'); }).observe(find.querySelector('.uix-chips'));
     spec.replaceChildren(find, list,
       el('section', { class: 'uix-sec uix-help' }, [el('div', {}, [el('h2', { text: w('legend') }), el('dl', {}, STATUSES.map(function (id) {
         return el('div', {}, [el('dt', {}, [el('span', { class: 'uix-st', 'data-st': id, text: host.bar('status.' + id) })]), el('dd', { text: w(id === 'approved' ? 'approvedL' : id) })]);

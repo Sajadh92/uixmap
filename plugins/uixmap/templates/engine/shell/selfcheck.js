@@ -452,26 +452,79 @@
   function holes(out) {
     document.querySelectorAll('.uix-pills').forEach(function (bar) { if (bar.querySelector('i:not([data-on]) + i[data-on]')) out.add('number', bar, 'a hole in the bar of progress: the full parts come first'); });
   }
-  /* Sides of one folded sheet that meet have the same height where they meet (BD51). Read from what is drawn, not from how it was made. */
+  /* Sides of one folded sheet that meet have one line where they meet, beside each other and below each other, and nothing that is read stands on a fold
+     (BD51, LY48). Read from what is drawn, not from how it was made. */
   function seams(out) {
     var long = function (text, size) {
       var sum = 0, sign = 1;
       text.replace(/^calc\(|\)$/g, '').split(/\s+/).forEach(function (one) { if (one === '-' || one === '+') sign = one === '-' ? -1 : 1; else sum += sign * parseFloat(one) * (/%$/.test(one) ? size / 100 : 1); });
       return sum;
     };
-    var ends = function (node) {
-      var box = node.getBoundingClientRect(), shape = /^polygon\((.+)\)$/.exec(getComputedStyle(node).clipPath);
-      var points = shape ? shape[1].split(/,\s*/).map(function (pair) { var two = pair.match(/calc\([^)]*\)|\S+/g); return [long(two[0], box.width), long(two[1], box.height)]; }) : [[0, 0], [box.width, 0], [box.width, box.height], [0, box.height]];
-      var at = function (x) { var all = points.filter(function (one) { return Math.abs(one[0] - x) < 1; }).map(function (one) { return box.top + one[1]; }); return [Math.min.apply(null, all), Math.max.apply(null, all)]; };
-      return { node: node, box: box, left: at(0), right: at(box.width) };
+    var shape = function (node) {
+      var box = node.getBoundingClientRect(), drawn = /^polygon\((.+)\)$/.exec(getComputedStyle(node).clipPath);
+      var points = drawn ? drawn[1].split(/,\s*/).map(function (pair) { var two = pair.match(/calc\([^)]*\)|\S+/g); return [box.left + long(two[0], box.width), box.top + long(two[1], box.height)]; }) : [[box.left, box.top], [box.right, box.top], [box.right, box.bottom], [box.left, box.bottom]];
+      return { node: node, box: box, points: points };
     };
+    /* where the outline crosses a line: at = the place on the axis, axis 0 is from side to side */
+    var cross = function (one, axis, at) {
+      var all = [];
+      one.points.forEach(function (p, n) {
+        var q = one.points[(n + 1) % one.points.length], low = Math.min(p[axis], q[axis]), high = Math.max(p[axis], q[axis]);
+        if (at < low - 1 || at > high + 1) return;
+        if (high - low < 1) all.push(p[1 - axis], q[1 - axis]); else all.push(p[1 - axis] + (q[1 - axis] - p[1 - axis]) * (Math.max(low, Math.min(high, at)) - p[axis]) / (q[axis] - p[axis]));
+      });
+      return [Math.min.apply(null, all), Math.max.apply(null, all)];
+    };
+    var broken = function (a, b, step) { if (step > 1.5) out.add('seam', b.node, 'the folded sheet breaks here: a step of ' + Math.round(step) + ' px beside ' + path(a.node)); };
     document.querySelectorAll('.uix-head,.uix-map').forEach(function (sheet) {
-      var all = Array.prototype.map.call(sheet.querySelectorAll('.uix-head-t,.uix-head-n li,.uix-head-l,.uix-part'), ends);
+      var all = Array.prototype.map.call(sheet.querySelectorAll('.uix-head-t,.uix-head-n li,.uix-head-l,.uix-part'), shape), map = sheet.matches('.uix-map');
       all.forEach(function (a) { all.forEach(function (b) {
-        if (a === b || Math.abs(a.box.right - b.box.left) > 2 || Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top) < 20) return;
-        var step = Math.max(Math.abs(a.right[0] - b.left[0]), Math.abs(a.right[1] - b.left[1]));
-        if (step > 1) out.add('seam', b.node, 'the folded sheet breaks here: a step of ' + Math.round(step) + ' px beside ' + path(a.node));
+        if (a === b) return;
+        var tall = Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top), wide = Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left);
+        if (Math.abs(a.box.right - b.box.left) <= 2 && tall >= 40) {
+          var one = cross(a, 0, a.box.right), two = cross(b, 0, b.box.left);
+          broken(a, b, Math.max(Math.abs(one[0] - two[0]), Math.abs(one[1] - two[1])));
+        } else if (map && wide > 20 && b.box.top > a.box.top + 20 && b.box.top - a.box.bottom < 2 && a.box.bottom - b.box.top < 40) {
+          if (a.box.bottom - b.box.top < 2) { var up = cross(a, 1, a.box.bottom), down = cross(b, 1, b.box.top); broken(a, b, Math.max(Math.abs(up[0] - down[0]), Math.abs(up[1] - down[1]))); }
+          else a.points.concat(b.points).forEach(function (p) { if (p[0] >= Math.max(a.box.left, b.box.left) - 1 && p[0] <= Math.min(a.box.right, b.box.right) + 1) broken(a, b, Math.abs(cross(a, 0, p[0])[1] - cross(b, 0, p[0])[0])); });
+        }
       }); });
+      if (map) all.forEach(function (one) {
+        var folds = one.points.map(function (p) { return p[0]; }).filter(function (x) { return x > one.box.left + 30 && x < one.box.right - 30; });
+        one.node.querySelectorAll('a,h2,p').forEach(function (node) {
+          rows(node).concat(node.localName === 'a' ? [node.getBoundingClientRect()] : []).forEach(function (box) { if (box.width && folds.some(function (x) { return box.left < x - 1 && box.right > x + 1; })) out.add('seam', node, 'stands across a fold of the sheet'); });
+        });
+      });
+    });
+  }
+  /* A fact has one place on every card of the page (LY50): as far from the start and the bottom of its card on a wide one as on a narrow one. */
+  function seat(out) {
+    var first = null, rtl = getComputedStyle(document.documentElement).direction === 'rtl';
+    document.querySelectorAll('.uix-board').forEach(function (card) {
+      var box = card.getBoundingClientRect(), chip = card.querySelector('.uix-state > :first-child'), name = card.querySelector('b'), since = card.querySelector('.uix-since');
+      if (!box.width || !chip) return;
+      var at = chip.getBoundingClientRect(), top = name.getBoundingClientRect(), last = since && since.getBoundingClientRect();
+      var mine = [rtl ? box.right - at.right : at.left - box.left, last && last.top >= at.bottom ? 0 : box.bottom - at.bottom, top.top - box.top];
+      if (!first) first = mine;
+      if (mine.some(function (n, k) { return n && first[k] && Math.abs(n - first[k]) > 2; })) out.add('seat', chip, 'the status or the name stands at another place on this card than on the first one');
+      if (!since && card.localName === 'a') out.add('seat', card, 'says neither its version nor its time');
+      else if (since && !since.querySelector('time')) out.add('seat', since, 'says a version and no time');
+    });
+  }
+  /* Points that stand in columns beside each other keep their own spaces: a long one in the next column opens no gap under a short one (LY49).
+     Cards with a border, rows of a table and a list of one row are something else: there the row belongs together. */
+  function apart(nodes, styleOf, out) {
+    nodes.forEach(function (list) {
+      var style = list.matches('ul,ol,dl') && styleOf(list);
+      if (!style || style.display !== 'grid' || style.gridTemplateColumns.split(' ').length < 2 || list.matches('[role="table"],[role="grid"]')) return;
+      var all = Array.prototype.filter.call(list.children, function (one) { var own = styleOf(one); return one.getBoundingClientRect().width && own.borderInlineStartWidth === '0px' && own.backgroundColor === 'rgba(0, 0, 0, 0)' && own.gridColumnEnd === 'auto'; });
+      if (all.length < 3 || all.length !== list.children.length || list.matches('dl') && all[0].localName === 'dt') return;
+      all.forEach(function (one) {
+        var box = one.getBoundingClientRect(), range = document.createRange(), under = all.filter(function (two) { var at = two.getBoundingClientRect(); return Math.abs(at.left - box.left) < 2 && at.top > box.top + 2; })[0];
+        range.selectNodeContents(one);
+        var gap = under && under.getBoundingClientRect().top - range.getBoundingClientRect().bottom - (parseFloat(style.rowGap) || 0) - parseFloat(styleOf(one).paddingBottom);
+        if (gap > 12) out.add('gap', one, 'the longer one in the next column opens a gap of ' + Math.round(gap) + ' px under it: each column keeps its own spaces');
+      });
     });
   }
   /* The head of a page says which board this is and what the bar does not show, and every figure that opens something has its list (BD52). */
@@ -608,6 +661,8 @@
     stuck(texts, styleOf, out);
     blank(nodes, styleOf, out);
     seams(out);
+    apart(nodes, styleOf, out);
+    seat(out);
     holes(out);
     places(out);
     choices(out);

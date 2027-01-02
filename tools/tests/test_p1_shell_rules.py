@@ -27,7 +27,7 @@ class ShellObeysTheRules(unittest.TestCase):
     def test_every_rule_named_here_exists(self):
         with open(os.path.join(ROOT, "data", "rules", "index.json"), encoding="utf-8") as fh:
             known = {one["id"] for one in json.load(fh)["rules"]}
-        self.assertEqual(set(), {"ST10", "ST49", "LY45", "AC52", "CL27", "CL10", "DT1", "DT42", "DT60", "DT61", "DT63", "LY47", "NV37", "CL28", "LK13", "BD39", "BD41", "BD45", "BD46", "BD47", "BD48", "BD49", "BD50", "BD51", "BD52", "BD53", "BD54", "BD55", "BD56", "BD57", "BD58", "BD59", "BD60", "BD61", "SR45", "LY46", "NV36"} - known)
+        self.assertEqual(set(), {"ST10", "ST49", "LY45", "AC52", "CL27", "CL10", "DT1", "DT42", "DT60", "DT61", "DT63", "LY47", "LY48", "LY49", "LY50", "NV37", "CL28", "LK13", "BD39", "BD41", "BD45", "BD46", "BD47", "BD48", "BD49", "BD50", "BD51", "BD52", "BD53", "BD54", "BD55", "BD56", "BD57", "BD58", "BD59", "BD60", "BD61", "SR45", "LY46", "NV36"} - known)
 
     def test_st10_a_message_stands_at_the_top_centre(self):
         news = block(".uix-news")
@@ -150,7 +150,7 @@ class ShellObeysTheRules(unittest.TestCase):
                         self.assertEqual(len(parts), len(set(parts)), rule["id"])
 
     def test_lk13_a_card_uses_both_sides(self):
-        self.assertIn("grid-template-columns:38px minmax(0,1fr) auto 18px", block(".uix-board > span"))
+        self.assertIn("grid-template:1fr auto/38px minmax(0,1fr) 18px", block(".uix-board > span"))
         self.assertIn("function oneSided(", SCRIPTS["selfcheck.js"])
 
     def test_ac52_a_choice_that_changes_nothing_is_reported(self):
@@ -198,7 +198,7 @@ class ShellObeysTheRules(unittest.TestCase):
     def test_bd51_the_sides_of_a_folded_sheet_are_counted_together(self):
         self.assertIn("function seams(", SCRIPTS["selfcheck.js"])
         self.assertRegex(SCRIPTS["look.js"], r"fold\(Array\.prototype\.slice\.call\(box\.querySelectorAll\('\.uix-head-t,\.uix-head-n li,\.uix-head-l'")
-        self.assertIn("look.fold(sides)", SCRIPTS["map.js"])
+        self.assertIn("look.sheet(map, sides)", SCRIPTS["map.js"])
         for name, text in (("look.css", LOOK), ("shell.css", SHELL_CSS)):
             for rule in re.findall(r"([^{}]+)\{[^{}]*clip-path:polygon", text):
                 self.assertNotIn("nth-child", rule, name + ": a fold that is counted by its place among its own kind breaks with another number of sides")
@@ -275,6 +275,19 @@ class ShellObeysTheRules(unittest.TestCase):
     def test_ly47_the_whole_head_of_a_section_opens_it(self):
         self.assertIn(".uix-leaf > header,.uix-leaf > .uix-under'", SCRIPTS["read.js"])
         self.assertIn("off the middle of the name and its line", SCRIPTS["selfcheck.js"])
+
+    def test_ly48_the_map_is_folded_anew_for_its_room(self):
+        self.assertIn("plan(parts, box.clientWidth)", SCRIPTS["look.js"], "the room of the map decides, not the device")
+        self.assertIn("stands across a fold of the sheet", SCRIPTS["selfcheck.js"])
+        self.assertNotRegex(SHELL_CSS, r"\.uix-map\{[^}]*flex-wrap", "a sheet that wraps is a broken sheet")
+
+    def test_ly49_lists_beside_each_other_keep_their_own_spaces(self):
+        self.assertIn(".uix-help dl{columns:2", SHELL_CSS)
+        self.assertIn("apart(nodes, styleOf, out);", SCRIPTS["selfcheck.js"])
+
+    def test_ly50_a_fact_has_one_place_on_every_card(self):
+        self.assertNotIn("@container", SHELL_CSS, "a card never changes its form by itself")
+        self.assertIn("seat(out);", SCRIPTS["selfcheck.js"])
 
     def test_dt62_tables_of_groups_share_their_columns(self):
         folder = os.path.join(SHELL, "..", "templates")

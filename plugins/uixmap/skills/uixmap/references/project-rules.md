@@ -105,7 +105,7 @@ Every number in a rule `example` or a recipe `numbers` is an example. Choose the
 1. Write one clear sentence a designer can check by looking at the board.
 2. Write `why` from this product: who is hurt, or what goes wrong, without the rule.
 3. Give the source. `file` with file and line, `page` with a board or page id, or `user` with a note id such as `N-3`.
-4. Pick the smallest true scope: `board`, `kind`, `interface`, `project`. Widen it when a second place proves it.
+4. Pick the smallest true scope: `board`, `kind`, `interface`, `project`. Widen it when a second place proves it. In `text`, say where the rule does not fit when a reader could take it too far.
 5. Tag it. `about.part` is what the rule talks about. Use `when` only for a condition that must hold, and explain each one in `tag_why`. Tags bring the rule to the right board later, even with a thousand rules.
 6. Put numbers in `example`, not in `text`, unless the number is the rule.
 
@@ -143,7 +143,7 @@ Save the exact words first, before you judge them:
 
 Then ask three things:
 
-1. Is it about this one screen, or is it true in more places?
+1. Is it about this one screen, or is it true in more places? Go through the other boards: where would it help, and where would it do harm?
 2. Does it clash with a rule? Run `match`, then `show` the rules that are close.
 3. Does it fit this product? Read the understanding file again.
 
@@ -153,7 +153,7 @@ Then ask three things:
 | One change, one time | Make the change. No rule | `note resolve --id N-3 --outcome once --explain "<what changed, where>"` |
 | It clashes or does not fit | Say why in one or two sentences and offer another way. If the user still wants it, record the decision (section 6), then do it | `note resolve --id N-3 --outcome against-advice --ref W-2 --explain "..."` |
 
-A user is often right about their own work. Check the note against the product, not against the library. When the note shows that the understanding file is wrong, fix that file first, because other rules came from it.
+A user is often right about their own work. Check the note against the product, not against the library. They give the idea and seldom every detail: complete it, cut it or join it to a rule that is there, so that it fits the others, and never copy the sentence as a rule. When the note shows that the understanding file is wrong, fix that file first, because other rules came from it.
 
 `rules.py note list --open` shows notes with no result. Do not hand over a board while its notes are open.
 

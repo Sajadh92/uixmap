@@ -529,13 +529,14 @@ class Content:
                 continue
             rows = [r for r in self._peek("boards/%s/brand.json" % board["id"]).get("files") or [] if isinstance(r, dict) and r.get("file")]
             rows.sort(key=lambda r: (not re.search(r"mark|symbol|icon", str(r.get("id"))), r.get("on") == "dark"))
-            for row in rows[:1]:
+            drawn = []
+            for row in rows[:1] + [r for r in rows[1:] if r.get("on") == "dark"][:1]:      # the boards have a dark look too, and the logo keeps its own file for it
                 rel, before = str(row["file"]), len(self.findings)
                 self.around.update({rel, rel + "/?"} - set(self.reader.inputs))
-                drawn = self._logo(rel, "uixmark-", rel)
+                drawn.append(self._logo(rel, "uixmark-%s" % ("dark-" if drawn else ""), rel))
                 del self.findings[before:]
-                if drawn:
-                    return drawn
+            if drawn and drawn[0]:
+                return dict(drawn[0], **({"dark": drawn[1]} if drawn[1:] and drawn[1] else {}))
         return None
 
     def _part(self, page, folder, name, owner):

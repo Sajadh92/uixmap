@@ -19,8 +19,8 @@
 .uix-doc :is(td,th) .uix-code:first-child{line-height:1.85}
 .uix-doc td .uix-line > a{white-space:nowrap}
 .uix-doc :is(td,th) > a{display:inline-block;min-block-size:24px;min-inline-size:24px}
-[data-wide] > .uix-lines{display:grid;grid-template-columns:minmax(0,1fr);gap:0 36px}
-@media (min-width:1000px){[data-wide] > .uix-lines{grid-template-columns:repeat(2,minmax(0,1fr))}[data-wide] > .uix-lines li:nth-child(2){border:0}[data-wide] > .uix-lines li:last-child:nth-child(odd){grid-column:1/-1}}
+/* Two columns of points that are read one after the other: down the first, then down the second, and each keeps its own spaces (LY49). */
+@media (min-width:1000px){[data-wide] > .uix-lines:has(> li + li){columns:2;column-gap:37px;column-rule:1px solid var(--wb-line)}[data-wide] > .uix-lines:has(> li + li) > li{break-inside:avoid;border:0}}
 .uix-doc iframe{display:block;inline-size:100%;block-size:min(900px,86vh);border:1px solid var(--wb-edge);border-radius:16px;background:var(--wb-card)}
 /* A drawing of the owner beside what was read in it, or beside what came out of it */
 .uix-beside{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
@@ -38,7 +38,6 @@
 .uix-read i{display:grid;place-items:center;block-size:24px;margin-block-start:3px;border-radius:7px;background:var(--wb-soft);font-size:13px;font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
 .uix-read p{margin:0;color:var(--wb-muted);font-size:14.5px}
 .uix-doc .uix-sec .uix-beside + .uix-table{margin-block-start:14px}
-[data-wide] > .uix-beside .uix-lines{display:block}
 .uix-doc .uix-ask{margin-block-start:4px;color:var(--wb-fg);font-weight:600}
 .uix-compare{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-block-end:18px}
 .uix-compare article{display:flex;flex-direction:column;min-inline-size:0;gap:6px;padding:12px;border:1px solid var(--wb-line);border-radius:16px;background:var(--wb-card)}
