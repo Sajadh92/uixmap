@@ -93,6 +93,8 @@
   .uix-lead .uix-nav{order:-3;flex:1 1 100%;max-inline-size:none;margin-block-end:14px}
   .uix-about > div{order:-2;flex:1 1 100%;margin-block-end:12px}
   .uix-host .uix-gear{flex:none;align-self:flex-start;margin-block-end:12px}
+  /* Many languages take a second line of their own beside the settings, so the settings never stand alone on a line. */
+  .uix-own > .grp[data-grp="lang"]{max-inline-size:calc(100% - 52px)}
   /* Boxes on one line are equally high, and a line that holds no choices reaches the far edge, as the name above it does (LY53). */
   .uix-top:has(.uix-sums) .uix-gear{align-self:stretch}
   .uix-about .uix-sums{flex:1 1 0;min-inline-size:0;margin-block-end:12px}
