@@ -1296,6 +1296,11 @@
     /* The address with ?print=1 is the printed form of the board. export.py opens it for a PDF. */
     if (new URLSearchParams(location.search).get('print') === '1') openPaper(); else if (!INDEX) render(true);
     if (!FLUID && !paper) window.UIXBIG.start();
+    /* On the way back the browser holds the place by a part of the page. A header that got one more line in between leaves the page a little
+       below its start. So a place that is less than the header from the start is the start. */
+    window.addEventListener('load', function () {
+      setTimeout(function () { if (!location.hash && window.scrollY > 0 && window.scrollY < 60) window.scrollTo(0, 0); }, 60);
+    });
     window.addEventListener('hashchange', toRules);
     toRules();
     window.addEventListener('hashchange', function () { if (!paper && fromAddress()) render(); });

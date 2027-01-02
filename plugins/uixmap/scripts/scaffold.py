@@ -438,7 +438,13 @@ def _board_file(entry, profile=None):
 
 
 def _said(project, row):
-    """What the map says about a board before it is drawn: its purpose, and both in the other languages."""
+    """What the map says about a board before it is drawn: its purpose, and both in the other languages.
+
+    An engine from before 0.2.0 knows the titles only, so there a purpose is neither asked for nor written."""
+    import own
+    old = not own.knows_purpose(project)
+    if old:
+        row = {"purpose": "-", "titles": row.get("titles")}
     if not isinstance(row.get("purpose"), str) or not row["purpose"].strip():
         raise UsageError("\"%s\" has no purpose. Write one line that tells the owner what this board is for: \"purpose\"." % row.get("id"))
     out = {"purpose": " ".join(row["purpose"].split())}
@@ -447,11 +453,14 @@ def _said(project, row):
         if not isinstance(more, dict) or not all(isinstance(text, str) and text.strip() for text in more.values()):
             raise UsageError("\"%s\" must be an object: {\"<language>\": \"<text>\"}." % key)
         out[key] = more
-    return {key: value for key, value in out.items() if value}
+    return {key: value for key, value in out.items() if value and not (old and key == "purpose")}
 
 
 def _unsaid(project, entries):
     """A note for every language of the project in which the map cannot name a new board."""
+    import own
+    if not own.knows_purpose(project):
+        return ["note: the engine of this project is older and has no \"purpose\" for a board. None was written."] if entries else []
     langs = [row.get("id") for row in _rows(project, "board.config.json", "langs")[1]][1:]
     gaps = {lang: [e["id"] for e in entries if not all(e.get(key, {}).get(lang) for key in ("titles", "purposes"))] for lang in langs}
     return ["note: no title or purpose in \"%s\" for %s. Add \"titles\" and \"purposes\" in boards.json." % (lang, ", ".join(ids))
